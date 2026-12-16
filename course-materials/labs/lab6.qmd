@@ -1,133 +1,107 @@
 ---
-title: "Lab 6: Visualize your results"
+title: "Lab 6: Query to visualization"
 subtitle: "EDS 213 | Week 6 | Friday, February 13, 2027"
 format: html
 ---
 
 ## Overview
 
-Today you'll query your project database from R or Python and create at least two visualizations that answer your analytical question from Milestone 3.
-
-## Step 1: Connect to your database
+This week you will connect to your DuckDB database from R or Python, run your analytical query, and produce a publication-quality visualization. You will ask the same question you did in Week
+4, but using either `dplyr` or `duckdb` this time. 
+## Connecting and querying
 
 ::: {.panel-tabset}
 
-### R
+### R (dbplyr)
 ```r
 library(DBI)
 library(duckdb)
-library(ggplot2)
 library(dplyr)
+library(ggplot2)
 
-con <- dbConnect(duckdb(), "my_project.duckdb")
-dbListTables(con)
+con <- dbConnect(duckdb(), dbdir = "my_database.db", read_only = TRUE)
+
+# Create lazy references to tables
+obs     <- tbl(con, "observation")
+site    <- tbl(con, "site")
+species <- tbl(con, "species")
+
+# Build query with dplyr — not executed yet
+result <- obs |>
+  left_join(site,    by = "site_code") |>
+  left_join(species, by = "species_code") |>
+  group_by(site_name, common_name) |>
+  summarise(n = n(), .groups = "drop") |>
+  arrange(desc(n))
+
+# Inspect the generated SQL
+show_query(result)
+
+# Pull results into R
+df <- collect(result)
+
+dbDisconnect(con)
 ```
 
-### Python
+### Python (DuckDB)
 ```python
 import duckdb
 import pandas as pd
 import matplotlib.pyplot as plt
-import seaborn as sns
 
-con = duckdb.connect("my_project.duckdb")
-con.execute("SHOW TABLES").df()
+con = duckdb.connect("my_database.db", read_only=True)
+
+query = """
+SELECT s.site_name, sp.common_name, COUNT(*) AS n
+FROM observation o
+JOIN site s ON o.site_code = s.site_code
+JOIN species sp ON o.species_code = sp.species_code
+GROUP BY s.site_name, sp.common_name
+ORDER BY n DESC
+"""
+
+df = con.execute(query).df()
+con.close()
 ```
 :::
 
-## Step 2: Execute your analytical queries
-
-Run the queries you developed in Lab 5. Bring results into R/Python as a data frame:
-
-::: {.panel-tabset}
-
-### R
-```r
-# Replace with your actual query
-result <- dbGetQuery(con, "
-  SELECT site_code,
-         COUNT(*) AS nest_count,
-         AVG(num_eggs) AS avg_eggs
-  FROM nests
-  GROUP BY site_code
-  ORDER BY avg_eggs DESC
-")
-```
-
-### Python
-```python
-result = con.execute("""
-  SELECT site_code,
-         COUNT(*) AS nest_count,
-         AVG(num_eggs) AS avg_eggs
-  FROM nests
-  GROUP BY site_code
-  ORDER BY avg_eggs DESC
-""").df()
-```
-:::
-
-## Step 3: Create two visualizations
-
-Your figures should directly address your analytical question. Each figure needs:
-- A clear, informative title
-- Labeled axes (with units)
-- A caption describing what it shows
-
-**Figure ideas based on common project types:**
-- Bar chart: counts or averages by category (site, species, year)
-- Scatter plot: relationship between two continuous variables
-- Line plot: change over time
-- Box plot: distribution by group
-- Map: spatial distribution of observations
+## Visualizing your results
 
 ::: {.panel-tabset}
 
 ### R (ggplot2)
 ```r
-ggplot(result, aes(x = reorder(site_code, -avg_eggs), y = avg_eggs)) +
-  geom_col(fill = "#047C90") +
-  labs(title = "Average egg count by site",
-       x = "Site", y = "Average number of eggs") +
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+df |>
+  slice_max(n, n = 10) |>
+  ggplot(aes(x = reorder(common_name, n), y = n, fill = site_name)) +
+  geom_col() +
+  coord_flip() +
+  labs(title = "Top 10 species by observation count",
+       x = NULL, y = "Observations") +
+  theme_minimal()
 ```
 
-### Python (matplotlib/seaborn)
+### Python (matplotlib)
 ```python
-fig, ax = plt.subplots(figsize=(10, 5))
-result_sorted = result.sort_values('avg_eggs', ascending=False)
-ax.bar(result_sorted['site_code'], result_sorted['avg_eggs'], color='#047C90')
-ax.set_xlabel('Site')
-ax.set_ylabel('Average number of eggs')
-ax.set_title('Average egg count by site')
-plt.xticks(rotation=45, ha='right')
+top10 = df.head(10)
+
+fig, ax = plt.subplots(figsize=(8, 5))
+ax.barh(top10["common_name"], top10["n"])
+ax.set_xlabel("Observations")
+ax.set_title("Top 10 species by observation count")
 plt.tight_layout()
 plt.show()
 ```
 :::
 
-## Step 4: Disconnect
+## This week's task
 
-Always close your database connection:
+- [ ] Connect to your database from R or Python
+- [ ] Run your analytical query and load results into a data frame
+- [ ] Produce at least one visualization that answers your research question
+- [ ] Save the visualization to a file (`ggsave()` or `plt.savefig()`)
+- [ ] Everything in a single reproducible notebook (`.ipynb` or `.qmd`)
 
-::: {.panel-tabset}
+## Checkpoint
 
-### R
-```r
-dbDisconnect(con, shutdown = TRUE)
-```
-
-### Python
-```python
-con.close()
-```
-:::
-
-## Deliverable
-
-Combine your connection, queries, and figures into a single reproducible `.qmd` or `.ipynb` file. This becomes part of your data package code.
-
-## Looking ahead
-
-**Milestone 3** (due 2/14 at 11:59 pm): Submit your analytical question, at least 5 SQL queries, and 2 figures.
+Show your TA your visualization and explain what it reveals about your dataset.

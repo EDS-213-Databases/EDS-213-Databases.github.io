@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Lab 5: Write an analytical question and its queries – EDS 213</title>
+<title>Lab 5: Document your work – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -137,7 +137,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="https://docs.google.com/document/d/1hoo2DEroXlqBhhc6LmnsYFe8_7IbHny5yk7yXLfQp-4/edit?usp=sharing" target="_blank"> 
+    <a class="nav-link" href="https://docs.google.com/document/d/1JYxrgqn7-mBnasZi6tckABPO1pqgHEm3RlTfG-WXB8I/edit?usp=sharing" target="_blank"> 
 <span class="menu-text">syllabus</span></a>
   </li>  
   <li class="nav-item dropdown ">
@@ -234,7 +234,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-page-left">
-      <h1 class="title">Lab 5: Write an analytical question and its queries</h1>
+      <h1 class="title">Lab 5: Document your work</h1>
             <p class="subtitle lead">EDS 213 | Week 5 | Friday, February 6, 2027</p>
                       </div>
   </div>
@@ -257,12 +257,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
-  <li><a href="#step-1-define-your-analytical-question" id="toc-step-1-define-your-analytical-question" class="nav-link" data-scroll-target="#step-1-define-your-analytical-question">Step 1: Define your analytical question</a></li>
-  <li><a href="#step-2-build-your-query-incrementally" id="toc-step-2-build-your-query-incrementally" class="nav-link" data-scroll-target="#step-2-build-your-query-incrementally">Step 2: Build your query incrementally</a></li>
-  <li><a href="#step-3-write-at-least-5-queries" id="toc-step-3-write-at-least-5-queries" class="nav-link" data-scroll-target="#step-3-write-at-least-5-queries">Step 3: Write at least 5 queries</a></li>
-  <li><a href="#step-4-consider-window-functions" id="toc-step-4-consider-window-functions" class="nav-link" data-scroll-target="#step-4-consider-window-functions">Step 4: Consider window functions</a></li>
-  <li><a href="#checkpoint" id="toc-checkpoint" class="nav-link" data-scroll-target="#checkpoint">Checkpoint</a></li>
-  <li><a href="#looking-ahead" id="toc-looking-ahead" class="nav-link" data-scroll-target="#looking-ahead">Looking ahead</a></li>
+  <li><a href="#commenting-your-code" id="toc-commenting-your-code" class="nav-link" data-scroll-target="#commenting-your-code">Commenting your code</a></li>
+  <li><a href="#readme-requirements" id="toc-readme-requirements" class="nav-link" data-scroll-target="#readme-requirements">README requirements</a></li>
+  <li><a href="#capturing-dependencies" id="toc-capturing-dependencies" class="nav-link" data-scroll-target="#capturing-dependencies">Capturing dependencies</a></li>
+  <li><a href="#this-weeks-task" id="toc-this-weeks-task" class="nav-link" data-scroll-target="#this-weeks-task">This week’s task</a></li>
   </ul>
 </nav>
     </div>
@@ -275,49 +273,60 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>Today you’ll formulate an analytical question about your project data and write the SQL queries to answer it. Your question should require at least one JOIN and one aggregation.</p>
+<p>Your database and queries work. Now make sure someone else (or future you!) can understand and reproduce everything. This week you will write a README, comment your code, and capture your environment dependencies.</p>
 </section>
-<section id="step-1-define-your-analytical-question" class="level2">
-<h2 class="anchored" data-anchor-id="step-1-define-your-analytical-question">Step 1: Define your analytical question</h2>
-<p>Write down: 1. <strong>The question</strong> (e.g., “Which sites have the highest average bird diversity per year?”) 2. <strong>Why it’s interesting</strong> (environmental significance) 3. <strong>What tables and columns you’ll need</strong> 4. <strong>The expected shape of the output</strong> (what columns, how many rows roughly)</p>
+<section id="commenting-your-code" class="level2">
+<h2 class="anchored" data-anchor-id="commenting-your-code">Commenting your code</h2>
+<p>Comments should explain the <strong>why</strong>, not restate the <strong>what</strong>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- BAD: just describes the syntax</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- Select all columns from observation</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">-- GOOD: explains the decision</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- Exclude flagged records (flag = 1) added by the QA script in 2023;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">-- these are confirmed duplicates from the sensor malfunction at BARR</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> observation</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> flag <span class="op">=</span> <span class="dv">0</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="step-2-build-your-query-incrementally" class="level2">
-<h2 class="anchored" data-anchor-id="step-2-build-your-query-incrementally">Step 2: Build your query incrementally</h2>
-<p>Don’t try to write the full query at once. Work through these steps:</p>
-<ol type="1">
-<li>Start with a simple <code>SELECT * FROM table LIMIT 10</code> to verify each table</li>
-<li>Write the JOIN(s) first and verify row counts</li>
-<li>Add the WHERE clause (filters)</li>
-<li>Add GROUP BY and aggregate functions</li>
-<li>Add HAVING if needed</li>
-<li>Add ORDER BY</li>
-<li>Refine column names with AS aliases</li>
-</ol>
+<section id="readme-requirements" class="level2">
+<h2 class="anchored" data-anchor-id="readme-requirements">README requirements</h2>
+<p>Your README is the entry point for anyone who finds your repository. It should include:</p>
+<ul>
+<li><strong>Title and purpose</strong> — what dataset, what question</li>
+<li><strong>Repository structure</strong> — a file tree with one-line descriptions</li>
+<li><strong>Data access</strong> — where the original data came from and how to obtain it</li>
+<li><strong>How to reproduce</strong> — exact steps to run the analysis from scratch</li>
+<li><strong>References and acknowledgements</strong></li>
+</ul>
 </section>
-<section id="step-3-write-at-least-5-queries" class="level2">
-<h2 class="anchored" data-anchor-id="step-3-write-at-least-5-queries">Step 3: Write at least 5 queries</h2>
-<p>Your final project requires at least 5 SQL queries. Today, aim to write 2–3 that answer your main analytical question. Document each query with a comment explaining what it answers:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Q1: Average nest count per site, only sites with &gt; 5 nests</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  site_code,</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> nest_count,</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">AVG</span>(num_eggs) <span class="kw">AS</span> avg_eggs</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> nests</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> site_code</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">HAVING</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="op">&gt;</span> <span class="dv">5</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> avg_eggs <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="capturing-dependencies" class="level2">
+<h2 class="anchored" data-anchor-id="capturing-dependencies">Capturing dependencies</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save session info to a file</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="fu">capture.output</span>(<span class="fu">sessionInfo</span>()), <span class="st">"session_info.txt"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># If using conda</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> env export <span class="op">&gt;</span> environment.yml</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># If using pip</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> freeze <span class="op">&gt;</span> requirements.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
 </section>
-<section id="step-4-consider-window-functions" class="level2">
-<h2 class="anchored" data-anchor-id="step-4-consider-window-functions">Step 4: Consider window functions</h2>
-<p>If you have time, try converting one of your aggregation queries to use a window function. For example, ranking sites within each region.</p>
-</section>
-<section id="checkpoint" class="level2">
-<h2 class="anchored" data-anchor-id="checkpoint">Checkpoint</h2>
-<p>Before leaving lab: - [ ] Analytical question documented - [ ] At least 2 working SQL queries written and tested - [ ] Results make ecological/environmental sense</p>
-</section>
-<section id="looking-ahead" class="level2">
-<h2 class="anchored" data-anchor-id="looking-ahead">Looking ahead</h2>
-<p><strong>Milestone 3</strong> (due 2/14 at 11:59 pm): Submit your analytical question, at least 5 SQL queries, and 2 figures (from R or Python visualizing your results).</p>
+<section id="this-weeks-task" class="level2">
+<h2 class="anchored" data-anchor-id="this-weeks-task">This week’s task</h2>
+<ul class="task-list">
+<li><label><input type="checkbox">README written and covers all required sections</label></li>
+<li><label><input type="checkbox">All <code>.sql</code> scripts have comments explaining non-obvious decisions</label></li>
+<li><label><input type="checkbox">Analysis notebook (<code>.ipynb</code> or <code>.qmd</code>) is commented and runs top-to-bottom</label></li>
+<li><label><input type="checkbox">Dependencies file (<code>environment.yml</code>, <code>requirements.txt</code>, or <code>session_info.txt</code>) is included</label></li>
+<li><label><input type="checkbox">Repository is clean — no raw data files that should be excluded, no temp files</label></li>
+</ul>
 
 
 </section>

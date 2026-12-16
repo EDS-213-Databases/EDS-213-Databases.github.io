@@ -1,24 +1,26 @@
 ---
-title: "Lab 1: Install DuckDB and browse candidate project datasets"
+title: "Lab 1: Select a dataset & define your schema"
 subtitle: "EDS 213 | Week 1 | Friday, January 9, 2027"
 format: html
 ---
 
 ## Overview
 
-Today's lab has two goals: (1) confirm that your computing environment is set up and working, and (2) start exploring datasets that could become your final project database.
+The goal of our weekly discussion sections is to answer an analytical question of your choosing using a database. Over the quarter you will build that database from scratch by selecting data, cleaning it, ingesting it, querying it, and finally visualizing and publishing your results.
+
+This week you will set up your environment and choose the dataset you will work with all quarter.
 
 ## Part 1: Environment setup
 
 Follow the [DuckDB installation guide](https://duckdb.org/docs/installation/) for your operating system.
 
-Verify your installation by running:
+Verify your installation:
 
 ```sql
 SELECT 'DuckDB is working!' AS message;
 ```
 
-Also confirm you can use DuckDB from R and Python:
+Confirm you can connect from R and Python:
 
 ::: {.panel-tabset}
 
@@ -38,7 +40,7 @@ con.execute("SELECT 'Python connection works!' AS message").df()
 ```
 :::
 
-## Part 2: Browse candidate datasets
+## Part 2: Select a dataset
 
 Your final project requires a dataset with **at least 3 related tables**. Browse the following repositories and identify **2–3 candidate datasets**:
 
@@ -47,21 +49,26 @@ Your final project requires a dataset with **at least 3 related tables**. Browse
 - [GBIF](https://www.gbif.org/)
 - [LTER Network Data Portal](https://portal.lternet.edu/)
 
-For each candidate dataset, fill in this table (by hand or digitally):
+## Part 3: Define your schema
 
-| Dataset title | Source/DOI | # of files | Types of relationships | Why it interests you |
-|---|---|---|---|---|
-| | | | | |
-| | | | | |
-| | | | | |
+Once you have chosen a dataset, identify the structure it implies:
+
+1. **Entities** — what are the distinct things being tracked? Each becomes a table.
+2. **Attributes** — what columns does each table have?
+3. **Primary keys** — what uniquely identifies each row?
+4. **Foreign keys** — which columns link tables together?
+5. **Data types** — assign a type (VARCHAR, INTEGER, DOUBLE, DATE, etc.) to each column.
+
+Sketch your schema as an ER diagram using [dbdiagram.io](https://dbdiagram.io).
 
 ## Checkpoint
 
 Before leaving lab, show your instructor or TA:
-- [ ] DuckDB working in the shell
-- [ ] DuckDB working from R or Python
-- [ ] At least 2 candidate datasets documented
+
+- [ ] DuckDB working in the shell and from R or Python
+- [ ] A candidate dataset selected with ≥ 3 related files
+- [ ] A first draft ER diagram with entities, keys, and types labeled
 
 ## Looking ahead
 
-**Milestone 1** (due 1/17): Submit a dataset proposal and your first ER diagram. Start sketching now!
+**Milestone 1** (due 1/17): Submit your dataset proposal and first ER diagram.

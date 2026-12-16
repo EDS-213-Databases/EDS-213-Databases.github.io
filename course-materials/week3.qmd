@@ -26,7 +26,7 @@ description: "Creating tables, loading data, and querying with SQL. Aggregations
 
 | Lab | Description |
 |---|---|
-| [Lab 3: Clean your data and write your schema](labs/lab3.qmd) | Apply data cleaning techniques and write a SQL schema for your project dataset |
+| [Lab 3: Ingest data & explore your database](labs/lab3.qmd) | Load your cleaned data into DuckDB, verify types, and test your table relationships with joins |
 : {.hover .bordered tbl-colwidths="[45,55]"}
 
 ## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}

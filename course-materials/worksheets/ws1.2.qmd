@@ -1,7 +1,7 @@
 ---
 title: "Worksheet 1.2: Data modeling and ER diagrams"
 subtitle: "EDS 213 | Week 1 | Thursday, January 7, 2027"
-format: html
+format: pdf
 ---
 
 Work with a partner. You have ~15 minutes.
@@ -12,82 +12,47 @@ The boxes below contain columns from the iNaturalist observations export — a s
 
 1. **Name each table** — write the table name in the blank header of each box
 2. **Assign data types** — fill in the type column for each attribute
-3. **Draw the relationships** — sketch lines between the tables in the space below, and label the cardinality of each
+3. **Draw the relationships** — sketch lines between the tables in the space provided, and label the cardinality of each
 
 ---
 
-<br>
+**Table name:** \underline{\hspace{6cm}}
 
-:::: {style="display: flex; gap: 2rem; justify-content: space-between; font-size: 0.9em;"}
+| Attribute | Type |
+|---|---|
+| user_id | \hspace{4cm} |
+| user_login | |
+| user_name | |
 
-::: {}
+\vspace{1em}
 
-<table style="border-collapse: collapse; width: 220px;">
-<thead>
-<tr><th colspan="2" style="border: 2px solid #333; padding: 6px 10px; background-color: #f0f0f0; text-align: center; font-size: 1em;">Table name: ___________</th></tr>
-<tr>
-<th style="border: 1px solid #333; padding: 4px 8px; background-color: #d0d0d0;">attribute</th>
-<th style="border: 1px solid #333; padding: 4px 8px; background-color: #d0d0d0;">type</th>
-</tr>
-</thead>
-<tbody>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">user_id</td><td style="border: 1px solid #333; padding: 4px 8px; min-width: 80px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">user_login</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">user_name</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-</tbody>
-</table>
+**Table name:** \underline{\hspace{6cm}}
 
-:::
+| Attribute | Type |
+|---|---|
+| taxon_id | \hspace{4cm} |
+| scientific_name | |
+| common_name | |
+| iconic_taxon_name | |
 
-::: {}
+\vspace{1em}
 
-<table style="border-collapse: collapse; width: 260px;">
-<thead>
-<tr><th colspan="2" style="border: 2px solid #333; padding: 6px 10px; background-color: #f0f0f0; text-align: center; font-size: 1em;">Table name: ___________</th></tr>
-<tr>
-<th style="border: 1px solid #333; padding: 4px 8px; background-color: #d0d0d0;">attribute</th>
-<th style="border: 1px solid #333; padding: 4px 8px; background-color: #d0d0d0;">type</th>
-</tr>
-</thead>
-<tbody>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">taxon_id</td><td style="border: 1px solid #333; padding: 4px 8px; min-width: 80px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">scientific_name</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">common_name</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">iconic_taxon_name</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-</tbody>
-</table>
+**Table name:** \underline{\hspace{6cm}}
 
-:::
+| Attribute | Type |
+|---|---|
+| id | \hspace{4cm} |
+| user_id | |
+| taxon_id | |
+| observed_on | |
+| quality_grade | |
+| latitude | |
+| longitude | |
+| place_guess | |
+| license | |
 
-::: {}
+\vspace{2em}
 
-<table style="border-collapse: collapse; width: 260px;">
-<thead>
-<tr><th colspan="2" style="border: 2px solid #333; padding: 6px 10px; background-color: #f0f0f0; text-align: center; font-size: 1em;">Table name: ___________</th></tr>
-<tr>
-<th style="border: 1px solid #333; padding: 4px 8px; background-color: #d0d0d0;">attribute</th>
-<th style="border: 1px solid #333; padding: 4px 8px; background-color: #d0d0d0;">type</th>
-</tr>
-</thead>
-<tbody>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">id</td><td style="border: 1px solid #333; padding: 4px 8px; min-width: 80px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">user_id</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">taxon_id</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">observed_on</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">quality_grade</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">latitude</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">longitude</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">place_guess</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-<tr><td style="border: 1px solid #333; padding: 4px 8px;">license</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
-</tbody>
-</table>
+**Draw the relationships between tables below. Label each line with its cardinality.**
 
-:::
-
-::::
-
-<br><br>
-
-**Draw relationships here** (label each line with its cardinality):
-
-<br><br><br><br><br><br>
+\vspace{8cm}

@@ -26,7 +26,7 @@ description: "Joining tables in SQL, subqueries, CTEs, and set operations."
 
 | Lab | Description |
 |---|---|
-| [Lab 4: Ingest your data and enforce keys](labs/lab4.qmd) | Load your cleaned dataset into DuckDB and add primary and foreign key constraints |
+| [Lab 4: Develop an analytical question & write SQL queries](labs/lab4.qmd) | Formulate a research question and write SQL using joins and aggregations to answer it |
 : {.hover .bordered tbl-colwidths="[45,55]"}
 
 ## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}

@@ -1,25 +1,85 @@
 ---
 title: "Worksheet 1.1: Why databases? The relational model"
 subtitle: "EDS 213 | Week 1 | Tuesday, January 5, 2027"
-format: html
+format: pdf
 ---
 
-Work with a partner. You have ~10 minutes. Submit on paper or take a photo.
+A researcher stored five years of Arctic shorebird observations in a single spreadsheet. Here are four rows:
 
-## Questions
+\vspace{0.5em}
 
-**1.** A researcher stores field observations in a spreadsheet with columns: `site_name`, `site_lat`, `site_lon`, `observer_name`, `observer_email`, `species_code`, `species_common_name`, `count`, `date`. List **two specific problems** this design creates if the data grows over time.
+\small
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|}
+\hline
+\textbf{site\_name} & \textbf{site\_lat} & \textbf{site\_lon} & \textbf{observer} & \textbf{observer\_email} & \textbf{species\_code} & \textbf{common\_name} & \textbf{count} & \textbf{date} \\
+\hline
+Barrow & 71.3 & -156.8 & M. Robards & m.rob@arc.org & DUNL & Dunlin & 15 & 2024-06-01 \\
+\hline
+Barrow & 71.3 & -156.8 & M. Robards & m.rob@arc.org & SNPL & Snowy Plover & 3 & 2024-06-01 \\
+\hline
+Burnside & 65.9 & -108.1 & P. Heglund & p.heg@arc.org & DUNL & Dunlin & 8 & 2024-06-02 \\
+\hline
+Barrow & 71.3 & -156.8 & P. Heglund & p.heg@arc.org & DUNL & Dunlin & 12 & 2024-06-03 \\
+\hline
+\end{tabular}
+\normalsize
 
-<br><br><br>
+\vspace{1.5em}
 
-**2.** For the spreadsheet above, suggest how you would split the data into **two or more tables**. Name the tables and list the key columns in each.
+**Part 1: Color-code the columns**
 
-<br><br><br>
+Using three different colors or symbols, mark each column header above to show which "thing" it describes:
 
-**3.** What is a **primary key**? Choose one of your tables from question 2 and identify its primary key. Could you use a natural key (combination of existing columns), or would you add a surrogate key? Why?
+\begin{itemize}
+  \item[$\bigcirc$] \textbf{The site} (location information)
+  \item[$\triangle$] \textbf{The species} (biological information)
+  \item[$\square$] \textbf{The observation event} (what was recorded, when)
+\end{itemize}
 
-<br><br><br>
+\vspace{1.5em}
 
-**4.** What is a **foreign key**? Draw a simple arrow diagram showing how your tables from question 2 would be linked.
+**Part 2: Spot two problems**
 
-<br><br>
+Circle any cells in the table above where you can see a problem that a database would prevent. Describe each problem in one sentence:
+
+\vspace{0.4em}
+Problem 1: \underline{\hspace{12cm}}
+
+\vspace{1em}
+Problem 2: \underline{\hspace{12cm}}
+
+\vspace{1.5em}
+
+**Part 3: Redesign it**
+
+Sketch three tables in the boxes below. For each table, write the column names and mark the primary key (PK) and any foreign keys (FK). Then draw a line between the tables to show how they connect.
+
+\vspace{1em}
+
+\begin{tabular}{|p{4.5cm}|}
+\hline
+\textbf{Table name:} \underline{\hspace{3cm}} \\[6pt]
+\hline
+\\[8pt]\hline\\[8pt]\hline\\[8pt]\hline\\[8pt]\hline\\[8pt]
+\hline
+\end{tabular}
+\hspace{0.8cm}
+\begin{tabular}{|p{4.5cm}|}
+\hline
+\textbf{Table name:} \underline{\hspace{3cm}} \\[6pt]
+\hline
+\\[8pt]\hline\\[8pt]\hline\\[8pt]\hline\\[8pt]\hline\\[8pt]
+\hline
+\end{tabular}
+\hspace{0.8cm}
+\begin{tabular}{|p{4.5cm}|}
+\hline
+\textbf{Table name:} \underline{\hspace{3cm}} \\[6pt]
+\hline
+\\[8pt]\hline\\[8pt]\hline\\[8pt]\hline\\[8pt]\hline\\[8pt]
+\hline
+\end{tabular}
+
+\vspace{2em}
+
+*(Draw lines between boxes above to show which tables are linked and label each line with the shared column name.)*

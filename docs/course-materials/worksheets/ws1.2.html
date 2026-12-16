@@ -221,10 +221,9 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#scenario" id="toc-scenario" class="nav-link active" data-scroll-target="#scenario">Scenario</a></li>
-  <li><a href="#questions" id="toc-questions" class="nav-link" data-scroll-target="#questions">Questions</a></li>
+  <li><a href="#task" id="toc-task" class="nav-link active" data-scroll-target="#task">Task</a></li>
   </ul>
-</nav>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="ws1.2.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
@@ -233,21 +232,114 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<p>Work with a partner. You have ~10 minutes. Submit on paper or take a photo.</p>
-<section id="scenario" class="level2">
-<h2 class="anchored" data-anchor-id="scenario">Scenario</h2>
-<p>You are building a database to track bird banding operations at multiple field sites. The database needs to track: - Field sites (name, coordinates, habitat type) - Bird captures (date, site, band number) - Individual birds (band number, species, sex, age class) - Species (species code, common name, scientific name)</p>
-</section>
-<section id="questions" class="level2">
-<h2 class="anchored" data-anchor-id="questions">Questions</h2>
-<p><strong>1.</strong> List the <strong>entities</strong> in this database. For each entity, list 2–3 attributes.</p>
-<p><br><br><br></p>
-<p><strong>2.</strong> Using crow’s foot notation (or plain text), describe the <strong>cardinality</strong> of each relationship: - Site → Bird captures - Bird capture → Individual bird - Individual bird → Species</p>
-<p><br><br><br></p>
-<p><strong>3.</strong> Is there any <strong>many-to-many</strong> relationship in this database? If yes, what junction table would you create to resolve it?</p>
-<p><br><br><br></p>
-<p><strong>4.</strong> Sketch a simple <strong>ER diagram</strong> (boxes for entities, lines for relationships). Label the cardinalities.</p>
-<p><br><br></p>
+<p>Work with a partner. You have ~15 minutes.</p>
+<section id="task" class="level2">
+<h2 class="anchored" data-anchor-id="task">Task</h2>
+<p>The boxes below contain columns from the iNaturalist observations export — a single flat CSV file. Your job is to:</p>
+<ol type="1">
+<li><strong>Name each table</strong> — write the table name in the blank header of each box</li>
+<li><strong>Assign data types</strong> — fill in the type column for each attribute</li>
+<li><strong>Draw the relationships</strong> — sketch lines between the tables in the space provided, and label the cardinality of each</li>
+</ol>
+<hr>
+<p><strong>Table name:</strong> </p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>user_id</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>user_login</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>user_name</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table name:</strong> </p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>taxon_id</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>scientific_name</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>common_name</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>iconic_taxon_name</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table name:</strong> </p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>id</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>user_id</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>taxon_id</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>observed_on</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>quality_grade</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>latitude</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>longitude</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>place_guess</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>license</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Draw the relationships between tables below. Label each line with its cardinality.</strong></p>
 
 
 </section>

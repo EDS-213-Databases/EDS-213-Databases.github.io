@@ -6,7 +6,7 @@ format: html
 
 ## Overview
 
-Today you'll assemble your complete data package and submit it to a sandbox (test) repository. The sandbox works exactly like the real repository but doesn't mint a permanent DOI — it's safe for practice submissions.
+Today you'll assemble your complete data package and submit it to a sandbox (test) repository. The sandbox works exactly like the real repository but doesn't mint a permanent DOI.
 
 ## Your data package checklist
 
@@ -46,9 +46,3 @@ The Zenodo sandbox at [https://sandbox.zenodo.org](https://sandbox.zenodo.org) a
 Record your sandbox deposit URL/DOI. You'll include it in your Milestone 5 submission.
 
 Review a classmate's package (if time allows) — does the README tell you enough to rebuild their database?
-
-## Looking ahead
-
-**Milestone 5** (due 3/7 at 11:59 pm): Submit your sandbox deposit URL/DOI and a brief reflection (~1 paragraph) on what you learned from the submission process.
-
-**Final Project** (due 3/12 in lab): Complete data package + 3-minute showcase presentation.

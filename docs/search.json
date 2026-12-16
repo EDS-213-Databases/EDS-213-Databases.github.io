@@ -914,7 +914,7 @@
     "href": "course-materials/week4.html#lab",
     "title": "Combining tables",
     "section": " Lab",
-    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 4: Ingest your data and enforce keys\nLoad your cleaned dataset into DuckDB and add primary and foreign key constraints"
+    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 4: Develop an analytical question & write SQL queries\nFormulate a research question and write SQL using joins and aggregations to answer it"
   },
   {
     "objectID": "course-materials/week4.html#assignment-reminders",
@@ -970,7 +970,7 @@
     "href": "course-materials/week2.html#lab",
     "title": "Normalization and data cleaning",
     "section": " Lab",
-    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 2: Pick a dataset and sketch its ER diagram\nChoose your final project dataset and begin your entity-relationship diagram"
+    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 2: Clean your data\nPrepare your dataset for database ingestion — fix types, dates, missing values, and structure"
   },
   {
     "objectID": "course-materials/week2.html#assignment-reminders",
@@ -1096,7 +1096,7 @@
     "href": "course-materials/worksheets/ws1.2.html",
     "title": "Worksheet 1.2: Data modeling and ER diagrams",
     "section": "",
-    "text": "Work with a partner. You have ~10 minutes. Submit on paper or take a photo."
+    "text": "Work with a partner. You have ~15 minutes."
   },
   {
     "objectID": "course-materials/worksheets/ws1.2.html#scenario",
@@ -1117,14 +1117,14 @@
     "href": "course-materials/worksheets/ws1.1.html",
     "title": "Worksheet 1.1: Why databases? The relational model",
     "section": "",
-    "text": "Work with a partner. You have ~10 minutes. Submit on paper or take a photo."
+    "text": "A researcher stored five years of Arctic shorebird observations in a single spreadsheet. Here are four rows:\nPart 1: Color-code the columns\nUsing three different colors or symbols, mark each column header above to show which “thing” it describes:\nPart 2: Spot two problems\nCircle any cells in the table above where you can see a problem that a database would prevent. Describe each problem in one sentence:\nProblem 1: \nProblem 2: \nPart 3: Redesign it\nSketch three tables in the boxes below. For each table, write the column names and mark the primary key (PK) and any foreign keys (FK). Then draw a line between the tables to show how they connect.\n(Draw lines between boxes above to show which tables are linked and label each line with the shared column name.)"
   },
   {
     "objectID": "course-materials/worksheets/ws1.1.html#questions",
     "href": "course-materials/worksheets/ws1.1.html#questions",
     "title": "Worksheet 1.1: Why databases? The relational model",
-    "section": "Questions",
-    "text": "Questions\n1. A researcher stores field observations in a spreadsheet with columns: site_name, site_lat, site_lon, observer_name, observer_email, species_code, species_common_name, count, date. List two specific problems this design creates if the data grows over time.\n\n2. For the spreadsheet above, suggest how you would split the data into two or more tables. Name the tables and list the key columns in each.\n\n3. What is a primary key? Choose one of your tables from question 2 and identify its primary key. Could you use a natural key (combination of existing columns), or would you add a surrogate key? Why?\n\n4. What is a foreign key? Draw a simple arrow diagram showing how your tables from question 2 would be linked."
+    "section": "",
+    "text": "1. A researcher stores field observations in a spreadsheet with columns: site_name, site_lat, site_lon, observer_name, observer_email, species_code, species_common_name, count, date. List two specific problems this design creates if the data grows over time.\n  \n2. For the spreadsheet above, suggest how you would split the data into two or more tables. Name the tables and list the key columns in each.\n  \n3. What is a primary key? Choose one of your tables from question 2 and identify its primary key. Could you use a natural key (combination of existing columns), or would you add a surrogate key? Why?\n  \n4. What is a foreign key? Draw a simple arrow diagram showing how your tables from question 2 would be linked."
   },
   {
     "objectID": "course-materials/worksheets/ws6.1.html",
@@ -1194,14 +1194,14 @@
     "href": "course-materials/labs/lab8.html#step-1-identify-sensitive-attributes",
     "title": "Lab 8: Assess your dataset’s sensitive data risk",
     "section": "Step 1: Identify sensitive attributes",
-    "text": "Step 1: Identify sensitive attributes\nReview every variable in your data dictionary and classify each as: - Not sensitive — no risk of harm if published openly - Potentially sensitive — may need generalization or review - Sensitive — requires de-identification or restricted access\nUse this checklist:\n\n\n\n\n\n\n\n\nSensitivity type\nDoes your dataset contain this?\nVariables affected\n\n\n\n\nHuman subject data (names, identifiers, locations)\n\n\n\n\nPrecise locations of threatened/endangered species\n\n\n\n\nLocations of culturally sensitive sites\n\n\n\n\nCommercially sensitive species data\n\n\n\n\nProprietary data from a third party\n\n\n\n\nData under a data sharing agreement with restrictions"
+    "text": "Step 1: Identify sensitive attributes\nReview every variable in your data dictionary and classify each as:\n\nNot sensitive — no risk of harm if published openly\nPotentially sensitive — may need generalization or review\nSensitive — requires de-identification or restricted access\n\nUse this checklist:\n\n\n\n\n\n\n\n\nSensitivity type\nDoes your dataset contain this?\nVariables affected\n\n\n\n\nHuman subject data (names, identifiers, locations)\n\n\n\n\nPrecise locations of threatened/endangered species\n\n\n\n\nLocations of culturally sensitive sites\n\n\n\n\nCommercially sensitive species data\n\n\n\n\nProprietary data from a third party\n\n\n\n\nData under a data sharing agreement with restrictions"
   },
   {
     "objectID": "course-materials/labs/lab8.html#step-2-apply-de-identification-where-needed",
     "href": "course-materials/labs/lab8.html#step-2-apply-de-identification-where-needed",
     "title": "Lab 8: Assess your dataset’s sensitive data risk",
     "section": "Step 2: Apply de-identification where needed",
-    "text": "Step 2: Apply de-identification where needed\nFor each sensitive variable, choose a de-identification method: - Suppress: remove the column entirely - Generalize: reduce precision (exact GPS → 10km grid; exact date → year) - Aggregate: replace individual values with group summaries - Pseudonymize: replace with an anonymous ID (keep the ID–identity mapping private)\nDocument every change you make."
+    "text": "Step 2: Apply de-identification where needed\nFor each sensitive variable, choose a de-identification method:\n\nSuppress: remove the column entirely\nGeneralize: reduce precision (exact GPS → 10km grid; exact date → year)\nAggregate: replace individual values with group summaries\nPseudonymize: replace with an anonymous ID (keep the ID–identity mapping private)\n\nDocument every change you make."
   },
   {
     "objectID": "course-materials/labs/lab8.html#step-3-write-your-sensitive-data-statement",
@@ -1227,16 +1227,16 @@
   {
     "objectID": "course-materials/labs/lab4.html",
     "href": "course-materials/labs/lab4.html",
-    "title": "Lab 4: Ingest your data and enforce keys",
+    "title": "Lab 4: Develop an analytical question & write SQL queries",
     "section": "",
-    "text": "Today you’ll load your cleaned data into DuckDB, enforce primary and foreign key constraints, and validate that the data loaded correctly."
+    "text": "You have a working database. Now ask it something meaningful. This week you will formulate an analytical question and write the SQL to answer it, using at least two tables, a JOIN, and aggregation."
   },
   {
     "objectID": "course-materials/labs/lab4.html#overview",
     "href": "course-materials/labs/lab4.html#overview",
-    "title": "Lab 4: Ingest your data and enforce keys",
+    "title": "Lab 4: Develop an analytical question & write SQL queries",
     "section": "",
-    "text": "Today you’ll load your cleaned data into DuckDB, enforce primary and foreign key constraints, and validate that the data loaded correctly."
+    "text": "You have a working database. Now ask it something meaningful. This week you will formulate an analytical question and write the SQL to answer it, using at least two tables, a JOIN, and aggregation."
   },
   {
     "objectID": "course-materials/labs/lab4.html#step-1-create-your-database",
@@ -1269,9 +1269,9 @@
   {
     "objectID": "course-materials/labs/lab4.html#checkpoint",
     "href": "course-materials/labs/lab4.html#checkpoint",
-    "title": "Lab 4: Ingest your data and enforce keys",
+    "title": "Lab 4: Develop an analytical question & write SQL queries",
     "section": "Checkpoint",
-    "text": "Checkpoint\nBefore leaving lab: - [ ] All tables created with correct schema - [ ] All data loaded (or specific errors documented) - [ ] Validation queries run and results checked - [ ] DuckDB .duckdb file saved"
+    "text": "Checkpoint\nShow your TA your question and the query output. Be ready to explain what each clause does."
   },
   {
     "objectID": "course-materials/labs/lab4.html#looking-ahead",
@@ -1332,16 +1332,16 @@
   {
     "objectID": "course-materials/labs/lab2.html",
     "href": "course-materials/labs/lab2.html",
-    "title": "Lab 2: Pick a dataset and sketch its ER diagram",
+    "title": "Lab 2: Clean your data",
     "section": "",
-    "text": "Today you’ll commit to your final project dataset and create your first ER diagram. By end of lab you should have a chosen dataset, documentation of its tables and relationships, and a draft ER diagram."
+    "text": "Real-world datasets are messy. Databases require strict data types and consistent structure. This week you will prepare your dataset for database ingestion by cleaning your data."
   },
   {
     "objectID": "course-materials/labs/lab2.html#overview",
     "href": "course-materials/labs/lab2.html#overview",
-    "title": "Lab 2: Pick a dataset and sketch its ER diagram",
+    "title": "Lab 2: Clean your data",
     "section": "",
-    "text": "Today you’ll commit to your final project dataset and create your first ER diagram. By end of lab you should have a chosen dataset, documentation of its tables and relationships, and a draft ER diagram."
+    "text": "Real-world datasets are messy. Databases require strict data types and consistent structure. This week you will prepare your dataset for database ingestion by cleaning your data."
   },
   {
     "objectID": "course-materials/labs/lab2.html#step-1-choose-your-dataset",
@@ -1367,9 +1367,9 @@
   {
     "objectID": "course-materials/labs/lab2.html#checkpoint",
     "href": "course-materials/labs/lab2.html#checkpoint",
-    "title": "Lab 2: Pick a dataset and sketch its ER diagram",
+    "title": "Lab 2: Clean your data",
     "section": "Checkpoint",
-    "text": "Checkpoint\nBefore leaving lab, show your instructor or TA: - [ ] Dataset chosen and documented - [ ] At least 3 tables identified with their relationships - [ ] Draft ER diagram (can still be rough)"
+    "text": "Checkpoint\nShow your TA a cleaned version of at least one of your tables and walk through one problem you found and fixed."
   },
   {
     "objectID": "course-materials/labs/lab2.html#looking-ahead",
@@ -1381,23 +1381,23 @@
   {
     "objectID": "course-materials/labs/lab1.html",
     "href": "course-materials/labs/lab1.html",
-    "title": "Lab 1: Install DuckDB and browse candidate project datasets",
+    "title": "Lab 1: Select a dataset & define your schema",
     "section": "",
-    "text": "Today’s lab has two goals: (1) confirm that your computing environment is set up and working, and (2) start exploring datasets that could become your final project database."
+    "text": "The goal of our weekly discussion sections is to answer an analytical question of your choosing using a database. Over the quarter you will build that database from scratch by selecting data, cleaning it, ingesting it, querying it, and finally visualizing and publishing your results.\nThis week you will set up your environment and choose the dataset you will work with all quarter."
   },
   {
     "objectID": "course-materials/labs/lab1.html#overview",
     "href": "course-materials/labs/lab1.html#overview",
-    "title": "Lab 1: Install DuckDB and browse candidate project datasets",
+    "title": "Lab 1: Select a dataset & define your schema",
     "section": "",
-    "text": "Today’s lab has two goals: (1) confirm that your computing environment is set up and working, and (2) start exploring datasets that could become your final project database."
+    "text": "The goal of our weekly discussion sections is to answer an analytical question of your choosing using a database. Over the quarter you will build that database from scratch by selecting data, cleaning it, ingesting it, querying it, and finally visualizing and publishing your results.\nThis week you will set up your environment and choose the dataset you will work with all quarter."
   },
   {
     "objectID": "course-materials/labs/lab1.html#part-1-environment-setup",
     "href": "course-materials/labs/lab1.html#part-1-environment-setup",
-    "title": "Lab 1: Install DuckDB and browse candidate project datasets",
+    "title": "Lab 1: Select a dataset & define your schema",
     "section": "Part 1: Environment setup",
-    "text": "Part 1: Environment setup\nFollow the DuckDB installation guide for your operating system.\nVerify your installation by running:\nSELECT 'DuckDB is working!' AS message;\nAlso confirm you can use DuckDB from R and Python:\n\nRPython\n\n\nlibrary(duckdb)\ncon &lt;- dbConnect(duckdb())\ndbGetQuery(con, \"SELECT 'R connection works!' AS message\")\ndbDisconnect(con)\n\n\nimport duckdb\ncon = duckdb.connect()\ncon.execute(\"SELECT 'Python connection works!' AS message\").df()"
+    "text": "Part 1: Environment setup\nFollow the DuckDB installation guide for your operating system.\nVerify your installation:\nSELECT 'DuckDB is working!' AS message;\nConfirm you can connect from R and Python:\n\nRPython\n\n\nlibrary(duckdb)\ncon &lt;- dbConnect(duckdb())\ndbGetQuery(con, \"SELECT 'R connection works!' AS message\")\ndbDisconnect(con)\n\n\nimport duckdb\ncon = duckdb.connect()\ncon.execute(\"SELECT 'Python connection works!' AS message\").df()"
   },
   {
     "objectID": "course-materials/labs/lab1.html#part-2-browse-candidate-datasets",
@@ -1409,16 +1409,16 @@
   {
     "objectID": "course-materials/labs/lab1.html#checkpoint",
     "href": "course-materials/labs/lab1.html#checkpoint",
-    "title": "Lab 1: Install DuckDB and browse candidate project datasets",
+    "title": "Lab 1: Select a dataset & define your schema",
     "section": "Checkpoint",
-    "text": "Checkpoint\nBefore leaving lab, show your instructor or TA: - [ ] DuckDB working in the shell - [ ] DuckDB working from R or Python - [ ] At least 2 candidate datasets documented"
+    "text": "Checkpoint\nBefore leaving lab, show your instructor or TA:\n\nDuckDB working in the shell and from R or Python\nA candidate dataset selected with ≥ 3 related files\nA first draft ER diagram with entities, keys, and types labeled"
   },
   {
     "objectID": "course-materials/labs/lab1.html#looking-ahead",
     "href": "course-materials/labs/lab1.html#looking-ahead",
-    "title": "Lab 1: Install DuckDB and browse candidate project datasets",
+    "title": "Lab 1: Select a dataset & define your schema",
     "section": "Looking ahead",
-    "text": "Looking ahead\nMilestone 1 (due 1/17): Submit a dataset proposal and your first ER diagram. Start sketching now!"
+    "text": "Looking ahead\nMilestone 1 (due 1/17): Submit your dataset proposal and first ER diagram."
   },
   {
     "objectID": "course-materials/labs/lab1.1.html",
@@ -1502,21 +1502,21 @@
     "href": "course-materials/labs/lab10.html#congratulations",
     "title": "Lab 10: Final project showcases",
     "section": "Congratulations!",
-    "text": "Congratulations!\nYou’ve built a database, written SQL, queried from code, documented your data, navigated sensitive data, chosen a license, and published a data package. These skills will serve you throughout your career as an environmental data scientist."
+    "text": "Congratulations!\nYou’ve built a database, written SQL, queried from code, documented your data, navigated sensitive data, chosen a license, and published a data package."
   },
   {
     "objectID": "course-materials/labs/lab3.html",
     "href": "course-materials/labs/lab3.html",
-    "title": "Lab 3: Clean your data and write your schema",
+    "title": "Lab 3: Ingest data & explore your database",
     "section": "",
-    "text": "Today you’ll address data quality issues in your project dataset and write a SQL schema (CREATE TABLE statements) that reflects your ER diagram from last week."
+    "text": "Your data is cleaned. Now load it into DuckDB and confirm that the structure you designed actually works. Check that types are assigned correctly, keys enforce uniqueness, and tables can be joined."
   },
   {
     "objectID": "course-materials/labs/lab3.html#overview",
     "href": "course-materials/labs/lab3.html#overview",
-    "title": "Lab 3: Clean your data and write your schema",
+    "title": "Lab 3: Ingest data & explore your database",
     "section": "",
-    "text": "Today you’ll address data quality issues in your project dataset and write a SQL schema (CREATE TABLE statements) that reflects your ER diagram from last week."
+    "text": "Your data is cleaned. Now load it into DuckDB and confirm that the structure you designed actually works. Check that types are assigned correctly, keys enforce uniqueness, and tables can be joined."
   },
   {
     "objectID": "course-materials/labs/lab3.html#step-1-data-quality-audit",
@@ -1542,9 +1542,9 @@
   {
     "objectID": "course-materials/labs/lab3.html#checkpoint",
     "href": "course-materials/labs/lab3.html#checkpoint",
-    "title": "Lab 3: Clean your data and write your schema",
+    "title": "Lab 3: Ingest data & explore your database",
     "section": "Checkpoint",
-    "text": "Checkpoint\nBefore leaving lab, show your instructor or TA: - [ ] Data quality issues documented - [ ] Cleaning script drafted (doesn’t need to be complete) - [ ] At least one CREATE TABLE statement written"
+    "text": "Checkpoint\nShow your TA that all tables are loaded and that a JOIN between two tables returns sensible results."
   },
   {
     "objectID": "course-materials/labs/lab3.html#looking-ahead",
@@ -1556,16 +1556,16 @@
   {
     "objectID": "course-materials/labs/lab6.html",
     "href": "course-materials/labs/lab6.html",
-    "title": "Lab 6: Visualize your results",
+    "title": "Lab 6: Query to visualization",
     "section": "",
-    "text": "Today you’ll query your project database from R or Python and create at least two visualizations that answer your analytical question from Milestone 3."
+    "text": "This week you will connect to your DuckDB database from R or Python, run your analytical query, and produce a publication-quality visualization. You will ask the same question you did in Week 4, but using either dplyr or duckdb this time. ## Connecting and querying\n\nR (dbplyr)Python (DuckDB)\n\n\nlibrary(DBI)\nlibrary(duckdb)\nlibrary(dplyr)\nlibrary(ggplot2)\n\ncon &lt;- dbConnect(duckdb(), dbdir = \"my_database.db\", read_only = TRUE)\n\n# Create lazy references to tables\nobs     &lt;- tbl(con, \"observation\")\nsite    &lt;- tbl(con, \"site\")\nspecies &lt;- tbl(con, \"species\")\n\n# Build query with dplyr — not executed yet\nresult &lt;- obs |&gt;\n  left_join(site,    by = \"site_code\") |&gt;\n  left_join(species, by = \"species_code\") |&gt;\n  group_by(site_name, common_name) |&gt;\n  summarise(n = n(), .groups = \"drop\") |&gt;\n  arrange(desc(n))\n\n# Inspect the generated SQL\nshow_query(result)\n\n# Pull results into R\ndf &lt;- collect(result)\n\ndbDisconnect(con)\n\n\nimport duckdb\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\ncon = duckdb.connect(\"my_database.db\", read_only=True)\n\nquery = \"\"\"\nSELECT s.site_name, sp.common_name, COUNT(*) AS n\nFROM observation o\nJOIN site s ON o.site_code = s.site_code\nJOIN species sp ON o.species_code = sp.species_code\nGROUP BY s.site_name, sp.common_name\nORDER BY n DESC\n\"\"\"\n\ndf = con.execute(query).df()\ncon.close()"
   },
   {
     "objectID": "course-materials/labs/lab6.html#overview",
     "href": "course-materials/labs/lab6.html#overview",
-    "title": "Lab 6: Visualize your results",
+    "title": "Lab 6: Query to visualization",
     "section": "",
-    "text": "Today you’ll query your project database from R or Python and create at least two visualizations that answer your analytical question from Milestone 3."
+    "text": "This week you will connect to your DuckDB database from R or Python, run your analytical query, and produce a publication-quality visualization. You will ask the same question you did in Week 4, but using either dplyr or duckdb this time. ## Connecting and querying\n\nR (dbplyr)Python (DuckDB)\n\n\nlibrary(DBI)\nlibrary(duckdb)\nlibrary(dplyr)\nlibrary(ggplot2)\n\ncon &lt;- dbConnect(duckdb(), dbdir = \"my_database.db\", read_only = TRUE)\n\n# Create lazy references to tables\nobs     &lt;- tbl(con, \"observation\")\nsite    &lt;- tbl(con, \"site\")\nspecies &lt;- tbl(con, \"species\")\n\n# Build query with dplyr — not executed yet\nresult &lt;- obs |&gt;\n  left_join(site,    by = \"site_code\") |&gt;\n  left_join(species, by = \"species_code\") |&gt;\n  group_by(site_name, common_name) |&gt;\n  summarise(n = n(), .groups = \"drop\") |&gt;\n  arrange(desc(n))\n\n# Inspect the generated SQL\nshow_query(result)\n\n# Pull results into R\ndf &lt;- collect(result)\n\ndbDisconnect(con)\n\n\nimport duckdb\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\ncon = duckdb.connect(\"my_database.db\", read_only=True)\n\nquery = \"\"\"\nSELECT s.site_name, sp.common_name, COUNT(*) AS n\nFROM observation o\nJOIN site s ON o.site_code = s.site_code\nJOIN species sp ON o.species_code = sp.species_code\nGROUP BY s.site_name, sp.common_name\nORDER BY n DESC\n\"\"\"\n\ndf = con.execute(query).df()\ncon.close()"
   },
   {
     "objectID": "course-materials/labs/lab6.html#step-1-connect-to-your-database",
@@ -1612,16 +1612,16 @@
   {
     "objectID": "course-materials/labs/lab5.html",
     "href": "course-materials/labs/lab5.html",
-    "title": "Lab 5: Write an analytical question and its queries",
+    "title": "Lab 5: Document your work",
     "section": "",
-    "text": "Today you’ll formulate an analytical question about your project data and write the SQL queries to answer it. Your question should require at least one JOIN and one aggregation."
+    "text": "Your database and queries work. Now make sure someone else (or future you!) can understand and reproduce everything. This week you will write a README, comment your code, and capture your environment dependencies."
   },
   {
     "objectID": "course-materials/labs/lab5.html#overview",
     "href": "course-materials/labs/lab5.html#overview",
-    "title": "Lab 5: Write an analytical question and its queries",
+    "title": "Lab 5: Document your work",
     "section": "",
-    "text": "Today you’ll formulate an analytical question about your project data and write the SQL queries to answer it. Your question should require at least one JOIN and one aggregation."
+    "text": "Your database and queries work. Now make sure someone else (or future you!) can understand and reproduce everything. This week you will write a README, comment your code, and capture your environment dependencies."
   },
   {
     "objectID": "course-materials/labs/lab5.html#step-1-define-your-analytical-question",
@@ -1654,9 +1654,9 @@
   {
     "objectID": "course-materials/labs/lab5.html#checkpoint",
     "href": "course-materials/labs/lab5.html#checkpoint",
-    "title": "Lab 5: Write an analytical question and its queries",
+    "title": "Lab 5: Document your work",
     "section": "Checkpoint",
-    "text": "Checkpoint\nBefore leaving lab: - [ ] Analytical question documented - [ ] At least 2 working SQL queries written and tested - [ ] Results make ecological/environmental sense"
+    "text": "Checkpoint\nSwap repositories with a partner and try to reproduce their analysis from the README alone. Report back what was clear and what was missing."
   },
   {
     "objectID": "course-materials/labs/lab5.html#looking-ahead",
@@ -1670,14 +1670,14 @@
     "href": "course-materials/labs/lab9.html",
     "title": "Lab 9: Submit your draft data package to a sandbox repository",
     "section": "",
-    "text": "Today you’ll assemble your complete data package and submit it to a sandbox (test) repository. The sandbox works exactly like the real repository but doesn’t mint a permanent DOI — it’s safe for practice submissions."
+    "text": "Today you’ll assemble your complete data package and submit it to a sandbox (test) repository. The sandbox works exactly like the real repository but doesn’t mint a permanent DOI."
   },
   {
     "objectID": "course-materials/labs/lab9.html#overview",
     "href": "course-materials/labs/lab9.html#overview",
     "title": "Lab 9: Submit your draft data package to a sandbox repository",
     "section": "",
-    "text": "Today you’ll assemble your complete data package and submit it to a sandbox (test) repository. The sandbox works exactly like the real repository but doesn’t mint a permanent DOI — it’s safe for practice submissions."
+    "text": "Today you’ll assemble your complete data package and submit it to a sandbox (test) repository. The sandbox works exactly like the real repository but doesn’t mint a permanent DOI."
   },
   {
     "objectID": "course-materials/labs/lab9.html#your-data-package-checklist",
@@ -1880,7 +1880,7 @@
     "href": "course-materials/week9.html#lab",
     "title": "Data licensing & publication",
     "section": " Lab",
-    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 9: Submit your draft data package to a sandbox repository\nPrepare and submit your data package to a test repository (EDI sandbox or Zenodo)"
+    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 9a: Submit your draft data package to a sandbox repository\nPrepare and submit your data package to a test repository (EDI sandbox or Zenodo)\n\n\nLab 9b: Package your database as a data package\nBundle your DuckDB database into an installable R or Python package for sharing and reuse"
   },
   {
     "objectID": "course-materials/week9.html#assignment-reminders",
@@ -1894,21 +1894,21 @@
     "href": "course-materials/week1.html",
     "title": "Relational databases and data modeling",
     "section": "",
-    "text": "Lecture slides\nLecture 1.1: Why databases? The relational model\n\n\nWorksheet\nWorksheet 1.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 1.2: Data modeling and ER diagrams\n\n\nWorksheet\nWorksheet 1.2"
+    "text": "Lecture slides\nLecture 1.1: Why databases? The relational model\n\n\nWorksheet\nThe Relational Model\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 1.2: Data modeling and ER diagrams\n\n\nWorksheet\nEnvironmental Justice ER"
   },
   {
     "objectID": "course-materials/week1.html#lecture-materials",
     "href": "course-materials/week1.html#lecture-materials",
     "title": "Relational databases and data modeling",
     "section": "",
-    "text": "Lecture slides\nLecture 1.1: Why databases? The relational model\n\n\nWorksheet\nWorksheet 1.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 1.2: Data modeling and ER diagrams\n\n\nWorksheet\nWorksheet 1.2"
+    "text": "Lecture slides\nLecture 1.1: Why databases? The relational model\n\n\nWorksheet\nThe Relational Model\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 1.2: Data modeling and ER diagrams\n\n\nWorksheet\nEnvironmental Justice ER"
   },
   {
     "objectID": "course-materials/week1.html#lab",
     "href": "course-materials/week1.html#lab",
     "title": "Relational databases and data modeling",
     "section": " Lab",
-    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 1: Install DuckDB and browse candidate project datasets\nSet up your environment and start exploring potential final project datasets"
+    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 1: Select a dataset & define your schema\nSet up DuckDB, choose your project dataset, and sketch your first ER diagram"
   },
   {
     "objectID": "course-materials/week1.html#assignment-reminders",
@@ -1936,7 +1936,7 @@
     "href": "course-materials/week3.html#lab",
     "title": "Introduction to SQL & DuckDB",
     "section": " Lab",
-    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 3: Clean your data and write your schema\nApply data cleaning techniques and write a SQL schema for your project dataset"
+    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 3: Ingest data & explore your database\nLoad your cleaned data into DuckDB, verify types, and test your table relationships with joins"
   },
   {
     "objectID": "course-materials/week3.html#assignment-reminders",
@@ -1964,7 +1964,7 @@
     "href": "course-materials/week6.html#lab",
     "title": "Performance & spatial data",
     "section": " Lab",
-    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 6: Visualize your results\nQuery your database from R or Python and create publication-quality visualizations"
+    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 6: Query to visualization\nConnect to your database from R or Python, run your analytical query, and produce a visualization"
   },
   {
     "objectID": "course-materials/week6.html#assignment-reminders",
@@ -1992,7 +1992,7 @@
     "href": "course-materials/week5.html#lab",
     "title": "Advanced SQL & databases from code",
     "section": " Lab",
-    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 5: Write an analytical question and its queries\nFormulate an analytical question for your project and write the SQL queries to answer it"
+    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 5: Document your work\nWrite a README, comment your SQL and analysis code, and capture your environment dependencies"
   },
   {
     "objectID": "course-materials/week5.html#assignment-reminders",
@@ -3365,5 +3365,173 @@
     "title": "EDS 213",
     "section": "",
     "text": "Solution: iNaturalist schema\n\n\n\nuser\n\n\n\n\ncolumn\n\n\ntype\n\n\n\n\n\n\nuser_id (PK)\n\n\nINTEGER\n\n\n\n\nuser_login\n\n\nVARCHAR\n\n\n\n\nuser_name\n\n\nVARCHAR\n\n\n\n\n\ntaxon\n\n\n\n\ncolumn\n\n\ntype\n\n\n\n\n\n\ntaxon_id (PK)\n\n\nINTEGER\n\n\n\n\nscientific_name\n\n\nVARCHAR\n\n\n\n\ncommon_name\n\n\nVARCHAR\n\n\n\n\niconic_taxon_name\n\n\nVARCHAR\n\n\n\n\n\nobservation\n\n\n\n\ncolumn\n\n\ntype\n\n\n\n\n\n\nid (PK)\n\n\nINTEGER\n\n\n\n\nuser_id (FK)\n\n\nINTEGER\n\n\n\n\ntaxon_id (FK)\n\n\nINTEGER\n\n\n\n\nobserved_on\n\n\nDATE\n\n\n\n\nquality_grade\n\n\nVARCHAR\n\n\n\n\nlatitude\n\n\nDOUBLE\n\n\n\n\nlongitude\n\n\nDOUBLE\n\n\n\n\nplace_guess\n\n\nVARCHAR\n\n\n\n\nlicense\n\n\nVARCHAR\n\n\n\n\n\nRelationships:\n\nuser → observation: 1:N\n\none user, many observations\n\ntaxon → observation: 1:N\n\none taxon, many observations\n\n\n\nThe flat CSV repeated user and taxon information on every row. Splitting into three tables eliminates that redundancy."
+  },
+  {
+    "objectID": "course-materials/worksheets/ws1.2.html#task",
+    "href": "course-materials/worksheets/ws1.2.html#task",
+    "title": "Worksheet 1.2: Data modeling and ER diagrams",
+    "section": "Task",
+    "text": "Task\nThe boxes below contain columns from the iNaturalist observations export — a single flat CSV file. Your job is to:\n\nName each table — write the table name in the blank header of each box\nAssign data types — fill in the type column for each attribute\nDraw the relationships — sketch lines between the tables in the space provided, and label the cardinality of each\n\n\nTable name: \n\n\n\nAttribute\nType\n\n\n\n\nuser_id\n\n\n\nuser_login\n\n\n\nuser_name\n\n\n\n\nTable name: \n\n\n\nAttribute\nType\n\n\n\n\ntaxon_id\n\n\n\nscientific_name\n\n\n\ncommon_name\n\n\n\niconic_taxon_name\n\n\n\n\nTable name: \n\n\n\nAttribute\nType\n\n\n\n\nid\n\n\n\nuser_id\n\n\n\ntaxon_id\n\n\n\nobserved_on\n\n\n\nquality_grade\n\n\n\nlatitude\n\n\n\nlongitude\n\n\n\nplace_guess\n\n\n\nlicense\n\n\n\n\nDraw the relationships between tables below. Label each line with its cardinality."
+  },
+  {
+    "objectID": "course-materials/labs/lab1.html#part-2-select-a-dataset",
+    "href": "course-materials/labs/lab1.html#part-2-select-a-dataset",
+    "title": "Lab 1: Select a dataset & define your schema",
+    "section": "Part 2: Select a dataset",
+    "text": "Part 2: Select a dataset\nYour final project requires a dataset with at least 3 related tables. Browse the following repositories and identify 2–3 candidate datasets:\n\nEDI Data Portal\nKNB (Knowledge Network for Biocomplexity)\nGBIF\nLTER Network Data Portal"
+  },
+  {
+    "objectID": "course-materials/labs/lab1.html#part-3-define-your-schema",
+    "href": "course-materials/labs/lab1.html#part-3-define-your-schema",
+    "title": "Lab 1: Select a dataset & define your schema",
+    "section": "Part 3: Define your schema",
+    "text": "Part 3: Define your schema\nOnce you have chosen a dataset, identify the structure it implies:\n\nEntities — what are the distinct things being tracked? Each becomes a table.\nAttributes — what columns does each table have?\nPrimary keys — what uniquely identifies each row?\nForeign keys — which columns link tables together?\nData types — assign a type (VARCHAR, INTEGER, DOUBLE, DATE, etc.) to each column.\n\nSketch your schema as an ER diagram using dbdiagram.io."
+  },
+  {
+    "objectID": "course-materials/labs/lab2.html#common-problems-to-look-for",
+    "href": "course-materials/labs/lab2.html#common-problems-to-look-for",
+    "title": "Lab 2: Clean your data",
+    "section": "Common problems to look for",
+    "text": "Common problems to look for\n\nInconsistent date formats — 2024-06-01, 06/01/2024, and June 1, 2024 all represent the same date but cannot be compared\nMixed types in a column — a numeric column containing \"fifteen\" or \"N/A\"\nNon-standard missing values — NA, \"\", -9999, null, and \"missing\" may all mean the same thing\nEmbedded units — \"14.2 ppm\" is a string, not a number; units belong in column metadata\nWide format when long is needed — a separate column per site or species usually needs to be pivoted"
+  },
+  {
+    "objectID": "course-materials/labs/lab2.html#this-weeks-task",
+    "href": "course-materials/labs/lab2.html#this-weeks-task",
+    "title": "Lab 2: Clean your data",
+    "section": "This week’s task",
+    "text": "This week’s task\nApply the following checklist to your dataset using R or Python:\n\nRPython\n\n\nlibrary(tidyverse)\n\ndf &lt;- read_csv(\"your_file.csv\")\n\n# Check for mixed types\nglimpse(df)\n\n# Check missing value representations\ndf |&gt; summarise(across(everything(), ~sum(is.na(.))))\n\n# Standardize dates\ndf &lt;- df |&gt; mutate(date = as.Date(date))\n\n# Strip embedded units from numeric columns\ndf &lt;- df |&gt; mutate(value = parse_number(value))\n\n\nimport pandas as pd\n\ndf = pd.read_csv(\"your_file.csv\")\n\n# Check dtypes and missing values\nprint(df.dtypes)\nprint(df.isnull().sum())\n\n# Standardize dates\ndf[\"date\"] = pd.to_datetime(df[\"date\"])\n\n# Strip embedded units\ndf[\"value\"] = pd.to_numeric(df[\"value\"], errors=\"coerce\")"
+  },
+  {
+    "objectID": "course-materials/labs/lab2.html#checklist",
+    "href": "course-materials/labs/lab2.html#checklist",
+    "title": "Lab 2: Clean your data",
+    "section": "Checklist",
+    "text": "Checklist\n\nAll date columns parse correctly as DATE or TIMESTAMP\nAll numeric columns contain only numbers (no units, no text)\nMissing values are represented consistently (NULL or NA — not mixed)\nTables are in long (tidy) format where needed\nShared key columns have the same name and type across tables\nCleaned files saved and ready for ingestion"
+  },
+  {
+    "objectID": "course-materials/labs/lab3.html#two-ingestion-approaches",
+    "href": "course-materials/labs/lab3.html#two-ingestion-approaches",
+    "title": "Lab 3: Ingest data & explore your database",
+    "section": "Two ingestion approaches",
+    "text": "Two ingestion approaches\n\nOption 1: COPY\nDefine the table first, then load the file. This gives you full control over types and constraints.\nCREATE TABLE site (\n  site_code VARCHAR PRIMARY KEY,\n  site_name VARCHAR,\n  latitude  DOUBLE,\n  longitude DOUBLE\n);\n\nCOPY site (site_code, site_name, latitude, longitude)\nFROM '/path/to/site.csv'\n(HEADER TRUE, DELIMITER ',');\n\n\nOption 2: read_csv\nCreate and populate the table in one step. Convenient for exploration but requires you to verify that inferred types are correct.\nCREATE TABLE site AS\nSELECT * FROM read_csv_auto('/path/to/site.csv', header=true);\n\n\n\n\n\n\n\n\n\nCOPY\nread_csv\n\n\n\n\nSchema control\nFull\nAutomatic inference\n\n\nBest for\nProduction, constrained data\nExploration, quick prototyping\n\n\nType checking\nYou define it\nVerify after load"
+  },
+  {
+    "objectID": "course-materials/labs/lab3.html#this-weeks-task",
+    "href": "course-materials/labs/lab3.html#this-weeks-task",
+    "title": "Lab 3: Ingest data & explore your database",
+    "section": "This week’s task",
+    "text": "This week’s task\n\nLoad all tables into DuckDB\nVerify column types with DESCRIBE table_name\nRun a SELECT * FROM table LIMIT 10 on each table\nRun a COUNT(*) on each table — does the row count match your source file?\nTest at least one JOIN between two of your tables\nConfirm primary key uniqueness: SELECT key, COUNT(*) FROM table GROUP BY key HAVING COUNT(*) &gt; 1"
+  },
+  {
+    "objectID": "course-materials/labs/lab4.html#what-makes-a-good-analytical-question",
+    "href": "course-materials/labs/lab4.html#what-makes-a-good-analytical-question",
+    "title": "Lab 4: Develop an analytical question & write SQL queries",
+    "section": "What makes a good analytical question?",
+    "text": "What makes a good analytical question?\nA good question summarizes a pattern across your data rather than retrieving a single value.\n\n\n\n\n\n\n\nWeak\nBetter\n\n\n\n\n“What was the temperature at Site A on March 5th?”\n“Which sites had the highest average temperature in summer 2024?”\n\n\n“How many observations are in the table?”\n“Which species was observed most frequently per site?”\n\n\n\nYour query must use both (or more) of your tables. A question answerable from a single table doesn’t demonstrate relational database skills."
+  },
+  {
+    "objectID": "course-materials/labs/lab4.html#building-your-query-step-by-step",
+    "href": "course-materials/labs/lab4.html#building-your-query-step-by-step",
+    "title": "Lab 4: Develop an analytical question & write SQL queries",
+    "section": "Building your query step by step",
+    "text": "Building your query step by step\n\nWrite out your question in plain English\nIdentify which tables contain the data you need\nFind the shared key that links them\nWrite the JOIN\nAdd filters (WHERE) if needed\nAdd aggregation (GROUP BY, COUNT, SUM, AVG)\nSort results (ORDER BY)\n\n-- Example: most observed species per site\nSELECT\n  s.site_name,\n  sp.common_name,\n  COUNT(*) AS observation_count\nFROM observation o\nJOIN site s ON o.site_code = s.site_code\nJOIN species sp ON o.species_code = sp.species_code\nGROUP BY s.site_name, sp.common_name\nORDER BY observation_count DESC;"
+  },
+  {
+    "objectID": "course-materials/labs/lab4.html#this-weeks-task",
+    "href": "course-materials/labs/lab4.html#this-weeks-task",
+    "title": "Lab 4: Develop an analytical question & write SQL queries",
+    "section": "This week’s task",
+    "text": "This week’s task\n\nWrite your analytical question in one sentence\nWrite a SQL query that answers it, joining at least two tables\nQuery uses at least one aggregation (COUNT, SUM, AVG, or similar)\nResults are sorted in a meaningful order\nQuery is saved as a .sql file in your project repository"
+  },
+  {
+    "objectID": "course-materials/labs/lab5.html#commenting-your-code",
+    "href": "course-materials/labs/lab5.html#commenting-your-code",
+    "title": "Lab 5: Document your work",
+    "section": "Commenting your code",
+    "text": "Commenting your code\nComments should explain the why, not restate the what.\n-- BAD: just describes the syntax\n-- Select all columns from observation\n\n-- GOOD: explains the decision\n-- Exclude flagged records (flag = 1) added by the QA script in 2023;\n-- these are confirmed duplicates from the sensor malfunction at BARR\nSELECT *\nFROM observation\nWHERE flag = 0;"
+  },
+  {
+    "objectID": "course-materials/labs/lab5.html#readme-requirements",
+    "href": "course-materials/labs/lab5.html#readme-requirements",
+    "title": "Lab 5: Document your work",
+    "section": "README requirements",
+    "text": "README requirements\nYour README is the entry point for anyone who finds your repository. It should include:\n\nTitle and purpose — what dataset, what question\nRepository structure — a file tree with one-line descriptions\nData access — where the original data came from and how to obtain it\nHow to reproduce — exact steps to run the analysis from scratch\nReferences and acknowledgements"
+  },
+  {
+    "objectID": "course-materials/labs/lab5.html#capturing-dependencies",
+    "href": "course-materials/labs/lab5.html#capturing-dependencies",
+    "title": "Lab 5: Document your work",
+    "section": "Capturing dependencies",
+    "text": "Capturing dependencies\n\nRPython\n\n\n# Save session info to a file\nwriteLines(capture.output(sessionInfo()), \"session_info.txt\")\n\n\n# If using conda\nconda env export &gt; environment.yml\n\n# If using pip\npip freeze &gt; requirements.txt"
+  },
+  {
+    "objectID": "course-materials/labs/lab5.html#this-weeks-task",
+    "href": "course-materials/labs/lab5.html#this-weeks-task",
+    "title": "Lab 5: Document your work",
+    "section": "This week’s task",
+    "text": "This week’s task\n\nREADME written and covers all required sections\nAll .sql scripts have comments explaining non-obvious decisions\nAnalysis notebook (.ipynb or .qmd) is commented and runs top-to-bottom\nDependencies file (environment.yml, requirements.txt, or session_info.txt) is included\nRepository is clean — no raw data files that should be excluded, no temp files"
+  },
+  {
+    "objectID": "course-materials/labs/lab6.html#connecting-and-querying",
+    "href": "course-materials/labs/lab6.html#connecting-and-querying",
+    "title": "Lab 6: Query to visualization",
+    "section": "Connecting and querying",
+    "text": "Connecting and querying\n\nR (dbplyr)Python (DuckDB)\n\n\nlibrary(DBI)\nlibrary(duckdb)\nlibrary(dplyr)\nlibrary(ggplot2)\n\ncon &lt;- dbConnect(duckdb(), dbdir = \"my_database.db\", read_only = TRUE)\n\n# Create lazy references to tables\nobs     &lt;- tbl(con, \"observation\")\nsite    &lt;- tbl(con, \"site\")\nspecies &lt;- tbl(con, \"species\")\n\n# Build query with dplyr — not executed yet\nresult &lt;- obs |&gt;\n  left_join(site,    by = \"site_code\") |&gt;\n  left_join(species, by = \"species_code\") |&gt;\n  group_by(site_name, common_name) |&gt;\n  summarise(n = n(), .groups = \"drop\") |&gt;\n  arrange(desc(n))\n\n# Inspect the generated SQL\nshow_query(result)\n\n# Pull results into R\ndf &lt;- collect(result)\n\ndbDisconnect(con)\n\n\nimport duckdb\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\ncon = duckdb.connect(\"my_database.db\", read_only=True)\n\nquery = \"\"\"\nSELECT s.site_name, sp.common_name, COUNT(*) AS n\nFROM observation o\nJOIN site s ON o.site_code = s.site_code\nJOIN species sp ON o.species_code = sp.species_code\nGROUP BY s.site_name, sp.common_name\nORDER BY n DESC\n\"\"\"\n\ndf = con.execute(query).df()\ncon.close()"
+  },
+  {
+    "objectID": "course-materials/labs/lab6.html#visualizing-your-results",
+    "href": "course-materials/labs/lab6.html#visualizing-your-results",
+    "title": "Lab 6: Query to visualization",
+    "section": "Visualizing your results",
+    "text": "Visualizing your results\n\nR (ggplot2)Python (matplotlib)\n\n\ndf |&gt;\n  slice_max(n, n = 10) |&gt;\n  ggplot(aes(x = reorder(common_name, n), y = n, fill = site_name)) +\n  geom_col() +\n  coord_flip() +\n  labs(title = \"Top 10 species by observation count\",\n       x = NULL, y = \"Observations\") +\n  theme_minimal()\n\n\ntop10 = df.head(10)\n\nfig, ax = plt.subplots(figsize=(8, 5))\nax.barh(top10[\"common_name\"], top10[\"n\"])\nax.set_xlabel(\"Observations\")\nax.set_title(\"Top 10 species by observation count\")\nplt.tight_layout()\nplt.show()"
+  },
+  {
+    "objectID": "course-materials/labs/lab6.html#this-weeks-task",
+    "href": "course-materials/labs/lab6.html#this-weeks-task",
+    "title": "Lab 6: Query to visualization",
+    "section": "This week’s task",
+    "text": "This week’s task\n\nConnect to your database from R or Python\nRun your analytical query and load results into a data frame\nProduce at least one visualization that answers your research question\nSave the visualization to a file (ggsave() or plt.savefig())\nEverything in a single reproducible notebook (.ipynb or .qmd)"
+  },
+  {
+    "objectID": "course-materials/labs/lab6.html#checkpoint",
+    "href": "course-materials/labs/lab6.html#checkpoint",
+    "title": "Lab 6: Query to visualization",
+    "section": "Checkpoint",
+    "text": "Checkpoint\nShow your TA your visualization and explain what it reveals about your dataset."
+  },
+  {
+    "objectID": "course-materials/labs/lab9_package.html",
+    "href": "course-materials/labs/lab9_package.html",
+    "title": "Lab 9b: Package your database as a data package",
+    "section": "",
+    "text": "A database file sitting on your laptop is not reusable. This week you will wrap your DuckDB database and analysis into a shareable, installable package so that others can load your data with a single function call."
+  },
+  {
+    "objectID": "course-materials/labs/lab9_package.html#overview",
+    "href": "course-materials/labs/lab9_package.html#overview",
+    "title": "Lab 9b: Package your database as a data package",
+    "section": "",
+    "text": "A database file sitting on your laptop is not reusable. This week you will wrap your DuckDB database and analysis into a shareable, installable package so that others can load your data with a single function call."
+  },
+  {
+    "objectID": "course-materials/labs/lab9_package.html#why-package-your-data",
+    "href": "course-materials/labs/lab9_package.html#why-package-your-data",
+    "title": "Lab 9b: Package your database as a data package",
+    "section": "Why package your data?",
+    "text": "Why package your data?\n\nReproducibility — anyone can install your package and immediately access the exact data you used\nVersioning — packages have version numbers; your data can too\nDocumentation — package infrastructure enforces documentation standards\nDiscoverability — published to GitHub or a package repository, your data is findable"
+  },
+  {
+    "objectID": "course-materials/labs/lab9_package.html#approach-a-data-package-in-r-or-python",
+    "href": "course-materials/labs/lab9_package.html#approach-a-data-package-in-r-or-python",
+    "title": "Lab 9b: Package your database as a data package",
+    "section": "Approach: a data package in R or Python",
+    "text": "Approach: a data package in R or Python\n\nR (using {usethis} + {DBI})Python (using a simple package structure)\n\n\nCreate a minimal R package that bundles your DuckDB database and exposes a connection helper.\n# 1. Scaffold the package\nusethis::create_package(\"mydata\")\n\n# 2. Copy your database into inst/\n# Place my_database.db at inst/extdata/my_database.db\n\n# 3. Write a connection helper in R/connect.R\n#' Connect to the bundled database\n#' @export\nconnect_db &lt;- function() {\n  db_path &lt;- system.file(\"extdata\", \"my_database.db\", package = \"mydata\")\n  DBI::dbConnect(duckdb::duckdb(), dbdir = db_path, read_only = TRUE)\n}\n\n# 4. Document and check\ndevtools::document()\ndevtools::check()\n\n# 5. Install locally\ndevtools::install()\n\n# Users then do:\nlibrary(mydata)\ncon &lt;- connect_db()\nDBI::dbGetQuery(con, \"SELECT * FROM site LIMIT 5\")\n\n\nmydata/\n├── mydata/\n│   ├── __init__.py\n│   ├── connect.py\n│   └── data/\n│       └── my_database.db\n├── pyproject.toml\n└── README.md\nmydata/connect.py\nimport duckdb\nfrom importlib.resources import files\n\ndef connect_db(read_only=True):\n    \"\"\"Return a DuckDB connection to the bundled database.\"\"\"\n    db_path = files(\"mydata.data\").joinpath(\"my_database.db\")\n    return duckdb.connect(str(db_path), read_only=read_only)\npyproject.toml\n[build-system]\nrequires = [\"setuptools\"]\nbuild-backend = \"setuptools.backends.legacy:build\"\n\n[project]\nname = \"mydata\"\nversion = \"0.1.0\"\nInstall locally:\npip install -e .\nUsers then do:\nfrom mydata import connect_db\ncon = connect_db()\ncon.execute(\"SELECT * FROM site LIMIT 5\").df()"
+  },
+  {
+    "objectID": "course-materials/labs/lab9_package.html#this-weeks-task",
+    "href": "course-materials/labs/lab9_package.html#this-weeks-task",
+    "title": "Lab 9b: Package your database as a data package",
+    "section": "This week’s task",
+    "text": "This week’s task\n\nDatabase file is bundled inside the package (inst/extdata/ for R, package data directory for Python)\nA connect_db() function returns a live connection to the bundled database\nPackage installs locally without errors\nA partner can install and query your database using only your package\nPackage includes a README describing the data and how to use it"
   }
 ]

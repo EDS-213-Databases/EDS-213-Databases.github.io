@@ -11,7 +11,7 @@ description: "Why databases? The relational model, tables, keys, and ER diagrams
 | | |
 |---|---|
 | **Lecture slides** | [Lecture 1.1: Why databases? The relational model](lecture-slides/lecture1.1-slides.qmd){target="_blank"} |
-| **Worksheet** | [Worksheet 1.1](worksheets/ws1.1.qmd) |
+| **Worksheet** | [The Relational Model](worksheets/ws1.1.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
 ### Thursday, January 7 — Data modeling and ER diagrams
@@ -19,14 +19,14 @@ description: "Why databases? The relational model, tables, keys, and ER diagrams
 | | |
 |---|---|
 | **Lecture slides** | [Lecture 1.2: Data modeling and ER diagrams](lecture-slides/lecture1.2-slides.qmd){target="_blank"} |
-| **Worksheet** | [Worksheet 1.2](worksheets/ws1.2.qmd) |
+| **Worksheet** | [Environmental Justice ER](worksheets/er_activity_ej_blank.pdf) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
 ## {{< fa flask title="a flask" >}} Lab {#lab}
 
 | Lab | Description |
 |---|---|
-| [Lab 1: Install DuckDB and browse candidate project datasets](labs/lab1.qmd) | Set up your environment and start exploring potential final project datasets |
+| [Lab 1: Select a dataset & define your schema](labs/lab1.qmd) | Set up DuckDB, choose your project dataset, and sketch your first ER diagram |
 : {.hover .bordered tbl-colwidths="[45,55]"}
 
 ## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}

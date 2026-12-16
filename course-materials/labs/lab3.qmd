@@ -1,61 +1,54 @@
 ---
-title: "Lab 3: Clean your data and write your schema"
+title: "Lab 3: Ingest data & explore your database"
 subtitle: "EDS 213 | Week 3 | Friday, January 23, 2027"
 format: html
 ---
 
 ## Overview
 
-Today you'll address data quality issues in your project dataset and write a SQL schema (CREATE TABLE statements) that reflects your ER diagram from last week.
+Your data is cleaned. Now load it into DuckDB and confirm that the structure you designed actually works. Check that types are assigned correctly, keys enforce uniqueness, and tables can be joined.
 
-## Step 1: Data quality audit
+## Two ingestion approaches
 
-Open your raw data files and check for each of the following issues. Document each issue you find and how you plan to fix it:
+### Option 1: COPY
 
-| Issue | Present? | How to fix |
-|---|---|---|
-| Inconsistent date formats | | |
-| Numeric columns stored as text | | |
-| Inconsistent NULL representation (NA, N/A, 999, blank) | | |
-| Units embedded in numeric values (e.g., "15%") | | |
-| Wide format where long format is needed | | |
-| Duplicate rows | | |
+Define the table first, then load the file. This gives you full control over types and constraints.
 
-## Step 2: Clean your data
-
-Write a cleaning script (R or Python) that addresses all issues from Step 1. Your script should:
-
-- Be reproducible (runs top-to-bottom with no manual steps)
-- Document decisions with comments ("why", not just "what")
-- Output cleaned CSV files to a `data/processed/` folder
-
-## Step 3: Write your SQL schema
-
-For each table in your dataset, write a `CREATE TABLE` statement that:
-
-- Specifies appropriate **data types** for each column
-- Declares a **primary key**
-- Adds **NOT NULL** constraints where appropriate
-- Adds **FOREIGN KEY** references between tables
-- Adds any relevant **CHECK** constraints
-
-Example:
 ```sql
-CREATE TABLE sites (
+CREATE TABLE site (
   site_code VARCHAR PRIMARY KEY,
-  site_name VARCHAR NOT NULL,
-  latitude DOUBLE CHECK (latitude BETWEEN -90 AND 90),
-  longitude DOUBLE CHECK (longitude BETWEEN -180 AND 180)
+  site_name VARCHAR,
+  latitude  DOUBLE,
+  longitude DOUBLE
 );
+
+COPY site (site_code, site_name, latitude, longitude)
+FROM '/path/to/site.csv'
+(HEADER TRUE, DELIMITER ',');
 ```
 
-## Checkpoint
+### Option 2: read_csv
 
-Before leaving lab, show your instructor or TA:
-- [ ] Data quality issues documented
-- [ ] Cleaning script drafted (doesn't need to be complete)
-- [ ] At least one `CREATE TABLE` statement written
+Create and populate the table in one step. Convenient for exploration but requires you to verify that inferred types are correct.
 
-## Looking ahead
+```sql
+CREATE TABLE site AS
+SELECT * FROM read_csv_auto('/path/to/site.csv', header=true);
+```
 
-**Milestone 2** (due 1/31 at 11:59 pm): Submit your complete cleaning script, SQL schema (all CREATE TABLE statements), and a loaded DuckDB database file.
+| | COPY | read_csv |
+|---|---|---|
+| Schema control | Full | Automatic inference |
+| Best for | Production, constrained data | Exploration, quick prototyping |
+| Type checking | You define it | Verify after load |
+
+## This week's task
+
+- [ ] Load all tables into DuckDB
+- [ ] Verify column types with `DESCRIBE table_name`
+- [ ] Run a `SELECT * FROM table LIMIT 10` on each table
+- [ ] Run a `COUNT(*)` on each table — does the row count match your source file?
+- [ ] Test at least one JOIN between two of your tables
+- [ ] Confirm primary key uniqueness: `SELECT key, COUNT(*) FROM table GROUP BY key HAVING COUNT(*) > 1`
+
+

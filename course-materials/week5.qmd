@@ -26,7 +26,7 @@ description: "Window functions, views, data modification, and querying databases
 
 | Lab | Description |
 |---|---|
-| [Lab 5: Write an analytical question and its queries](labs/lab5.qmd) | Formulate an analytical question for your project and write the SQL queries to answer it |
+| [Lab 5: Document your work](labs/lab5.qmd) | Write a README, comment your SQL and analysis code, and capture your environment dependencies |
 : {.hover .bordered tbl-colwidths="[45,55]"}
 
 ## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}

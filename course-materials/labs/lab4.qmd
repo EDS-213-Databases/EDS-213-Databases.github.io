@@ -1,72 +1,53 @@
 ---
-title: "Lab 4: Ingest your data and enforce keys"
+title: "Lab 4: Develop an analytical question & write SQL queries"
 subtitle: "EDS 213 | Week 4 | Friday, January 30, 2027"
 format: html
 ---
 
 ## Overview
 
-Today you'll load your cleaned data into DuckDB, enforce primary and foreign key constraints, and validate that the data loaded correctly.
+You have a working database. Now ask it something meaningful. This week you will formulate an analytical question and write the SQL to answer it, using at least two tables, a JOIN, and aggregation.
 
-## Step 1: Create your database
+## What makes a good analytical question?
 
-Start a new DuckDB database file for your project:
+A good question summarizes a pattern across your data rather than retrieving a single value.
 
-```sql
--- In the DuckDB shell:
--- duckdb my_project.duckdb
--- Or in R/Python, connect to a file path
-```
+| Weak | Better |
+|---|---|
+| "What was the temperature at Site A on March 5th?" | "Which sites had the highest average temperature in summer 2024?" |
+| "How many observations are in the table?" | "Which species was observed most frequently per site?" |
 
-Run your `CREATE TABLE` statements from Lab 3 to create the schema.
+Your query must use **both** (or more) of your tables. A question answerable from a single table doesn't demonstrate relational database skills.
 
-## Step 2: Load your data
+## Building your query step by step
 
-Load each cleaned CSV using COPY:
-
-```sql
-COPY sites FROM 'data/processed/sites_clean.csv' (HEADER TRUE);
-COPY observations FROM 'data/processed/observations_clean.csv' (HEADER TRUE);
-```
-
-If a COPY fails, check:
-- Column names match exactly (case-sensitive in some contexts)
-- Data types are compatible
-- Primary key values are unique
-- Foreign key values exist in the parent table
-
-## Step 3: Validate your data
-
-Run these validation queries for each table:
+1. Write out your question in plain English
+2. Identify which tables contain the data you need
+3. Find the shared key that links them
+4. Write the JOIN
+5. Add filters (`WHERE`) if needed
+6. Add aggregation (`GROUP BY`, `COUNT`, `SUM`, `AVG`)
+7. Sort results (`ORDER BY`)
 
 ```sql
--- Check row counts match your source CSV
-SELECT COUNT(*) FROM sites;
-
--- Check for NULL primary keys
-SELECT * FROM sites WHERE site_code IS NULL;
-
--- Check for orphaned foreign keys
-SELECT o.* FROM observations o
-LEFT JOIN sites s ON o.site_code = s.site_code
-WHERE s.site_code IS NULL;
-
--- Check a few rows look right
-SELECT * FROM observations LIMIT 10;
+-- Example: most observed species per site
+SELECT
+  s.site_name,
+  sp.common_name,
+  COUNT(*) AS observation_count
+FROM observation o
+JOIN site s ON o.site_code = s.site_code
+JOIN species sp ON o.species_code = sp.species_code
+GROUP BY s.site_name, sp.common_name
+ORDER BY observation_count DESC;
 ```
 
-## Step 4: Document any issues
+## This week's task
 
-If you find data integrity violations, document them and decide: fix the cleaning script, adjust the constraint, or document an exception. All decisions should be noted in your Milestone 2 submission.
+- [ ] Write your analytical question in one sentence
+- [ ] Write a SQL query that answers it, joining at least two tables
+- [ ] Query uses at least one aggregation (`COUNT`, `SUM`, `AVG`, or similar)
+- [ ] Results are sorted in a meaningful order
+- [ ] Query is saved as a `.sql` file in your project repository
 
-## Checkpoint
 
-Before leaving lab:
-- [ ] All tables created with correct schema
-- [ ] All data loaded (or specific errors documented)
-- [ ] Validation queries run and results checked
-- [ ] DuckDB .duckdb file saved
-
-## Looking ahead
-
-**Milestone 2** (due 1/31 at 11:59 pm): Submit cleaning script, schema SQL, and your `.duckdb` database file.

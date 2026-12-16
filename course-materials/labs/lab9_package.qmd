@@ -1,0 +1,109 @@
+---
+title: "Lab 9b: Package your database as a data package"
+subtitle: "EDS 213 | Week 9 | Friday, March 6, 2027"
+format: html
+---
+
+## Overview
+
+A database file sitting on your laptop is not reusable. This week you will wrap your DuckDB database and analysis into a shareable, installable package so that others can load your data with a single function call.
+
+## Why package your data?
+
+- **Reproducibility** — anyone can install your package and immediately access the exact data you used
+- **Versioning** — packages have version numbers; your data can too
+- **Documentation** — package infrastructure enforces documentation standards
+- **Discoverability** — published to GitHub or a package repository, your data is findable
+
+## Approach: a data package in R or Python
+
+::: {.panel-tabset}
+
+### R (using `{usethis}` + `{DBI}`)
+
+Create a minimal R package that bundles your DuckDB database and exposes a connection helper.
+
+```r
+# 1. Scaffold the package
+usethis::create_package("mydata")
+
+# 2. Copy your database into inst/
+# Place my_database.db at inst/extdata/my_database.db
+
+# 3. Write a connection helper in R/connect.R
+#' Connect to the bundled database
+#' @export
+connect_db <- function() {
+  db_path <- system.file("extdata", "my_database.db", package = "mydata")
+  DBI::dbConnect(duckdb::duckdb(), dbdir = db_path, read_only = TRUE)
+}
+
+# 4. Document and check
+devtools::document()
+devtools::check()
+
+# 5. Install locally
+devtools::install()
+
+# Users then do:
+library(mydata)
+con <- connect_db()
+DBI::dbGetQuery(con, "SELECT * FROM site LIMIT 5")
+```
+
+### Python (using a simple package structure)
+
+```
+mydata/
+├── mydata/
+│   ├── __init__.py
+│   ├── connect.py
+│   └── data/
+│       └── my_database.db
+├── pyproject.toml
+└── README.md
+```
+
+**`mydata/connect.py`**
+```python
+import duckdb
+from importlib.resources import files
+
+def connect_db(read_only=True):
+    """Return a DuckDB connection to the bundled database."""
+    db_path = files("mydata.data").joinpath("my_database.db")
+    return duckdb.connect(str(db_path), read_only=read_only)
+```
+
+**`pyproject.toml`**
+```toml
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "mydata"
+version = "0.1.0"
+```
+
+Install locally:
+```bash
+pip install -e .
+```
+
+Users then do:
+```python
+from mydata import connect_db
+con = connect_db()
+con.execute("SELECT * FROM site LIMIT 5").df()
+```
+:::
+
+## This week's task
+
+- [ ] Database file is bundled inside the package (`inst/extdata/` for R, package data directory for Python)
+- [ ] A `connect_db()` function returns a live connection to the bundled database
+- [ ] Package installs locally without errors
+- [ ] A partner can install and query your database using only your package
+- [ ] Package includes a README describing the data and how to use it
+

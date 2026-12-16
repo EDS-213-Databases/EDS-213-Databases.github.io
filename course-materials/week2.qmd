@@ -26,7 +26,7 @@ description: "Database normalization (1NF–3NF), tidy data principles, and prep
 
 | Lab | Description |
 |---|---|
-| [Lab 2: Pick a dataset and sketch its ER diagram](labs/lab2.qmd) | Choose your final project dataset and begin your entity-relationship diagram |
+| [Lab 2: Clean your data](labs/lab2.qmd) | Prepare your dataset for database ingestion — fix types, dates, missing values, and structure |
 : {.hover .bordered tbl-colwidths="[45,55]"}
 
 ## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}

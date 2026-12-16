@@ -45,4 +45,4 @@ After presentations, review one classmate's package (assigned randomly). Complet
 
 ## Congratulations!
 
-You've built a database, written SQL, queried from code, documented your data, navigated sensitive data, chosen a license, and published a data package. These skills will serve you throughout your career as an environmental data scientist.
+You've built a database, written SQL, queried from code, documented your data, navigated sensitive data, chosen a license, and published a data package. 

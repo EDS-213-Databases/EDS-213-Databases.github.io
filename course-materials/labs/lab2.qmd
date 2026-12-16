@@ -1,51 +1,71 @@
 ---
-title: "Lab 2: Pick a dataset and sketch its ER diagram"
+title: "Lab 2: Clean your data"
 subtitle: "EDS 213 | Week 2 | Friday, January 16, 2027"
 format: html
 ---
 
 ## Overview
 
-Today you'll commit to your final project dataset and create your first ER diagram. By end of lab you should have a chosen dataset, documentation of its tables and relationships, and a draft ER diagram.
+Real-world datasets are messy. Databases require strict data types and consistent structure. This week you will prepare your dataset for database ingestion by cleaning your data. 
 
-## Step 1: Choose your dataset
+## Common problems to look for
 
-Your dataset must have:
-- At least **3 related tables** (can be in multiple CSVs/files)
-- Meaningful **relationships** between tables (not just lookups)
-- Environmental relevance
+- **Inconsistent date formats** — `2024-06-01`, `06/01/2024`, and `June 1, 2024` all represent the same date but cannot be compared
+- **Mixed types in a column** — a numeric column containing `"fifteen"` or `"N/A"`
+- **Non-standard missing values** — `NA`, `""`, `-9999`, `null`, and `"missing"` may all mean the same thing
+- **Embedded units** — `"14.2 ppm"` is a string, not a number; units belong in column metadata
+- **Wide format when long is needed** — a separate column per site or species usually needs to be pivoted
 
-If you haven't chosen yet, revisit the repositories from Lab 1. Run your choice by your instructor or TA before proceeding.
+## This week's task
 
-## Step 2: Document your dataset
+Apply the following checklist to your dataset using R or Python:
 
-For each table in your dataset, fill in:
+::: {.panel-tabset}
 
-| Table name | # rows (approx.) | Key columns | Likely primary key |
-|---|---|---|---|
-| | | | |
+### R
+```r
+library(tidyverse)
 
-Identify all relationships between tables. For each relationship, note:
-- Which table is the "parent" (1 side)
-- Which table is the "child" (many side)
-- The column(s) that link them (foreign key)
+df <- read_csv("your_file.csv")
 
-## Step 3: Sketch your ER diagram
+# Check for mixed types
+glimpse(df)
 
-Using [dbdiagram.io](https://dbdiagram.io), draw software, or paper:
+# Check missing value representations
+df |> summarise(across(everything(), ~sum(is.na(.))))
 
-1. Draw a box for each table
-2. List key columns inside each box (mark PKs and FKs)
-3. Draw lines between related tables
-4. Label cardinalities using crow's foot notation
+# Standardize dates
+df <- df |> mutate(date = as.Date(date))
 
-## Checkpoint
+# Strip embedded units from numeric columns
+df <- df |> mutate(value = parse_number(value))
+```
 
-Before leaving lab, show your instructor or TA:
-- [ ] Dataset chosen and documented
-- [ ] At least 3 tables identified with their relationships
-- [ ] Draft ER diagram (can still be rough)
+### Python
+```python
+import pandas as pd
 
-## Looking ahead
+df = pd.read_csv("your_file.csv")
 
-**Milestone 1** (due 1/17 at 11:59 pm): Submit your dataset proposal and ER diagram on Canvas. The proposal should include: dataset title, source/DOI, number of tables, brief description of relationships, and why you chose it. Attach your ER diagram.
+# Check dtypes and missing values
+print(df.dtypes)
+print(df.isnull().sum())
+
+# Standardize dates
+df["date"] = pd.to_datetime(df["date"])
+
+# Strip embedded units
+df["value"] = pd.to_numeric(df["value"], errors="coerce")
+```
+:::
+
+## Checklist
+
+- [ ] All date columns parse correctly as DATE or TIMESTAMP
+- [ ] All numeric columns contain only numbers (no units, no text)
+- [ ] Missing values are represented consistently (NULL or NA — not mixed)
+- [ ] Tables are in long (tidy) format where needed
+- [ ] Shared key columns have the same name and type across tables
+- [ ] Cleaned files saved and ready for ingestion
+
+

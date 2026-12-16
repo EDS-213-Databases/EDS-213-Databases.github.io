@@ -26,7 +26,7 @@ description: "Query plans, indexes, columnar storage, Parquet files, and working
 
 | Lab | Description |
 |---|---|
-| [Lab 6: Visualize your results](labs/lab6.qmd) | Query your database from R or Python and create publication-quality visualizations |
+| [Lab 6: Query to visualization](labs/lab6.qmd) | Connect to your database from R or Python, run your analytical query, and produce a visualization |
 : {.hover .bordered tbl-colwidths="[45,55]"}
 
 ## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}

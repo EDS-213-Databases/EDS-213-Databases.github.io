@@ -1,60 +1,65 @@
 ---
-title: "Lab 5: Write an analytical question and its queries"
+title: "Lab 5: Document your work"
 subtitle: "EDS 213 | Week 5 | Friday, February 6, 2027"
 format: html
 ---
 
 ## Overview
 
-Today you'll formulate an analytical question about your project data and write the SQL queries to answer it. Your question should require at least one JOIN and one aggregation.
+Your database and queries work. Now make sure someone else (or future you!) can understand and reproduce everything. This week you will write a README, comment your code, and capture your environment dependencies.
 
-## Step 1: Define your analytical question
+## Commenting your code
 
-Write down:
-1. **The question** (e.g., "Which sites have the highest average bird diversity per year?")
-2. **Why it's interesting** (environmental significance)
-3. **What tables and columns you'll need**
-4. **The expected shape of the output** (what columns, how many rows roughly)
-
-## Step 2: Build your query incrementally
-
-Don't try to write the full query at once. Work through these steps:
-
-1. Start with a simple `SELECT * FROM table LIMIT 10` to verify each table
-2. Write the JOIN(s) first and verify row counts
-3. Add the WHERE clause (filters)
-4. Add GROUP BY and aggregate functions
-5. Add HAVING if needed
-6. Add ORDER BY
-7. Refine column names with AS aliases
-
-## Step 3: Write at least 5 queries
-
-Your final project requires at least 5 SQL queries. Today, aim to write 2–3 that answer your main analytical question. Document each query with a comment explaining what it answers:
+Comments should explain the **why**, not restate the **what**.
 
 ```sql
--- Q1: Average nest count per site, only sites with > 5 nests
-SELECT
-  site_code,
-  COUNT(*) AS nest_count,
-  AVG(num_eggs) AS avg_eggs
-FROM nests
-GROUP BY site_code
-HAVING COUNT(*) > 5
-ORDER BY avg_eggs DESC;
+-- BAD: just describes the syntax
+-- Select all columns from observation
+
+-- GOOD: explains the decision
+-- Exclude flagged records (flag = 1) added by the QA script in 2023;
+-- these are confirmed duplicates from the sensor malfunction at BARR
+SELECT *
+FROM observation
+WHERE flag = 0;
 ```
 
-## Step 4: Consider window functions
+## README requirements
 
-If you have time, try converting one of your aggregation queries to use a window function. For example, ranking sites within each region.
+Your README is the entry point for anyone who finds your repository. It should include:
 
-## Checkpoint
+- **Title and purpose** — what dataset, what question
+- **Repository structure** — a file tree with one-line descriptions
+- **Data access** — where the original data came from and how to obtain it
+- **How to reproduce** — exact steps to run the analysis from scratch
+- **References and acknowledgements**
 
-Before leaving lab:
-- [ ] Analytical question documented
-- [ ] At least 2 working SQL queries written and tested
-- [ ] Results make ecological/environmental sense
+## Capturing dependencies
 
-## Looking ahead
+::: {.panel-tabset}
 
-**Milestone 3** (due 2/14 at 11:59 pm): Submit your analytical question, at least 5 SQL queries, and 2 figures (from R or Python visualizing your results).
+### R
+```r
+# Save session info to a file
+writeLines(capture.output(sessionInfo()), "session_info.txt")
+```
+
+### Python
+```bash
+# If using conda
+conda env export > environment.yml
+
+# If using pip
+pip freeze > requirements.txt
+```
+:::
+
+## This week's task
+
+- [ ] README written and covers all required sections
+- [ ] All `.sql` scripts have comments explaining non-obvious decisions
+- [ ] Analysis notebook (`.ipynb` or `.qmd`) is commented and runs top-to-bottom
+- [ ] Dependencies file (`environment.yml`, `requirements.txt`, or `session_info.txt`) is included
+- [ ] Repository is clean — no raw data files that should be excluded, no temp files
+
+

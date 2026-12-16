@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Lab 1: Install DuckDB and browse candidate project datasets – EDS 213</title>
+<title>Lab 1: Select a dataset &amp; define your schema – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -137,7 +137,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="https://docs.google.com/document/d/1hoo2DEroXlqBhhc6LmnsYFe8_7IbHny5yk7yXLfQp-4/edit?usp=sharing" target="_blank"> 
+    <a class="nav-link" href="https://docs.google.com/document/d/1JYxrgqn7-mBnasZi6tckABPO1pqgHEm3RlTfG-WXB8I/edit?usp=sharing" target="_blank"> 
 <span class="menu-text">syllabus</span></a>
   </li>  
   <li class="nav-item dropdown ">
@@ -234,7 +234,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-page-left">
-      <h1 class="title">Lab 1: Install DuckDB and browse candidate project datasets</h1>
+      <h1 class="title">Lab 1: Select a dataset &amp; define your schema</h1>
             <p class="subtitle lead">EDS 213 | Week 1 | Friday, January 9, 2027</p>
                       </div>
   </div>
@@ -258,7 +258,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#part-1-environment-setup" id="toc-part-1-environment-setup" class="nav-link" data-scroll-target="#part-1-environment-setup">Part 1: Environment setup</a></li>
-  <li><a href="#part-2-browse-candidate-datasets" id="toc-part-2-browse-candidate-datasets" class="nav-link" data-scroll-target="#part-2-browse-candidate-datasets">Part 2: Browse candidate datasets</a></li>
+  <li><a href="#part-2-select-a-dataset" id="toc-part-2-select-a-dataset" class="nav-link" data-scroll-target="#part-2-select-a-dataset">Part 2: Select a dataset</a></li>
+  <li><a href="#part-3-define-your-schema" id="toc-part-3-define-your-schema" class="nav-link" data-scroll-target="#part-3-define-your-schema">Part 3: Define your schema</a></li>
   <li><a href="#checkpoint" id="toc-checkpoint" class="nav-link" data-scroll-target="#checkpoint">Checkpoint</a></li>
   <li><a href="#looking-ahead" id="toc-looking-ahead" class="nav-link" data-scroll-target="#looking-ahead">Looking ahead</a></li>
   </ul>
@@ -273,14 +274,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>Today’s lab has two goals: (1) confirm that your computing environment is set up and working, and (2) start exploring datasets that could become your final project database.</p>
+<p>The goal of our weekly discussion sections is to answer an analytical question of your choosing using a database. Over the quarter you will build that database from scratch by selecting data, cleaning it, ingesting it, querying it, and finally visualizing and publishing your results.</p>
+<p>This week you will set up your environment and choose the dataset you will work with all quarter.</p>
 </section>
 <section id="part-1-environment-setup" class="level2">
 <h2 class="anchored" data-anchor-id="part-1-environment-setup">Part 1: Environment setup</h2>
 <p>Follow the <a href="https://duckdb.org/docs/installation/">DuckDB installation guide</a> for your operating system.</p>
-<p>Verify your installation by running:</p>
+<p>Verify your installation:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'DuckDB is working!'</span> <span class="kw">AS</span> message;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Also confirm you can use DuckDB from R and Python:</p>
+<p>Confirm you can connect from R and Python:</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li></ul>
 <div class="tab-content">
@@ -298,8 +300,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
-<section id="part-2-browse-candidate-datasets" class="level2">
-<h2 class="anchored" data-anchor-id="part-2-browse-candidate-datasets">Part 2: Browse candidate datasets</h2>
+<section id="part-2-select-a-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="part-2-select-a-dataset">Part 2: Select a dataset</h2>
 <p>Your final project requires a dataset with <strong>at least 3 related tables</strong>. Browse the following repositories and identify <strong>2–3 candidate datasets</strong>:</p>
 <ul>
 <li><a href="https://portal.edirepository.org/nis/home.jsp">EDI Data Portal</a></li>
@@ -307,56 +309,31 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="https://www.gbif.org/">GBIF</a></li>
 <li><a href="https://portal.lternet.edu/">LTER Network Data Portal</a></li>
 </ul>
-<p>For each candidate dataset, fill in this table (by hand or digitally):</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Dataset title</th>
-<th>Source/DOI</th>
-<th># of files</th>
-<th>Types of relationships</th>
-<th>Why it interests you</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
+</section>
+<section id="part-3-define-your-schema" class="level2">
+<h2 class="anchored" data-anchor-id="part-3-define-your-schema">Part 3: Define your schema</h2>
+<p>Once you have chosen a dataset, identify the structure it implies:</p>
+<ol type="1">
+<li><strong>Entities</strong> — what are the distinct things being tracked? Each becomes a table.</li>
+<li><strong>Attributes</strong> — what columns does each table have?</li>
+<li><strong>Primary keys</strong> — what uniquely identifies each row?</li>
+<li><strong>Foreign keys</strong> — which columns link tables together?</li>
+<li><strong>Data types</strong> — assign a type (VARCHAR, INTEGER, DOUBLE, DATE, etc.) to each column.</li>
+</ol>
+<p>Sketch your schema as an ER diagram using <a href="https://dbdiagram.io">dbdiagram.io</a>.</p>
 </section>
 <section id="checkpoint" class="level2">
 <h2 class="anchored" data-anchor-id="checkpoint">Checkpoint</h2>
-<p>Before leaving lab, show your instructor or TA: - [ ] DuckDB working in the shell - [ ] DuckDB working from R or Python - [ ] At least 2 candidate datasets documented</p>
+<p>Before leaving lab, show your instructor or TA:</p>
+<ul class="task-list">
+<li><label><input type="checkbox">DuckDB working in the shell and from R or Python</label></li>
+<li><label><input type="checkbox">A candidate dataset selected with ≥ 3 related files</label></li>
+<li><label><input type="checkbox">A first draft ER diagram with entities, keys, and types labeled</label></li>
+</ul>
 </section>
 <section id="looking-ahead" class="level2">
 <h2 class="anchored" data-anchor-id="looking-ahead">Looking ahead</h2>
-<p><strong>Milestone 1</strong> (due 1/17): Submit a dataset proposal and your first ER diagram. Start sketching now!</p>
+<p><strong>Milestone 1</strong> (due 1/17): Submit your dataset proposal and first ER diagram.</p>
 
 
 </section>

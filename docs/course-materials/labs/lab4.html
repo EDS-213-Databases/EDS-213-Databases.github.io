@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Lab 4: Ingest your data and enforce keys – EDS 213</title>
+<title>Lab 4: Develop an analytical question &amp; write SQL queries – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -137,7 +137,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="https://docs.google.com/document/d/1hoo2DEroXlqBhhc6LmnsYFe8_7IbHny5yk7yXLfQp-4/edit?usp=sharing" target="_blank"> 
+    <a class="nav-link" href="https://docs.google.com/document/d/1JYxrgqn7-mBnasZi6tckABPO1pqgHEm3RlTfG-WXB8I/edit?usp=sharing" target="_blank"> 
 <span class="menu-text">syllabus</span></a>
   </li>  
   <li class="nav-item dropdown ">
@@ -234,7 +234,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-page-left">
-      <h1 class="title">Lab 4: Ingest your data and enforce keys</h1>
+      <h1 class="title">Lab 4: Develop an analytical question &amp; write SQL queries</h1>
             <p class="subtitle lead">EDS 213 | Week 4 | Friday, January 30, 2027</p>
                       </div>
   </div>
@@ -257,12 +257,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
-  <li><a href="#step-1-create-your-database" id="toc-step-1-create-your-database" class="nav-link" data-scroll-target="#step-1-create-your-database">Step 1: Create your database</a></li>
-  <li><a href="#step-2-load-your-data" id="toc-step-2-load-your-data" class="nav-link" data-scroll-target="#step-2-load-your-data">Step 2: Load your data</a></li>
-  <li><a href="#step-3-validate-your-data" id="toc-step-3-validate-your-data" class="nav-link" data-scroll-target="#step-3-validate-your-data">Step 3: Validate your data</a></li>
-  <li><a href="#step-4-document-any-issues" id="toc-step-4-document-any-issues" class="nav-link" data-scroll-target="#step-4-document-any-issues">Step 4: Document any issues</a></li>
-  <li><a href="#checkpoint" id="toc-checkpoint" class="nav-link" data-scroll-target="#checkpoint">Checkpoint</a></li>
-  <li><a href="#looking-ahead" id="toc-looking-ahead" class="nav-link" data-scroll-target="#looking-ahead">Looking ahead</a></li>
+  <li><a href="#what-makes-a-good-analytical-question" id="toc-what-makes-a-good-analytical-question" class="nav-link" data-scroll-target="#what-makes-a-good-analytical-question">What makes a good analytical question?</a></li>
+  <li><a href="#building-your-query-step-by-step" id="toc-building-your-query-step-by-step" class="nav-link" data-scroll-target="#building-your-query-step-by-step">Building your query step by step</a></li>
+  <li><a href="#this-weeks-task" id="toc-this-weeks-task" class="nav-link" data-scroll-target="#this-weeks-task">This week’s task</a></li>
   </ul>
 </nav>
     </div>
@@ -275,51 +272,66 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>Today you’ll load your cleaned data into DuckDB, enforce primary and foreign key constraints, and validate that the data loaded correctly.</p>
+<p>You have a working database. Now ask it something meaningful. This week you will formulate an analytical question and write the SQL to answer it, using at least two tables, a JOIN, and aggregation.</p>
 </section>
-<section id="step-1-create-your-database" class="level2">
-<h2 class="anchored" data-anchor-id="step-1-create-your-database">Step 1: Create your database</h2>
-<p>Start a new DuckDB database file for your project:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- In the DuckDB shell:</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- duckdb my_project.duckdb</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">-- Or in R/Python, connect to a file path</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Run your <code>CREATE TABLE</code> statements from Lab 3 to create the schema.</p>
+<section id="what-makes-a-good-analytical-question" class="level2">
+<h2 class="anchored" data-anchor-id="what-makes-a-good-analytical-question">What makes a good analytical question?</h2>
+<p>A good question summarizes a pattern across your data rather than retrieving a single value.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Weak</th>
+<th>Better</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“What was the temperature at Site A on March 5th?”</td>
+<td>“Which sites had the highest average temperature in summer 2024?”</td>
+</tr>
+<tr class="even">
+<td>“How many observations are in the table?”</td>
+<td>“Which species was observed most frequently per site?”</td>
+</tr>
+</tbody>
+</table>
+<p>Your query must use <strong>both</strong> (or more) of your tables. A question answerable from a single table doesn’t demonstrate relational database skills.</p>
 </section>
-<section id="step-2-load-your-data" class="level2">
-<h2 class="anchored" data-anchor-id="step-2-load-your-data">Step 2: Load your data</h2>
-<p>Load each cleaned CSV using COPY:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> sites <span class="kw">FROM</span> <span class="st">'data/processed/sites_clean.csv'</span> (<span class="kw">HEADER</span> <span class="kw">TRUE</span>);</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> observations <span class="kw">FROM</span> <span class="st">'data/processed/observations_clean.csv'</span> (<span class="kw">HEADER</span> <span class="kw">TRUE</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>If a COPY fails, check: - Column names match exactly (case-sensitive in some contexts) - Data types are compatible - Primary key values are unique - Foreign key values exist in the parent table</p>
+<section id="building-your-query-step-by-step" class="level2">
+<h2 class="anchored" data-anchor-id="building-your-query-step-by-step">Building your query step by step</h2>
+<ol type="1">
+<li>Write out your question in plain English</li>
+<li>Identify which tables contain the data you need</li>
+<li>Find the shared key that links them</li>
+<li>Write the JOIN</li>
+<li>Add filters (<code>WHERE</code>) if needed</li>
+<li>Add aggregation (<code>GROUP BY</code>, <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>)</li>
+<li>Sort results (<code>ORDER BY</code>)</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Example: most observed species per site</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  s.site_name,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  sp.common_name,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> observation_count</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> observation o</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> site s <span class="kw">ON</span> o.site_code <span class="op">=</span> s.site_code</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> species sp <span class="kw">ON</span> o.species_code <span class="op">=</span> sp.species_code</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> s.site_name, sp.common_name</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> observation_count <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="step-3-validate-your-data" class="level2">
-<h2 class="anchored" data-anchor-id="step-3-validate-your-data">Step 3: Validate your data</h2>
-<p>Run these validation queries for each table:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Check row counts match your source CSV</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">FROM</span> sites;</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">-- Check for NULL primary keys</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> sites <span class="kw">WHERE</span> site_code <span class="kw">IS</span> <span class="kw">NULL</span>;</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">-- Check for orphaned foreign keys</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> o.<span class="op">*</span> <span class="kw">FROM</span> observations o</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> sites s <span class="kw">ON</span> o.site_code <span class="op">=</span> s.site_code</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> s.site_code <span class="kw">IS</span> <span class="kw">NULL</span>;</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co">-- Check a few rows look right</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> observations <span class="kw">LIMIT</span> <span class="dv">10</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="step-4-document-any-issues" class="level2">
-<h2 class="anchored" data-anchor-id="step-4-document-any-issues">Step 4: Document any issues</h2>
-<p>If you find data integrity violations, document them and decide: fix the cleaning script, adjust the constraint, or document an exception. All decisions should be noted in your Milestone 2 submission.</p>
-</section>
-<section id="checkpoint" class="level2">
-<h2 class="anchored" data-anchor-id="checkpoint">Checkpoint</h2>
-<p>Before leaving lab: - [ ] All tables created with correct schema - [ ] All data loaded (or specific errors documented) - [ ] Validation queries run and results checked - [ ] DuckDB .duckdb file saved</p>
-</section>
-<section id="looking-ahead" class="level2">
-<h2 class="anchored" data-anchor-id="looking-ahead">Looking ahead</h2>
-<p><strong>Milestone 2</strong> (due 1/31 at 11:59 pm): Submit cleaning script, schema SQL, and your <code>.duckdb</code> database file.</p>
+<section id="this-weeks-task" class="level2">
+<h2 class="anchored" data-anchor-id="this-weeks-task">This week’s task</h2>
+<ul class="task-list">
+<li><label><input type="checkbox">Write your analytical question in one sentence</label></li>
+<li><label><input type="checkbox">Write a SQL query that answers it, joining at least two tables</label></li>
+<li><label><input type="checkbox">Query uses at least one aggregation (<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, or similar)</label></li>
+<li><label><input type="checkbox">Results are sorted in a meaningful order</label></li>
+<li><label><input type="checkbox">Query is saved as a <code>.sql</code> file in your project repository</label></li>
+</ul>
 
 
 </section>
