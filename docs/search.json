@@ -207,7 +207,7 @@
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#what-is-data-modeling",
     "title": "EDS 213",
     "section": "",
-    "text": "What is data modeling?\n\nData modeling is the activity of identifying data elements, articulating their semantics, and naming, organizing, and relating them.\n\nFor a relational database, that means defining:\n\nEntities — the things you track (tables)\nAttributes — their properties (columns)\nRelationships — how entities connect (foreign keys)\nConstraints — rules the database enforces\n\n\n\nCompared to raw CSV files: a data model is more expressive and rigorous — it documents meaning, not just structure."
+    "text": "What is data modeling?\n\nData modeling is the activity of identifying data elements, articulating their semantics, and naming, organizing, and relating them.\n\nFor a relational database, that means defining:\n\nEntities — the subject (tables)\nAttributes — their properties (columns)\nRelationships — how entities connect (foreign keys)\nConstraints — rules the database enforces"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#three-levels",
@@ -221,7 +221,7 @@
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#er-diagrams",
     "title": "EDS 213",
     "section": "",
-    "text": "Entity-Relationship diagrams\n\nPeter Chen introduced ER diagrams in 1976 as a visual language for database structure.\n\nAn ER diagram shows:\n\nEntities — the “nouns” of your database (rectangles)\nAttributes — properties of each entity\nRelationships — lines connecting entities\nCardinality — how many on each side\n\n\nWe’ll use crow’s foot notation — the most common in practice.\n\nER diagrams are implementation-independent: the same diagram applies to DuckDB, PostgreSQL, or any other system."
+    "text": "Entity-Relationship diagrams\n\nPeter Chen introduced ER diagrams in 1976 as a visual language for database structure.\n\nAn ER diagram shows:\n\nEntities — the tables of your database\nAttributes — properties of each entity\nRelationships — lines connecting entities\nCardinality — how many on each side\n\n\nWe’ll use crow’s foot notation to describe the relationship between tables."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#entities-and-attributes",
@@ -242,14 +242,14 @@
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality",
     "title": "EDS 213",
     "section": "",
-    "text": "Cardinality\n\nCardinality is the numerical relationship between entity instances.\n\n\n\n\nRelationship\nExample\n\n\n\n\nOne-to-one (1:1)\nEach field station has one lead researcher\n\n\nOne-to-many (1:N)\nOne site has many observations\n\n\nMany-to-many (M:N)\nMany observers work at many sites\n\n\n\n\nMandatory vs. optional:\n\nMandatory: every observation must belong to a site\nOptional: a site may have no observations yet\n\n\n\n1:N relationships are most common in environmental databases. M:N always require a junction table."
+    "text": "Cardinality\n\nCardinality describes how many instances of one entity relate to instances of another.\n\nThere are three types:\n\nOne-to-one (1:1) — one row in table A matches exactly one row in table B\nOne-to-many (1:N) — one row in table A matches many rows in table B\nMany-to-many (M:N) — many rows in table A match many rows in table B"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#crows-foot",
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#crows-foot",
     "title": "EDS 213",
     "section": "",
-    "text": "Crow’s foot notation\n\n\n\nEnd symbols (at the entity end):\n\n\n\nSymbol\nMeaning\n\n\n\n\nSingle bar \\|\nExactly one\n\n\nCircle O\nZero (optional)\n\n\nCrow’s foot &lt;\nMany\n\n\n\n\nCombined (min..max):\n\n\n\nSymbol\nMeaning\n\n\n\n\n\\|\\|\nOne and only one\n\n\nO\\|\nZero or one\n\n\n\\|&lt;\nOne or many\n\n\nO&lt;\nZero or many\n\n\n\n\nReading a relationship:\n  SITE           OBSERVATION\n  ┌──────┐          ┌──────┐\n  │      │  ||──O&lt;  │      │\n  └──────┘          └──────┘\nLeft to right: “One site has zero or many observations”\nRight to left: “Each observation belongs to exactly one site”\n\nThe crow’s foot is always at the many end. The single bar is always at the one end."
+    "text": "Crow’s foot notation\n\n\n\nEnd symbols:\n\n\n\nSymbol\nMeaning\n\n\n\n\n\\|\nExactly one\n\n\nO\nZero (optional)\n\n\n&lt;\nMany\n\n\n\n\nCombined (min..max):\n\n\n\nSymbol\nMeaning\n\n\n\n\n\\|\\|\nOne and only one\n\n\nO\\|\nZero or one\n\n\n\\|&lt;\nOne or many\n\n\nO&lt;\nZero or many\n\n\n\n\nReading a relationship line:\nThe symbols at each end tell you how many of that entity are involved.\n\nTake a line between SITE and OBSERVATION:\n\nThe || end (site side): each observation belongs to exactly one site\nThe O&lt; end (observation side): a site has zero or many observations\n\n\nThe crow’s foot (&lt;) is always at the many end. The bar (|) is always at the one end."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#one-to-many-example",
@@ -788,7 +788,7 @@
     "href": "course-materials/lecture-slides/lecture1.1-slides.html#columns",
     "title": "EDS 213",
     "section": "",
-    "text": "Columns\n\nEach column (or attribute) describes one property of the entity. Every cell in a column holds the same type of value.\n\n\n\n\n\n\n\n\n\n\nsite_code\nsite_name\nlatitude\nlongitude\nhabitat_type\n\n\n\n\nBARR\nBarrow\n71.3\n-156.8\nCoastal tundra\n\n\nBURN\nBurnside\n65.9\n-108.0\nInland tundra\n\n\nBYLO\nBylot Island\n73.1\n-79.9\nArctic tundra\n\n\nCAKR\nCape Krusenstern\n67.1\n-163.5\nCoastal tundra\n\n\n\n\n\nlatitude and longitude are REAL\nhabitat_type is TEXT"
+    "text": "Columns\n\nEach column (or attribute) describes one property of the entity. Every cell in a column holds the same type of value.\n\n\n\n\n\n\n\n\n\n\nsite_code\nsite_name\nlatitude\nlongitude\nhabitat_type\n\n\n\n\nBARR\nBarrow\n71.3\n-156.8\nCoastal tundra\n\n\nBURN\nBurnside\n65.9\n-108.0\nInland tundra\n\n\nBYLO\nBylot Island\n73.1\n-79.9\nArctic tundra\n\n\nCAKR\nCape Krusenstern\n67.1\n-163.5\nCoastal tundra\n\n\n\n\n\nlatitude and longitude are DOUBLE\nhabitat_type is VARCHAR"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture5.2-slides.html#title-slide",
@@ -3098,14 +3098,14 @@
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#day1-recap",
     "title": "EDS 213",
     "section": "",
-    "text": "Day 1 recap\n\nRelational databases — the good:\n\nStructured, expressive, consistency-guaranteeing\nSupport collaboration; require schema definition upfront\nConcurrency, fault tolerance, performance tools built in\n\n\nThe downsides:\n\nLess flexible than spreadsheets\nLarger up-front investment\nData lock-in risk\n\n\n\nToday’s question: How do we design a database before writing any SQL?"
+    "text": "Relational Database Recap\n\n\nPros:\n\nBad values are rejected at write time\n\ntype mismatches, out-of-range numbers, and references to nonexistent rows never enter the data\n\nMultiple people can read and write simultaneously\n\nno emailed spreadsheets, no overwritten files, one shared source of truth\n\nAny question is answerable with a single query\n\nno manual file-joining across CSVs\n\n\nCons:\n\nLess flexible than spreadsheets\n\nadding a column or changing a type requires altering the schema, not just typing in a cell\n\nLarger up-front investment\n\nyou must design the structure before you can store anything\n\n\n\n\nToday’s question: How do we design a database before writing any SQL?"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#why-model",
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#why-model",
     "title": "EDS 213",
     "section": "",
-    "text": "Why model before writing SQL?\n\n\n\n\n“Even though the data modelling phase represents only a relatively small share of the total development effort of data systems, its impact on the final result is probably greater than that of any other phase.”\n\n— Wohner 2022\n\n\n“Best Practice #1: Always create a data model before you start attempting to manage the data.”\n\n— Burnett 2022\n\nA good model before coding:\n\nPrevents duplicate and inconsistent data\nMakes queries natural and efficient\nDocuments the domain for collaborators\nSaves time fixing structural problems later"
+    "text": "Design your database before you build it\n\n\n“Even though the data modelling phase represents only a relatively small share of the total development effort of data systems, its impact on the final result is probably greater than that of any other phase.”1\n\n— Wohner et al. 2022\n\n\n“Best Practice #1: Always create a data model before you start attempting to manage the data.”2\n\n— Burnett 2022\nWohner et al. (2022). Designing and implementing a data model for describing environmental monitoring and research sites. Ecological Informatics, 68, 101545.Burnett, K. (2022). Data Management for Researchers. Pelagic Publishing."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#case-study-intro",
@@ -3140,7 +3140,7 @@
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#art-of-modeling",
     "title": "EDS 213",
     "section": "",
-    "text": "The art of data modeling\n\nData modeling is a balancing act:\n\n\n\n\nConsideration\nTension\n\n\n\n\nFidelity\nCapture real-world complexity\n\n\nFunctional requirements\nSupport the queries you need\n\n\nUnderstandability\nOthers must maintain it\n\n\nData availability\nYou can only model what you have\n\n\n\n\n\nThere is rarely one “correct” model. The goal is a model that serves your users, is honest about uncertainty, and can grow as your needs evolve."
+    "text": "Modeling is a series of decisions\n\n\nPrimary keys should be stable and meaningful, not just convenient. Real-world labels change — a value that seems unique today may not be tomorrow. Example: if site_name = \"Barrow\" is the PK and the city is renamed Utqiaġvik, every observation row referencing “Barrow” as a foreign key now points to a value that no longer exists — breaking referential integrity across the entire database. site_code = \"BARR\" is an arbitrary code that never needs to change.\n\nIf two things have an independent existence, they belong in separate tables. Collapsing them into one table creates redundancy and hides relationships. Example: separating personnel and site lets us represent that one observer works at many sites — something a single flat table can’t express.\n\nAttributes belong on the entity they actually describe. If a value only exists because two things are connected, it belongs on the relationship. Example: deployment start and end dates describe the assignment, not the person or the site — so they live on camp_assignment.\n\n\nThere is no single correct model. The goal is a model that answers the questions you actually need to ask."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#the-problem",
@@ -3189,7 +3189,7 @@
     "href": "course-materials/lecture-slides/lecture1.1-slides.html#the-problem-range",
     "title": "EDS 213",
     "section": "",
-    "text": "Problem 2 (cont’d): no range enforcement\n\nbird_nests.csv — “% of nest concealed by vegetation” should be 0–100:\n\n\n\nnest_id\nSite\nconceal\nfate\n\n\n\n\nN001\nBARR\n90\nHatch\n\n\nN002\nBYLO\n200\nFail\n\n\nN003\nBURN\nunk\nHatch\n\n\nN004\nBARR\n-\nFail\n\n\nN005\nCAKR\n&lt;1\nHatch\n\n\nN006\nBARR\n470\nUnknown\n\n\n\nInvalid values, text strings, and missing data are all present in what should be a numeric column\n\nIn a database: conceal REAL CHECK (conceal BETWEEN 0 AND 100) would reject row 2, 3, 4, 5, and 6 at entry."
+    "text": "Problem 2 (cont’d): no range enforcement\n\nbird_nests.csv — “% of nest concealed by vegetation” should be 0–100:\n\n\n\nnest_id\nSite\nconceal\nfate\n\n\n\n\nN001\nBARR\n90\nHatch\n\n\nN002\nBYLO\n200\nFail\n\n\nN003\nBURN\nunk\nHatch\n\n\nN004\nBARR\n-\nFail\n\n\nN005\nCAKR\n&lt;1\nHatch\n\n\nN006\nBARR\n470\nUnknown\n\n\n\nInvalid values, text strings, and missing data are all present in what should be a numeric column\n\nIn a database: conceal DOUBLE CHECK (conceal BETWEEN 0 AND 100) would reject row 2, 3, 4, 5, and 6 at entry."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#databases-everywhere",
@@ -3217,7 +3217,7 @@
     "href": "course-materials/lecture-slides/lecture1.1-slides.html#columns-typed",
     "title": "EDS 213",
     "section": "",
-    "text": "Columns: strictly typed\n\nEvery column has exactly one data type. The database enforces it on every write.\n\n\n\nspecies_code\ncommon_name\nmass_g\nmigratory\nlisted_date\n\n\n\n\nDUNL\nDunlin\n51.5\nTRUE\nNULL\n\n\nSNPL\nSnowy Plover\n42.0\nTRUE\n2014-11-20\n\n\nLESA\nLeast Sandpiper\n21.3\nTRUE\nNULL\n\n\nWESA\nWestern Sandpiper\n28.0\nTRUE\nNULL\n\n\n\n\nCommon data types:\n\n\n\nType\nStores\n\n\n\n\nTEXT\nAny string of characters\n\n\nINTEGER\nWhole numbers\n\n\nREAL\nDecimal numbers\n\n\nBOOLEAN\nTrue or false only\n\n\nDATE\nCalendar dates in a standard format"
+    "text": "Columns: strictly typed\n\nEvery column has exactly one data type. The database enforces it on every write.\n\n\n\nspecies_code\ncommon_name\nmass_g\nmigratory\nlisted_date\n\n\n\n\nDUNL\nDunlin\n51.5\nTRUE\nNULL\n\n\nSNPL\nSnowy Plover\n42.0\nTRUE\n2014-11-20\n\n\nLESA\nLeast Sandpiper\n21.3\nTRUE\nNULL\n\n\nWESA\nWestern Sandpiper\n28.0\nTRUE\nNULL\n\n\n\n\nCommon data types:\n\n\n\nType\nStores\n\n\n\n\nVARCHAR\nAny string of characters\n\n\nINTEGER\nWhole numbers\n\n\nDOUBLE\nDecimal numbers\n\n\nBOOLEAN\nTrue or false only\n\n\nDATE\nCalendar date: 2024-06-15\n\n\nTIMESTAMP\nDate and time: 2024-06-15 09:30:00"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#null",
@@ -3231,7 +3231,7 @@
     "href": "course-materials/lecture-slides/lecture1.1-slides.html#constraints",
     "title": "EDS 213",
     "section": "",
-    "text": "Constraints\n\nConstraints are rules declared on a column that the database enforces automatically.\n\nCREATE TABLE species (\n    species_code  TEXT    PRIMARY KEY,          -- unique + not null\n    common_name   TEXT    NOT NULL,             -- cannot be missing\n    mass_g        REAL    CHECK (mass_g &gt; 0),   -- must be positive\n    listed_date   DATE,                         -- nullable (optional)\n    UNIQUE (common_name)                        -- no duplicate names\n);\n\n\nThis is the database equivalent of everything we saw go wrong in the ASDN CSVs:\n\n'470' in a percent column → CHECK (conceal BETWEEN 0 AND 100) rejects it\n'n ' in a boolean column → BOOLEAN NOT NULL rejects it\n'BYKR' for a nonexistent site → REFERENCES site(site_code) rejects it\n\nViolations are rejected at write time — not discovered years later."
+    "text": "Constraints\n\nConstraints are rules declared on a column that the database enforces automatically.\n\nCREATE TABLE species (\n    species_code  VARCHAR    PRIMARY KEY,             -- unique + not null\n    common_name   VARCHAR    NOT NULL,                -- cannot be missing\n    mass_g        DOUBLE     CHECK (mass_g &gt; 0),      -- must be positive\n    listed_date   DATE,                               -- nullable (optional)\n    UNIQUE (common_name)                              -- no duplicate names\n);\n\n\nThis is the database equivalent of everything we saw go wrong in the ASDN CSVs:\n\n'470' in a percent column → CHECK (conceal BETWEEN 0 AND 100) rejects it\n'n ' in a boolean column → BOOLEAN NOT NULL rejects it\n'BYKR' for a nonexistent site → REFERENCES site(site_code) rejects it\n\nViolations are rejected at write time — not discovered years later."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#history",
@@ -3259,7 +3259,7 @@
     "href": "course-materials/lecture-slides/lecture1.1-slides.html#columns-typed-discussion",
     "title": "EDS 213",
     "section": "",
-    "text": "Columns: strictly typed\n\n\n\n\nspecies_code\ncommon_name\nmass_g\nmigratory\nlisted_date\n\n\n\n\nDUNL\nDunlin\n51.5\nTRUE\nNULL\n\n\nSNPL\nSnowy Plover\n42.0\nTRUE\n2014-11-20\n\n\nLESA\nLeast Sandpiper\n21.3\nTRUE\nNULL\n\n\nWESA\nWestern Sandpiper\n28.0\nTRUE\nNULL\n\n\n\n\n\n\n\n💬 Discussion\n\n\nWhat type would you assign to each column? What happens if someone stores \"51.5 g\" in mass_g?\n\n\n\n\nTEXT, TEXT, REAL, BOOLEAN, DATE. \"51.5 g\" is rejected: mass_g is typed REAL, so only a number is accepted. The unit belongs in the data dictionary, not the cell."
+    "text": "Columns: strictly typed\n\n\n\n\nspecies_code\ncommon_name\nmass_g\nmigratory\nlisted_date\n\n\n\n\nDUNL\nDunlin\n51.5\nTRUE\nNULL\n\n\nSNPL\nSnowy Plover\n42.0\nTRUE\n2014-11-20\n\n\nLESA\nLeast Sandpiper\n21.3\nTRUE\nNULL\n\n\nWESA\nWestern Sandpiper\n28.0\nTRUE\nNULL\n\n\n\n\n\n\n\n💬 Discussion\n\n\nWhat type would you assign to each column? What happens if someone stores \"51.5 g\" in mass_g?\n\n\n\n\nVARCHAR, VARCHAR, DOUBLE, BOOLEAN, DATE. \"51.5 g\" is rejected: mass_g is typed DOUBLE, so only a number is accepted. The unit belongs in the data dictionary, not the cell."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#primary-keys-surrogate",
@@ -3274,5 +3274,89 @@
     "title": "EDS 213",
     "section": "",
     "text": "Foreign keys\n\nSITE — site_code is the PK\n\n\n\nsite_code\nsite_name\nlatitude\n\n\n\n\nBARR\nBarrow\n71.3\n\n\nBURN\nBurnside\n65.9\n\n\nBYLO\nBylot Island\n73.1\n\n\n\nOBSERVATION — site_code is a FK pointing to SITE\n\n\n\nobs_id\nsite_code\nspecies\ncount\ndate\n\n\n\n\n1047\nBARR\nDUNL\n12\n2024-06-15\n\n\n1048\nBARR\nSNPL\n3\n2024-06-15\n\n\n1049\nBURN\nDUNL\n5\n2024-06-16\n\n\n\n\n\n\n💬 Discussion\n\n\nWhat happens if we try to delete Barrow from SITE?\n\n\n\n\nThe database rejects it because observations 1047 and 1048 reference BARR and would be left without a valid site.\nThis is called referential integrity: a FK guarantees that every value it holds points to a row that actually exists. The database enforces this automatically."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#day1-recap-data-menu-titleday-1-recap",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#day1-recap-data-menu-titleday-1-recap",
+    "title": "EDS 213",
+    "section": "{#day1-recap data-menu-title=“Day 1 recap”}",
+    "text": "{#day1-recap data-menu-title=“Day 1 recap”}\nRelational Database Recap\n\nPros:\n\nBad values are rejected at write time\n\ntype mismatches, out-of-range numbers, and references to nonexistent rows never enter the data\n\nMultiple people can read and write simultaneously\n\nno emailed spreadsheets, no overwritten files, one shared source of truth\n\nAny question is answerable with a single query\n\nno manual file-joining across CSVs\n\n\nCons:\n\nLess flexible than spreadsheets\n\nadding a column or changing a type requires altering the schema, not just typing in a cell\n\nLarger up-front investment\n\nyou must design the structure before you can store anything — no winging it\n\nData lock-in risk\n\ndata stored in a proprietary system can be hard to export or migrate later\n\n\n\n\nToday’s question: How do we design a database before writing any SQL?"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#er-diagram-example",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#er-diagram-example",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Entity-Relationship diagrams"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality-one-to-one",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality-one-to-one",
+    "title": "EDS 213",
+    "section": "",
+    "text": "One-to-one (1:1)\n\nEach record in one table corresponds to exactly one record in another.\n\nOne site has one lead. One lead belongs to one site.\n\n\n\nsite\n\n\n\n\nsite_code\n\n\nsite_name\n\n\n\n\n\n\nBARR\n\n\nBarrow\n\n\n\n\nBURN\n\n\nBurnside\n\n\n\n\n\nlead_researcher\n\n\n\n\nresearcher_id\n\n\nsite_code\n\n\nresearcher_name\n\n\n\n\n\n\nR01\n\n\nBARR\n\n\nP. Heglund\n\n\n\n\nR02\n\n\nBURN\n\n\nM. Robards"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality-one-to-many",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality-one-to-many",
+    "title": "EDS 213",
+    "section": "",
+    "text": "One-to-many (1:N)\n\nOne record in the first table corresponds to many records in the second. This is the most common relationship in environmental databases.\n\nOne site, many observations. Each observation belongs to exactly one site.\n\n\n\nsite\n\n\n\n\nsite_code\n\n\nsite_name\n\n\n\n\n\n\nBARR\n\n\nBarrow\n\n\n\n\nBURN\n\n\nBurnside\n\n\n\n\n\nobservation\n\n\n\n\nobs_id\n\n\nsite_code\n\n\nspecies\n\n\n\n\n\n\n1047\n\n\nBARR\n\n\nDUNL\n\n\n\n\n1048\n\n\nBARR\n\n\nSNPL\n\n\n\n\n1049\n\n\nBURN\n\n\nDUNL"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality-many-to-many",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality-many-to-many",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Many-to-many (M:N)\n\nMany records in one table relate to many records in another. Requires a junction table to store the relationship.\n\nOne observer → many assignments. One site → many assignments. The junction table holds both FKs.\n\n\n\npersonnel\n\n\n\n\nperson_id\n\n\nname\n\n\n\n\n\n\nP01\n\n\nM. Robards\n\n\n\n\nP02\n\n\nP. Heglund\n\n\n\n\n\ncamp_assignment\n\n\n\n\nperson_id\n\n\nsite_code\n\n\nstart\n\n\n\n\n\n\nP01\n\n\nBARR\n\n\n2024-06-01\n\n\n\n\nP01\n\n\nBURN\n\n\n2024-07-20\n\n\n\n\nP02\n\n\nBARR\n\n\n2024-06-01\n\n\n\n\n\nsite\n\n\n\n\nsite_code\n\n\nsite_name\n\n\n\n\n\n\nBARR\n\n\nBarrow\n\n\n\n\nBURN\n\n\nBurnside"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#composite-keys",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#composite-keys",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Composite keys\n\nA composite key is a primary key made of two or more columns together. No single column is unique on its own, but the combination is.\n\nJunction tables are the most common case. In camp_assignment, neither person_id nor site_code alone is unique. A person works at multiple sites, and a site has multiple people. Together they identify one assignment.\n\n\n\ncamp_assignment\n\n\n\n\nperson_id (PK, FK)\n\n\nsite_code (PK, FK)\n\n\nstart\n\n\n\n\n\n\nP01\n\n\nBARR\n\n\n2024-06-01\n\n\n\n\nP01\n\n\nBURN\n\n\n2024-07-20\n\n\n\n\nP02\n\n\nBARR\n\n\n2024-06-01\n\n\n\n\n\n\n\nP01 appears twice → not unique alone\nBARR appears twice → not unique alone\n(P01, BARR) appears once → unique together\n\n\nThe database enforces that the same person cannot be assigned to the same site twice."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#asdn-entities",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#asdn-entities",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Worked example: Arctic Shorebird Demographics Network\n\nThe ASDN dataset spans 16 Arctic monitoring sites, multiple field seasons, dozens of species, and rotating research personnel.\n\nStep 1: What are the distinct “things” being tracked?\n\nSite — a physical monitoring location with a name and coordinates\nSpecies — a bird species with a scientific name and 4-letter code\nObservation — a count of a species at a site on a specific date\nPersonnel — a researcher who can be deployed to one or more sites\n\n\n Each of these becomes a table. If you find yourself repeating the same site name across hundreds of rows, that’s a signal it belongs in its own entity."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#asdn-schema",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#asdn-schema",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Worked example: assigning attributes and relationships\n\n\n\nStep 2: What attributes does each entity have?\n\n\n\n\n\n\n\nEntity\nAttributes\n\n\n\n\nsite\nsite_code (PK), site_name, latitude, longitude\n\n\nspecies\nspecies_code (PK), common_name, sci_name\n\n\nobservation\nobs_id (PK), site_code (FK), species_code (FK), count, obs_date\n\n\npersonnel\nperson_id (PK), name\n\n\n\n\nStep 3: How do entities relate?\n\nsite → observation: 1:N — one site, many observations\nspecies → observation: 1:N — one species, many observations\npersonnel ↔︎ site: M:N — a researcher works at many sites; a site has many researchers → junction table camp_assignment"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#modeling-mistakes",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#modeling-mistakes",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Common modeling mistakes\n\n\nStoring multiple values in one column\n\nspecies = \"DUNL, SNPL, LESA\" — you can no longer filter by a single species or count how many species were seen\nFix: each species gets its own row\n\n\nUsing an unstable value as a primary key\n\nsite_name = \"Barrow\" as PK — the city was renamed Utqiaġvik in 2016; every FK referencing it would break\nFix: use a stable surrogate code (BARR) or integer ID\n\n\nSkipping the junction table for M:N relationships\n\nTrying to store site_codes = \"BARR, BURN\" in a personnel row collapses back into the multi-value problem\nFix: camp_assignment with (person_id, site_code) as composite PK"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#dbdiagram",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#dbdiagram",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Drawing ER diagrams with dbdiagram.io\n\n\n\ndbdiagram.io is a free browser-based tool for drawing ER diagrams using a simple text syntax.\n\nYou define tables and relationships in plain text and the diagram renders automatically.\n\nTable site {\n  site_code varchar [pk]\n  site_name varchar\n  latitude double\n  longitude double\n}\n\nTable observation {\n  obs_id integer [pk]\n  site_code varchar [ref: &gt; site.site_code]\n  species_code varchar [ref: &gt; species.species_code]\n  count integer\n  obs_date date\n}\n\nRelationship syntax:\n\n\n\nSymbol\nMeaning\n\n\n\n\n&gt;\nmany-to-one\n\n\n&lt;\none-to-many\n\n\n-\none-to-one\n\n\n\n\nSo ref: &gt; site.site_code reads: “this column references site_code in the site table (many-to-one)”\n\n\nYou’ll use dbdiagram.io in today’s activity to sketch an ER diagram for a new dataset."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#activity",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#activity",
+    "title": "EDS 213",
+    "section": "",
+    "text": "In-class activity: design a database\n\n\n\nDataset: iNaturalist\niNaturalist is a citizen science platform where users log wildlife observations — recording the species, location, date, photos, and quality grade. Observations can belong to curated projects, and a single user can contribute to many projects.\n\nGetting the data\n\nGo to inaturalist.org/observations/export (free account required)\nFilter by Place: Santa Barbara County and set a date range to limit the download\nClick Create Export and download the CSV\n\n\nYour task\nUsing dbdiagram.io, sketch an ER diagram for this dataset. Start by answering:\n\nWhat are the entities (things being tracked)?\nWhat attributes does each entity have?\nWhat are the relationships — and what is the cardinality of each?\n\n\nYour schema should be able to answer:\n\nWhich species has been observed most frequently in Santa Barbara County?\nHow many observations has each user submitted?\nWhich projects have the most species diversity?\n\n\n\nHint: there is at least one M:N relationship that will require a junction table."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#activity-data-menu-titlein-class-activity-.smaller",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#activity-data-menu-titlein-class-activity-.smaller",
+    "title": "EDS 213",
+    "section": "{#activity data-menu-title=“In-class activity” .smaller",
+    "text": "{#activity data-menu-title=“In-class activity” .smaller\nIn-class activity: design a database\n\nDataset: Ocean Conservancy International Coastal Cleanup\nEach year, volunteers around the world gather at beaches to collect and categorize marine debris. The ICC program records where cleanups happen, who shows up, and exactly what gets collected — down to item type and count. Data is publicly available via TIDES (Trash Information and Data for Education and Solutions) at coastalcleanupdata.org.\n\nGetting the data\n\nGo to coastalcleanupdata.org\nClick Guest Access — enter your name, email, and a brief reason\nClick View Reports and filter to a region of interest\nDownload as Excel using the cloud button at the top or Download Report at the bottom\n\n\nYour task\nUsing dbdiagram.io, sketch an ER diagram for this dataset. Start by answering:\n\nWhat are the entities (things being tracked)?\nWhat attributes does each entity have?\nWhat are the relationships — and what is the cardinality of each?"
   }
 ]

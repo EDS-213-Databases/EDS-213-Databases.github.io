@@ -268,7 +268,7 @@ In a database: `Team_count BOOLEAN NOT NULL` only allows `TRUE` or `FALSE` to be
 [Invalid values, text strings, and missing data  are all present in what should be a numeric column]{.body-text-s}
 
 ::: {.fragment}
-In a database: `conceal REAL CHECK (conceal BETWEEN 0 AND 100)` would reject row 2, 3, 4, 5, and 6 at entry.
+In a database: `conceal DOUBLE CHECK (conceal BETWEEN 0 AND 100)` would reject row 2, 3, 4, 5, and 6 at entry.
 :::
 
 ---
@@ -588,8 +588,8 @@ Each **column** (or *attribute*) describes one property of the entity. Every cel
 
 <br>
 
-- `latitude` and `longitude` are `REAL`
-- `habitat_type` is `TEXT`
+- `latitude` and `longitude` are `DOUBLE`
+- `habitat_type` is `VARCHAR`
 
 ---
 
@@ -614,11 +614,12 @@ Every column has exactly one **data type**. The database enforces it on every wr
 
 | Type | Stores |
 |---|---|
-| `TEXT` | Any string of characters  |
+| `VARCHAR` | Any string of characters  |
 | `INTEGER` | Whole numbers  |
-| `REAL` | Decimal numbers  |
+| `DOUBLE` | Decimal numbers  |
 | `BOOLEAN` | True or false only |
-| `DATE` | Calendar dates in a standard format |
+| `DATE` | Calendar date: `2024-06-15` |
+| `TIMESTAMP` | Date and time: `2024-06-15 09:30:00` |
 
 ---
 
@@ -643,7 +644,7 @@ What type would you assign to each column? What happens if someone stores `"51.5
 :::
 
 ::: {.fragment}
-`TEXT`, `TEXT`, `REAL`, `BOOLEAN`, `DATE`. `"51.5 g"` is rejected: `mass_g` is typed `REAL`, so only a number is accepted. The unit belongs in the data dictionary, not the cell.
+`VARCHAR`, `VARCHAR`, `DOUBLE`, `BOOLEAN`, `DATE`. `"51.5 g"` is rejected: `mass_g` is typed `DOUBLE`, so only a number is accepted. The unit belongs in the data dictionary, not the cell.
 :::
 
 ---
@@ -805,11 +806,11 @@ This is called **referential integrity**: a FK guarantees that every value it ho
 
 ```sql
 CREATE TABLE species (
-    species_code  TEXT    PRIMARY KEY,          -- unique + not null
-    common_name   TEXT    NOT NULL,             -- cannot be missing
-    mass_g        REAL    CHECK (mass_g > 0),   -- must be positive
-    listed_date   DATE,                         -- nullable (optional)
-    UNIQUE (common_name)                        -- no duplicate names
+    species_code  VARCHAR    PRIMARY KEY,             -- unique + not null
+    common_name   VARCHAR    NOT NULL,                -- cannot be missing
+    mass_g        DOUBLE     CHECK (mass_g > 0),      -- must be positive
+    listed_date   DATE,                               -- nullable (optional)
+    UNIQUE (common_name)                              -- no duplicate names
 );
 ```
 
@@ -821,6 +822,7 @@ This is the database equivalent of everything we saw go wrong in the ASDN CSVs:
 
 - `'470'` in a percent column → `CHECK (conceal BETWEEN 0 AND 100)` rejects it
 - `'n '` in a boolean column → `BOOLEAN NOT NULL` rejects it
+
 - `'BYKR'` for a nonexistent site → `REFERENCES site(site_code)` rejects it
 
 **Violations are rejected at write time — not discovered years later.**

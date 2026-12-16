@@ -22,25 +22,30 @@ format:
 
 ## {#day1-recap data-menu-title="Day 1 recap"}
 
-[Day 1 recap]{.slide-title}
+[Relational Database Recap]{.slide-title}
 
 <hr>
 
-**Relational databases — the good:**
+::: {style="font-size: 0.85em"}
 
-- Structured, expressive, consistency-guaranteeing
-- Support collaboration; require schema definition upfront
-- Concurrency, fault tolerance, performance tools built in
+**Pros:**
 
-<br>
+- **Bad values are rejected at write time**
+    - type mismatches, out-of-range numbers, and references to nonexistent rows never enter the data
+- **Multiple people can read and write simultaneously**
+    - no emailed spreadsheets, no overwritten files, one shared source of truth
+- **Any question is answerable with a single query**
+    - no manual file-joining across CSVs
 
-**The downsides:**
+**Cons:**
 
-- Less flexible than spreadsheets
-- Larger up-front investment
-- Data lock-in risk
+- **Less flexible than spreadsheets**
+    - adding a column or changing a type requires altering the schema, not just typing in a cell
+- **Larger up-front investment**
+    - you must design the structure before you can store anything 
 
-<br>
+
+:::
 
 ::: {.fragment}
 **Today's question:** How do we design a database *before* writing any SQL?
@@ -78,184 +83,29 @@ By the end of this lecture, you will be able to:
 
 For a relational database, that means defining:
 
-- **Entities** — the things you track (tables)
+- **Entities** — the subject (tables)
 - **Attributes** — their properties (columns)
 - **Relationships** — how entities connect (foreign keys)
 - **Constraints** — rules the database enforces
 
-<br>
-
-::: {.fragment}
-Compared to raw CSV files: a data model is more **expressive** and **rigorous** — it documents meaning, not just structure.
-:::
 
 ---
 
 ## {#why-model data-menu-title="Why model first?"}
 
-[Why model before writing SQL?]{.slide-title}
+[Design your database before you build it]{.slide-title}
 
 <hr>
 
-::: {.columns}
+> "Even though the data modelling phase represents only a relatively small share of the total development effort of data systems, **its impact on the final result is probably greater than that of any other phase.**"^[Wohner et al. (2022). Designing and implementing a data model for describing environmental monitoring and research sites. *Ecological Informatics*, 68, 101545.]
 
-::: {.column width="55%"}
-
-> "Even though the data modelling phase represents only a relatively small share of the total development effort of data systems, **its impact on the final result is probably greater than that of any other phase.**"
-
-[— Wohner 2022]{.body-text-s}
+[— Wohner et al. 2022]{.body-text-s}
 
 <br>
 
-> "Best Practice #1: **Always create a data model before you start attempting to manage the data.**"
+> "Best Practice #1: **Always create a data model before you start attempting to manage the data.**"^[Burnett, K. (2022). *Data Management for Researchers*. Pelagic Publishing.]
 
 [— Burnett 2022]{.body-text-s}
-
-:::
-
-::: {.column width="45%"}
-
-A good model **before** coding:
-
-- Prevents duplicate and inconsistent data
-- Makes queries natural and efficient
-- Documents the domain for collaborators
-- Saves time fixing structural problems later
-
-:::
-
-:::
-
----
-
-## {#case-study-intro data-menu-title="Case study: Wohner 2022"}
-
-[Case study: data modeling in practice]{.slide-title}
-
-<hr>
-
-**Designing and implementing a data model for describing environmental monitoring and research sites**
-
-[Wohner et al. (2022)]{.body-text-s}
-
-<br>
-
-The team built a database to track environmental monitoring sites across Europe. What decisions did they have to make?
-
-<br>
-
-:::: {.columns}
-
-::: {.column width="50%"}
-
-**Naming**
-
-> "One example was the field 'site owner'. It was not clear to users what this exactly meant…"
-
-:::
-
-::: {.column width="50%"}
-
-**Organization**
-
-> "Three types of layers: (1) core fields standardised across domains, (2) fields standardised within each domain, (3) catalogue-specific fields."
-
-:::
-
-::::
-
----
-
-## {#case-study-cont data-menu-title="Case study continued"}
-
-[Case study: what else did they consider?]{.slide-title}
-
-<hr>
-
-:::: {.columns}
-
-::: {.column width="50%"}
-
-**Interoperability**
-
-> "'site status' was revised to utilise the WIGOS Codes registry."
-
-<br>
-
-**Data representation**
-
-> "Geographic information is now realised through three separate fields: (1) centroid/representative coordinates, …"
-
-:::
-
-::: {.column width="50%"}
-
-**Business rules**
-
-> "At least one contact person and metadata creator has to be linked to a site record…"
-
-<br>
-
-**Functionality enabled**
-
-> "Using the REST-API … enables potent queries by combining multiple filters."
-
-:::
-
-::::
-
-<br>
-
-::: {.fragment}
-Every one of these is a **data modeling decision** — not a SQL decision. They happen on paper (or in a diagram) first.
-:::
-
----
-
-## {#conceptual-vs-logical data-menu-title="Conceptual vs. logical"}
-
-[Two levels of modeling]{.slide-title}
-
-<hr>
-
-| Level | Focus | Audience |
-|---|---|---|
-| **Conceptual** | Entities and relationships | Domain experts, stakeholders |
-| **Logical** | Tables, columns, keys, types | Database designers |
-
-<br>
-
-:::: {.columns}
-
-::: {.column width="50%"}
-
-**Conceptual:**
-
-"Sites have many Observations. Each Observation records one Species."
-
-:::
-
-::: {.column width="50%"}
-
-**Logical:**
-
-```sql
-observations.site_code
-  REFERENCES sites.site_code
-
-observations.species_code
-  REFERENCES species.species_code
-```
-
-:::
-
-::::
-
-<br>
-
-::: {.fragment}
-In this course we focus on the **conceptual and logical** levels — not physical implementation details like indexes.
-:::
 
 ---
 
@@ -271,20 +121,26 @@ Peter Chen introduced ER diagrams in 1976 as a visual language for database stru
 
 An ER diagram shows:
 
-- **Entities** — the "nouns" of your database (rectangles)
+- **Entities** — the tables of your database
 - **Attributes** — properties of each entity
 - **Relationships** — lines connecting entities
 - **Cardinality** — how many on each side
 
 <br>
 
-We'll use **crow's foot notation** — the most common in practice.
+We'll use **crow's foot notation** to describe the relationship between tables.
 
-::: {.fragment}
+---
 
-ER diagrams are **implementation-independent**: the same diagram applies to DuckDB, PostgreSQL, or any other system.
+## {#er-diagram-example data-menu-title="ER diagram example"}
 
-:::
+[Entity-Relationship diagrams]{.slide-title} 
+
+<hr>
+
+![](../../images/eds213-meds-er.png){fig-alt="ER diagram example" width="70%" fig-align="center"}
+
+
 
 ---
 
@@ -294,244 +150,363 @@ ER diagrams are **implementation-independent**: the same diagram applies to Duck
 
 <hr>
 
-**Cardinality** is the numerical relationship between entity instances.
+**Cardinality** describes how many instances of one entity relate to instances of another.
 
 <br>
 
-| Relationship | Example |
-|---|---|
-| **One-to-one (1:1)** | Each field station has one lead researcher |
-| **One-to-many (1:N)** | One site has many observations |
-| **Many-to-many (M:N)** | Many observers work at many sites |
+There are three types:
 
-<br>
-
-**Mandatory vs. optional:**
-
-- **Mandatory**: every observation *must* belong to a site
-- **Optional**: a site *may* have no observations yet
-
-<br>
-
-::: {.fragment}
-**1:N** relationships are most common in environmental databases. M:N always require a **junction table**.
+::: {.incremental}
+- **One-to-one (1:1)** — one row in table A matches exactly one row in table B
+- **One-to-many (1:N)** — one row in table A matches many rows in table B
+- **Many-to-many (M:N)** — many rows in table A match many rows in table B
 :::
 
 ---
 
-## {#crows-foot data-menu-title="Crow's foot notation"}
+## {#cardinality-one-to-one data-menu-title="1:1 relationship"}
 
-[Crow's foot notation]{.slide-title}
-
-<hr>
-
-:::: {.columns}
-
-::: {.column width="45%"}
-
-**End symbols (at the entity end):**
-
-| Symbol | Meaning |
-|---|---|
-| Single bar `\|` | Exactly one |
-| Circle `O` | Zero (optional) |
-| Crow's foot `<` | Many |
-
-<br>
-
-**Combined (min..max):**
-
-| Symbol | Meaning |
-|---|---|
-| `\|\|` | One and only one |
-| `O\|` | Zero or one |
-| `\|<` | One or many |
-| `O<` | Zero or many |
-
-:::
-
-::: {.column width="55%"}
-
-**Reading a relationship:**
-
-```
-  SITE           OBSERVATION
-  ┌──────┐          ┌──────┐
-  │      │  ||──O<  │      │
-  └──────┘          └──────┘
-```
-
-Left to right: *"One site has zero or many observations"*
-
-Right to left: *"Each observation belongs to exactly one site"*
-
-<br>
-
-The crow's foot is always at the **many** end. The single bar is always at the **one** end.
-
-:::
-
-::::
-
----
-
-## {#one-to-many data-menu-title="1:N example"}
-
-[One-to-many: Site → Observations]{.slide-title}
+[One-to-one (1:1)]{.slide-title}
 
 <hr>
 
-:::: {.columns}
+Each record in one table corresponds to exactly one record in another.
 
-::: {.column width="55%"}
+![](images/week1/er_one_one.png){fig-align="center" width="70%"}
 
-**sites**
-
-| site_code | site_name | latitude |
-|---|---|---|
-| BARR | Barrow | 71.3 |
-| BURN | Burnside | 65.9 |
+[One site has one lead. One lead belongs to one site.]{.body-text-s}
 
 <br>
 
-**observations**
-
-| obs_id | site_code | species | count | date |
-|---|---|---|---|---|
-| 1 | BARR | DUNL | 15 | 2024-06-01 |
-| 2 | BARR | SNPL | 3 | 2024-06-01 |
-| 3 | BURN | DUNL | 8 | 2024-06-02 |
-
-:::
-
-::: {.column width="45%"}
-
-`site_code` in `observations` is the **foreign key** linking to `sites`.
-
-<br>
-
-BARR appears multiple times in `observations` — the **many** side.
-
-BARR appears once in `sites` (it's the PK) — the **one** side.
-
-<br>
-
-Deleting BARR while observations reference it → **orphaned rows** → database rejects it.
-
-:::
-
-::::
-
----
-
-## {#many-to-many data-menu-title="M:N and junction tables"}
-
-[Many-to-many: Observers ↔ Sites]{.slide-title}
-
-<hr>
-
-An observer can work at many sites. A site can have many observers. → **Junction table** required.
-
-<br>
-
-:::: {.columns}
-
-::: {.column width="30%"}
-
-**observers**
-
-| obs_id | name |
-|---|---|
-| P01 | M. Smith |
-| P02 | A. Rivera |
-
-:::
+:::: {.columns style="font-size: 0.58em"}
 
 ::: {.column width="38%"}
 
-**camp_assignment** (junction)
+[`site`]{.body-text-s}
 
-| obs_id | site_code | start | end |
-|---|---|---|---|
-| P01 | BARR | 06-01 | 07-15 |
-| P01 | BURN | 07-20 | 08-10 |
-| P02 | BARR | 06-01 | 07-01 |
+<table class="table table-sm table-striped" style="width:auto; min-width:160px;">
+<thead style="background-color:#053660; color:white;">
+<tr><th>site_code</th><th>site_name</th></tr>
+</thead>
+<tbody>
+<tr><td>BARR</td><td>Barrow</td></tr>
+<tr><td>BURN</td><td>Burnside</td></tr>
+</tbody>
+</table>
 
 :::
 
-::: {.column width="30%"}
+::: {.column width="62%"}
 
-**sites**
+[`lead_researcher`]{.body-text-s}
 
-| site_code | site_name |
-|---|---|
-| BARR | Barrow |
-| BURN | Burnside |
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr><th>researcher_id</th><th>site_code</th><th>researcher_name</th></tr>
+</thead>
+<tbody>
+<tr><td>R01</td><td>BARR</td><td>P. Heglund</td></tr>
+<tr><td>R02</td><td>BURN</td><td>M. Robards</td></tr>
+</tbody>
+</table>
 
 :::
 
 ::::
 
+---
+
+## {#cardinality-one-to-many data-menu-title="1:N relationship"}
+
+[One-to-many (1:N)]{.slide-title}
+
+<hr>
+
+One record in the first table corresponds to many records in the second. This is the most common relationship in environmental databases.
+
+![](images/week1/er_one_many.png){fig-align="center" width="70%"}
+
+[One site, many observations. Each observation belongs to exactly one site.]{.body-text-s}
+
 <br>
 
-::: {.fragment}
-Junction table PK: `(obs_id, site_code)`. It carries its own attributes — start/end dates are properties of the *assignment*, not of the observer or the site.
+:::: {.columns style="font-size: 0.78em"}
+
+::: {.column width="40%"}
+
+[`site`]{.body-text-s}
+
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr><th>site_code </th><th>site_name</th></tr>
+</thead>
+<tbody>
+<tr><td>BARR</td><td>Barrow</td></tr>
+<tr><td>BURN</td><td>Burnside</td></tr>
+</tbody>
+</table>
+
 :::
 
+::: {.column width="60%"}
+
+[`observation`]{.body-text-s}
+
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr><th>obs_id </th><th>site_code </th><th>species</th></tr>
+</thead>
+<tbody>
+<tr><td>1047</td><td>BARR</td><td>DUNL</td></tr>
+<tr><td>1048</td><td>BARR</td><td>SNPL</td></tr>
+<tr><td>1049</td><td>BURN</td><td>DUNL</td></tr>
+</tbody>
+</table>
+
+:::
+
+::::
+
 ---
 
-## {#er-walkthrough data-menu-title="Full ER diagram"}
+## {#cardinality-many-to-many data-menu-title="M:N relationship"}
 
-[Putting it together: an ER diagram]{.slide-title}
+[Many-to-many (M:N)]{.slide-title}
 
 <hr>
 
-**Arctic shorebird monitoring schema (conceptual)**
+Many records in one table relate to many records in another. Requires a **junction table** to store the relationship.
+
+![](images/week1/er_many_many.png){fig-align="center" width="85%"}
+
+[One observer → many assignments. One site → many assignments. The junction table holds both FKs.]{.body-text-s}
+
+<br>
+
+:::: {.columns style="font-size: 0.58em"}
+
+::: {.column width="26%"}
+
+[`personnel`]{.body-text-s}
+
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr><th>person_id </th><th>name</th></tr>
+</thead>
+<tbody>
+<tr><td>P01</td><td>M. Robards</td></tr>
+<tr><td>P02</td><td>P. Heglund</td></tr>
+</tbody>
+</table>
+
+:::
+
+::: {.column width="46%"}
+
+[`camp_assignment`]{.body-text-s}
+
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr><th>person_id </th><th>site_code </th><th>start</th></tr>
+</thead>
+<tbody>
+<tr><td>P01</td><td>BARR</td><td>2024-06-01</td></tr>
+<tr><td>P01</td><td>BURN</td><td>2024-07-20</td></tr>
+<tr><td>P02</td><td>BARR</td><td>2024-06-01</td></tr>
+</tbody>
+</table>
+
+:::
+
+::: {.column width="26%"}
+
+[`site`]{.body-text-s}
+
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr><th>site_code </th><th>site_name</th></tr>
+</thead>
+<tbody>
+<tr><td>BARR</td><td>Barrow</td></tr>
+<tr><td>BURN</td><td>Burnside</td></tr>
+</tbody>
+</table>
+
+:::
+
+::::
+
+---
+
+## {#composite-keys data-menu-title="Composite keys"}
+
+[Composite keys]{.slide-title}
+
+<hr>
+
+A **composite key** is a primary key made of two or more columns together. No single column is unique on its own, but the combination is.
+
+<br>
+
+Junction tables are the most common case. In `camp_assignment`, neither `person_id` nor `site_code` alone is unique. A person works at multiple sites, and a site has multiple people. Together they identify one assignment.
+
+<br>
+
+:::: {.columns style="font-size: 0.75em"}
+
+::: {.column width="55%"}
+
+[`camp_assignment`]{.body-text-s}
+
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr><th>person_id (PK, FK)</th><th>site_code (PK, FK)</th><th>start</th></tr>
+</thead>
+<tbody>
+<tr><td>P01</td><td>BARR</td><td>2024-06-01</td></tr>
+<tr><td>P01</td><td>BURN</td><td>2024-07-20</td></tr>
+<tr><td>P02</td><td>BARR</td><td>2024-06-01</td></tr>
+</tbody>
+</table>
+
+:::
+
+::: {.column width="45%"}
+
+::: {.fragment}
+- `P01` appears twice → not unique alone
+- `BARR` appears twice → not unique alone
+- `(P01, BARR)` appears once → **unique together**
+
+<br>
+
+The database enforces that the same person cannot be assigned to the same site twice.
+:::
+
+:::
+
+::::
+
+---
+
+## {#dbdiagram data-menu-title="dbdiagram.io"}
+
+[Drawing ER diagrams with dbdiagram.io]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**[dbdiagram.io](https://dbdiagram.io)** is a free browser-based tool for drawing ER diagrams using a simple text syntax.
+
+<br>
+
+You define tables and relationships in plain text and the diagram renders automatically.
 
 <br>
 
 ```
-SITES               OBSERVATIONS              SPECIES
-┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│ site_code PK │    │ obs_id PK    │    │ species_code │
-│ site_name    │──< │ site_code FK │ >──│   PK         │
-│ latitude     │    │ species_code │    │ common_name  │
-│ longitude    │    │   FK         │    │ sci_name     │
-└──────────────┘    │ count        │    └──────────────┘
-                    │ obs_date     │
-                    └──────────────┘
+Table site {
+  site_code varchar [pk]
+  site_name varchar
+  latitude double
+  longitude double
+}
+
+Table observation {
+  obs_id integer [pk]
+  site_code varchar [ref: > site.site_code]
+  species_code varchar [ref: > species.species_code]
+  count integer
+  obs_date date
+}
 ```
 
-<br>
+:::
 
-- **SITES → OBSERVATIONS**: one site, many observations (1:N)
-- **SPECIES → OBSERVATIONS**: one species, many observations (1:N)
-- **OBSERVATIONS** is itself the junction between sites and species
+::: {.column width="50%"}
 
----
+**Relationship syntax:**
 
-## {#art-of-modeling data-menu-title="Art of data modeling"}
-
-[The art of data modeling]{.slide-title}
-
-<hr>
-
-Data modeling is a **balancing act**:
-
-<br>
-
-| Consideration | Tension |
+| Symbol | Meaning |
 |---|---|
-| **Fidelity** | Capture real-world complexity |
-| **Functional requirements** | Support the queries you need |
-| **Understandability** | Others must maintain it |
-| **Data availability** | You can only model what you have |
+| `>` | many-to-one |
+| `<` | one-to-many |
+| `-` | one-to-one |
+
+<br>
+
+So `ref: > site.site_code` reads: *"this column references site_code in the site table (many-to-one)"*
 
 <br>
 
 ::: {.fragment}
-There is rarely one "correct" model. The goal is a model that serves your users, is honest about uncertainty, and can grow as your needs evolve.
+You'll use dbdiagram.io in today's activity to sketch an ER diagram for a new dataset.
 :::
+
+:::
+
+::::
+
+---
+
+## {#activity data-menu-title="In-class activity" .smaller}
+
+[In-class activity: design a database]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+**Dataset: iNaturalist**
+
+iNaturalist is a citizen science platform where users log wildlife observations — recording the species, location, date, photos, and quality grade. Observations can belong to curated projects, and a single user can contribute to many projects.
+
+<br>
+
+**Getting the data**
+
+1. Go to **[inaturalist.org/observations/export](https://www.inaturalist.org/observations/export)** (free account required)
+2. Filter by **Place: Santa Barbara County** and set a date range to limit the download
+3. Click **Create Export** and download the CSV
+
+<br>
+
+**Your task**
+
+Using **dbdiagram.io**, sketch an ER diagram for this dataset. Start by answering:
+
+1. What are the entities (things being tracked)?
+2. What attributes does each entity have?
+3. What are the relationships — and what is the cardinality of each?
+
+:::
+
+::: {.column width="45%"}
+
+**Your schema should be able to answer:**
+
+- Which species has been observed most frequently in Santa Barbara County?
+- How many observations has each user submitted?
+- Which projects have the most species diversity?
+
+<br>
+
+::: {.fragment}
+**Hint:** there is at least one M:N relationship that will require a junction table.
+:::
+
+:::
+
+::::
+
+
+
+
 
 ---
 

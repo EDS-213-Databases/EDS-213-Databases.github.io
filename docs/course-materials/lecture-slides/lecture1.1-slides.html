@@ -620,7 +620,7 @@
 </table>
 <p><span class="body-text-s">Invalid values, text strings, and missing data are all present in what should be a numeric column</span></p>
 <div class="fragment">
-<p>In a database: <code>conceal REAL CHECK (conceal BETWEEN 0 AND 100)</code> would reject row 2, 3, 4, 5, and 6 at entry.</p>
+<p>In a database: <code>conceal DOUBLE CHECK (conceal BETWEEN 0 AND 100)</code> would reject row 2, 3, 4, 5, and 6 at entry.</p>
 </div>
 </section>
 <section id="the-problem-links" class="slide level2" data-menu-title="Problem: broken links between files">
@@ -1022,8 +1022,8 @@
 </table>
 <p><br></p>
 <ul>
-<li><code>latitude</code> and <code>longitude</code> are <code>REAL</code></li>
-<li><code>habitat_type</code> is <code>TEXT</code></li>
+<li><code>latitude</code> and <code>longitude</code> are <code>DOUBLE</code></li>
+<li><code>habitat_type</code> is <code>VARCHAR</code></li>
 </ul>
 </section>
 <section id="columns-typed" class="slide level2 smaller" data-menu-title="Columns: types">
@@ -1083,7 +1083,7 @@
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>TEXT</code></td>
+<td><code>VARCHAR</code></td>
 <td>Any string of characters</td>
 </tr>
 <tr class="even">
@@ -1091,7 +1091,7 @@
 <td>Whole numbers</td>
 </tr>
 <tr class="odd">
-<td><code>REAL</code></td>
+<td><code>DOUBLE</code></td>
 <td>Decimal numbers</td>
 </tr>
 <tr class="even">
@@ -1100,7 +1100,11 @@
 </tr>
 <tr class="odd">
 <td><code>DATE</code></td>
-<td>Calendar dates in a standard format</td>
+<td>Calendar date: <code>2024-06-15</code></td>
+</tr>
+<tr class="even">
+<td><code>TIMESTAMP</code></td>
+<td>Date and time: <code>2024-06-15 09:30:00</code></td>
 </tr>
 </tbody>
 </table>
@@ -1162,7 +1166,7 @@
 </div>
 </div>
 <div class="fragment">
-<p><code>TEXT</code>, <code>TEXT</code>, <code>REAL</code>, <code>BOOLEAN</code>, <code>DATE</code>. <code>"51.5 g"</code> is rejected: <code>mass_g</code> is typed <code>REAL</code>, so only a number is accepted. The unit belongs in the data dictionary, not the cell.</p>
+<p><code>VARCHAR</code>, <code>VARCHAR</code>, <code>DOUBLE</code>, <code>BOOLEAN</code>, <code>DATE</code>. <code>"51.5 g"</code> is rejected: <code>mass_g</code> is typed <code>DOUBLE</code>, so only a number is accepted. The unit belongs in the data dictionary, not the cell.</p>
 </div>
 </section>
 <section id="null" class="slide level2" data-menu-title="NULL">
@@ -1476,19 +1480,19 @@
 <p><strong>Constraints</strong> are rules declared on a column that the database enforces automatically.</p>
 <p><br></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a aria-label="1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> species (</span>
-<span id="cb2-2"><a aria-label="2"></a>    species_code  TEXT    <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,          <span class="co">-- unique + not null</span></span>
-<span id="cb2-3"><a aria-label="3"></a>    common_name   TEXT    <span class="kw">NOT</span> <span class="kw">NULL</span>,             <span class="co">-- cannot be missing</span></span>
-<span id="cb2-4"><a aria-label="4"></a>    mass_g        <span class="dt">REAL</span>    <span class="kw">CHECK</span> (mass_g <span class="op">&gt;</span> <span class="dv">0</span>),   <span class="co">-- must be positive</span></span>
-<span id="cb2-5"><a aria-label="5"></a>    listed_date   <span class="dt">DATE</span>,                         <span class="co">-- nullable (optional)</span></span>
-<span id="cb2-6"><a aria-label="6"></a>    <span class="kw">UNIQUE</span> (common_name)                        <span class="co">-- no duplicate names</span></span>
+<span id="cb2-2"><a aria-label="2"></a>    species_code  <span class="dt">VARCHAR</span>    <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,             <span class="co">-- unique + not null</span></span>
+<span id="cb2-3"><a aria-label="3"></a>    common_name   <span class="dt">VARCHAR</span>    <span class="kw">NOT</span> <span class="kw">NULL</span>,                <span class="co">-- cannot be missing</span></span>
+<span id="cb2-4"><a aria-label="4"></a>    mass_g        <span class="dt">DOUBLE</span>     <span class="kw">CHECK</span> (mass_g <span class="op">&gt;</span> <span class="dv">0</span>),      <span class="co">-- must be positive</span></span>
+<span id="cb2-5"><a aria-label="5"></a>    listed_date   <span class="dt">DATE</span>,                               <span class="co">-- nullable (optional)</span></span>
+<span id="cb2-6"><a aria-label="6"></a>    <span class="kw">UNIQUE</span> (common_name)                              <span class="co">-- no duplicate names</span></span>
 <span id="cb2-7"><a aria-label="7"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><br></p>
 <div class="fragment">
 <p>This is the database equivalent of everything we saw go wrong in the ASDN CSVs:</p>
 <ul>
-<li><code>'470'</code> in a percent column → <code>CHECK (conceal BETWEEN 0 AND 100)</code> rejects it</li>
-<li><code>'n '</code> in a boolean column → <code>BOOLEAN NOT NULL</code> rejects it</li>
-<li><code>'BYKR'</code> for a nonexistent site → <code>REFERENCES site(site_code)</code> rejects it</li>
+<li><p><code>'470'</code> in a percent column → <code>CHECK (conceal BETWEEN 0 AND 100)</code> rejects it</p></li>
+<li><p><code>'n '</code> in a boolean column → <code>BOOLEAN NOT NULL</code> rejects it</p></li>
+<li><p><code>'BYKR'</code> for a nonexistent site → <code>REFERENCES site(site_code)</code> rejects it</p></li>
 </ul>
 <p><strong>Violations are rejected at write time — not discovered years later.</strong></p>
 </div>
