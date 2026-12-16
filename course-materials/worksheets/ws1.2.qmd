@@ -4,33 +4,90 @@ subtitle: "EDS 213 | Week 1 | Thursday, January 7, 2027"
 format: html
 ---
 
-Work with a partner. You have ~10 minutes. Submit on paper or take a photo.
+Work with a partner. You have ~15 minutes.
 
-## Scenario
+## Task
 
-You are building a database to track bird banding operations at multiple field sites. The database needs to track:
-- Field sites (name, coordinates, habitat type)
-- Bird captures (date, site, band number)
-- Individual birds (band number, species, sex, age class)
-- Species (species code, common name, scientific name)
+The boxes below contain columns from the iNaturalist observations export — a single flat CSV file. Your job is to:
 
-## Questions
+1. **Name each table** — write the table name in the blank header of each box
+2. **Assign data types** — fill in the type column for each attribute
+3. **Draw the relationships** — sketch lines between the tables in the space below, and label the cardinality of each
 
-**1.** List the **entities** in this database. For each entity, list 2–3 attributes.
+---
 
-<br><br><br>
+<br>
 
-**2.** Using crow's foot notation (or plain text), describe the **cardinality** of each relationship:
-   - Site → Bird captures
-   - Bird capture → Individual bird
-   - Individual bird → Species
+:::: {style="display: flex; gap: 2rem; justify-content: space-between; font-size: 0.9em;"}
 
-<br><br><br>
+::: {}
 
-**3.** Is there any **many-to-many** relationship in this database? If yes, what junction table would you create to resolve it?
+<table style="border-collapse: collapse; width: 220px;">
+<thead>
+<tr><th colspan="2" style="border: 2px solid #333; padding: 6px 10px; background-color: #f0f0f0; text-align: center; font-size: 1em;">Table name: ___________</th></tr>
+<tr>
+<th style="border: 1px solid #333; padding: 4px 8px; background-color: #d0d0d0;">attribute</th>
+<th style="border: 1px solid #333; padding: 4px 8px; background-color: #d0d0d0;">type</th>
+</tr>
+</thead>
+<tbody>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">user_id</td><td style="border: 1px solid #333; padding: 4px 8px; min-width: 80px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">user_login</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">user_name</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+</tbody>
+</table>
 
-<br><br><br>
+:::
 
-**4.** Sketch a simple **ER diagram** (boxes for entities, lines for relationships). Label the cardinalities.
+::: {}
+
+<table style="border-collapse: collapse; width: 260px;">
+<thead>
+<tr><th colspan="2" style="border: 2px solid #333; padding: 6px 10px; background-color: #f0f0f0; text-align: center; font-size: 1em;">Table name: ___________</th></tr>
+<tr>
+<th style="border: 1px solid #333; padding: 4px 8px; background-color: #d0d0d0;">attribute</th>
+<th style="border: 1px solid #333; padding: 4px 8px; background-color: #d0d0d0;">type</th>
+</tr>
+</thead>
+<tbody>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">taxon_id</td><td style="border: 1px solid #333; padding: 4px 8px; min-width: 80px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">scientific_name</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">common_name</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">iconic_taxon_name</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+</tbody>
+</table>
+
+:::
+
+::: {}
+
+<table style="border-collapse: collapse; width: 260px;">
+<thead>
+<tr><th colspan="2" style="border: 2px solid #333; padding: 6px 10px; background-color: #f0f0f0; text-align: center; font-size: 1em;">Table name: ___________</th></tr>
+<tr>
+<th style="border: 1px solid #333; padding: 4px 8px; background-color: #d0d0d0;">attribute</th>
+<th style="border: 1px solid #333; padding: 4px 8px; background-color: #d0d0d0;">type</th>
+</tr>
+</thead>
+<tbody>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">id</td><td style="border: 1px solid #333; padding: 4px 8px; min-width: 80px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">user_id</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">taxon_id</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">observed_on</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">quality_grade</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">latitude</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">longitude</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">place_guess</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+<tr><td style="border: 1px solid #333; padding: 4px 8px;">license</td><td style="border: 1px solid #333; padding: 4px 8px;"></td></tr>
+</tbody>
+</table>
+
+:::
+
+::::
 
 <br><br>
+
+**Draw relationships here** (label each line with its cardinality):
+
+<br><br><br><br><br><br>

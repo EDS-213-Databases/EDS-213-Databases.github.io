@@ -277,7 +277,7 @@
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary & Looking Ahead\n\nKey ideas from today:\n\nData modeling happens before SQL. Even a small time investment here has outsized impact on the final system (Wohner 2022).\nER diagrams (crow’s foot notation) are the visual language for communicating schema structure to domain experts and collaborators.\nCardinality (1:1, 1:N, M:N) determines how tables are linked. M:N always resolves to a junction table with its own attributes.\n\n\n\nNext week: We’ll formalize table structure with normalization (1NF–3NF) — eliminating redundancy and preventing update anomalies.\nFriday lab: Explore datasets and begin sketching ER diagrams for your final project."
+    "text": "Summary & Looking Ahead\n\nKey ideas from today:\n\nData modeling happens before SQL. Even a small time investment here has outsized impact on the final system (Wohner 2022).\nER diagrams (crow’s foot notation) are the visual language for communicating schema structure to domain experts and collaborators.\nCardinality (1:1, 1:N, M:N) determines how tables are linked. M:N always resolves to a junction table with its own attributes."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#title-slide",
@@ -3350,7 +3350,7 @@
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#activity",
     "title": "EDS 213",
     "section": "",
-    "text": "In-class activity: design a database\n\n\n\nDataset: iNaturalist\niNaturalist is a citizen science platform where users log wildlife observations — recording the species, location, date, photos, and quality grade. Observations can belong to curated projects, and a single user can contribute to many projects.\n\nGetting the data\n\nGo to inaturalist.org/observations/export (free account required)\nFilter by Place: Santa Barbara County and set a date range to limit the download\nClick Create Export and download the CSV\n\n\nYour task\nUsing dbdiagram.io, sketch an ER diagram for this dataset. Start by answering:\n\nWhat are the entities (things being tracked)?\nWhat attributes does each entity have?\nWhat are the relationships — and what is the cardinality of each?\n\n\nYour schema should be able to answer:\n\nWhich species has been observed most frequently in Santa Barbara County?\nHow many observations has each user submitted?\nWhich projects have the most species diversity?\n\n\n\nHint: there is at least one M:N relationship that will require a junction table."
+    "text": "In-class activity: design a database\n\nDataset: iNaturalist\niNaturalist is a citizen science platform where users log wildlife observations. When you export the data, everything arrives in one CSV.\n\nGetting the data\n\nGo to inaturalist.org/observations/export (free account required)\nFilter by Place: Santa Barbara County and set a date range\nClick Create Export and download the CSV\n\n\nYour task\nUsing dbdiagram.io, decompose the csv file into a proper relational schema:\n\nWhich columns describe a user? A taxon? An observation?\nWhat is the primary key of each table?\nHow do the tables relate, and what is the cardinality?"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#activity-data-menu-titlein-class-activity-.smaller",
@@ -3358,5 +3358,12 @@
     "title": "EDS 213",
     "section": "{#activity data-menu-title=“In-class activity” .smaller",
     "text": "{#activity data-menu-title=“In-class activity” .smaller\nIn-class activity: design a database\n\nDataset: Ocean Conservancy International Coastal Cleanup\nEach year, volunteers around the world gather at beaches to collect and categorize marine debris. The ICC program records where cleanups happen, who shows up, and exactly what gets collected — down to item type and count. Data is publicly available via TIDES (Trash Information and Data for Education and Solutions) at coastalcleanupdata.org.\n\nGetting the data\n\nGo to coastalcleanupdata.org\nClick Guest Access — enter your name, email, and a brief reason\nClick View Reports and filter to a region of interest\nDownload as Excel using the cloud button at the top or Download Report at the bottom\n\n\nYour task\nUsing dbdiagram.io, sketch an ER diagram for this dataset. Start by answering:\n\nWhat are the entities (things being tracked)?\nWhat attributes does each entity have?\nWhat are the relationships — and what is the cardinality of each?"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#activity-solution",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#activity-solution",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Solution: iNaturalist schema\n\n\n\nuser\n\n\n\n\ncolumn\n\n\ntype\n\n\n\n\n\n\nuser_id (PK)\n\n\nINTEGER\n\n\n\n\nuser_login\n\n\nVARCHAR\n\n\n\n\nuser_name\n\n\nVARCHAR\n\n\n\n\n\ntaxon\n\n\n\n\ncolumn\n\n\ntype\n\n\n\n\n\n\ntaxon_id (PK)\n\n\nINTEGER\n\n\n\n\nscientific_name\n\n\nVARCHAR\n\n\n\n\ncommon_name\n\n\nVARCHAR\n\n\n\n\niconic_taxon_name\n\n\nVARCHAR\n\n\n\n\n\nobservation\n\n\n\n\ncolumn\n\n\ntype\n\n\n\n\n\n\nid (PK)\n\n\nINTEGER\n\n\n\n\nuser_id (FK)\n\n\nINTEGER\n\n\n\n\ntaxon_id (FK)\n\n\nINTEGER\n\n\n\n\nobserved_on\n\n\nDATE\n\n\n\n\nquality_grade\n\n\nVARCHAR\n\n\n\n\nlatitude\n\n\nDOUBLE\n\n\n\n\nlongitude\n\n\nDOUBLE\n\n\n\n\nplace_guess\n\n\nVARCHAR\n\n\n\n\nlicense\n\n\nVARCHAR\n\n\n\n\n\nRelationships:\n\nuser → observation: 1:N\n\none user, many observations\n\ntaxon → observation: 1:N\n\none taxon, many observations\n\n\n\nThe flat CSV repeated user and taxon information on every row. Splitting into three tables eliminates that redundancy."
   }
 ]

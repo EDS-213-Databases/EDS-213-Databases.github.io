@@ -458,55 +458,121 @@ You'll use dbdiagram.io in today's activity to sketch an ER diagram for a new da
 
 <hr>
 
-:::: {.columns}
 
-::: {.column width="55%"}
 
 **Dataset: iNaturalist**
 
-iNaturalist is a citizen science platform where users log wildlife observations — recording the species, location, date, photos, and quality grade. Observations can belong to curated projects, and a single user can contribute to many projects.
+iNaturalist is a citizen science platform where users log wildlife observations. When you export the data, everything arrives in **one CSV**. 
 
 <br>
 
 **Getting the data**
 
 1. Go to **[inaturalist.org/observations/export](https://www.inaturalist.org/observations/export)** (free account required)
-2. Filter by **Place: Santa Barbara County** and set a date range to limit the download
+2. Filter by **Place: Santa Barbara County** and set a date range
 3. Click **Create Export** and download the CSV
 
 <br>
 
 **Your task**
 
-Using **dbdiagram.io**, sketch an ER diagram for this dataset. Start by answering:
+Using **dbdiagram.io**, decompose the csv file into a proper relational schema:
 
-1. What are the entities (things being tracked)?
-2. What attributes does each entity have?
-3. What are the relationships — and what is the cardinality of each?
+1. Which columns describe a **user**? A **taxon**? An **observation**?
+2. What is the primary key of each table?
+3. How do the tables relate, and what is the cardinality?
 
-:::
 
-::: {.column width="45%"}
 
-**Your schema should be able to answer:**
 
-- Which species has been observed most frequently in Santa Barbara County?
-- How many observations has each user submitted?
-- Which projects have the most species diversity?
+
+
+
+
+
+
+---
+
+## {#activity-solution data-menu-title="Activity solution"}
+
+[Solution: iNaturalist schema]{.slide-title}
+
+<hr>
+
+:::: {.columns style="font-size: 0.75em"}
+
+::: {.column width="30%"}
+
+[`user`]{.body-text-s}
+
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr><th>column</th><th>type</th></tr>
+</thead>
+<tbody>
+<tr><td>user_id (PK)</td><td>INTEGER</td></tr>
+<tr><td>user_login</td><td>VARCHAR</td></tr>
+<tr><td>user_name</td><td>VARCHAR</td></tr>
+</tbody>
+</table>
 
 <br>
 
-::: {.fragment}
-**Hint:** there is at least one M:N relationship that will require a junction table.
+[`taxon`]{.body-text-s}
+
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr><th>column</th><th>type</th></tr>
+</thead>
+<tbody>
+<tr><td>taxon_id (PK)</td><td>INTEGER</td></tr>
+<tr><td>scientific_name</td><td>VARCHAR</td></tr>
+<tr><td>common_name</td><td>VARCHAR</td></tr>
+<tr><td>iconic_taxon_name</td><td>VARCHAR</td></tr>
+</tbody>
+</table>
+
 :::
+
+::: {.column width="40%"}
+
+[`observation`]{.body-text-s}
+
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr><th>column</th><th>type</th></tr>
+</thead>
+<tbody>
+<tr><td>id (PK)</td><td>INTEGER</td></tr>
+<tr><td>user_id (FK)</td><td>INTEGER</td></tr>
+<tr><td>taxon_id (FK)</td><td>INTEGER</td></tr>
+<tr><td>observed_on</td><td>DATE</td></tr>
+<tr><td>quality_grade</td><td>VARCHAR</td></tr>
+<tr><td>latitude</td><td>DOUBLE</td></tr>
+<tr><td>longitude</td><td>DOUBLE</td></tr>
+<tr><td>place_guess</td><td>VARCHAR</td></tr>
+<tr><td>license</td><td>VARCHAR</td></tr>
+</tbody>
+</table>
+
+:::
+
+::: {.column width="30%"}
+
+**Relationships:**
+
+- `user` → `observation`: **1:N**
+  - one user, many observations
+- `taxon` → `observation`: **1:N**
+  - one taxon, many observations
+
+<br>
+
+The flat CSV repeated user and taxon information on every row. Splitting into three tables eliminates that redundancy.
 
 :::
 
 ::::
-
-
-
-
 
 ---
 
@@ -526,10 +592,4 @@ Using **dbdiagram.io**, sketch an ER diagram for this dataset. Start by answerin
 3. **Cardinality** (1:1, 1:N, M:N) determines how tables are linked. M:N always resolves to a junction table with its own attributes.
 :::
 
-<br>
 
-::: {.fragment}
-**Next week:** We'll formalize table structure with **normalization** (1NF–3NF) — eliminating redundancy and preventing update anomalies.
-
-**Friday lab:** Explore datasets and begin sketching ER diagrams for your final project.
-:::

@@ -694,36 +694,219 @@ Table observation {
 <h2></h2>
 <p><span class="slide-title">In-class activity: design a database</span></p>
 <hr>
-<div class="columns">
-<div class="column" style="width:55%;">
 <p><strong>Dataset: iNaturalist</strong></p>
-<p>iNaturalist is a citizen science platform where users log wildlife observations — recording the species, location, date, photos, and quality grade. Observations can belong to curated projects, and a single user can contribute to many projects.</p>
+<p>iNaturalist is a citizen science platform where users log wildlife observations. When you export the data, everything arrives in <strong>one CSV</strong>.</p>
 <p><br></p>
 <p><strong>Getting the data</strong></p>
 <ol type="1">
 <li>Go to <strong><a href="https://www.inaturalist.org/observations/export">inaturalist.org/observations/export</a></strong> (free account required)</li>
-<li>Filter by <strong>Place: Santa Barbara County</strong> and set a date range to limit the download</li>
+<li>Filter by <strong>Place: Santa Barbara County</strong> and set a date range</li>
 <li>Click <strong>Create Export</strong> and download the CSV</li>
 </ol>
 <p><br></p>
 <p><strong>Your task</strong></p>
-<p>Using <strong>dbdiagram.io</strong>, sketch an ER diagram for this dataset. Start by answering:</p>
+<p>Using <strong>dbdiagram.io</strong>, decompose the csv file into a proper relational schema:</p>
 <ol type="1">
-<li>What are the entities (things being tracked)?</li>
-<li>What attributes does each entity have?</li>
-<li>What are the relationships — and what is the cardinality of each?</li>
+<li>Which columns describe a <strong>user</strong>? A <strong>taxon</strong>? An <strong>observation</strong>?</li>
+<li>What is the primary key of each table?</li>
+<li>How do the tables relate, and what is the cardinality?</li>
 </ol>
-</div><div class="column" style="width:45%;">
-<p><strong>Your schema should be able to answer:</strong></p>
+</section>
+<section id="activity-solution" class="slide level2" data-menu-title="Activity solution">
+<h2></h2>
+<p><span class="slide-title">Solution: iNaturalist schema</span></p>
+<hr>
+<div class="columns" style="font-size: 0.75em">
+<div class="column" style="width:30%;">
+<p><span class="body-text-s"><code>user</code></span></p>
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr>
+<th>
+column
+</th>
+<th>
+type
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+user_id (PK)
+</td>
+<td>
+INTEGER
+</td>
+</tr>
+<tr>
+<td>
+user_login
+</td>
+<td>
+VARCHAR
+</td>
+</tr>
+<tr>
+<td>
+user_name
+</td>
+<td>
+VARCHAR
+</td>
+</tr>
+</tbody>
+</table>
+<p><br></p>
+<p><span class="body-text-s"><code>taxon</code></span></p>
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr>
+<th>
+column
+</th>
+<th>
+type
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+taxon_id (PK)
+</td>
+<td>
+INTEGER
+</td>
+</tr>
+<tr>
+<td>
+scientific_name
+</td>
+<td>
+VARCHAR
+</td>
+</tr>
+<tr>
+<td>
+common_name
+</td>
+<td>
+VARCHAR
+</td>
+</tr>
+<tr>
+<td>
+iconic_taxon_name
+</td>
+<td>
+VARCHAR
+</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:40%;">
+<p><span class="body-text-s"><code>observation</code></span></p>
+<table class="table table-sm table-striped">
+<thead style="background-color:#053660; color:white;">
+<tr>
+<th>
+column
+</th>
+<th>
+type
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+id (PK)
+</td>
+<td>
+INTEGER
+</td>
+</tr>
+<tr>
+<td>
+user_id (FK)
+</td>
+<td>
+INTEGER
+</td>
+</tr>
+<tr>
+<td>
+taxon_id (FK)
+</td>
+<td>
+INTEGER
+</td>
+</tr>
+<tr>
+<td>
+observed_on
+</td>
+<td>
+DATE
+</td>
+</tr>
+<tr>
+<td>
+quality_grade
+</td>
+<td>
+VARCHAR
+</td>
+</tr>
+<tr>
+<td>
+latitude
+</td>
+<td>
+DOUBLE
+</td>
+</tr>
+<tr>
+<td>
+longitude
+</td>
+<td>
+DOUBLE
+</td>
+</tr>
+<tr>
+<td>
+place_guess
+</td>
+<td>
+VARCHAR
+</td>
+</tr>
+<tr>
+<td>
+license
+</td>
+<td>
+VARCHAR
+</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:30%;">
+<p><strong>Relationships:</strong></p>
 <ul>
-<li>Which species has been observed most frequently in Santa Barbara County?</li>
-<li>How many observations has each user submitted?</li>
-<li>Which projects have the most species diversity?</li>
+<li><code>user</code> → <code>observation</code>: <strong>1:N</strong>
+<ul>
+<li>one user, many observations</li>
+</ul></li>
+<li><code>taxon</code> → <code>observation</code>: <strong>1:N</strong>
+<ul>
+<li>one taxon, many observations</li>
+</ul></li>
 </ul>
 <p><br></p>
-<div class="fragment">
-<p><strong>Hint:</strong> there is at least one M:N relationship that will require a junction table.</p>
-</div>
+<p>The flat CSV repeated user and taxon information on every row. Splitting into three tables eliminates that redundancy.</p>
 </div></div>
 </section>
 <section id="summary" class="slide level2" data-menu-title="Summary">
@@ -736,11 +919,6 @@ Table observation {
 <li class="fragment"><p><strong>ER diagrams</strong> (crow’s foot notation) are the visual language for communicating schema structure to domain experts and collaborators.</p></li>
 <li class="fragment"><p><strong>Cardinality</strong> (1:1, 1:N, M:N) determines how tables are linked. M:N always resolves to a junction table with its own attributes.</p></li>
 </ol>
-<p><br></p>
-<div class="fragment">
-<p><strong>Next week:</strong> We’ll formalize table structure with <strong>normalization</strong> (1NF–3NF) — eliminating redundancy and preventing update anomalies.</p>
-<p><strong>Friday lab:</strong> Explore datasets and begin sketching ER diagrams for your final project.</p>
-</div>
 
 
 </section>
