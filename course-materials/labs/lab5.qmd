@@ -1,14 +1,16 @@
 ---
-title: "Lab 5: Document your work"
-subtitle: "EDS 213 | Week 5 | Friday, February 6, 2027"
+title: "Lab 5: Document your work & write metadata"
+subtitle: "EDS 213 | Week 5 & 7 | Friday, February 6 & February 20, 2027"
 format: html
 ---
 
 ## Overview
 
-Your database and queries work. Now make sure someone else (or future you!) can understand and reproduce everything. This week you will write a README, comment your code, and capture your environment dependencies.
+Your database and queries work. Now make sure someone else — or future you — can understand and reproduce everything. This lab covers two layers of documentation: **code-level** (README, comments, dependencies) and **metadata** (data dictionary, EML record).
 
-## Commenting your code
+---
+
+## Part 1: Comment your code
 
 Comments should explain the **why**, not restate the **what**.
 
@@ -24,7 +26,7 @@ FROM observation
 WHERE flag = 0;
 ```
 
-## README requirements
+## Part 2: Write a README
 
 Your README is the entry point for anyone who finds your repository. It should include:
 
@@ -34,32 +36,64 @@ Your README is the entry point for anyone who finds your repository. It should i
 - **How to reproduce** — exact steps to run the analysis from scratch
 - **References and acknowledgements**
 
-## Capturing dependencies
+## Part 3: Capture dependencies
 
 ::: {.panel-tabset}
 
 ### R
 ```r
-# Save session info to a file
 writeLines(capture.output(sessionInfo()), "session_info.txt")
 ```
 
 ### Python
 ```bash
-# If using conda
+# conda
 conda env export > environment.yml
 
-# If using pip
+# pip
 pip freeze > requirements.txt
 ```
 :::
 
-## This week's task
+---
+
+## Part 4: Create a data dictionary
+
+For each table in your database, document every column in a CSV or spreadsheet:
+
+| Column | Description |
+|---|---|
+| `table_name` | Name of the DuckDB table |
+| `variable_name` | Exact column name |
+| `description` | Plain-language description of what this variable measures |
+| `data_type` | SQL data type (INTEGER, VARCHAR, DOUBLE, DATE, BOOLEAN) |
+| `units` | For numeric variables: units (e.g., "meters", "count") |
+| `valid_range` | Min–max or allowed values |
+| `missing_value_code` | How NULLs are represented (should be NULL in a database) |
+
+Aim for at least 15 variables across all your tables.
+
+## Part 5: Draft an EML metadata record
+
+1. Go to [ezEML](https://ezeml.edirepository.org) and create a free account
+2. Create a new data package and fill in:
+   - **Title** — descriptive: "What data, from where, over what time period?"
+   - **Creator** and **Contact** — yourself
+   - **Abstract** — 2–3 sentences describing your dataset
+   - **Keywords** — at least 5 (use LTER CV vocabulary where possible)
+   - **Geographic coverage** — bounding coordinates or named location
+   - **Temporal coverage** — date range of your data
+3. Upload one of your data tables and add attributes from your data dictionary
+4. Use the **Check / Validate** function and fix the top errors
+
+---
+
+## Checklist
 
 - [ ] README written and covers all required sections
 - [ ] All `.sql` scripts have comments explaining non-obvious decisions
-- [ ] Analysis notebook (`.ipynb` or `.qmd`) is commented and runs top-to-bottom
-- [ ] Dependencies file (`environment.yml`, `requirements.txt`, or `session_info.txt`) is included
-- [ ] Repository is clean — no raw data files that should be excluded, no temp files
-
-
+- [ ] Analysis notebook is commented and runs top-to-bottom
+- [ ] Dependencies file included
+- [ ] Repository is clean — no raw data files or temp files
+- [ ] Data dictionary complete (all tables and variables documented)
+- [ ] EML record started in ezEML with title, abstract, creator, and at least one data table

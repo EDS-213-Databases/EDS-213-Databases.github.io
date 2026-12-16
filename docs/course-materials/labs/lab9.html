@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Lab 9: Submit your draft data package to a sandbox repository – EDS 213</title>
+<title>Lab 9: Coming soon – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -152,6 +152,45 @@ ul.task-list li input[type="checkbox"] {
   </li>  
     </ul>
   </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-labs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">labs</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-labs">    
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab1.html">
+ <span class="dropdown-text">Lab 1 — Select a dataset &amp; define your schema</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab2.html">
+ <span class="dropdown-text">Lab 2 — Clean your data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab3.html">
+ <span class="dropdown-text">Lab 3 — Ingest data &amp; explore your database</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab4.html">
+ <span class="dropdown-text">Lab 4 — Develop an analytical question &amp; write SQL queries</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab5.html">
+ <span class="dropdown-text">Lab 5 — Documentation &amp; metadata</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab6.html">
+ <span class="dropdown-text">Lab 6 — Query to visualization</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab7.html">
+ <span class="dropdown-text">Lab 7 — Package your database</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab9.html">
+ <span class="dropdown-text">Lab 9 — Submit your data package</span></a>
+  </li>  
+    </ul>
+  </li>
   <li class="nav-item">
     <a class="nav-link" href="../../assignments.html"> 
 <span class="menu-text">assignments</span></a>
@@ -198,14 +237,14 @@ ul.task-list li input[type="checkbox"] {
 <!-- content -->
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
-    <div class="quarto-title column-page-left">
-      <h1 class="title">Lab 9: Submit your draft data package to a sandbox repository</h1>
+    <div class="quarto-title column-page">
+      <h1 class="title">Lab 9: Coming soon</h1>
             <p class="subtitle lead">EDS 213 | Week 9 | Friday, March 7, 2027</p>
                       </div>
   </div>
     
   
-  <div class="quarto-title-meta column-page-left">
+  <div class="quarto-title-meta column-page">
 
       
     
@@ -216,73 +255,19 @@ ul.task-list li input[type="checkbox"] {
   </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
-  <li><a href="#your-data-package-checklist" id="toc-your-data-package-checklist" class="nav-link" data-scroll-target="#your-data-package-checklist">Your data package checklist</a></li>
-  <li><a href="#option-a-submit-to-edi-staging" id="toc-option-a-submit-to-edi-staging" class="nav-link" data-scroll-target="#option-a-submit-to-edi-staging">Option A: Submit to EDI Staging</a></li>
-  <li><a href="#option-b-submit-to-zenodo-sandbox" id="toc-option-b-submit-to-zenodo-sandbox" class="nav-link" data-scroll-target="#option-b-submit-to-zenodo-sandbox">Option B: Submit to Zenodo Sandbox</a></li>
-  <li><a href="#after-submission" id="toc-after-submission" class="nav-link" data-scroll-target="#after-submission">After submission</a></li>
-  </ul>
-</nav>
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
     </div>
 <!-- main -->
-<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
+<main class="content quarto-banner-title-block column-page" id="quarto-document-content">
 
 
 
 
 
-<section id="overview" class="level2">
-<h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>Today you’ll assemble your complete data package and submit it to a sandbox (test) repository. The sandbox works exactly like the real repository but doesn’t mint a permanent DOI.</p>
-</section>
-<section id="your-data-package-checklist" class="level2">
-<h2 class="anchored" data-anchor-id="your-data-package-checklist">Your data package checklist</h2>
-<p>Gather all these components before submitting:</p>
-<ul class="task-list">
-<li><label><input type="checkbox"><strong>Data files</strong>: Each table as a cleaned CSV (or Parquet for large tables)</label></li>
-<li><label><input type="checkbox"><strong>SQL schema</strong>: <code>schema.sql</code> with all CREATE TABLE statements</label></li>
-<li><label><input type="checkbox"><strong>Cleaning script</strong>: R or Python script that produces the clean CSVs from raw data</label></li>
-<li><label><input type="checkbox"><strong>Analysis code</strong>: <code>.qmd</code> or <code>.ipynb</code> with your SQL queries and figures</label></li>
-<li><label><input type="checkbox"><strong>Data dictionary</strong>: CSV with all variable-level documentation</label></li>
-<li><label><input type="checkbox"><strong>EML metadata</strong>: Downloaded from ezEML (<code>.xml</code> file)</label></li>
-<li><label><input type="checkbox"><strong>README</strong>: Plain text or Markdown, includes ER diagram and instructions to rebuild the database</label></li>
-<li><label><input type="checkbox"><strong>Sensitive data statement</strong>: Document from Lab 8</label></li>
-</ul>
-</section>
-<section id="option-a-submit-to-edi-staging" class="level2">
-<h2 class="anchored" data-anchor-id="option-a-submit-to-edi-staging">Option A: Submit to EDI Staging</h2>
-<p>The EDI staging environment at <a href="https://portal-s.edirepository.org">https://portal-s.edirepository.org</a> uses the same workflow as production EDI.</p>
-<ol type="1">
-<li>Log into ezEML and finalize your EML</li>
-<li>Upload your data files in ezEML</li>
-<li>Run the final validation check</li>
-<li>Submit to staging from within ezEML</li>
-</ol>
-</section>
-<section id="option-b-submit-to-zenodo-sandbox" class="level2">
-<h2 class="anchored" data-anchor-id="option-b-submit-to-zenodo-sandbox">Option B: Submit to Zenodo Sandbox</h2>
-<p>The Zenodo sandbox at <a href="https://sandbox.zenodo.org">https://sandbox.zenodo.org</a> accepts any file type.</p>
-<ol type="1">
-<li>Create a free account at sandbox.zenodo.org (separate from production Zenodo)</li>
-<li>Create a new upload</li>
-<li>Upload all your data package files</li>
-<li>Fill in: title, creators, description, license, resource type (Dataset)</li>
-<li>Add keywords and related publications if applicable</li>
-<li>Click “Publish” — you’ll get a fake DOI</li>
-</ol>
-</section>
-<section id="after-submission" class="level2">
-<h2 class="anchored" data-anchor-id="after-submission">After submission</h2>
-<p>Record your sandbox deposit URL/DOI. You’ll include it in your Milestone 5 submission.</p>
-<p>Review a classmate’s package (if time allows) — does the README tell you enough to rebuild their database?</p>
+<p>Content coming soon.</p>
 
 
-</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

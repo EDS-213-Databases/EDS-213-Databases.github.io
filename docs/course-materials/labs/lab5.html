@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Lab 5: Document your work – EDS 213</title>
+<title>Lab 5: Document your work &amp; write metadata – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -187,6 +187,57 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>  
     </ul>
   </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-labs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">labs</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-labs">    
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab1.html">
+ <span class="dropdown-text">Lab 1 — Select a dataset &amp; define your schema</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab2.html">
+ <span class="dropdown-text">Lab 2 — Clean your data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab3.html">
+ <span class="dropdown-text">Lab 3 — Ingest data &amp; explore your database</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab4.html">
+ <span class="dropdown-text">Lab 4 — Develop an analytical question &amp; write SQL queries</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab5.html">
+ <span class="dropdown-text">Lab 5 — Document your work</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab6.html">
+ <span class="dropdown-text">Lab 6 — Query to visualization</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab7.html">
+ <span class="dropdown-text">Lab 7 — Write metadata for your project</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab8.html">
+ <span class="dropdown-text">Lab 8 — Assess your dataset’s sensitive data risk</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab9.html">
+ <span class="dropdown-text">Lab 9a — Submit your draft data package</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab9_package.html">
+ <span class="dropdown-text">Lab 9b — Package your database</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab10.html">
+ <span class="dropdown-text">Lab 10 — Final project showcase</span></a>
+  </li>  
+    </ul>
+  </li>
   <li class="nav-item">
     <a class="nav-link" href="../../assignments.html"> 
 <span class="menu-text">assignments</span></a>
@@ -234,8 +285,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-page-left">
-      <h1 class="title">Lab 5: Document your work</h1>
-            <p class="subtitle lead">EDS 213 | Week 5 | Friday, February 6, 2027</p>
+      <h1 class="title">Lab 5: Document your work &amp; write metadata</h1>
+            <p class="subtitle lead">EDS 213 | Week 5 &amp; 7 | Friday, February 6 &amp; February 20, 2027</p>
                       </div>
   </div>
     
@@ -257,10 +308,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
-  <li><a href="#commenting-your-code" id="toc-commenting-your-code" class="nav-link" data-scroll-target="#commenting-your-code">Commenting your code</a></li>
-  <li><a href="#readme-requirements" id="toc-readme-requirements" class="nav-link" data-scroll-target="#readme-requirements">README requirements</a></li>
-  <li><a href="#capturing-dependencies" id="toc-capturing-dependencies" class="nav-link" data-scroll-target="#capturing-dependencies">Capturing dependencies</a></li>
-  <li><a href="#this-weeks-task" id="toc-this-weeks-task" class="nav-link" data-scroll-target="#this-weeks-task">This week’s task</a></li>
+  <li><a href="#part-1-comment-your-code" id="toc-part-1-comment-your-code" class="nav-link" data-scroll-target="#part-1-comment-your-code">Part 1: Comment your code</a></li>
+  <li><a href="#part-2-write-a-readme" id="toc-part-2-write-a-readme" class="nav-link" data-scroll-target="#part-2-write-a-readme">Part 2: Write a README</a></li>
+  <li><a href="#part-3-capture-dependencies" id="toc-part-3-capture-dependencies" class="nav-link" data-scroll-target="#part-3-capture-dependencies">Part 3: Capture dependencies</a></li>
+  <li><a href="#part-4-create-a-data-dictionary" id="toc-part-4-create-a-data-dictionary" class="nav-link" data-scroll-target="#part-4-create-a-data-dictionary">Part 4: Create a data dictionary</a></li>
+  <li><a href="#part-5-draft-an-eml-metadata-record" id="toc-part-5-draft-an-eml-metadata-record" class="nav-link" data-scroll-target="#part-5-draft-an-eml-metadata-record">Part 5: Draft an EML metadata record</a></li>
+  <li><a href="#checklist" id="toc-checklist" class="nav-link" data-scroll-target="#checklist">Checklist</a></li>
   </ul>
 </nav>
     </div>
@@ -273,10 +326,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>Your database and queries work. Now make sure someone else (or future you!) can understand and reproduce everything. This week you will write a README, comment your code, and capture your environment dependencies.</p>
+<p>Your database and queries work. Now make sure someone else — or future you — can understand and reproduce everything. This lab covers two layers of documentation: <strong>code-level</strong> (README, comments, dependencies) and <strong>metadata</strong> (data dictionary, EML record).</p>
+<hr>
 </section>
-<section id="commenting-your-code" class="level2">
-<h2 class="anchored" data-anchor-id="commenting-your-code">Commenting your code</h2>
+<section id="part-1-comment-your-code" class="level2">
+<h2 class="anchored" data-anchor-id="part-1-comment-your-code">Part 1: Comment your code</h2>
 <p>Comments should explain the <strong>why</strong>, not restate the <strong>what</strong>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- BAD: just describes the syntax</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- Select all columns from observation</span></span>
@@ -288,8 +342,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> observation</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> flag <span class="op">=</span> <span class="dv">0</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="readme-requirements" class="level2">
-<h2 class="anchored" data-anchor-id="readme-requirements">README requirements</h2>
+<section id="part-2-write-a-readme" class="level2">
+<h2 class="anchored" data-anchor-id="part-2-write-a-readme">Part 2: Write a README</h2>
 <p>Your README is the entry point for anyone who finds your repository. It should include:</p>
 <ul>
 <li><strong>Title and purpose</strong> — what dataset, what question</li>
@@ -299,33 +353,100 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>References and acknowledgements</strong></li>
 </ul>
 </section>
-<section id="capturing-dependencies" class="level2">
-<h2 class="anchored" data-anchor-id="capturing-dependencies">Capturing dependencies</h2>
+<section id="part-3-capture-dependencies" class="level2">
+<h2 class="anchored" data-anchor-id="part-3-capture-dependencies">Part 3: Capture dependencies</h2>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save session info to a file</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="fu">capture.output</span>(<span class="fu">sessionInfo</span>()), <span class="st">"session_info.txt"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="fu">capture.output</span>(<span class="fu">sessionInfo</span>()), <span class="st">"session_info.txt"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># If using conda</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># conda</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> env export <span class="op">&gt;</span> environment.yml</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># If using pip</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># pip</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> freeze <span class="op">&gt;</span> requirements.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
+<hr>
 </section>
-<section id="this-weeks-task" class="level2">
-<h2 class="anchored" data-anchor-id="this-weeks-task">This week’s task</h2>
+<section id="part-4-create-a-data-dictionary" class="level2">
+<h2 class="anchored" data-anchor-id="part-4-create-a-data-dictionary">Part 4: Create a data dictionary</h2>
+<p>For each table in your database, document every column in a CSV or spreadsheet:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>table_name</code></td>
+<td>Name of the DuckDB table</td>
+</tr>
+<tr class="even">
+<td><code>variable_name</code></td>
+<td>Exact column name</td>
+</tr>
+<tr class="odd">
+<td><code>description</code></td>
+<td>Plain-language description of what this variable measures</td>
+</tr>
+<tr class="even">
+<td><code>data_type</code></td>
+<td>SQL data type (INTEGER, VARCHAR, DOUBLE, DATE, BOOLEAN)</td>
+</tr>
+<tr class="odd">
+<td><code>units</code></td>
+<td>For numeric variables: units (e.g., “meters”, “count”)</td>
+</tr>
+<tr class="even">
+<td><code>valid_range</code></td>
+<td>Min–max or allowed values</td>
+</tr>
+<tr class="odd">
+<td><code>missing_value_code</code></td>
+<td>How NULLs are represented (should be NULL in a database)</td>
+</tr>
+</tbody>
+</table>
+<p>Aim for at least 15 variables across all your tables.</p>
+</section>
+<section id="part-5-draft-an-eml-metadata-record" class="level2">
+<h2 class="anchored" data-anchor-id="part-5-draft-an-eml-metadata-record">Part 5: Draft an EML metadata record</h2>
+<ol type="1">
+<li>Go to <a href="https://ezeml.edirepository.org">ezEML</a> and create a free account</li>
+<li>Create a new data package and fill in:
+<ul>
+<li><strong>Title</strong> — descriptive: “What data, from where, over what time period?”</li>
+<li><strong>Creator</strong> and <strong>Contact</strong> — yourself</li>
+<li><strong>Abstract</strong> — 2–3 sentences describing your dataset</li>
+<li><strong>Keywords</strong> — at least 5 (use LTER CV vocabulary where possible)</li>
+<li><strong>Geographic coverage</strong> — bounding coordinates or named location</li>
+<li><strong>Temporal coverage</strong> — date range of your data</li>
+</ul></li>
+<li>Upload one of your data tables and add attributes from your data dictionary</li>
+<li>Use the <strong>Check / Validate</strong> function and fix the top errors</li>
+</ol>
+<hr>
+</section>
+<section id="checklist" class="level2">
+<h2 class="anchored" data-anchor-id="checklist">Checklist</h2>
 <ul class="task-list">
 <li><label><input type="checkbox">README written and covers all required sections</label></li>
 <li><label><input type="checkbox">All <code>.sql</code> scripts have comments explaining non-obvious decisions</label></li>
-<li><label><input type="checkbox">Analysis notebook (<code>.ipynb</code> or <code>.qmd</code>) is commented and runs top-to-bottom</label></li>
-<li><label><input type="checkbox">Dependencies file (<code>environment.yml</code>, <code>requirements.txt</code>, or <code>session_info.txt</code>) is included</label></li>
-<li><label><input type="checkbox">Repository is clean — no raw data files that should be excluded, no temp files</label></li>
+<li><label><input type="checkbox">Analysis notebook is commented and runs top-to-bottom</label></li>
+<li><label><input type="checkbox">Dependencies file included</label></li>
+<li><label><input type="checkbox">Repository is clean — no raw data files or temp files</label></li>
+<li><label><input type="checkbox">Data dictionary complete (all tables and variables documented)</label></li>
+<li><label><input type="checkbox">EML record started in ezEML with title, abstract, creator, and at least one data table</label></li>
 </ul>
 
 

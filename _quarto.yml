@@ -34,6 +34,28 @@ website:
             href: course-materials/week9.qmd
           - text: "week 10 (3/9) — Capstone & wrap-up"
             href: course-materials/week10.qmd
+      - text: labs
+        menu:
+          - text: "Lab 1 — Select a dataset & define your schema"
+            href: course-materials/labs/lab1.qmd
+          - text: "Lab 2 — Clean your data"
+            href: course-materials/labs/lab2.qmd
+          - text: "Lab 3 — Ingest data & explore your database"
+            href: course-materials/labs/lab3.qmd
+          - text: "Lab 4 — Develop an analytical question & write SQL queries"
+            href: course-materials/labs/lab4.qmd
+          - text: "Lab 5 — Documentation & metadata"
+            href: course-materials/labs/lab5.qmd
+          - text: "Lab 6 — Query to visualization"
+            href: course-materials/labs/lab6.qmd
+          - text: "Lab 7 — Package your database"
+            href: course-materials/labs/lab7.qmd
+          - text: "Lab 8 — Presentations"
+            href: course-materials/labs/lab8.qmd
+          - text: "Lab 9 — Coming soon"
+            href: course-materials/labs/lab9.qmd
+          - text: "Lab 10 — Coming soon"
+            href: course-materials/labs/lab10.qmd
       - text: assignments
         href: assignments.qmd
       - text: resources

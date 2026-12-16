@@ -1,48 +1,7 @@
 ---
-title: "Lab 9: Submit your draft data package to a sandbox repository"
+title: "Lab 9: Coming soon"
 subtitle: "EDS 213 | Week 9 | Friday, March 7, 2027"
 format: html
 ---
 
-## Overview
-
-Today you'll assemble your complete data package and submit it to a sandbox (test) repository. The sandbox works exactly like the real repository but doesn't mint a permanent DOI.
-
-## Your data package checklist
-
-Gather all these components before submitting:
-
-- [ ] **Data files**: Each table as a cleaned CSV (or Parquet for large tables)
-- [ ] **SQL schema**: `schema.sql` with all CREATE TABLE statements
-- [ ] **Cleaning script**: R or Python script that produces the clean CSVs from raw data
-- [ ] **Analysis code**: `.qmd` or `.ipynb` with your SQL queries and figures
-- [ ] **Data dictionary**: CSV with all variable-level documentation
-- [ ] **EML metadata**: Downloaded from ezEML (`.xml` file)
-- [ ] **README**: Plain text or Markdown, includes ER diagram and instructions to rebuild the database
-- [ ] **Sensitive data statement**: Document from Lab 8
-
-## Option A: Submit to EDI Staging
-
-The EDI staging environment at [https://portal-s.edirepository.org](https://portal-s.edirepository.org) uses the same workflow as production EDI.
-
-1. Log into ezEML and finalize your EML
-2. Upload your data files in ezEML
-3. Run the final validation check
-4. Submit to staging from within ezEML
-
-## Option B: Submit to Zenodo Sandbox
-
-The Zenodo sandbox at [https://sandbox.zenodo.org](https://sandbox.zenodo.org) accepts any file type.
-
-1. Create a free account at sandbox.zenodo.org (separate from production Zenodo)
-2. Create a new upload
-3. Upload all your data package files
-4. Fill in: title, creators, description, license, resource type (Dataset)
-5. Add keywords and related publications if applicable
-6. Click "Publish" — you'll get a fake DOI
-
-## After submission
-
-Record your sandbox deposit URL/DOI. You'll include it in your Milestone 5 submission.
-
-Review a classmate's package (if time allows) — does the README tell you enough to rebuild their database?
+Content coming soon.

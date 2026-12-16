@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Lab 7: Write metadata for your project – EDS 213</title>
+<title>Lab 7: Package your database – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -152,6 +187,53 @@ ul.task-list li input[type="checkbox"] {
   </li>  
     </ul>
   </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-labs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">labs</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-labs">    
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab1.html">
+ <span class="dropdown-text">Lab 1 — Select a dataset &amp; define your schema</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab2.html">
+ <span class="dropdown-text">Lab 2 — Clean your data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab3.html">
+ <span class="dropdown-text">Lab 3 — Ingest data &amp; explore your database</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab4.html">
+ <span class="dropdown-text">Lab 4 — Develop an analytical question &amp; write SQL queries</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab5.html">
+ <span class="dropdown-text">Lab 5 — Documentation &amp; metadata</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab6.html">
+ <span class="dropdown-text">Lab 6 — Query to visualization</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab7.html">
+ <span class="dropdown-text">Lab 7 — Package your database</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab8.html">
+ <span class="dropdown-text">Lab 8 — Presentations</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab9.html">
+ <span class="dropdown-text">Lab 9 — Coming soon</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab10.html">
+ <span class="dropdown-text">Lab 10 — Coming soon</span></a>
+  </li>  
+    </ul>
+  </li>
   <li class="nav-item">
     <a class="nav-link" href="../../assignments.html"> 
 <span class="menu-text">assignments</span></a>
@@ -199,7 +281,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-page-left">
-      <h1 class="title">Lab 7: Write metadata for your project</h1>
+      <h1 class="title">Lab 7: Package your database</h1>
             <p class="subtitle lead">EDS 213 | Week 7 | Friday, February 20, 2027</p>
                       </div>
   </div>
@@ -222,10 +304,9 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
-  <li><a href="#part-1-create-a-data-dictionary" id="toc-part-1-create-a-data-dictionary" class="nav-link" data-scroll-target="#part-1-create-a-data-dictionary">Part 1: Create a data dictionary</a></li>
-  <li><a href="#part-2-begin-an-eml-record-with-ezeml" id="toc-part-2-begin-an-eml-record-with-ezeml" class="nav-link" data-scroll-target="#part-2-begin-an-eml-record-with-ezeml">Part 2: Begin an EML record with ezEML</a></li>
-  <li><a href="#part-3-validate-your-eml" id="toc-part-3-validate-your-eml" class="nav-link" data-scroll-target="#part-3-validate-your-eml">Part 3: Validate your EML</a></li>
-  <li><a href="#checkpoint" id="toc-checkpoint" class="nav-link" data-scroll-target="#checkpoint">Checkpoint</a></li>
+  <li><a href="#why-package-your-data" id="toc-why-package-your-data" class="nav-link" data-scroll-target="#why-package-your-data">Why package your data?</a></li>
+  <li><a href="#build-your-data-package" id="toc-build-your-data-package" class="nav-link" data-scroll-target="#build-your-data-package">Build your data package</a></li>
+  <li><a href="#checklist" id="toc-checklist" class="nav-link" data-scroll-target="#checklist">Checklist</a></li>
   </ul>
 </nav>
     </div>
@@ -238,76 +319,94 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>Today you’ll create a data dictionary for your project database and begin writing an EML metadata record using the ezEML web tool.</p>
+<p>A database file sitting on your laptop is not reusable. This week you will wrap your DuckDB database into a shareable, installable package so that others can load your data with a single function call.</p>
 </section>
-<section id="part-1-create-a-data-dictionary" class="level2">
-<h2 class="anchored" data-anchor-id="part-1-create-a-data-dictionary">Part 1: Create a data dictionary</h2>
-<p>For each table in your database, create a data dictionary in spreadsheet or CSV format with these columns:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Column</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>table_name</code></td>
-<td>Name of the DuckDB table</td>
-</tr>
-<tr class="even">
-<td><code>variable_name</code></td>
-<td>Exact column name</td>
-</tr>
-<tr class="odd">
-<td><code>description</code></td>
-<td>Plain-language description of what this variable measures</td>
-</tr>
-<tr class="even">
-<td><code>data_type</code></td>
-<td>SQL data type (INTEGER, VARCHAR, DOUBLE, DATE, BOOLEAN)</td>
-</tr>
-<tr class="odd">
-<td><code>units</code></td>
-<td>For numeric variables: units (e.g., “meters”, “degrees Celsius”, “count”)</td>
-</tr>
-<tr class="even">
-<td><code>valid_range</code></td>
-<td>Min–max or allowed values</td>
-</tr>
-<tr class="odd">
-<td><code>missing_value_code</code></td>
-<td>How NULLs / missing data are represented (should be NULL in a database)</td>
-</tr>
-</tbody>
-</table>
-<p>Aim for at least 15 variables across all your tables.</p>
+<section id="why-package-your-data" class="level2">
+<h2 class="anchored" data-anchor-id="why-package-your-data">Why package your data?</h2>
+<ul>
+<li><strong>Reproducibility</strong> — anyone can install your package and immediately access the exact data you used</li>
+<li><strong>Versioning</strong> — packages have version numbers; your data can too</li>
+<li><strong>Documentation</strong> — package infrastructure enforces documentation standards</li>
+<li><strong>Discoverability</strong> — published to GitHub or a package repository, your data is findable</li>
+</ul>
 </section>
-<section id="part-2-begin-an-eml-record-with-ezeml" class="level2">
-<h2 class="anchored" data-anchor-id="part-2-begin-an-eml-record-with-ezeml">Part 2: Begin an EML record with ezEML</h2>
-<ol type="1">
-<li>Go to <a href="https://ezeml.edirepository.org">ezEML</a> and create a free account (or use the guest login)</li>
-<li>Create a new data package</li>
-<li>Fill in the <strong>Title</strong> — make it descriptive: “What data, from where, over what time period?”</li>
-<li>Add yourself as <strong>Creator</strong> and <strong>Contact</strong></li>
-<li>Under <strong>Abstract</strong>, write 2–3 sentences describing your dataset</li>
-<li>Add <strong>Keywords</strong> (at least 5, using LTER CV vocabulary where possible)</li>
-<li>Fill in <strong>Geographic Coverage</strong> (bounding coordinates or named location)</li>
-<li>Fill in <strong>Temporal Coverage</strong> (date range of your data)</li>
-<li>Upload one of your data tables and add attributes from your data dictionary</li>
-</ol>
+<section id="build-your-data-package" class="level2">
+<h2 class="anchored" data-anchor-id="build-your-data-package">Build your data package</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R (using <code>{usethis}</code> + <code>{DBI}</code>)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python (using a simple package structure)</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<p>Create a minimal R package that bundles your DuckDB database and exposes a connection helper.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Scaffold the package</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>usethis<span class="sc">::</span><span class="fu">create_package</span>(<span class="st">"mydata"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Copy your database into inst/</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Place my_database.db at inst/extdata/my_database.db</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Write a connection helper in R/connect.R</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">#' Connect to the bundled database</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">#' @export</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>connect_db <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  db_path <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">"extdata"</span>, <span class="st">"my_database.db"</span>, <span class="at">package =</span> <span class="st">"mydata"</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>(), <span class="at">dbdir =</span> db_path, <span class="at">read_only =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Document and check</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">document</span>()</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">check</span>()</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Install locally</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">install</span>()</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Users then do:</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mydata)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">connect_db</span>()</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbGetQuery</span>(con, <span class="st">"SELECT * FROM site LIMIT 5"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<pre><code>mydata/
+├── mydata/
+│   ├── __init__.py
+│   ├── connect.py
+│   └── data/
+│       └── my_database.db
+├── pyproject.toml
+└── README.md</code></pre>
+<p><strong><code>mydata/connect.py</code></strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> duckdb</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> importlib.resources <span class="im">import</span> files</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> connect_db(read_only<span class="op">=</span><span class="va">True</span>):</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Return a DuckDB connection to the bundled database."""</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    db_path <span class="op">=</span> files(<span class="st">"mydata.data"</span>).joinpath(<span class="st">"my_database.db"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> duckdb.<span class="ex">connect</span>(<span class="bu">str</span>(db_path), read_only<span class="op">=</span>read_only)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong><code>pyproject.toml</code></strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[build-system]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">requires</span> <span class="op">=</span> <span class="op">[</span><span class="st">"setuptools"</span><span class="op">]</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">build-backend</span> <span class="op">=</span> <span class="st">"setuptools.backends.legacy:build"</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">[project]</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">name</span> <span class="op">=</span> <span class="st">"mydata"</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">version</span> <span class="op">=</span> <span class="st">"0.1.0"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Install locally:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Users then do:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mydata <span class="im">import</span> connect_db</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> connect_db()</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>con.execute(<span class="st">"SELECT * FROM site LIMIT 5"</span>).df()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
 </section>
-<section id="part-3-validate-your-eml" class="level2">
-<h2 class="anchored" data-anchor-id="part-3-validate-your-eml">Part 3: Validate your EML</h2>
-<p>In ezEML, use the “Check” or “Validate” function to see if your EML has any errors. Fix the top 2–3 errors if any appear.</p>
-</section>
-<section id="checkpoint" class="level2">
-<h2 class="anchored" data-anchor-id="checkpoint">Checkpoint</h2>
-<p>Before leaving lab: - [ ] Data dictionary complete (all tables and variables) - [ ] ezEML account created and new package started - [ ] At least Title, Abstract, Creator, and one data table entered in ezEML</p>
+<section id="checklist" class="level2">
+<h2 class="anchored" data-anchor-id="checklist">Checklist</h2>
+<ul class="task-list">
+<li><label><input type="checkbox">Database file is bundled inside the package (<code>inst/extdata/</code> for R, package data directory for Python)</label></li>
+<li><label><input type="checkbox">A <code>connect_db()</code> function returns a live connection to the bundled database</label></li>
+<li><label><input type="checkbox">Package installs locally without errors</label></li>
+<li><label><input type="checkbox">A partner can install and query your database using only your package</label></li>
+<li><label><input type="checkbox">Package includes a README describing the data and how to use it</label></li>
+</ul>
 
 
 </section>

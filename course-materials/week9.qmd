@@ -22,14 +22,6 @@ description: "FAIR principles, licensing, DOIs, choosing a repository, and publi
 | **Worksheet** | [Worksheet 9.2](worksheets/ws9.2.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
-## {{< fa flask title="a flask" >}} Lab {#lab}
-
-| Lab | Description |
-|---|---|
-| [Lab 9a: Submit your draft data package to a sandbox repository](labs/lab9.qmd) | Prepare and submit your data package to a test repository (EDI sandbox or Zenodo) |
-| [Lab 9b: Package your database as a data package](labs/lab9_package.qmd) | Bundle your DuckDB database into an installable R or Python package for sharing and reuse |
-: {.hover .bordered tbl-colwidths="[45,55]"}
-
 ## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}
 
 | Type | Assignment | Assigned | Due |

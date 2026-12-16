@@ -22,11 +22,11 @@ description: "Identifying and de-identifying sensitive data, SQL injection, acce
 | **Worksheet** | [Worksheet 8.2](worksheets/ws8.2.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
-## {{< fa flask title="a flask" >}} Lab {#lab}
+## {{< fa person-chalkboard title="a person pointing at a chalkboard" >}} Presentations {#presentations}
 
-| Lab | Description |
+| | |
 |---|---|
-| [Lab 8: Assess your dataset's sensitive data risk](labs/lab8.qmd) | Identify sensitive attributes, apply de-identification, and write a sensitive data statement |
+| **Database showcase presentations** | Present your 3-minute database showcase to the class |
 : {.hover .bordered tbl-colwidths="[45,55]"}
 
 ## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}

@@ -26,7 +26,7 @@ description: "Metadata standards (EML, ISO 19115, schema.org), data dictionaries
 
 | Lab | Description |
 |---|---|
-| [Lab 7: Write metadata for your project](labs/lab7.qmd) | Create a data dictionary and draft an EML metadata record for your database |
+| [Lab 7: Package your database](labs/lab7.qmd) | Bundle your DuckDB database into an installable R or Python package for sharing and reuse |
 : {.hover .bordered tbl-colwidths="[45,55]"}
 
 ## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}

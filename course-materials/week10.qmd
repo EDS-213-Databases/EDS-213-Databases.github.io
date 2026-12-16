@@ -22,13 +22,6 @@ description: "End-to-end database archiving, beyond relational databases, and fi
 | **Worksheet** | [Worksheet 10.2](worksheets/ws10.2.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
-## {{< fa flask title="a flask" >}} Lab {#lab}
-
-| Lab | Description |
-|---|---|
-| [Lab 10: Final project showcases](labs/lab10.qmd) | Present your 3-minute showcase and submit your final data package |
-: {.hover .bordered tbl-colwidths="[45,55]"}
-
 ## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}
 
 | Type | Assignment | Assigned | Due |

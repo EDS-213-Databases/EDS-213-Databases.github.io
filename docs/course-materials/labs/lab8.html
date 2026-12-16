@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Lab 8: Assess your dataset’s sensitive data risk – EDS 213</title>
+<title>Lab 8: Presentations – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -152,6 +152,53 @@ ul.task-list li input[type="checkbox"] {
   </li>  
     </ul>
   </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-labs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">labs</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-labs">    
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab1.html">
+ <span class="dropdown-text">Lab 1 — Select a dataset &amp; define your schema</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab2.html">
+ <span class="dropdown-text">Lab 2 — Clean your data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab3.html">
+ <span class="dropdown-text">Lab 3 — Ingest data &amp; explore your database</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab4.html">
+ <span class="dropdown-text">Lab 4 — Develop an analytical question &amp; write SQL queries</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab5.html">
+ <span class="dropdown-text">Lab 5 — Documentation &amp; metadata</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab6.html">
+ <span class="dropdown-text">Lab 6 — Query to visualization</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab7.html">
+ <span class="dropdown-text">Lab 7 — Package your database</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab8.html">
+ <span class="dropdown-text">Lab 8 — Presentations</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab9.html">
+ <span class="dropdown-text">Lab 9 — Coming soon</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab10.html">
+ <span class="dropdown-text">Lab 10 — Coming soon</span></a>
+  </li>  
+    </ul>
+  </li>
   <li class="nav-item">
     <a class="nav-link" href="../../assignments.html"> 
 <span class="menu-text">assignments</span></a>
@@ -199,7 +246,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-page-left">
-      <h1 class="title">Lab 8: Assess your dataset’s sensitive data risk</h1>
+      <h1 class="title">Lab 8: Presentations</h1>
             <p class="subtitle lead">EDS 213 | Week 8 | Friday, February 27, 2027</p>
                       </div>
   </div>
@@ -221,11 +268,11 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
-  <li><a href="#step-1-identify-sensitive-attributes" id="toc-step-1-identify-sensitive-attributes" class="nav-link" data-scroll-target="#step-1-identify-sensitive-attributes">Step 1: Identify sensitive attributes</a></li>
-  <li><a href="#step-2-apply-de-identification-where-needed" id="toc-step-2-apply-de-identification-where-needed" class="nav-link" data-scroll-target="#step-2-apply-de-identification-where-needed">Step 2: Apply de-identification where needed</a></li>
-  <li><a href="#step-3-write-your-sensitive-data-statement" id="toc-step-3-write-your-sensitive-data-statement" class="nav-link" data-scroll-target="#step-3-write-your-sensitive-data-statement">Step 3: Write your sensitive data statement</a></li>
-  <li><a href="#checkpoint" id="toc-checkpoint" class="nav-link" data-scroll-target="#checkpoint">Checkpoint</a></li>
+  <li><a href="#database-showcase-presentations" id="toc-database-showcase-presentations" class="nav-link active" data-scroll-target="#database-showcase-presentations">Database showcase presentations</a>
+  <ul class="collapse">
+  <li><a href="#content" id="toc-content" class="nav-link" data-scroll-target="#content">Content</a></li>
+  <li><a href="#shared-slide-deck" id="toc-shared-slide-deck" class="nav-link" data-scroll-target="#shared-slide-deck">Shared slide deck</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -236,93 +283,32 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<section id="overview" class="level2">
-<h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>Today you’ll systematically assess whether your project dataset contains sensitive information and document your findings in a sensitive data statement — a required component of your final data package.</p>
-</section>
-<section id="step-1-identify-sensitive-attributes" class="level2">
-<h2 class="anchored" data-anchor-id="step-1-identify-sensitive-attributes">Step 1: Identify sensitive attributes</h2>
-<p>Review every variable in your data dictionary and classify each as:</p>
-<ul>
-<li><strong>Not sensitive</strong> — no risk of harm if published openly</li>
-<li><strong>Potentially sensitive</strong> — may need generalization or review</li>
-<li><strong>Sensitive</strong> — requires de-identification or restricted access</li>
-</ul>
-<p>Use this checklist:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Sensitivity type</th>
-<th>Does your dataset contain this?</th>
-<th>Variables affected</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Human subject data (names, identifiers, locations)</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>Precise locations of threatened/endangered species</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>Locations of culturally sensitive sites</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>Commercially sensitive species data</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>Proprietary data from a third party</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>Data under a data sharing agreement with restrictions</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="step-2-apply-de-identification-where-needed" class="level2">
-<h2 class="anchored" data-anchor-id="step-2-apply-de-identification-where-needed">Step 2: Apply de-identification where needed</h2>
-<p>For each sensitive variable, choose a de-identification method:</p>
-<ul>
-<li><strong>Suppress</strong>: remove the column entirely</li>
-<li><strong>Generalize</strong>: reduce precision (exact GPS → 10km grid; exact date → year)</li>
-<li><strong>Aggregate</strong>: replace individual values with group summaries</li>
-<li><strong>Pseudonymize</strong>: replace with an anonymous ID (keep the ID–identity mapping private)</li>
-</ul>
-<p>Document every change you make.</p>
-</section>
-<section id="step-3-write-your-sensitive-data-statement" class="level2">
-<h2 class="anchored" data-anchor-id="step-3-write-your-sensitive-data-statement">Step 3: Write your sensitive data statement</h2>
-<p>Your final data package must include a brief sensitive data statement (~1 page) that addresses:</p>
+<section id="database-showcase-presentations" class="level2">
+<h2 class="anchored" data-anchor-id="database-showcase-presentations">Database showcase presentations</h2>
+<p>This week’s lab is your database showcase. Each student will give a 3-minute presentation of their project database to the class.</p>
+<section id="content" class="level3">
+<h3 class="anchored" data-anchor-id="content">Content</h3>
+<p>Your 3 minute presentation should cover:</p>
 <ol type="1">
-<li><strong>Summary</strong>: Does the dataset contain sensitive data? (Yes / No / Partially)</li>
-<li><strong>Sensitive attributes identified</strong>: List and describe each</li>
-<li><strong>De-identification applied</strong>: What you changed and why</li>
-<li><strong>Residual risk</strong>: What risk (if any) remains after de-identification</li>
-<li><strong>Access restrictions</strong>: Does any portion require restricted access?</li>
+<li><strong>Your question</strong> — What environmental question motivated your database? Why does it matter?</li>
+<li><strong>Your schema</strong> — Walk through your ER diagram. What design decisions did you make, and why?</li>
+<li><strong>A key query + visualization</strong> — Share one SQL query you’re proud of and at least one visualization produced from it. What does it reveal?</li>
 </ol>
+<p>You must include <strong>at least one visualization</strong> (plot, map, or chart) generated from a query against your database.</p>
 </section>
-<section id="checkpoint" class="level2">
-<h2 class="anchored" data-anchor-id="checkpoint">Checkpoint</h2>
-<p>Before leaving lab: - [ ] All variables assessed for sensitivity - [ ] De-identification plan documented - [ ] Draft sensitive data statement started (even just an outline)</p>
+<section id="shared-slide-deck" class="level3">
+<h3 class="anchored" data-anchor-id="shared-slide-deck">Shared slide deck</h3>
+<p>Before lab, add <strong>one slide</strong> to the <a href="https://docs.google.com/presentation/d/1ZxbZQ1Kom37P19TrU9iZUBNTzLVdrTahmr6Txc54Mwg/edit?usp=sharing">class slide deck</a>. Your slide should include:</p>
+<ul>
+<li><strong>Background</strong> — brief description of your dataset and where it came from</li>
+<li><strong>Your question</strong> — the analytical question your query addresses</li>
+<li><strong>Screenshot of your query</strong> — the SQL you ran to produce your result</li>
+<li><strong>Visualization</strong> — the plot, map, or chart generated from that query</li>
+<li><strong>Answer</strong> — what the result tells you about your question</li>
+</ul>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

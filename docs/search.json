@@ -942,7 +942,7 @@
     "href": "course-materials/week7.html#lab",
     "title": "Documenting your work: metadata",
     "section": " Lab",
-    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 7: Write metadata for your project\nCreate a data dictionary and draft an EML metadata record for your database"
+    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 7: Package your database\nBundle your DuckDB database into an installable R or Python package for sharing and reuse"
   },
   {
     "objectID": "course-materials/week7.html#assignment-reminders",
@@ -1012,7 +1012,7 @@
     "href": "course-materials/week8.html#lab",
     "title": "Sensitive data & ethics",
     "section": " Lab",
-    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 8: Assess your dataset’s sensitive data risk\nIdentify sensitive attributes, apply de-identification, and write a sensitive data statement"
+    "text": "Lab\n\n\n\n\n\n\n\nDatabase showcase presentations\nPresent your 3-minute database showcase to the class"
   },
   {
     "objectID": "course-materials/week8.html#assignment-reminders",
@@ -1178,9 +1178,9 @@
   {
     "objectID": "course-materials/labs/lab8.html",
     "href": "course-materials/labs/lab8.html",
-    "title": "Lab 8: Assess your dataset’s sensitive data risk",
+    "title": "Lab 8: Presentations",
     "section": "",
-    "text": "Today you’ll systematically assess whether your project dataset contains sensitive information and document your findings in a sensitive data statement — a required component of your final data package."
+    "text": "This week’s lab is your database showcase. Each student will give a 3-minute presentation of their project database to the class.\n\n\nYour 3 minute presentation should cover:\n\nYour question — What environmental question motivated your database? Why does it matter?\nYour schema — Walk through your ER diagram. What design decisions did you make, and why?\nA key query + visualization — Share one SQL query you’re proud of and at least one visualization produced from it. What does it reveal?\n\nYou must include at least one visualization (plot, map, or chart) generated from a query against your database.\n\n\n\nBefore lab, add one slide to the class slide deck. Your slide should include:\n\nBackground — brief description of your dataset and where it came from\nYour question — the analytical question your query addresses\nScreenshot of your query — the SQL you ran to produce your result\nVisualization — the plot, map, or chart generated from that query\nAnswer — what the result tells you about your question"
   },
   {
     "objectID": "course-materials/labs/lab8.html#overview",
@@ -1283,16 +1283,16 @@
   {
     "objectID": "course-materials/labs/lab7.html",
     "href": "course-materials/labs/lab7.html",
-    "title": "Lab 7: Write metadata for your project",
+    "title": "Lab 7: Package your database",
     "section": "",
-    "text": "Today you’ll create a data dictionary for your project database and begin writing an EML metadata record using the ezEML web tool."
+    "text": "A database file sitting on your laptop is not reusable. This week you will wrap your DuckDB database into a shareable, installable package so that others can load your data with a single function call."
   },
   {
     "objectID": "course-materials/labs/lab7.html#overview",
     "href": "course-materials/labs/lab7.html#overview",
-    "title": "Lab 7: Write metadata for your project",
+    "title": "Lab 7: Package your database",
     "section": "",
-    "text": "Today you’ll create a data dictionary for your project database and begin writing an EML metadata record using the ezEML web tool."
+    "text": "A database file sitting on your laptop is not reusable. This week you will wrap your DuckDB database into a shareable, installable package so that others can load your data with a single function call."
   },
   {
     "objectID": "course-materials/labs/lab7.html#part-1-create-a-data-dictionary",
@@ -1465,9 +1465,9 @@
   {
     "objectID": "course-materials/labs/lab10.html",
     "href": "course-materials/labs/lab10.html",
-    "title": "Lab 10: Final project showcases",
+    "title": "Lab 10: Coming soon",
     "section": "",
-    "text": "Today is the culmination of your work all quarter. Each student will give a 3-minute showcase presentation followed by peer review of one classmate’s data package."
+    "text": "Content coming soon."
   },
   {
     "objectID": "course-materials/labs/lab10.html#overview",
@@ -1612,16 +1612,16 @@
   {
     "objectID": "course-materials/labs/lab5.html",
     "href": "course-materials/labs/lab5.html",
-    "title": "Lab 5: Document your work",
+    "title": "Lab 5: Document your work & write metadata",
     "section": "",
-    "text": "Your database and queries work. Now make sure someone else (or future you!) can understand and reproduce everything. This week you will write a README, comment your code, and capture your environment dependencies."
+    "text": "Your database and queries work. Now make sure someone else — or future you — can understand and reproduce everything. This lab covers two layers of documentation: code-level (README, comments, dependencies) and metadata (data dictionary, EML record)."
   },
   {
     "objectID": "course-materials/labs/lab5.html#overview",
     "href": "course-materials/labs/lab5.html#overview",
-    "title": "Lab 5: Document your work",
+    "title": "Lab 5: Document your work & write metadata",
     "section": "",
-    "text": "Your database and queries work. Now make sure someone else (or future you!) can understand and reproduce everything. This week you will write a README, comment your code, and capture your environment dependencies."
+    "text": "Your database and queries work. Now make sure someone else — or future you — can understand and reproduce everything. This lab covers two layers of documentation: code-level (README, comments, dependencies) and metadata (data dictionary, EML record)."
   },
   {
     "objectID": "course-materials/labs/lab5.html#step-1-define-your-analytical-question",
@@ -1668,16 +1668,16 @@
   {
     "objectID": "course-materials/labs/lab9.html",
     "href": "course-materials/labs/lab9.html",
-    "title": "Lab 9: Submit your draft data package to a sandbox repository",
+    "title": "Lab 9: Coming soon",
     "section": "",
-    "text": "Today you’ll assemble your complete data package and submit it to a sandbox (test) repository. The sandbox works exactly like the real repository but doesn’t mint a permanent DOI."
+    "text": "Content coming soon."
   },
   {
     "objectID": "course-materials/labs/lab9.html#overview",
     "href": "course-materials/labs/lab9.html#overview",
-    "title": "Lab 9: Submit your draft data package to a sandbox repository",
+    "title": "Lab 9: Submit your data package",
     "section": "",
-    "text": "Today you’ll assemble your complete data package and submit it to a sandbox (test) repository. The sandbox works exactly like the real repository but doesn’t mint a permanent DOI."
+    "text": "Assemble your complete data package and submit it to a sandbox repository to receive a test DOI."
   },
   {
     "objectID": "course-materials/labs/lab9.html#your-data-package-checklist",
@@ -1689,16 +1689,16 @@
   {
     "objectID": "course-materials/labs/lab9.html#option-a-submit-to-edi-staging",
     "href": "course-materials/labs/lab9.html#option-a-submit-to-edi-staging",
-    "title": "Lab 9: Submit your draft data package to a sandbox repository",
+    "title": "Lab 9: Submit your data package",
     "section": "Option A: Submit to EDI Staging",
-    "text": "Option A: Submit to EDI Staging\nThe EDI staging environment at https://portal-s.edirepository.org uses the same workflow as production EDI.\n\nLog into ezEML and finalize your EML\nUpload your data files in ezEML\nRun the final validation check\nSubmit to staging from within ezEML"
+    "text": "Option A: Submit to EDI Staging\n\nLog into ezEML and finalize your EML\nUpload your data files in ezEML\nRun the final validation check\nSubmit to EDI staging from within ezEML"
   },
   {
     "objectID": "course-materials/labs/lab9.html#option-b-submit-to-zenodo-sandbox",
     "href": "course-materials/labs/lab9.html#option-b-submit-to-zenodo-sandbox",
-    "title": "Lab 9: Submit your draft data package to a sandbox repository",
+    "title": "Lab 9: Submit your data package",
     "section": "Option B: Submit to Zenodo Sandbox",
-    "text": "Option B: Submit to Zenodo Sandbox\nThe Zenodo sandbox at https://sandbox.zenodo.org accepts any file type.\n\nCreate a free account at sandbox.zenodo.org (separate from production Zenodo)\nCreate a new upload\nUpload all your data package files\nFill in: title, creators, description, license, resource type (Dataset)\nAdd keywords and related publications if applicable\nClick “Publish” — you’ll get a fake DOI"
+    "text": "Option B: Submit to Zenodo Sandbox\n\nCreate a free account at sandbox.zenodo.org\nCreate a new upload and add all your data package files\nFill in: title, creators, description, license, resource type (Dataset)\nClick Publish — you’ll receive a test DOI"
   },
   {
     "objectID": "course-materials/labs/lab9.html#after-submission",
@@ -1880,7 +1880,7 @@
     "href": "course-materials/week9.html#lab",
     "title": "Data licensing & publication",
     "section": " Lab",
-    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 9a: Submit your draft data package to a sandbox repository\nPrepare and submit your data package to a test repository (EDI sandbox or Zenodo)\n\n\nLab 9b: Package your database as a data package\nBundle your DuckDB database into an installable R or Python package for sharing and reuse"
+    "text": "Lab\n\n\n\n\n\n\n\nLab\nDescription\n\n\n\n\nLab 9: Submit your data package & bundle as a package\nSubmit your data package to a sandbox repository and bundle your database as an installable R or Python package\n\n\nDatabase showcase presentations\nPresent your 3-minute database showcase to the class"
   },
   {
     "objectID": "course-materials/week9.html#assignment-reminders",
@@ -3533,5 +3533,110 @@
     "title": "Lab 9b: Package your database as a data package",
     "section": "This week’s task",
     "text": "This week’s task\n\nDatabase file is bundled inside the package (inst/extdata/ for R, package data directory for Python)\nA connect_db() function returns a live connection to the bundled database\nPackage installs locally without errors\nA partner can install and query your database using only your package\nPackage includes a README describing the data and how to use it"
+  },
+  {
+    "objectID": "course-materials/labs/lab5.html#part-1-comment-your-code",
+    "href": "course-materials/labs/lab5.html#part-1-comment-your-code",
+    "title": "Lab 5: Document your work & write metadata",
+    "section": "Part 1: Comment your code",
+    "text": "Part 1: Comment your code\nComments should explain the why, not restate the what.\n-- BAD: just describes the syntax\n-- Select all columns from observation\n\n-- GOOD: explains the decision\n-- Exclude flagged records (flag = 1) added by the QA script in 2023;\n-- these are confirmed duplicates from the sensor malfunction at BARR\nSELECT *\nFROM observation\nWHERE flag = 0;"
+  },
+  {
+    "objectID": "course-materials/labs/lab5.html#part-2-write-a-readme",
+    "href": "course-materials/labs/lab5.html#part-2-write-a-readme",
+    "title": "Lab 5: Document your work & write metadata",
+    "section": "Part 2: Write a README",
+    "text": "Part 2: Write a README\nYour README is the entry point for anyone who finds your repository. It should include:\n\nTitle and purpose — what dataset, what question\nRepository structure — a file tree with one-line descriptions\nData access — where the original data came from and how to obtain it\nHow to reproduce — exact steps to run the analysis from scratch\nReferences and acknowledgements"
+  },
+  {
+    "objectID": "course-materials/labs/lab5.html#part-3-capture-dependencies",
+    "href": "course-materials/labs/lab5.html#part-3-capture-dependencies",
+    "title": "Lab 5: Document your work & write metadata",
+    "section": "Part 3: Capture dependencies",
+    "text": "Part 3: Capture dependencies\n\nRPython\n\n\nwriteLines(capture.output(sessionInfo()), \"session_info.txt\")\n\n\n# conda\nconda env export &gt; environment.yml\n\n# pip\npip freeze &gt; requirements.txt"
+  },
+  {
+    "objectID": "course-materials/labs/lab5.html#part-4-create-a-data-dictionary",
+    "href": "course-materials/labs/lab5.html#part-4-create-a-data-dictionary",
+    "title": "Lab 5: Document your work & write metadata",
+    "section": "Part 4: Create a data dictionary",
+    "text": "Part 4: Create a data dictionary\nFor each table in your database, document every column in a CSV or spreadsheet:\n\n\n\n\n\n\n\nColumn\nDescription\n\n\n\n\ntable_name\nName of the DuckDB table\n\n\nvariable_name\nExact column name\n\n\ndescription\nPlain-language description of what this variable measures\n\n\ndata_type\nSQL data type (INTEGER, VARCHAR, DOUBLE, DATE, BOOLEAN)\n\n\nunits\nFor numeric variables: units (e.g., “meters”, “count”)\n\n\nvalid_range\nMin–max or allowed values\n\n\nmissing_value_code\nHow NULLs are represented (should be NULL in a database)\n\n\n\nAim for at least 15 variables across all your tables."
+  },
+  {
+    "objectID": "course-materials/labs/lab5.html#part-5-draft-an-eml-metadata-record",
+    "href": "course-materials/labs/lab5.html#part-5-draft-an-eml-metadata-record",
+    "title": "Lab 5: Document your work & write metadata",
+    "section": "Part 5: Draft an EML metadata record",
+    "text": "Part 5: Draft an EML metadata record\n\nGo to ezEML and create a free account\nCreate a new data package and fill in:\n\nTitle — descriptive: “What data, from where, over what time period?”\nCreator and Contact — yourself\nAbstract — 2–3 sentences describing your dataset\nKeywords — at least 5 (use LTER CV vocabulary where possible)\nGeographic coverage — bounding coordinates or named location\nTemporal coverage — date range of your data\n\nUpload one of your data tables and add attributes from your data dictionary\nUse the Check / Validate function and fix the top errors"
+  },
+  {
+    "objectID": "course-materials/labs/lab5.html#checklist",
+    "href": "course-materials/labs/lab5.html#checklist",
+    "title": "Lab 5: Document your work & write metadata",
+    "section": "Checklist",
+    "text": "Checklist\n\nREADME written and covers all required sections\nAll .sql scripts have comments explaining non-obvious decisions\nAnalysis notebook is commented and runs top-to-bottom\nDependencies file included\nRepository is clean — no raw data files or temp files\nData dictionary complete (all tables and variables documented)\nEML record started in ezEML with title, abstract, creator, and at least one data table"
+  },
+  {
+    "objectID": "course-materials/labs/lab9.html#part-1-assemble-and-submit-your-data-package",
+    "href": "course-materials/labs/lab9.html#part-1-assemble-and-submit-your-data-package",
+    "title": "Lab 9: Submit your data package & bundle as a package",
+    "section": "Part 1: Assemble and submit your data package",
+    "text": "Part 1: Assemble and submit your data package\n\nData package checklist\nGather all these components before submitting:\n\nData files — each table as a cleaned CSV (or Parquet for large tables)\nSQL schema — schema.sql with all CREATE TABLE statements\nCleaning script — R or Python script that produces clean CSVs from raw data\nAnalysis code — .qmd or .ipynb with your SQL queries and figures\nData dictionary — CSV with all variable-level documentation\nEML metadata — downloaded from ezEML (.xml file)\nREADME — includes ER diagram and instructions to rebuild the database\nSensitive data statement — document from Lab 8\n\n\n\nOption A: Submit to EDI Staging\n\nLog into ezEML and finalize your EML\nUpload your data files in ezEML\nRun the final validation check\nSubmit to EDI staging from within ezEML\n\n\n\nOption B: Submit to Zenodo Sandbox\n\nCreate a free account at sandbox.zenodo.org\nCreate a new upload and add all your data package files\nFill in: title, creators, description, license, resource type (Dataset)\nClick Publish — you’ll receive a test DOI"
+  },
+  {
+    "objectID": "course-materials/labs/lab9.html#part-2-bundle-your-database-as-an-installable-package",
+    "href": "course-materials/labs/lab9.html#part-2-bundle-your-database-as-an-installable-package",
+    "title": "Lab 9: Submit your data package & bundle as a package",
+    "section": "Part 2: Bundle your database as an installable package",
+    "text": "Part 2: Bundle your database as an installable package\nA database file sitting on your laptop is not reusable. Wrapping it in a package lets anyone install it and connect with a single function call.\nWhy package your data?\n\nReproducibility — anyone can install your package and access the exact data you used\nVersioning — packages have version numbers; your data can too\nDiscoverability — published to GitHub, your data is findable and citable\n\n\nR (using {usethis} + {DBI})Python\n\n\n# 1. Scaffold the package\nusethis::create_package(\"mydata\")\n\n# 2. Place your database at inst/extdata/my_database.db\n\n# 3. Write a connection helper in R/connect.R\n#' Connect to the bundled database\n#' @export\nconnect_db &lt;- function() {\n  db_path &lt;- system.file(\"extdata\", \"my_database.db\", package = \"mydata\")\n  DBI::dbConnect(duckdb::duckdb(), dbdir = db_path, read_only = TRUE)\n}\n\n# 4. Document, check, and install\ndevtools::document()\ndevtools::check()\ndevtools::install()\n\n# Users then do:\nlibrary(mydata)\ncon &lt;- connect_db()\nDBI::dbGetQuery(con, \"SELECT * FROM site LIMIT 5\")\n\n\nmydata/\n├── mydata/\n│   ├── __init__.py\n│   ├── connect.py\n│   └── data/\n│       └── my_database.db\n├── pyproject.toml\n└── README.md\nmydata/connect.py\nimport duckdb\nfrom importlib.resources import files\n\ndef connect_db(read_only=True):\n    db_path = files(\"mydata.data\").joinpath(\"my_database.db\")\n    return duckdb.connect(str(db_path), read_only=read_only)\npyproject.toml\n[build-system]\nrequires = [\"setuptools\"]\nbuild-backend = \"setuptools.backends.legacy:build\"\n\n[project]\nname = \"mydata\"\nversion = \"0.1.0\"\npip install -e .\nfrom mydata import connect_db\ncon = connect_db()\ncon.execute(\"SELECT * FROM site LIMIT 5\").df()"
+  },
+  {
+    "objectID": "course-materials/labs/lab9.html#checklist",
+    "href": "course-materials/labs/lab9.html#checklist",
+    "title": "Lab 9: Submit your data package",
+    "section": "Checklist",
+    "text": "Checklist\n\nAll data package components assembled\nData package submitted to EDI staging or Zenodo sandbox\nSandbox deposit URL/DOI recorded for Milestone 5"
+  },
+  {
+    "objectID": "course-materials/labs/lab9.html#data-package-checklist",
+    "href": "course-materials/labs/lab9.html#data-package-checklist",
+    "title": "Lab 9: Submit your data package",
+    "section": "Data package checklist",
+    "text": "Data package checklist\nGather all these components before submitting:\n\nData files — each table as a cleaned CSV (or Parquet for large tables)\nSQL schema — schema.sql with all CREATE TABLE statements\nCleaning script — R or Python script that produces clean CSVs from raw data\nAnalysis code — .qmd or .ipynb with your SQL queries and figures\nData dictionary — CSV with all variable-level documentation\nEML metadata — downloaded from ezEML (.xml file)\nREADME — includes ER diagram and instructions to rebuild the database"
+  },
+  {
+    "objectID": "course-materials/labs/lab7.html#why-package-your-data",
+    "href": "course-materials/labs/lab7.html#why-package-your-data",
+    "title": "Lab 7: Package your database",
+    "section": "Why package your data?",
+    "text": "Why package your data?\n\nReproducibility — anyone can install your package and immediately access the exact data you used\nVersioning — packages have version numbers; your data can too\nDocumentation — package infrastructure enforces documentation standards\nDiscoverability — published to GitHub or a package repository, your data is findable"
+  },
+  {
+    "objectID": "course-materials/labs/lab7.html#build-your-data-package",
+    "href": "course-materials/labs/lab7.html#build-your-data-package",
+    "title": "Lab 7: Package your database",
+    "section": "Build your data package",
+    "text": "Build your data package\n\nR (using {usethis} + {DBI})Python (using a simple package structure)\n\n\nCreate a minimal R package that bundles your DuckDB database and exposes a connection helper.\n# 1. Scaffold the package\nusethis::create_package(\"mydata\")\n\n# 2. Copy your database into inst/\n# Place my_database.db at inst/extdata/my_database.db\n\n# 3. Write a connection helper in R/connect.R\n#' Connect to the bundled database\n#' @export\nconnect_db &lt;- function() {\n  db_path &lt;- system.file(\"extdata\", \"my_database.db\", package = \"mydata\")\n  DBI::dbConnect(duckdb::duckdb(), dbdir = db_path, read_only = TRUE)\n}\n\n# 4. Document and check\ndevtools::document()\ndevtools::check()\n\n# 5. Install locally\ndevtools::install()\n\n# Users then do:\nlibrary(mydata)\ncon &lt;- connect_db()\nDBI::dbGetQuery(con, \"SELECT * FROM site LIMIT 5\")\n\n\nmydata/\n├── mydata/\n│   ├── __init__.py\n│   ├── connect.py\n│   └── data/\n│       └── my_database.db\n├── pyproject.toml\n└── README.md\nmydata/connect.py\nimport duckdb\nfrom importlib.resources import files\n\ndef connect_db(read_only=True):\n    \"\"\"Return a DuckDB connection to the bundled database.\"\"\"\n    db_path = files(\"mydata.data\").joinpath(\"my_database.db\")\n    return duckdb.connect(str(db_path), read_only=read_only)\npyproject.toml\n[build-system]\nrequires = [\"setuptools\"]\nbuild-backend = \"setuptools.backends.legacy:build\"\n\n[project]\nname = \"mydata\"\nversion = \"0.1.0\"\nInstall locally:\npip install -e .\nUsers then do:\nfrom mydata import connect_db\ncon = connect_db()\ncon.execute(\"SELECT * FROM site LIMIT 5\").df()"
+  },
+  {
+    "objectID": "course-materials/labs/lab7.html#checklist",
+    "href": "course-materials/labs/lab7.html#checklist",
+    "title": "Lab 7: Package your database",
+    "section": "Checklist",
+    "text": "Checklist\n\nDatabase file is bundled inside the package (inst/extdata/ for R, package data directory for Python)\nA connect_db() function returns a live connection to the bundled database\nPackage installs locally without errors\nA partner can install and query your database using only your package\nPackage includes a README describing the data and how to use it"
+  },
+  {
+    "objectID": "course-materials/week8.html#presentations",
+    "href": "course-materials/week8.html#presentations",
+    "title": "Sensitive data & ethics",
+    "section": " Presentations",
+    "text": "Presentations\n\n\n\n\n\n\n\nDatabase showcase presentations\nPresent your 3-minute database showcase to the class"
+  },
+  {
+    "objectID": "course-materials/labs/lab8.html#database-showcase-presentations",
+    "href": "course-materials/labs/lab8.html#database-showcase-presentations",
+    "title": "Lab 8: Presentations",
+    "section": "",
+    "text": "This week’s lab is your database showcase. Each student will give a 3-minute presentation of their project database to the class.\n\n\nYour 3 minute presentation should cover:\n\nYour question — What environmental question motivated your database? Why does it matter?\nYour schema — Walk through your ER diagram. What design decisions did you make, and why?\nA key query + visualization — Share one SQL query you’re proud of and at least one visualization produced from it. What does it reveal?\n\nYou must include at least one visualization (plot, map, or chart) generated from a query against your database.\n\n\n\nBefore lab, add one slide to the class slide deck. Your slide should include:\n\nBackground — brief description of your dataset and where it came from\nYour question — the analytical question your query addresses\nScreenshot of your query — the SQL you ran to produce your result\nVisualization — the plot, map, or chart generated from that query\nAnswer — what the result tells you about your question"
   }
 ]
