@@ -1,0 +1,25 @@
+---
+title: "Worksheet 10.1: Capstone reflection"
+subtitle: "EDS 213 | Week 10 | Tuesday, March 9, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes. This worksheet is a capstone reflection.
+
+## Questions
+
+**1.** Walk through the full pipeline from raw data to published data package. List each step in order and name one specific tool or technique from this course that you used at that step.
+
+<br><br><br>
+
+**2.** What was the **hardest data modeling or SQL challenge** you encountered in your project? How did you solve it? What would you do differently?
+
+<br><br><br>
+
+**3.** If someone wanted to reproduce your database from scratch using only your published data package (without asking you), what would they need? Is your package complete enough to do this? What's missing, if anything?
+
+<br><br><br>
+
+**4.** What's one thing you wish you had done differently in your project from the start — in schema design, data cleaning, documentation, or anything else?
+
+<br>

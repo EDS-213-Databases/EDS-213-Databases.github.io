@@ -1,0 +1,52 @@
+---
+title: "Lab 7: Write metadata for your project"
+subtitle: "EDS 213 | Week 7 | Friday, February 20, 2027"
+format: html
+---
+
+## Overview
+
+Today you'll create a data dictionary for your project database and begin writing an EML metadata record using the ezEML web tool.
+
+## Part 1: Create a data dictionary
+
+For each table in your database, create a data dictionary in spreadsheet or CSV format with these columns:
+
+| Column | Description |
+|---|---|
+| `table_name` | Name of the DuckDB table |
+| `variable_name` | Exact column name |
+| `description` | Plain-language description of what this variable measures |
+| `data_type` | SQL data type (INTEGER, VARCHAR, DOUBLE, DATE, BOOLEAN) |
+| `units` | For numeric variables: units (e.g., "meters", "degrees Celsius", "count") |
+| `valid_range` | Min–max or allowed values |
+| `missing_value_code` | How NULLs / missing data are represented (should be NULL in a database) |
+
+Aim for at least 15 variables across all your tables.
+
+## Part 2: Begin an EML record with ezEML
+
+1. Go to [ezEML](https://ezeml.edirepository.org) and create a free account (or use the guest login)
+2. Create a new data package
+3. Fill in the **Title** — make it descriptive: "What data, from where, over what time period?"
+4. Add yourself as **Creator** and **Contact**
+5. Under **Abstract**, write 2–3 sentences describing your dataset
+6. Add **Keywords** (at least 5, using LTER CV vocabulary where possible)
+7. Fill in **Geographic Coverage** (bounding coordinates or named location)
+8. Fill in **Temporal Coverage** (date range of your data)
+9. Upload one of your data tables and add attributes from your data dictionary
+
+## Part 3: Validate your EML
+
+In ezEML, use the "Check" or "Validate" function to see if your EML has any errors. Fix the top 2–3 errors if any appear.
+
+## Checkpoint
+
+Before leaving lab:
+- [ ] Data dictionary complete (all tables and variables)
+- [ ] ezEML account created and new package started
+- [ ] At least Title, Abstract, Creator, and one data table entered in ezEML
+
+## Looking ahead
+
+**Milestone 4** (due 2/28 at 11:59 pm): Submit your data dictionary (CSV), EML draft (download from ezEML), and sensitive data assessment document.

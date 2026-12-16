@@ -1,0 +1,33 @@
+---
+title: "Worksheet 3.2: Aggregation, GROUP BY, HAVING, and NULL logic"
+subtitle: "EDS 213 | Week 3 | Thursday, January 21, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** Given a table `nests(nest_id, site_code, species_code, year, num_eggs)` where `num_eggs` can be NULL, what will each of these return — and are they different?
+
+```sql
+SELECT AVG(num_eggs) FROM nests;
+SELECT SUM(num_eggs) / COUNT(*) FROM nests;
+SELECT SUM(num_eggs) / COUNT(num_eggs) FROM nests;
+```
+
+Explain the difference.
+
+<br><br><br>
+
+**2.** Write a query that counts the number of nests per species, but only includes species with more than 10 nests.
+
+<br><br><br>
+
+**3.** Why does `WHERE num_eggs = NULL` fail to find rows with missing egg counts? What should you write instead?
+
+<br><br><br>
+
+**4.** What is the result of `NULL > 5`? Of `NULL = NULL`? How should you think about NULL in comparisons?
+
+<br>

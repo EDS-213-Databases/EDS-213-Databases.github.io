@@ -1,0 +1,38 @@
+---
+title: "Combining tables"
+subtitle: "Week 4 | January 26 – January 30, 2027"
+description: "Joining tables in SQL, subqueries, CTEs, and set operations."
+---
+
+## {{< fa person-chalkboard title="a person pointing at a chalkboard" >}} Lecture Materials {#lecture-materials}
+
+### Tuesday, January 26 — Joins (inner, left, anti, and semi)
+
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 4.1: Joins (inner, left, anti and semi)](lecture-slides/lecture4.1-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 4.1](worksheets/ws4.1.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+### Thursday, January 28 — Subqueries, CTEs, and set operations
+
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 4.2: Subqueries, CTEs and set operations](lecture-slides/lecture4.2-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 4.2](worksheets/ws4.2.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+## {{< fa flask title="a flask" >}} Lab {#lab}
+
+| Lab | Description |
+|---|---|
+| [Lab 4: Ingest your data and enforce keys](labs/lab4.qmd) | Load your cleaned dataset into DuckDB and add primary and foreign key constraints |
+: {.hover .bordered tbl-colwidths="[45,55]"}
+
+## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}
+
+| Type | Assignment | Assigned | Due |
+|---|---|---|---|
+| HW | Homework Assignment 2 | 1/28/2027 | 2/3/2027, 11:59pm |
+| M | Milestone 2: Schema, cleaning script & loaded database | 1/22/2027 | 1/31/2027, 11:59pm |
+: {.hover .bordered tbl-colwidths="[12,48,20,20]"}

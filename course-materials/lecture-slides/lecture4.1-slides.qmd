@@ -1,0 +1,472 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 4.1]{.custom-title}
+
+[*Joins (inner, left, anti and semi)*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 4 | Tuesday, January 26^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture, you will be able to:
+
+<br>
+
+- Explain why **joins** are necessary in a normalized database
+- Write `INNER JOIN` queries and predict which rows they return
+- Write `LEFT JOIN` queries and explain the NULL-padding behavior
+- Implement **anti joins** using three different patterns
+- Implement **semi joins** using `IN` and `EXISTS`
+- Chain multiple joins for queries spanning 3+ tables
+
+---
+
+## {#why-joins data-menu-title="Why joins?"}
+
+[Why joins?]{.slide-title}
+
+<hr>
+
+We normalized our data to eliminate redundancy: site names live in `sites`, species names live in `species`, and observation records live in `observations`.
+
+<br>
+
+This is good for data integrity. But when we want to *analyze* the data, we often need information from multiple tables in one result.
+
+<br>
+
+**Joins reunite related data on demand** — without duplicating it in storage.
+
+```sql
+-- Without joins, we'd have to look up site names manually.
+-- With a join, the database does it for us:
+SELECT o.obs_date,
+       s.site_name,
+       o.species_code,
+       o.count
+FROM observations o
+JOIN sites s ON o.site_code = s.site_code
+WHERE s.habitat_type = 'tundra'
+ORDER BY o.obs_date;
+```
+
+---
+
+## {#join-syntax data-menu-title="Join syntax"}
+
+[Join syntax]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+**Modern explicit syntax (preferred):**
+
+```sql
+SELECT o.obs_id,
+       s.site_name,
+       o.count
+FROM   observations AS o
+JOIN   sites AS s
+  ON   o.site_code = s.site_code;
+```
+
+**Key elements:**
+- `JOIN` (or `INNER JOIN`) — same thing
+- `ON` clause — the join condition
+- Table aliases (`o`, `s`) — shorter to type, required when column names are ambiguous
+
+:::
+
+::: {.column width="45%"}
+
+**Old implicit syntax (avoid):**
+
+```sql
+-- Comma syntax — a cross join with filter
+-- Hard to read; easy to accidentally create
+-- a cartesian product if WHERE is forgotten
+SELECT o.obs_id, s.site_name
+FROM observations o, sites s
+WHERE o.site_code = s.site_code;
+```
+
+<br>
+
+Always use explicit `JOIN … ON` syntax. It's clearer, safer, and easier to extend.
+
+:::
+
+::::
+
+---
+
+## {#inner-join data-menu-title="INNER JOIN"}
+
+[INNER JOIN]{.slide-title}
+
+<hr>
+
+An `INNER JOIN` returns only rows where the join condition is **TRUE in both tables**.
+
+Rows with no match in the other table are dropped.
+
+<br>
+
+```sql
+SELECT o.obs_id,
+       s.site_name,
+       s.habitat_type,
+       o.species_code,
+       o.count
+FROM   observations AS o
+INNER JOIN sites AS s
+  ON   o.site_code = s.site_code;
+```
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+| obs_id | site_code | count |
+|---|---|---|
+| 1 | BARR | 15 |
+| 2 | BURN | 8 |
+| 3 | ZZZZ | 4 |   ← no matching site
+
+:::
+
+::: {.column width="50%"}
+
+| site_code | site_name |
+|---|---|
+| BARR | Barrow |
+| BURN | Burnside |
+| CAKR | Cape Krusenstern |   ← no obs
+
+**Result:** Rows 1 and 2 only. Row 3 (ZZZZ) and CAKR are both dropped.
+
+:::
+
+::::
+
+---
+
+## {#left-join data-menu-title="LEFT JOIN"}
+
+[LEFT JOIN]{.slide-title}
+
+<hr>
+
+A `LEFT JOIN` returns **all rows from the left table** and matching rows from the right table. Where there is no match, the right table's columns are filled with **NULL**.
+
+<br>
+
+```sql
+-- Show all sites, with observation count (0 for sites with no obs)
+SELECT s.site_code,
+       s.site_name,
+       COUNT(o.obs_id) AS n_observations
+FROM   sites AS s
+LEFT JOIN observations AS o
+  ON   s.site_code = o.site_code
+GROUP BY s.site_code, s.site_name
+ORDER BY n_observations DESC;
+```
+
+<br>
+
+::: {.fragment}
+
+**Key behavior:**
+- Sites with no observations appear with `n_observations = 0`
+  (because `COUNT(o.obs_id)` counts non-NULL values, and obs_id is NULL for unmatched rows)
+- If you used `COUNT(*)`, sites with no observations would show 1 (the NULL row itself is counted)
+
+**Use `COUNT(o.obs_id)` not `COUNT(*)` when doing a LEFT JOIN + GROUP BY.**
+
+:::
+
+---
+
+## {#right-full-join data-menu-title="RIGHT and FULL JOIN"}
+
+[RIGHT JOIN and FULL JOIN]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**RIGHT JOIN**
+
+Returns all rows from the **right** table, NULLs for non-matching left rows.
+
+```sql
+-- Equivalent to swapping table order in LEFT JOIN
+-- Most people just rewrite as LEFT JOIN
+SELECT *
+FROM observations AS o
+RIGHT JOIN sites AS s
+  ON o.site_code = s.site_code;
+-- same as: sites LEFT JOIN observations
+```
+
+Prefer rewriting as `LEFT JOIN` for readability — most SQL style guides agree.
+
+:::
+
+::: {.column width="50%"}
+
+**FULL JOIN (FULL OUTER JOIN)**
+
+Returns all rows from both tables. NULLs fill whichever side has no match.
+
+```sql
+-- Useful for finding rows in EITHER table
+-- that have no match
+SELECT s.site_code,
+       o.obs_id
+FROM sites s
+FULL JOIN observations o
+  ON s.site_code = o.site_code;
+```
+
+FULL JOINs are rare in practice. Usually you need LEFT JOIN + an ANTI JOIN pattern instead.
+
+:::
+
+::::
+
+---
+
+## {#natural-join data-menu-title="Natural join pitfall"}
+
+[Natural join — a pitfall to avoid]{.slide-title}
+
+<hr>
+
+`NATURAL JOIN` automatically joins on **all columns with the same name** in both tables.
+
+<br>
+
+```sql
+-- Looks concise...
+SELECT * FROM observations NATURAL JOIN sites;
+
+-- ...but is equivalent to:
+SELECT * FROM observations
+JOIN sites ON observations.site_code = sites.site_code;
+-- ONLY if site_code is the ONLY shared column name!
+```
+
+<br>
+
+**Why NATURAL JOIN is dangerous:**
+
+- If you add a column called `notes` to both tables, `NATURAL JOIN` will silently add `notes` to the join condition — joining on `site_code AND notes`. Your query breaks without an error message.
+- It's implicit — a reader can't tell what columns are being joined without checking both table schemas.
+
+<br>
+
+::: {.fragment}
+**Always use explicit `JOIN … ON` with named columns.**
+:::
+
+---
+
+## {#anti-join data-menu-title="ANTI JOIN"}
+
+[ANTI JOIN]{.slide-title}
+
+<hr>
+
+An **anti join** returns rows from the left table that have **no matching row** in the right table.
+
+There is no `ANTI JOIN` keyword in SQL. Use one of these patterns:
+
+<br>
+
+```sql
+-- Pattern 1: NOT IN (careful with NULLs!)
+SELECT site_code, site_name
+FROM sites
+WHERE site_code NOT IN (SELECT site_code FROM observations);
+
+-- Pattern 2: NOT EXISTS (handles NULLs correctly)
+SELECT s.site_code, s.site_name
+FROM sites s
+WHERE NOT EXISTS (
+  SELECT 1 FROM observations o
+  WHERE o.site_code = s.site_code
+);
+
+-- Pattern 3: LEFT JOIN ... IS NULL (most common and clear)
+SELECT s.site_code, s.site_name
+FROM sites s
+LEFT JOIN observations o ON s.site_code = o.site_code
+WHERE o.obs_id IS NULL;
+```
+
+<br>
+
+::: {.fragment}
+**Warning with NOT IN:** If the subquery returns any NULLs, `NOT IN` returns no rows at all. Use `NOT EXISTS` or `LEFT JOIN … IS NULL` instead.
+:::
+
+---
+
+## {#semi-join data-menu-title="SEMI JOIN"}
+
+[SEMI JOIN]{.slide-title}
+
+<hr>
+
+A **semi join** returns rows from the left table where **at least one matching row** exists in the right table — but only the left table's columns appear in the output.
+
+<br>
+
+```sql
+-- Pattern 1: IN with subquery
+SELECT site_code, site_name
+FROM sites
+WHERE site_code IN (SELECT site_code FROM observations);
+
+-- Pattern 2: EXISTS (more flexible for multi-column conditions)
+SELECT s.site_code, s.site_name
+FROM sites s
+WHERE EXISTS (
+  SELECT 1 FROM observations o
+  WHERE o.site_code = s.site_code
+    AND o.count > 10
+);
+```
+
+<br>
+
+**Semi join vs. INNER JOIN:**
+
+INNER JOIN can produce **duplicate left-table rows** if there are multiple matches. Semi join gives each left row **at most once**.
+
+If you only need site names and don't want duplicated rows, use a semi join.
+
+---
+
+## {#join-performance data-menu-title="Join order and performance"}
+
+[Join order and performance]{.slide-title}
+
+<hr>
+
+DuckDB's **query optimizer** automatically rearranges joins into the most efficient execution order. You don't need to manually optimize join order for correctness.
+
+<br>
+
+**What you can do to help performance:**
+
+```sql
+-- Filter early with WHERE before the join
+-- (optimizer usually handles this, but explicit is clearer)
+SELECT s.site_name, o.count
+FROM observations o
+JOIN sites s ON o.site_code = s.site_code
+WHERE o.obs_date >= '2024-01-01'   -- filter BEFORE join in your mental model
+  AND s.habitat_type = 'tundra';
+
+-- Avoid joining on expressions/functions — prevents index use
+-- Bad: JOIN ON LOWER(o.site_code) = LOWER(s.site_code)
+-- Good: standardize case in your cleaning step
+```
+
+<br>
+
+::: {.fragment}
+For large datasets, use `EXPLAIN` to see the query plan:
+```sql
+EXPLAIN SELECT * FROM observations JOIN sites ON ...;
+```
+:::
+
+---
+
+## {#multi-table-joins data-menu-title="Multi-table joins"}
+
+[Multi-table joins]{.slide-title}
+
+<hr>
+
+Chain joins sequentially to combine three or more tables:
+
+<br>
+
+```sql
+-- Observations with site name AND species name
+SELECT o.obs_date,
+       s.site_name,
+       s.habitat_type,
+       sp.common_name,
+       sp.scientific_name,
+       o.count
+FROM   observations AS o
+JOIN   sites AS s
+  ON   o.site_code = s.site_code
+JOIN   species AS sp
+  ON   o.species_code = sp.species_code
+WHERE  s.habitat_type = 'tundra'
+  AND  o.count > 5
+ORDER  BY o.obs_date, sp.common_name;
+```
+
+<br>
+
+**Style tip:** Align `JOIN`, `ON`, `WHERE`, `ORDER BY` for readability. Use consistent table aliases throughout.
+
+---
+
+## {#summary data-menu-title="Summary"}
+
+[Summary: join type cheatsheet]{.slide-title}
+
+<hr>
+
+| Join type | Returns | Keyword |
+|---|---|---|
+| **INNER JOIN** | Only rows with matches in both tables | `JOIN` / `INNER JOIN` |
+| **LEFT JOIN** | All left rows; NULL for non-matching right | `LEFT JOIN` |
+| **RIGHT JOIN** | All right rows; NULL for non-matching left | `RIGHT JOIN` |
+| **FULL JOIN** | All rows from both; NULLs where no match | `FULL JOIN` |
+| **ANTI JOIN** | Left rows with NO match in right | `NOT EXISTS`, `LEFT JOIN … IS NULL` |
+| **SEMI JOIN** | Left rows WHERE a match exists in right | `IN`, `EXISTS` |
+
+<br>
+
+::: {.fragment}
+**Thursday:** Subqueries, CTEs, and set operations — more powerful ways to structure complex queries.
+
+**Friday lab:** You'll load your project data into DuckDB and start writing join queries.
+:::
+
+---

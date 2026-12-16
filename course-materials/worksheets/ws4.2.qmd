@@ -1,0 +1,35 @@
+---
+title: "Worksheet 4.2: Subqueries, CTEs, and set operations"
+subtitle: "EDS 213 | Week 4 | Thursday, January 28, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** Rewrite this subquery as a CTE:
+
+```sql
+SELECT site_code, avg_eggs
+FROM (
+  SELECT site_code, AVG(num_eggs) AS avg_eggs
+  FROM nests
+  GROUP BY site_code
+) AS site_avgs
+WHERE avg_eggs > 3.5;
+```
+
+<br><br><br>
+
+**2.** When would you choose a **CTE** over a subquery in FROM? Give one practical reason.
+
+<br><br><br>
+
+**3.** You have two queries: one returning `site_code` values from `nests_2024` and one from `nests_2025`. Write a query using `UNION` to get unique sites across both years, and another using `UNION ALL` to include duplicates. When would you want `UNION ALL` over `UNION`?
+
+<br><br><br>
+
+**4.** Write an `EXCEPT` query to find species that appeared in `nests_2024` but NOT in `nests_2025`.
+
+<br>

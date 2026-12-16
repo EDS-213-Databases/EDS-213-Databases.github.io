@@ -1,0 +1,351 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 6.2]{.custom-title}
+
+[*Spatial data with DuckDB spatial*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 6 | Thursday, February 11^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture you will be able to:
+
+- Explain why spatial data is essential in environmental science
+- Describe the core spatial data types (point, linestring, polygon) and their representations
+- Install and load the DuckDB spatial extension
+- Create spatial tables and perform key spatial operations using `ST_*` functions
+- Write a spatial join query to relate observations to geographic features
+- Find the nearest feature using `ST_Distance` and `ORDER BY`
+
+---
+
+## {#why-spatial data-menu-title="Why Spatial Data?"}
+
+[Why spatial data for environmental science?]{.slide-title}
+
+<hr>
+
+Nearly every environmental dataset has a **where** dimension:
+
+- **Species distributions** — where are individuals observed? How does range shift with climate?
+- **Habitat mapping** — which land cover types intersect a protected area?
+- **Monitoring networks** — which weather station is closest to an observation site?
+- **Climate data** — what temperature is at this location, interpolated from gridded data?
+- **Watershed analysis** — which observations fall within a given watershed polygon?
+
+Spatial questions require spatial operations — filtering, joining, measuring distances, and computing areas — that standard SQL can't answer without extension support.
+
+::: {.callout-note}
+DuckDB's `spatial` extension brings a full PostGIS-like spatial SQL environment to your local DuckDB database.
+:::
+
+---
+
+## {#spatial-types data-menu-title="Spatial Data Types"}
+
+[Spatial data types]{.slide-title}
+
+<hr>
+
+The OGC Simple Features standard defines core geometry types:
+
+| Type | Description | Example |
+|---|---|---|
+| **Point** | A single location | Nest site: (34.42, -119.70) |
+| **LineString** | A sequence of points forming a line | A river reach, a road |
+| **Polygon** | A closed ring of points | A protected area boundary |
+| **MultiPoint** | Multiple points | All nest sites for a species |
+| **MultiPolygon** | Multiple polygons | Discontiguous national park units |
+
+**Two common serialization formats:**
+
+- **WKT (Well-Known Text)** — human-readable: `POINT(-119.70 34.42)`, `POLYGON((x1 y1, x2 y2, ...))`
+- **WKB (Well-Known Binary)** — compact binary format; used in Parquet and databases
+
+---
+
+## {#crs-slide data-menu-title="Coordinate Reference Systems"}
+
+[Coordinate reference systems]{.slide-title}
+
+<hr>
+
+A **CRS** (Coordinate Reference System) defines what the numbers in your geometry mean.
+
+**EPSG:4326 — WGS84 (the GPS standard)**
+
+- Longitude/latitude in decimal degrees
+- Used by GPS devices, most web APIs, GBIF, iNaturalist
+- `POINT(-119.6982 34.4208)` — longitude first, then latitude
+
+**EPSG:3857 — Web Mercator**
+
+- Used by Google Maps, OpenStreetMap tiles
+- Units: meters (approximately), but distorted at high latitudes
+
+**Projected CRS (e.g., UTM, Albers Equal Area)**
+
+- Coordinates in meters on a flat plane
+- Accurate for distance and area calculations within a region
+
+::: {.callout-warning}
+Always check and document the CRS of your data. Mixing CRS without reprojecting gives wrong results. `ST_Distance` on EPSG:4326 returns degrees, not meters — use `ST_Distance` with `use_spheroid=true` or reproject to a metric CRS.
+:::
+
+---
+
+## {#spatial-extension data-menu-title="DuckDB Spatial Extension"}
+
+[DuckDB spatial extension]{.slide-title}
+
+<hr>
+
+The `spatial` extension adds geometry types and 50+ spatial functions to DuckDB:
+
+```sql
+-- Install (once per machine)
+INSTALL spatial;
+
+-- Load (each new session)
+LOAD spatial;
+
+-- Confirm it's loaded
+SELECT * FROM duckdb_extensions() WHERE extension_name = 'spatial';
+```
+
+After loading, you have access to:
+
+- The `GEOMETRY` data type for storing spatial features
+- `ST_*` functions for creating, analyzing, and relating geometries
+- Native reading of shapefiles, GeoJSON, and WKB from Parquet
+- Support for spatial indexes (R-tree) on geometry columns
+
+---
+
+## {#creating-spatial-tables data-menu-title="Creating Spatial Tables"}
+
+[Creating spatial tables]{.slide-title}
+
+<hr>
+
+```sql
+LOAD spatial;
+
+-- Create a table with a geometry column
+CREATE TABLE nest_sites (
+    nest_id    INTEGER PRIMARY KEY,
+    species    VARCHAR,
+    latitude   DOUBLE,
+    longitude  DOUBLE,
+    geom       GEOMETRY
+);
+
+-- Insert using ST_Point(longitude, latitude) — note: lon first
+INSERT INTO nest_sites VALUES
+  (1, 'SNPL', 34.4208, -119.6982, ST_Point(-119.6982, 34.4208)),
+  (2, 'DUNL', 34.5100, -120.1023, ST_Point(-120.1023, 34.5100));
+
+-- Create geometry from WKT text
+INSERT INTO nest_sites (nest_id, species, geom) VALUES
+  (3, 'WIPL', ST_GeomFromText('POINT(-118.9500 34.3800)'));
+
+-- Build geometry column from existing lat/lon columns
+UPDATE nest_sites SET geom = ST_Point(longitude, latitude);
+```
+
+---
+
+## {#spatial-functions data-menu-title="Key Spatial Functions"}
+
+[Key spatial functions]{.slide-title}
+
+<hr>
+
+| Function | Returns | Use case |
+|---|---|---|
+| `ST_Distance(a, b)` | DOUBLE | Distance between two geometries |
+| `ST_Contains(a, b)` | BOOLEAN | Does polygon a contain geometry b? |
+| `ST_Intersects(a, b)` | BOOLEAN | Do two geometries share any space? |
+| `ST_Buffer(geom, dist)` | GEOMETRY | Zone of given distance around a geometry |
+| `ST_Area(geom)` | DOUBLE | Area of a polygon |
+| `ST_Length(geom)` | DOUBLE | Length of a linestring |
+| `ST_Centroid(geom)` | POINT | Center point of a geometry |
+| `ST_X(point)` / `ST_Y(point)` | DOUBLE | Extract longitude / latitude from a point |
+| `ST_AsText(geom)` | VARCHAR | Convert geometry to WKT |
+
+::: {.callout-tip}
+For accurate distances in meters, either reproject to a metric CRS first or use `ST_Distance_Spheroid()` where available.
+:::
+
+---
+
+## {#spatial-joins data-menu-title="Spatial Joins"}
+
+[Spatial joins]{.slide-title}
+
+<hr>
+
+A **spatial join** links two tables based on a spatial relationship instead of a shared key.
+
+```sql
+-- Which nest sites fall inside a protected area?
+SELECT
+    n.nest_id,
+    n.species,
+    p.area_name
+FROM nest_sites AS n
+JOIN protected_areas AS p
+  ON ST_Intersects(n.geom, p.geom);
+```
+
+```sql
+-- Count observations per protected area
+SELECT
+    p.area_name,
+    COUNT(n.nest_id) AS nest_count
+FROM protected_areas AS p
+LEFT JOIN nest_sites AS n
+  ON ST_Contains(p.geom, n.geom)
+GROUP BY p.area_name
+ORDER BY nest_count DESC;
+```
+
+::: {.callout-note}
+`ST_Intersects` is the most general: it returns true if the geometries share any point. `ST_Contains` is stricter: the first geometry must fully contain the second.
+:::
+
+---
+
+## {#loading-spatial data-menu-title="Loading Spatial Data"}
+
+[Loading spatial data]{.slide-title}
+
+<hr>
+
+**From a Parquet file with WKB geometry:**
+
+```sql
+LOAD spatial;
+
+-- WKB binary stored in Parquet → geometry column
+SELECT ST_GeomFromWKB(geometry) AS geom, species_code
+FROM read_parquet('gbif_observations.parquet')
+LIMIT 5;
+```
+
+**From WKT text in a CSV:**
+
+```sql
+SELECT ST_GeomFromText(wkt_column) AS geom
+FROM read_csv('sites.csv');
+```
+
+**Reading shapefiles directly:**
+
+```sql
+-- DuckDB spatial can read shapefiles natively
+SELECT * FROM ST_Read('protected_areas.shp');
+
+-- or GeoJSON
+SELECT * FROM ST_Read('watersheds.geojson');
+```
+
+---
+
+## {#nearest-station data-menu-title="Nearest Monitoring Station"}
+
+[Example: nearest monitoring station]{.slide-title}
+
+<hr>
+
+Find the closest air quality monitoring station to each bird nest:
+
+```sql
+LOAD spatial;
+
+-- For each nest, find the single nearest monitoring station
+SELECT
+    n.nest_id,
+    n.species,
+    s.station_name,
+    ST_Distance(n.geom, s.geom) AS dist_degrees
+FROM nest_sites AS n
+CROSS JOIN monitoring_stations AS s
+QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY n.nest_id
+    ORDER BY ST_Distance(n.geom, s.geom)
+) = 1;
+```
+
+**Simpler approach for one nest:**
+
+```sql
+SELECT station_name, ST_Distance(
+    ST_Point(-119.6982, 34.4208),
+    geom
+) AS dist
+FROM monitoring_stations
+ORDER BY dist
+LIMIT 1;
+```
+
+---
+
+## {#env-datasets data-menu-title="Connecting to Environmental Datasets"}
+
+[Connecting to environmental datasets]{.slide-title}
+
+<hr>
+
+Many major environmental datasets are available as spatial data:
+
+| Dataset | Spatial content | Format available |
+|---|---|---|
+| **GBIF** | Species occurrence points (lat/lon) | CSV, Parquet (via GBIF cloud) |
+| **EPA Air Quality** | Monitoring station locations | CSV with lat/lon |
+| **NLCD** | Land cover raster (30m grid) | GeoTIFF (need raster tools) |
+| **TIGER/Line** | US boundaries, roads, watersheds | Shapefile, GeoJSON |
+| **Protected Planet** | Protected area polygons globally | Shapefile, GeoJSON |
+| **NHD** | National Hydrography (rivers, lakes) | Shapefile, GeoPackage |
+| **PRISM** | Climate normals (gridded) | GeoTIFF |
+
+**Workflow tip:** Download the spatial data, convert to Parquet or load into DuckDB, then join to your project database using spatial functions.
+
+---
+
+## {#summary-6-2 data-menu-title="Summary"}
+
+[Summary]{.slide-title}
+
+<hr>
+
+**Key takeaways from Lecture 6.2:**
+
+- Spatial data is fundamental in environmental science — most datasets have a geographic component
+- Core geometry types: Point, LineString, Polygon; represented as WKT (text) or WKB (binary)
+- Always document and check CRS — WGS84 (EPSG:4326) is the most common standard
+- Enable spatial in DuckDB with `INSTALL spatial; LOAD spatial;`
+- Create geometry columns using `ST_Point()` or `ST_GeomFromText()`
+- Key functions: `ST_Distance`, `ST_Intersects`, `ST_Contains`, `ST_Buffer`, `ST_Area`
+- Spatial joins use `ST_Intersects` or `ST_Contains` in the JOIN condition
+- DuckDB can read shapefiles, GeoJSON, and WKB from Parquet natively
+
+**Lab 6:** Query your project database from R/Python and create visualizations for Milestone 3

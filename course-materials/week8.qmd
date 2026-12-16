@@ -1,0 +1,40 @@
+---
+title: "Sensitive data & ethics"
+subtitle: "Week 8 | February 23 – February 27, 2027"
+description: "Identifying and de-identifying sensitive data, SQL injection, access control, CARE principles, and Indigenous data sovereignty."
+---
+
+## {{< fa person-chalkboard title="a person pointing at a chalkboard" >}} Lecture Materials {#lecture-materials}
+
+### Tuesday, February 23 — Direct and indirect identifiers, de-identification
+
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 8.1: Direct and indirect identifiers, de-identification](lecture-slides/lecture8.1-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 8.1](worksheets/ws8.1.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+### Thursday, February 25 — SQL injection, access control, and CARE principles
+
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 8.2: SQL injection, access control, and CARE principles](lecture-slides/lecture8.2-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 8.2](worksheets/ws8.2.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+## {{< fa flask title="a flask" >}} Lab {#lab}
+
+| Lab | Description |
+|---|---|
+| [Lab 8: Assess your dataset's sensitive data risk](labs/lab8.qmd) | Identify sensitive attributes, apply de-identification, and write a sensitive data statement |
+: {.hover .bordered tbl-colwidths="[45,55]"}
+
+## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}
+
+| Type | Assignment | Assigned | Due |
+|---|---|---|---|
+| HW | Homework Assignment 4 | 2/18/2027 | 2/24/2027, 11:59pm |
+| HW | Homework Assignment 5 | 2/25/2027 | 3/3/2027, 11:59pm |
+| M | Milestone 4: Data dictionary, EML draft & sensitive data assessment | 2/19/2027 | 2/28/2027, 11:59pm |
+| M | Milestone 5: Draft data package submitted to sandbox repository | 2/26/2027 | 3/7/2027, 11:59pm |
+: {.hover .bordered tbl-colwidths="[12,48,20,20]"}

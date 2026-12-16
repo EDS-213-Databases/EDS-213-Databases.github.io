@@ -1,0 +1,427 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 5.2]{.custom-title}
+
+[*Querying databases from R and Python*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 5 | Thursday, February 4^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture, you will be able to:
+
+<br>
+
+- Connect to a DuckDB database from both **R and Python**
+- Run SQL queries from R using `DBI` and from Python using the `duckdb` package
+- Use `dplyr` + `dbplyr` to write database queries using R syntax
+- Explain **parameterized queries** and why they are essential for security
+- Critically evaluate **LLM-generated SQL** using a checklist
+
+---
+
+## {#why-from-code data-menu-title="Why query from code?"}
+
+[Why query from code?]{.slide-title}
+
+<hr>
+
+You could do all your analysis by typing queries in the DuckDB shell. But querying from code is almost always better for research workflows.
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Reproducibility**
+
+Your entire analysis — from query to figure — lives in one script. Run it again in 6 months and get the same result.
+
+<br>
+
+**Automation**
+
+Parameterize your queries to run the same analysis across different sites, years, or species without rewriting SQL.
+
+:::
+
+::: {.column width="50%"}
+
+**Integration**
+
+Query the database, pipe results directly into ggplot2 or matplotlib. No intermediate CSV files to track.
+
+<br>
+
+**Version control**
+
+Your analysis script is a text file — it goes in git. Shell history does not.
+
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+In practice: use the shell for exploration, write code for analysis.
+:::
+
+---
+
+## {#r-dbi data-menu-title="R: DBI package"}
+
+[R: DBI package]{.slide-title}
+
+<hr>
+
+`DBI` (Database Interface) is a standard R package that provides a consistent interface to any relational database.
+
+<br>
+
+```r
+library(DBI)
+library(duckdb)
+
+# Connect to a DuckDB file
+con <- dbConnect(duckdb(), dbdir = "birds.duckdb")
+
+# List tables
+dbListTables(con)
+
+# Run a query and return a data frame
+obs_df <- dbGetQuery(con, "
+  SELECT site_code, species_code,
+         COUNT(*) AS n_obs,
+         SUM(count) AS total
+  FROM observations
+  GROUP BY site_code, species_code
+  ORDER BY total DESC
+  LIMIT 20
+")
+
+# Always disconnect when done
+dbDisconnect(con, shutdown = TRUE)
+```
+
+<br>
+
+`dbGetQuery()` = run a SELECT and return a data frame. For non-SELECT statements, use `dbExecute()`.
+
+---
+
+## {#r-dbplyr data-menu-title="R: dplyr + dbplyr"}
+
+[R: dplyr + dbplyr]{.slide-title}
+
+<hr>
+
+`dbplyr` translates `dplyr` verbs to SQL, so you can query a database using the R syntax you already know.
+
+<br>
+
+```r
+library(dplyr)
+library(dbplyr)
+
+# Create a lazy reference to the table (no data downloaded yet)
+obs_tbl <- tbl(con, "observations")
+sites_tbl <- tbl(con, "sites")
+
+# dplyr verbs translate to SQL automatically
+result <- obs_tbl |>
+  filter(YEAR(obs_date) >= 2022) |>
+  left_join(sites_tbl, by = "site_code") |>
+  group_by(site_code, site_name, habitat_type) |>
+  summarise(total = sum(count, na.rm = TRUE)) |>
+  filter(total > 100) |>
+  arrange(desc(total))
+
+# See the SQL that dbplyr generated
+show_query(result)
+
+# Pull data into R
+result_df <- collect(result)
+```
+
+<br>
+
+`collect()` executes the query and brings the result into R as a local data frame.
+
+---
+
+## {#r-code-example data-menu-title="R code example"}
+
+[R code example]{.slide-title}
+
+<hr>
+
+A complete R script from connection to visualization:
+
+<br>
+
+```r
+library(DBI)
+library(duckdb)
+library(dplyr)
+library(ggplot2)
+
+# Connect
+con <- dbConnect(duckdb(), dbdir = "birds.duckdb")
+
+# Query: annual total birds per site
+annual <- dbGetQuery(con, "
+  SELECT site_code,
+         YEAR(obs_date) AS year,
+         SUM(count)     AS total_birds
+  FROM observations
+  GROUP BY site_code, YEAR(obs_date)
+  ORDER BY site_code, year
+")
+
+# Disconnect
+dbDisconnect(con, shutdown = TRUE)
+
+# Visualize (no database connection needed)
+ggplot(annual, aes(x = year, y = total_birds,
+                   color = site_code)) +
+  geom_line() +
+  labs(title = "Annual bird counts by site",
+       x = NULL, y = "Total count")
+```
+
+---
+
+## {#python-duckdb data-menu-title="Python: duckdb package"}
+
+[Python: duckdb package]{.slide-title}
+
+<hr>
+
+The `duckdb` Python package provides direct database access with minimal boilerplate.
+
+<br>
+
+```python
+import duckdb
+
+# Connect to a file (creates it if it doesn't exist)
+con = duckdb.connect("birds.duckdb")
+
+# Run a query and get results as a list of tuples
+results = con.execute("""
+  SELECT site_code, COUNT(*) AS n_obs
+  FROM observations
+  GROUP BY site_code
+  ORDER BY n_obs DESC
+""").fetchall()
+
+# Get as pandas DataFrame (most common for analysis)
+df = con.execute("""
+  SELECT site_code, COUNT(*) AS n_obs
+  FROM observations
+  GROUP BY site_code
+""").df()
+
+# Close connection
+con.close()
+```
+
+<br>
+
+`.fetchall()` → list of tuples
+`.fetchdf()` or `.df()` → pandas DataFrame
+`.fetchnumpy()` → dict of numpy arrays
+
+---
+
+## {#python-pandas data-menu-title="Python + pandas"}
+
+[Python + pandas]{.slide-title}
+
+<hr>
+
+The `.df()` shorthand makes it easy to pipe query results directly into pandas workflows:
+
+<br>
+
+```python
+import duckdb
+import pandas as pd
+import matplotlib.pyplot as plt
+
+con = duckdb.connect("birds.duckdb")
+
+# Query → DataFrame in one line
+annual = con.execute("""
+  SELECT site_code,
+         YEAR(obs_date) AS year,
+         SUM(count)     AS total_birds
+  FROM   observations
+  GROUP  BY site_code, YEAR(obs_date)
+  ORDER  BY site_code, year
+""").df()
+
+con.close()
+
+# Visualize
+fig, ax = plt.subplots(figsize=(10, 5))
+for site, grp in annual.groupby("site_code"):
+    ax.plot(grp["year"], grp["total_birds"], label=site)
+ax.set(title="Annual bird counts by site",
+       xlabel="Year", ylabel="Total count")
+ax.legend()
+plt.tight_layout()
+```
+
+---
+
+## {#parameterized-queries data-menu-title="Parameterized queries"}
+
+[Parameterized queries]{.slide-title}
+
+<hr>
+
+**Never build SQL queries by string interpolation.** Always use parameterized queries with `?` or `$1` placeholders.
+
+<br>
+
+```python
+# DANGEROUS: SQL injection vulnerability
+site = input("Enter site code: ")
+# If user enters: BARR'; DROP TABLE observations; --
+# Your database is gone.
+df = con.execute(f"SELECT * FROM observations WHERE site_code = '{site}'").df()
+
+# SAFE: parameterized query
+site = input("Enter site code: ")
+df = con.execute(
+  "SELECT * FROM observations WHERE site_code = ?",
+  [site]           # <- parameters passed separately, never interpolated
+).df()
+```
+
+<br>
+
+```r
+# Safe in R with DBI
+dbGetQuery(con,
+  "SELECT * FROM observations WHERE site_code = ?",
+  params = list("BARR")
+)
+```
+
+<br>
+
+::: {.fragment}
+Parameterized queries also **prevent type errors** — the driver handles quoting, escaping, and type conversion for you.
+:::
+
+---
+
+## {#llm-sql data-menu-title="Evaluating LLM-written SQL"}
+
+[Evaluating LLM-written SQL]{.slide-title}
+
+<hr>
+
+LLMs (ChatGPT, Claude) can write SQL that looks correct and runs without error — but returns wrong results.
+
+<br>
+
+**Common LLM SQL mistakes:**
+
+| Mistake | Example |
+|---|---|
+| Wrong column names | Hallucinates `species_name` when your column is `common_name` |
+| NULL blindness | Uses `= NULL` instead of `IS NULL` |
+| Wrong join type | Uses INNER JOIN, losing sites with no observations |
+| Missing GROUP BY | Selects a non-aggregated column without grouping |
+| Wrong aggregation | Uses AVG when the question asks for total |
+| Off-by-one in BETWEEN | Date ranges that miss the first or last day |
+
+<br>
+
+::: {.fragment}
+**The LLM doesn't know your data.** It only knows the schema you gave it. If you gave an incomplete schema, the SQL will be incomplete.
+:::
+
+---
+
+## {#llm-checklist data-menu-title="LLM SQL evaluation checklist"}
+
+[LLM SQL evaluation checklist]{.slide-title}
+
+<hr>
+
+Before trusting any LLM-generated SQL, run through this checklist:
+
+<br>
+
+**Schema check:**
+- [ ] Do all table names match your actual schema (`.schema` in DuckDB)?
+- [ ] Do all column names match? (Common mistake: `date` vs `obs_date`)
+
+**NULL check:**
+- [ ] Does the query use `IS NULL` / `IS NOT NULL` where needed?
+- [ ] Will NULL values in key columns silently drop rows?
+
+**Join check:**
+- [ ] Is the join type correct (INNER vs LEFT)?
+- [ ] Will the join produce duplicate rows that inflate aggregations?
+
+**Aggregation check:**
+- [ ] Is every non-aggregated column in the GROUP BY?
+- [ ] Is COUNT(*) vs COUNT(col) used appropriately?
+
+**Result check:**
+- [ ] Does the row count match your expectations?
+- [ ] Does a spot-check of values look right?
+- [ ] Does the result make scientific sense?
+
+---
+
+## {#summary data-menu-title="Summary"}
+
+[Summary]{.slide-title}
+
+<hr>
+
+**Key takeaways:**
+
+::: {.incremental}
+1. **DBI (R) and duckdb (Python)** provide clean, consistent interfaces for querying databases from your analysis code. `dbGetQuery()` / `.df()` return data frames ready for visualization.
+
+2. **Parameterized queries** (`?` placeholders) are non-negotiable when user input touches SQL. String interpolation is a SQL injection vulnerability that can destroy your database.
+
+3. **LLMs can write SQL** but they hallucinate column names, ignore NULLs, and pick wrong join types. Always verify LLM SQL against your actual schema and check the results against expected row counts and spot-checked values.
+:::
+
+<br>
+
+::: {.fragment}
+**Friday lab:** You'll write your analytical questions and their SQL queries. Bring your database — we'll query it from R and Python.
+
+**Milestone 3** due 2/14: analytical question, 5+ SQL queries, and 2 figures.
+:::
+
+---

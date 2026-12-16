@@ -1,0 +1,29 @@
+---
+title: "Worksheet 7.1: Metadata standards"
+subtitle: "EDS 213 | Week 7 | Tuesday, February 16, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** What is the difference between **dataset-level**, **table-level**, and **variable-level** metadata? Give one example element for each level from an environmental monitoring dataset.
+
+<br><br><br>
+
+**2.** A colleague shares a CSV file of bird counts with no documentation. List **five specific questions** you would need answered before you could confidently reuse the data.
+
+<br><br><br>
+
+**3.** Match each metadata standard to its primary use case: **EML**, **ISO 19115**, **schema.org**, **Dublin Core**.
+   - Primarily used for geospatial data discoverability in government portals
+   - Used by LTER sites and the EDI data repository for ecological datasets
+   - Minimal standard suitable for any type of digital resource
+   - Structured vocabulary understood by Google Dataset Search and web crawlers
+
+<br><br>
+
+**4.** What does it mean for data to be **interoperable** (the "I" in FAIR)? Give a concrete example from environmental science.
+
+<br>

@@ -7,10 +7,10 @@
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-33269adcf1721b81efc5ea7fcfe7f0ee.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.9.38">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f49d933d7b24259f59a642e5d060301.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
 
-  <title>EDS 123 – lecture1.1-slides</title>
+  <title>EDS 213 – lecture1.1-slides</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -20,10 +20,13 @@
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
-    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -200,76 +203,1311 @@
 
 <section id="title-slide" class="slide level2 center" data-menu-title="Title Slide" data-background="#053660">
 <h2></h2>
-<!-- Apply class selectors from meds-slides-styles.scss using the `[some content]{.selector}` syntax -->
-<p><span class="custom-title">EDS 123: Lecture 1</span></p>
-<p><span class="custom-subtitle"><em>Today’s topic here</em></span></p>
+<p><span class="custom-title">EDS 213: Lecture 1.1</span></p>
+<p><span class="custom-subtitle"><em>Why databases? Tables, rows, keys and the relational model</em></span></p>
 <hr class="hr-teal">
-<p><span class="custom-subtitle3">Week 1 | January 6<sup>th</sup>, 2025</span></p>
+<p><span class="custom-subtitle3">Week 1 | Tuesday, January 5<sup>th</sup>, 2027</span></p>
 </section>
-<section id="welcome" class="slide level2" data-menu-title="Welcome to EDS 123!">
+<section id="welcome" class="slide level2" data-menu-title="Welcome to EDS 213!">
 <h2></h2>
-<p><span class="slide-title">Welcome to EDS 123!</span></p>
-<!-- Creates a dark blue horizontal line -->
-<hr>
-<p>This is the default text size</p>
-<!-- Adding a "break" creates a bit more space between lines of text -->
-<p><br></p>
-<!-- Three dots with a space between each means that the next content won't appear until you advance the slide -->
-<div class="fragment">
-<p><span class="body-text-m">I can apply a class selector from <code>meds-slides-styles.scss</code> to change the size of this text</span></p>
-<p><br></p>
-</div>
-<div class="fragment">
-<p>Similarly, I can apply a class selector(s) to <span class="sanchez-font teal-text">modify the appearance of a subset</span> of text</p>
-<div class="footer">
-<p>Check out this <a href="https://quarto.org/docs/presentations/revealjs/#overview">demo presentation</a> for examples of all the cool capabilities of Revealjs</p>
-</div>
-</div>
-</section>
-<section id="block-level-styling" class="slide level2" data-menu-title="Block-level styling">
-<h2></h2>
-<p><span class="slide-title2">You can also apply styles to blocks of content</span></p>
-<hr>
-<p><span class="body-text-m">We can use divs to apply styling to all content within the div gates (<code>:::</code>):</span></p>
-<pre><code>::: {.selector1 .selector2}
-Some content
-:::</code></pre>
-<p><br></p>
-<p><span class="body-text-m">For example:</span></p>
-<div class="center-text body-text-m dark-blue-text">
-<p><strong>This text is bolded</strong></p>
-<p><em>This text is italicized</em></p>
-</div>
-</section>
-<section id="embedded-code" class="slide level2" data-menu-title="Embedded code">
-<h2></h2>
-<p><span class="slide-title">Here is some embedded &amp; rendered code</span></p>
-<hr>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">library</span>(palmerpenguins)</span>
-<span id="cb2-2"><a></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb2-3"><a></a></span>
-<span id="cb2-4"><a></a><span class="fu">ggplot</span>(<span class="at">data =</span> penguins, <span class="fu">aes</span>(<span class="at">x =</span> bill_length_mm, <span class="at">y =</span> bill_depth_mm, <span class="at">color =</span> species)) <span class="sc">+</span></span>
-<span id="cb2-5"><a></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-</div>
-<img data-src="lecture1.1-slides_files/figure-revealjs/unnamed-chunk-1-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="rendered-code" class="slide level2" data-menu-title="Rendered code">
-<h2></h2>
-<p><span class="slide-title">Alternatively, we can render just the output</span></p>
-<hr>
-
-<img data-src="lecture1.1-slides_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="columns" class="slide level2" data-menu-title="Columns">
-<h2></h2>
-<p><span class="slide-title">You can arrange content in columns</span></p>
+<p><span class="slide-title">Welcome to EDS 213!</span></p>
 <hr>
 <div class="columns">
-<!-- Left-hand column --><div class="column" style="width:50%;">
-<p>Learn more about the MEDS program on the <a href="https://bren.ucsb.edu/masters-programs/master-environmental-data-science">Bren website</a>.</p>
-</div><!-- Right-hand column --><div class="column" style="width:50%;">
-<p><img data-src="images/week1/bren-hex.png" style="width:80.0%" alt="The Bren School logo"></p>
+<div class="column" style="width:55%;">
+<p><strong>Databases and Data Management</strong></p>
+<p><span class="body-text-m">Master of Environmental Data Science | Winter 2027</span></p>
+<p><br></p>
+<table class="caption-top">
+<tbody>
+<tr class="odd">
+<td><strong>Instructor</strong></td>
+<td>Annie Adams</td>
+</tr>
+<tr class="even">
+<td><strong>Office hours</strong></td>
+<td>Thu 2–3 pm, Bren 3414</td>
+</tr>
+<tr class="odd">
+<td><strong>TA</strong></td>
+<td>Alessandra Vidal Meza</td>
+</tr>
+<tr class="even">
+<td><strong>Class</strong></td>
+<td>Tue/Thu 8:00–9:15 am, Bren 1424</td>
+</tr>
+<tr class="odd">
+<td><strong>Lab</strong></td>
+<td>Fri 10:30–11:50 am, Bren 3022A</td>
+</tr>
+<tr class="even">
+<td><strong>Contact</strong></td>
+<td>Slack (best)</td>
+</tr>
+<tr class="odd">
+<td><strong>Website</strong></td>
+<td>eds-213-databases.github.io</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:45%;">
+<p><strong>Computing requirements:</strong></p>
+<ul>
+<li>DuckDB (see course website for install guide)</li>
+<li>R + Python with <code>duckdb</code> and <code>DBI</code></li>
+<li>GitHub account</li>
+<li>Minimum MEDS device specs</li>
+</ul>
+<p><br></p>
+<p>All materials, assignments, and announcements live on the <strong>course website</strong>.</p>
 </div></div>
+</section>
+<section id="course-overview" class="slide level2" data-menu-title="What we'll cover">
+<h2></h2>
+<p><span class="slide-title">What we’ll cover this quarter</span></p>
+<hr>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Week</th>
+<th>Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Relational databases and data modeling</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Normalization and data cleaning</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Introduction to SQL &amp; DuckDB</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Combining tables (joins, CTEs, subqueries)</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Advanced SQL &amp; databases from code (R &amp; Python)</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Performance, Parquet, and spatial data</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Documenting your work: metadata</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Sensitive data &amp; ethics</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Data licensing &amp; publication</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Capstone: archive a database end-to-end</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Every lecture has a short in-class <strong>worksheet</strong> (pairs, graded for completion). Every Friday is a <strong>lab</strong> that builds toward your final project.</p>
+</div>
+</section>
+<section id="grading" class="slide level2" data-menu-title="How you'll be evaluated">
+<h2></h2>
+<p><span class="slide-title">How you’ll be evaluated</span></p>
+<hr>
+<div class="columns">
+<div class="column" style="width:50%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Weight</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>55%</strong></td>
+<td>5 Homework Assignments (11% each)</td>
+</tr>
+<tr class="even">
+<td><strong>20%</strong></td>
+<td>~18 In-Class Worksheets (3 lowest dropped)</td>
+</tr>
+<tr class="odd">
+<td><strong>10%</strong></td>
+<td>5 Project Milestones (2% each)</td>
+</tr>
+<tr class="even">
+<td><strong>15%</strong></td>
+<td>Final Project (data package + showcase)</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:50%;">
+<p><strong>Final Project</strong></p>
+<p>Each student designs a database from a dataset with ≥ 3 related tables, then publishes it as a complete data package — data files, SQL schema, cleaning code, data dictionary, EML metadata, and README.</p>
+<p>Presented as a <strong>3-minute showcase</strong> in Week 10 lab (3/12).</p>
+</div></div>
+<p><br></p>
+<div class="fragment">
+<p><strong>One revision</strong> on any HW (with revision memo). <strong>One 24-hour late pass</strong> for HW. No final exam.</p>
+</div>
+</section>
+<section id="learning-objectives" class="slide level2" data-menu-title="Learning Objectives">
+<h2></h2>
+<p><span class="slide-title">Learning Objectives</span></p>
+<hr>
+<p>By the end of today’s lecture, you will be able to:</p>
+<p><br></p>
+<ul>
+<li>Explain <strong>why databases</strong> exist and what problems they solve</li>
+<li>Describe <strong>when to use</strong> a relational database vs.&nbsp;a spreadsheet</li>
+<li>Define the vocabulary: <strong>relation, tuple, attribute, domain, NULL</strong></li>
+<li>Distinguish <strong>primary keys</strong> from <strong>foreign keys</strong> and explain what each enforces</li>
+<li>Sketch a simple <strong>multi-table design</strong>, including a many-to-many relationship</li>
+</ul>
+</section>
+<section id="the-problem" class="slide level2" data-menu-title="The problem: what field data looks like">
+<h2></h2>
+<p><span class="slide-title">What 5 years of field data looks like</span></p>
+<hr>
+<p><strong>Arctic Shorebird Demographics Network (ASDN)</strong> — 16 sites, 5+ field seasons, 20+ observers.</p>
+<p>The data arrives as a folder of 11 CSV files:</p>
+<p><br></p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>File</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>site.csv</code></td>
+<td>16 field sites with coordinates</td>
+</tr>
+<tr class="even">
+<td><code>camp_assignment.csv</code></td>
+<td>who was at which site, when</td>
+</tr>
+<tr class="odd">
+<td><code>bird_nests.csv</code></td>
+<td>nest locations and status</td>
+</tr>
+<tr class="even">
+<td><code>bird_eggs.csv</code></td>
+<td>egg measurements per nest</td>
+</tr>
+<tr class="odd">
+<td><code>bird_captures.csv</code></td>
+<td>banding and morphometrics</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:50%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>File</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>bird_sightings.csv</code></td>
+<td>species counts by date/site</td>
+</tr>
+<tr class="even">
+<td><code>snow_cover.csv</code></td>
+<td>% snow coverage over time</td>
+</tr>
+<tr class="odd">
+<td><code>weather.csv</code></td>
+<td>daily temperature and precip</td>
+</tr>
+<tr class="even">
+<td><code>pred_lemm.csv</code></td>
+<td>predator and lemming surveys</td>
+</tr>
+<tr class="odd">
+<td><code>study_plot.csv</code></td>
+<td>plot boundaries and areas</td>
+</tr>
+<tr class="even">
+<td><code>personnel.csv</code></td>
+<td>observer names and roles</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<p><br></p>
+<div class="fragment">
+<p>Every file has a <code>Site</code> column. Every file has a <code>Year</code> column. Some are linked, but nothing <em>enforces</em> the links.</p>
+</div>
+</section>
+<section id="the-problem-sites" class="slide level2" data-menu-title="Problem: inconsistent site codes">
+<h2></h2>
+<p><span class="slide-title">Problem 1: no enforcement of values</span></p>
+<hr>
+<p><code>bird_sightings.csv</code> — same site, recorded three different ways across five seasons:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Year</th>
+<th><strong>Site</strong></th>
+<th>Species</th>
+<th>Count</th>
+<th>Observer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2020</td>
+<td><strong>BARR</strong></td>
+<td>DUNL</td>
+<td>12</td>
+<td>P. Heglund</td>
+</tr>
+<tr class="even">
+<td>2021</td>
+<td><strong>Barrow</strong></td>
+<td>DUNL</td>
+<td>9</td>
+<td>M. Robards</td>
+</tr>
+<tr class="odd">
+<td>2022</td>
+<td><strong>barrow</strong></td>
+<td>DUNL</td>
+<td>14</td>
+<td>P. Heglund</td>
+</tr>
+<tr class="even">
+<td>2023</td>
+<td><strong>BARR</strong></td>
+<td>SNPL</td>
+<td>3</td>
+<td>J. Liebezeit</td>
+</tr>
+<tr class="odd">
+<td>2024</td>
+<td><strong>Barrow, AK</strong></td>
+<td>DUNL</td>
+<td>11</td>
+<td>M. Robards</td>
+</tr>
+</tbody>
+</table>
+<p><br></p>
+<div class="fragment">
+<p>A query for <code>Site = 'BARR'</code> returns 2 rows. The true total is 5 rows, but different abbreviations of the site makes it tricky to recover this.</p>
+</div>
+</section>
+<section id="the-problem-types" class="slide level2" data-menu-title="Problem: type chaos">
+<h2></h2>
+<p><span class="slide-title">Problem 2: no type enforcement</span></p>
+<hr>
+<p><code>pred_lemm.csv</code> — “Did more than one person conduct the survey?” should be yes/no:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Date</th>
+<th>Site</th>
+<th><strong>Team_count</strong></th>
+<th>Lemm_count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2020-06-10</td>
+<td>BARR</td>
+<td><strong>y</strong></td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>2020-06-11</td>
+<td>BARR</td>
+<td><strong>n</strong></td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>2020-06-12</td>
+<td>BYLO</td>
+<td><strong>N</strong></td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>2021-07-01</td>
+<td>BURN</td>
+<td><strong>n </strong></td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>2022-06-20</td>
+<td>CAKR</td>
+<td><strong>NaN</strong></td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p><span class="body-text-s">5 representations of 2 values.</span></p>
+<div class="fragment">
+<p>In a database: <code>Team_count BOOLEAN NOT NULL</code> only allows <code>TRUE</code> or <code>FALSE</code> to be accepted.</p>
+</div>
+</section>
+<section id="the-problem-range" class="slide level2" data-menu-title="Problem: invalid values">
+<h2></h2>
+<p><span class="slide-title">Problem 2 (cont’d): no range enforcement</span></p>
+<hr>
+<p><code>bird_nests.csv</code> — “% of nest concealed by vegetation” should be 0–100:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>nest_id</th>
+<th>Site</th>
+<th><strong>conceal</strong></th>
+<th>fate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>N001</td>
+<td>BARR</td>
+<td><strong>90</strong></td>
+<td>Hatch</td>
+</tr>
+<tr class="even">
+<td>N002</td>
+<td>BYLO</td>
+<td><strong>200</strong></td>
+<td>Fail</td>
+</tr>
+<tr class="odd">
+<td>N003</td>
+<td>BURN</td>
+<td><strong>unk</strong></td>
+<td>Hatch</td>
+</tr>
+<tr class="even">
+<td>N004</td>
+<td>BARR</td>
+<td><strong>-</strong></td>
+<td>Fail</td>
+</tr>
+<tr class="odd">
+<td>N005</td>
+<td>CAKR</td>
+<td><strong>&lt;1</strong></td>
+<td>Hatch</td>
+</tr>
+<tr class="even">
+<td>N006</td>
+<td>BARR</td>
+<td><strong>470</strong></td>
+<td>Unknown</td>
+</tr>
+</tbody>
+</table>
+<p><span class="body-text-s">Invalid values, text strings, and missing data are all present in what should be a numeric column</span></p>
+<div class="fragment">
+<p>In a database: <code>conceal REAL CHECK (conceal BETWEEN 0 AND 100)</code> would reject row 2, 3, 4, 5, and 6 at entry.</p>
+</div>
+</section>
+<section id="the-problem-links" class="slide level2" data-menu-title="Problem: broken links between files">
+<h2></h2>
+<p><span class="slide-title">Problem 3: no enforced links between files</span></p>
+<hr>
+<p>The 11 files are related, but nothing enforces those relationships.</p>
+<p><br></p>
+<div class="columns">
+<div class="column" style="width:55%;">
+<p><code>camp_assignment.csv</code> — who was at which site:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Name</th>
+<th><strong>Site</strong></th>
+<th>Start</th>
+<th>End</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M. Robards</td>
+<td>BARR</td>
+<td>2022-06-01</td>
+<td>2022-07-20</td>
+</tr>
+<tr class="even">
+<td>P. Heglund</td>
+<td>BURN</td>
+<td>2022-06-05</td>
+<td>2022-08-01</td>
+</tr>
+<tr class="odd">
+<td>J. Liebezeit</td>
+<td><strong>BYKR</strong></td>
+<td>2022-06-10</td>
+<td>2022-07-15</td>
+</tr>
+</tbody>
+</table>
+<p><br></p>
+<p><code>site.csv</code> — the 16 valid site codes:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Code</th>
+<th>Site name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BARR</td>
+<td>Barrow</td>
+</tr>
+<tr class="even">
+<td>BURN</td>
+<td>Burnside</td>
+</tr>
+<tr class="odd">
+<td>BYLO</td>
+<td>Bylot Island</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:45%;">
+<p><code>BYKR</code> does not exist in <code>site.csv</code>.</p>
+<p><br></p>
+<p>A spreadsheet will accept it silently.</p>
+<p><br></p>
+<div class="fragment">
+<p>Downstream: joins fail, counts are wrong, and the error propagates and might never be caught.</p>
+<p><br></p>
+<p><strong>A database rejects row 3 at write time.</strong> The error is caught immediately since it doesn’t have a relation with another table.</p>
+</div>
+</div></div>
+</section>
+<section id="the-solution" class="slide level2" data-menu-title="The solution: relational databases">
+<h2></h2>
+<p><span class="slide-title">The solution: a relational database!</span></p>
+<hr>
+<p>A relational database enforces structure so your data automatically stays consistent.</p>
+<p><br></p>
+<p><strong>What you get:</strong></p>
+<ul>
+<li><strong>One authoritative copy</strong> of each piece of information
+<ul>
+<li>No more <code>site_data_v3_FINAL_USE_THIS.csv</code></li>
+</ul></li>
+<li><strong>Rules enforced at every write</strong>
+<ul>
+<li>Bad values, missing references, and type mismatches are rejected before they enter</li>
+</ul></li>
+<li><strong>Any question answerable with a single query</strong>
+<ul>
+<li>No manual file joining required</li>
+</ul></li>
+<li><strong>A schema that describes what your data means</strong>
+<ul>
+<li>Column types, allowed values, and relationships are declared in the database itself, not buried in a README</li>
+</ul></li>
+</ul>
+</section>
+<section id="databases-everywhere" class="slide level2" data-menu-title="Databases in environmental data">
+<h2></h2>
+<p><span class="slide-title">Multiple ways to interact with databases</span></p>
+<hr>
+<div class="columns">
+<div class="column" style="width:33%;">
+<p><strong>As a data consumer</strong></p>
+<p>You query databases through portals like GBIF, NEON, CalCOFI. The search filters, download options, and API endpoints are all talking to a relational database on the backend.</p>
+<p><img data-src="images/week1/gbif-screenshot.png" style="width:100.0%" alt="GBIF occurrence search interface"></p>
+</div><div class="column" style="width:33%;">
+<p><strong>As a programmer</strong></p>
+<p>You connect to databases directly from R or Python to run queries, join tables, and pull results into your analysis.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="fu">library</span>(DBI)</span>
+<span id="cb1-2"><a aria-label="2"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-3"><a aria-label="3"></a></span>
+<span id="cb1-4"><a aria-label="4"></a>con <span class="ot">&lt;-</span> <span class="fu">dbConnect</span>(<span class="fu">duckdb</span>())</span>
+<span id="cb1-5"><a aria-label="5"></a><span class="fu">tbl</span>(con, <span class="st">"observations"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-6"><a aria-label="6"></a>  <span class="fu">filter</span>(species <span class="sc">==</span> <span class="st">"DUNL"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-7"><a aria-label="7"></a>  <span class="fu">group_by</span>(site_code) <span class="sc">|&gt;</span></span>
+<span id="cb1-8"><a aria-label="8"></a>  <span class="fu">summarize</span>(<span class="at">total =</span> <span class="fu">sum</span>(count))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:33%;">
+<p><strong>As a data manager</strong></p>
+<p>You design the schema before writing any SQL. This is what CalCOFI did to organize 70+ years of cruise data.</p>
+<p><img data-src="images/week1/calcofi-screenshot.png" style="width:100.0%" alt="CalCOFI database schema diagram"></p>
+</div></div>
+</section>
+<section id="when-to-use" class="slide level2" data-menu-title="When to use a database?">
+<h2></h2>
+<p><span class="slide-title">When to use a relational database?</span></p>
+<hr>
+<ul>
+<li class="fragment"><strong>Your data involves multiple related types of things</strong>
+<ul>
+<li class="fragment">Sites, species, observers, nests, eggs, plots (each is its own entity)</li>
+<li class="fragment">Relationships between them need to be enforced, not assumed</li>
+</ul></li>
+<li class="fragment"><strong>Multiple people are collecting or using the data</strong>
+<ul>
+<li class="fragment">Concurrent access without overwriting each other’s work</li>
+<li class="fragment">A single shared source of truth instead of emailed spreadsheets</li>
+</ul></li>
+<li class="fragment"><strong>Data accumulates over time</strong>
+<ul>
+<li class="fragment">New seasons, new sites, new observers get added to the same structure</li>
+<li class="fragment">Queries work the same in year 1 as in year 10</li>
+</ul></li>
+<li class="fragment"><strong>You want errors caught before they enter the data</strong>
+<ul>
+<li class="fragment">Constraints, types, and foreign keys enforce correctness at every write</li>
+</ul></li>
+</ul>
+</section>
+<section id="history" class="slide level2" data-menu-title="A brief history of databases">
+<h2></h2>
+<p><span class="slide-title">A brief history of databases</span></p>
+<hr>
+<ul>
+<li class="fragment"><strong>1960s — hierarchical and network databases</strong>
+<ul>
+<li class="fragment">Data stored as rigid trees; queries required knowing the exact physical path through the structure</li>
+<li class="fragment">IBM’s IMS (1966) was built for NASA’s Apollo program to track 2 million parts across thousands of suppliers — the first database to manage data at that scale</li>
+</ul></li>
+<li class="fragment"><strong>1970 — the relational model</strong>
+<ul>
+<li class="fragment">Edgar Codd (IBM): store data as independent tables where relationships are declared separately and resolved at query time</li>
+<li class="fragment">You ask <em>what</em> you want; the database figures out <em>how</em> to get it</li>
+</ul></li>
+<li class="fragment"><strong>1970s–80s — SQL and commercial databases</strong>
+<ul>
+<li class="fragment">SQL developed at IBM; Oracle, DB2, and Ingres brought it to market</li>
+<li class="fragment">Became the dominant model for business data worldwide</li>
+</ul></li>
+<li class="fragment"><strong>1990s–present — the open source era</strong>
+<ul>
+<li class="fragment">PostgreSQL, MySQL, and SQLite made relational databases free and ubiquitous</li>
+<li class="fragment">Embedded everywhere: websites, apps, instruments, GIS tools</li>
+</ul></li>
+<li class="fragment"><strong>2000s–present — NoSQL, NewSQL, and beyond</strong>
+<ul>
+<li class="fragment">Document stores (MongoDB), column stores (Cassandra), graph databases (Neo4j)</li>
+<li class="fragment">But SQL and the relational model remain the default for structured scientific data</li>
+</ul></li>
+</ul>
+</section>
+<section id="relational-model-intro" class="slide level2" data-menu-title="The relational model" data-background="#053660">
+<h2></h2>
+<p><span class="custom-subtitle"><em>Tables, rows, columns, keys, and relationships</em></span></p>
+<hr class="hr-teal">
+<p><span class="custom-subtitle3">The structure behind every database you will build, query, and publish</span></p>
+</section>
+<section id="basic-unit" class="slide level2" data-menu-title="Basic unit: the table">
+<h2></h2>
+<p><span class="slide-title">Basic unit: the table</span></p>
+<hr>
+<p>The <strong>table</strong> (or <em>relation</em>) is the fundamental unit of a relational database.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>site_code</th>
+<th>site_name</th>
+<th>region</th>
+<th>latitude</th>
+<th>longitude</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BARR</td>
+<td>Barrow</td>
+<td>Arctic</td>
+<td>71.3</td>
+<td>-156.8</td>
+</tr>
+<tr class="even">
+<td>BURN</td>
+<td>Burnside</td>
+<td>Subarctic</td>
+<td>65.9</td>
+<td>-108.0</td>
+</tr>
+<tr class="odd">
+<td>BYLO</td>
+<td>Bylot Island</td>
+<td>Arctic</td>
+<td>73.1</td>
+<td>-79.9</td>
+</tr>
+<tr class="even">
+<td>CAKR</td>
+<td>Cape Krusenstern</td>
+<td>Arctic</td>
+<td>67.1</td>
+<td>-163.5</td>
+</tr>
+</tbody>
+</table>
+<p><span class="body-text-s">SITE</span></p>
+<p><br></p>
+<p>A table represents <strong>one subject</strong>. This table is about <em>sites</em>. It knows nothing about species, observations, or observers. Those live in their own tables.</p>
+</section>
+<section id="entity" class="slide level2" data-menu-title="Entity">
+<h2></h2>
+<p><span class="slide-title">The entity</span></p>
+<hr>
+<p>An <strong>entity</strong> is the subject a table describes. Every row in the table is one instance of that entity.</p>
+<p><br></p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Examples of entities in ASDN:</strong></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Entity</th>
+<th>Table</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A field site</td>
+<td><code>site</code></td>
+</tr>
+<tr class="even">
+<td>A bird species</td>
+<td><code>species</code></td>
+</tr>
+<tr class="odd">
+<td>A single observation</td>
+<td><code>bird_sightings</code></td>
+</tr>
+<tr class="even">
+<td>A field observer</td>
+<td><code>personnel</code></td>
+</tr>
+<tr class="odd">
+<td>A nest</td>
+<td><code>bird_nests</code></td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:50%;">
+<p><strong>How to identify an entity:</strong></p>
+<p>Ask: <em>“What is one of these?”</em></p>
+<ul>
+<li>One <strong>site</strong> = Barrow</li>
+<li>One <strong>observation</strong> = 12 Dunlin counted at Barrow on June 15</li>
+<li>One <strong>nest</strong> = nest #N001 at Bylot Island</li>
+</ul>
+<p>If you can point to a single instance of it, it’s an entity.</p>
+</div></div>
+</section>
+<section id="rows" class="slide level2" data-menu-title="Rows">
+<h2></h2>
+<p><span class="slide-title">Rows</span></p>
+<hr>
+<p>A <strong>row</strong> (or <em>tuple</em>) is one recorded instance of the entity. Each row captures everything known about that single instance.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>site_code</th>
+<th>site_name</th>
+<th>region</th>
+<th>latitude</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BARR</td>
+<td>Barrow</td>
+<td>Arctic</td>
+<td>71.3</td>
+</tr>
+<tr class="even">
+<td>BURN</td>
+<td>Burnside</td>
+<td>Subarctic</td>
+<td>65.9</td>
+</tr>
+<tr class="odd">
+<td>BYLO</td>
+<td>Bylot Island</td>
+<td>Arctic</td>
+<td>73.1</td>
+</tr>
+<tr class="even">
+<td>CAKR</td>
+<td>Cape Krusenstern</td>
+<td>Arctic</td>
+<td>67.1</td>
+</tr>
+</tbody>
+</table>
+<p>This table has one row for each field site. Adding a new site would mean adding a new row. Removing a site would mean deleting a row.</p>
+<p><br></p>
+<p><strong>Two important properties:</strong></p>
+<ul>
+<li><strong>Unordered</strong> — a table is not a list and does not have an order to it. Your query can return a specific order, but the rows inside the tables themselves are not ordered.</li>
+<li><strong>Unique</strong> — no two rows represent the same site. This is enforced by the <strong>primary key</strong> (more on that shortly).</li>
+</ul>
+</section>
+<section id="columns" class="slide level2" data-menu-title="Columns">
+<h2></h2>
+<p><span class="slide-title">Columns</span></p>
+<hr>
+<p>Each <strong>column</strong> (or <em>attribute</em>) describes one property of the entity. Every cell in a column holds the same <em>type</em> of value.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>site_code</th>
+<th>site_name</th>
+<th><strong>latitude</strong></th>
+<th><strong>longitude</strong></th>
+<th><strong>habitat_type</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BARR</td>
+<td>Barrow</td>
+<td><strong>71.3</strong></td>
+<td><strong>-156.8</strong></td>
+<td><strong>Coastal tundra</strong></td>
+</tr>
+<tr class="even">
+<td>BURN</td>
+<td>Burnside</td>
+<td><strong>65.9</strong></td>
+<td><strong>-108.0</strong></td>
+<td><strong>Inland tundra</strong></td>
+</tr>
+<tr class="odd">
+<td>BYLO</td>
+<td>Bylot Island</td>
+<td><strong>73.1</strong></td>
+<td><strong>-79.9</strong></td>
+<td><strong>Arctic tundra</strong></td>
+</tr>
+<tr class="even">
+<td>CAKR</td>
+<td>Cape Krusenstern</td>
+<td><strong>67.1</strong></td>
+<td><strong>-163.5</strong></td>
+<td><strong>Coastal tundra</strong></td>
+</tr>
+</tbody>
+</table>
+<p><br></p>
+<ul>
+<li><code>latitude</code> and <code>longitude</code> are <code>REAL</code></li>
+<li><code>habitat_type</code> is <code>TEXT</code></li>
+</ul>
+</section>
+<section id="columns-typed" class="slide level2 smaller" data-menu-title="Columns: types">
+<h2></h2>
+<p><span class="slide-title">Columns: strictly typed</span></p>
+<hr>
+<p>Every column has exactly one <strong>data type</strong>. The database enforces it on every write.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>species_code</th>
+<th>common_name</th>
+<th>mass_g</th>
+<th>migratory</th>
+<th>listed_date</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DUNL</td>
+<td>Dunlin</td>
+<td>51.5</td>
+<td>TRUE</td>
+<td>NULL</td>
+</tr>
+<tr class="even">
+<td>SNPL</td>
+<td>Snowy Plover</td>
+<td>42.0</td>
+<td>TRUE</td>
+<td>2014-11-20</td>
+</tr>
+<tr class="odd">
+<td>LESA</td>
+<td>Least Sandpiper</td>
+<td>21.3</td>
+<td>TRUE</td>
+<td>NULL</td>
+</tr>
+<tr class="even">
+<td>WESA</td>
+<td>Western Sandpiper</td>
+<td>28.0</td>
+<td>TRUE</td>
+<td>NULL</td>
+</tr>
+</tbody>
+</table>
+<p><br></p>
+<p><strong>Common data types:</strong></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Stores</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>TEXT</code></td>
+<td>Any string of characters</td>
+</tr>
+<tr class="even">
+<td><code>INTEGER</code></td>
+<td>Whole numbers</td>
+</tr>
+<tr class="odd">
+<td><code>REAL</code></td>
+<td>Decimal numbers</td>
+</tr>
+<tr class="even">
+<td><code>BOOLEAN</code></td>
+<td>True or false only</td>
+</tr>
+<tr class="odd">
+<td><code>DATE</code></td>
+<td>Calendar dates in a standard format</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="columns-typed-discussion" class="slide level2" data-menu-title="Columns: types discussion">
+<h2></h2>
+<p><span class="slide-title">Columns: strictly typed</span></p>
+<hr>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>species_code</th>
+<th>common_name</th>
+<th>mass_g</th>
+<th>migratory</th>
+<th>listed_date</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DUNL</td>
+<td>Dunlin</td>
+<td>51.5</td>
+<td>TRUE</td>
+<td>NULL</td>
+</tr>
+<tr class="even">
+<td>SNPL</td>
+<td>Snowy Plover</td>
+<td>42.0</td>
+<td>TRUE</td>
+<td>2014-11-20</td>
+</tr>
+<tr class="odd">
+<td>LESA</td>
+<td>Least Sandpiper</td>
+<td>21.3</td>
+<td>TRUE</td>
+<td>NULL</td>
+</tr>
+<tr class="even">
+<td>WESA</td>
+<td>Western Sandpiper</td>
+<td>28.0</td>
+<td>TRUE</td>
+<td>NULL</td>
+</tr>
+</tbody>
+</table>
+<p><br></p>
+<div class="callout callout-note no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong>💬 Discussion</strong></p>
+</div>
+<div class="callout-content">
+<p>What type would you assign to each column? What happens if someone stores <code>"51.5 g"</code> in <code>mass_g</code>?</p>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p><code>TEXT</code>, <code>TEXT</code>, <code>REAL</code>, <code>BOOLEAN</code>, <code>DATE</code>. <code>"51.5 g"</code> is rejected: <code>mass_g</code> is typed <code>REAL</code>, so only a number is accepted. The unit belongs in the data dictionary, not the cell.</p>
+</div>
+</section>
+<section id="null" class="slide level2" data-menu-title="NULL">
+<h2></h2>
+<p><span class="slide-title">NULL</span></p>
+<hr>
+<p><strong>NULL</strong> is a special marker meaning <em>no value was recorded</em>. It is not a type and it can appear in any column regardless of type.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>species_code</th>
+<th>common_name</th>
+<th>mass_g</th>
+<th>listed_date</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DUNL</td>
+<td>Dunlin</td>
+<td>51.5</td>
+<td><strong>NULL</strong></td>
+</tr>
+<tr class="even">
+<td>SNPL</td>
+<td>Snowy Plover</td>
+<td>42.0</td>
+<td>2014-11-20</td>
+</tr>
+<tr class="odd">
+<td>LESA</td>
+<td>Least Sandpiper</td>
+<td>21.3</td>
+<td><strong>NULL</strong></td>
+</tr>
+</tbody>
+</table>
+<p><code>listed_date</code> is NULL for Dunlin and Least Sandpiper. They dates are not listed, so there is no date. NULL is the correct answer here. <code>0</code> or <code>""</code> would be wrong because they imply a value exists.</p>
+<p><br></p>
+<ul>
+<li><strong>NULL is not <code>NA</code></strong> — <code>NA</code> is R’s equivalent concept; in SQL the only option is <code>NULL</code></li>
+<li><strong>NULL is allowed in any column by default</strong> but you can add <code>NOT NULL</code> to a column definition to require a value</li>
+</ul>
+</section>
+<section id="primary-keys" class="slide level2" data-menu-title="Primary keys">
+<h2></h2>
+<p><span class="slide-title">Primary keys</span></p>
+<hr>
+<p>A <strong>primary key (PK)</strong> is a column (or combination of columns) that uniquely identifies every row in a table. It must be <strong>unique</strong>, <strong>non-null</strong>, and <strong>unchanging</strong>.</p>
+<p><br></p>
+<p>Sometimes a column is naturally unique. <code>site_code</code> satisfies all three requirements:</p>
+<ul>
+<li><strong>Unique</strong> — no two sites share a four-letter code</li>
+<li><strong>Non-null</strong> — every site must have a code; a site without one is undefined</li>
+<li><strong>Unchanging</strong> — the code is assigned once and never reassigned</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><strong>site_code</strong></th>
+<th>site_name</th>
+<th>latitude</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BARR</td>
+<td>Barrow</td>
+<td>71.3</td>
+</tr>
+<tr class="even">
+<td>BURN</td>
+<td>Burnside</td>
+<td>65.9</td>
+</tr>
+<tr class="odd">
+<td>BYLO</td>
+<td>Bylot Island</td>
+<td>73.1</td>
+</tr>
+</tbody>
+</table>
+<p>This is called a <strong>natural key</strong> because the uniqueness comes from the real world, not from the database.</p>
+</section>
+<section id="primary-keys-surrogate" class="slide level2" data-menu-title="Primary keys: surrogate">
+<h2></h2>
+<p><span class="slide-title">Primary keys: when there’s no natural key</span></p>
+<hr>
+<p>For observations, two different observers counted Dunlin at Barrow on the same day. No single column (or combination) is naturally unique.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>site</th>
+<th>species</th>
+<th>count</th>
+<th>date</th>
+<th>observer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BARR</td>
+<td>DUNL</td>
+<td>12</td>
+<td>2024-06-15</td>
+<td>P. Heglund</td>
+</tr>
+<tr class="even">
+<td>BARR</td>
+<td>DUNL</td>
+<td>8</td>
+<td>2024-06-15</td>
+<td>M. Robards</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>We can fix this by adding a <strong>surrogate key</strong>. This is a column with no real-world meaning, whose only job is to give every row a unique identity:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><strong>obs_id</strong></th>
+<th>site</th>
+<th>species</th>
+<th>count</th>
+<th>date</th>
+<th>observer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1047</strong></td>
+<td>BARR</td>
+<td>DUNL</td>
+<td>12</td>
+<td>2024-06-15</td>
+<td>P. Heglund</td>
+</tr>
+<tr class="even">
+<td><strong>1048</strong></td>
+<td>BARR</td>
+<td>DUNL</td>
+<td>8</td>
+<td>2024-06-15</td>
+<td>M. Robards</td>
+</tr>
+</tbody>
+</table>
+<p><code>obs_id</code> is generated by the database. It never changes, never repeats, and never means anything other than “this specific row.”</p>
+</div>
+</section>
+<section id="foreign-keys" class="slide level2 smaller" data-menu-title="Foreign keys">
+<h2></h2>
+<p><span class="slide-title">Foreign keys</span></p>
+<hr>
+<p>A <strong>foreign key (FK)</strong> is a column that points to the primary key of another table, linking the two.</p>
+<p><strong>A foreign key:</strong></p>
+<ul>
+<li><strong>Must match a value that exists</strong> in the referenced table — the database rejects any value that doesn’t</li>
+<li><strong>Can repeat</strong> — multiple observations can reference the same site</li>
+</ul>
+<p><span class="body-text-s">SITE — <code>site_code</code> is the PK</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><strong>site_code</strong></th>
+<th>site_name</th>
+<th>latitude</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BARR</td>
+<td>Barrow</td>
+<td>71.3</td>
+</tr>
+<tr class="even">
+<td>BURN</td>
+<td>Burnside</td>
+<td>65.9</td>
+</tr>
+<tr class="odd">
+<td>BYLO</td>
+<td>Bylot Island</td>
+<td>73.1</td>
+</tr>
+</tbody>
+</table>
+<p><span class="body-text-s">OBSERVATION — <code>site_code</code> is a FK pointing to SITE</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>obs_id</th>
+<th><strong>site_code</strong></th>
+<th>species</th>
+<th>count</th>
+<th>date</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1047</td>
+<td><strong>BARR</strong></td>
+<td>DUNL</td>
+<td>12</td>
+<td>2024-06-15</td>
+</tr>
+<tr class="even">
+<td>1048</td>
+<td><strong>BARR</strong></td>
+<td>SNPL</td>
+<td>3</td>
+<td>2024-06-15</td>
+</tr>
+<tr class="odd">
+<td>1049</td>
+<td><strong>BURN</strong></td>
+<td>DUNL</td>
+<td>5</td>
+<td>2024-06-16</td>
+</tr>
+</tbody>
+</table>
+<p><span class="body-text-s">BARR repeats — that’s expected and allowed. A PK never repeats; a FK usually does.</span></p>
+</section>
+<section id="foreign-keys-discussion" class="slide level2" data-menu-title="Foreign keys: discussion">
+<h2></h2>
+<p><span class="slide-title">Foreign keys</span></p>
+<hr>
+<p><span class="body-text-s">SITE — <code>site_code</code> is the PK</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><strong>site_code</strong></th>
+<th>site_name</th>
+<th>latitude</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BARR</td>
+<td>Barrow</td>
+<td>71.3</td>
+</tr>
+<tr class="even">
+<td>BURN</td>
+<td>Burnside</td>
+<td>65.9</td>
+</tr>
+<tr class="odd">
+<td>BYLO</td>
+<td>Bylot Island</td>
+<td>73.1</td>
+</tr>
+</tbody>
+</table>
+<p><span class="body-text-s">OBSERVATION — <code>site_code</code> is a FK pointing to SITE</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>obs_id</th>
+<th><strong>site_code</strong></th>
+<th>species</th>
+<th>count</th>
+<th>date</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1047</td>
+<td><strong>BARR</strong></td>
+<td>DUNL</td>
+<td>12</td>
+<td>2024-06-15</td>
+</tr>
+<tr class="even">
+<td>1048</td>
+<td><strong>BARR</strong></td>
+<td>SNPL</td>
+<td>3</td>
+<td>2024-06-15</td>
+</tr>
+<tr class="odd">
+<td>1049</td>
+<td><strong>BURN</strong></td>
+<td>DUNL</td>
+<td>5</td>
+<td>2024-06-16</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-note no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong>💬 Discussion</strong></p>
+</div>
+<div class="callout-content">
+<p>What happens if we try to delete Barrow from SITE?</p>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>The database <strong>rejects it</strong> because observations 1047 and 1048 reference BARR and would be left without a valid site.</p>
+<p>This is called <strong>referential integrity</strong>: a FK guarantees that every value it holds points to a row that actually exists. The database enforces this automatically.</p>
+</div>
+</section>
+<section id="constraints" class="slide level2" data-menu-title="Constraints">
+<h2></h2>
+<p><span class="slide-title">Constraints</span></p>
+<hr>
+<p><strong>Constraints</strong> are rules declared on a column that the database enforces automatically.</p>
+<p><br></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a aria-label="1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> species (</span>
+<span id="cb2-2"><a aria-label="2"></a>    species_code  TEXT    <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,          <span class="co">-- unique + not null</span></span>
+<span id="cb2-3"><a aria-label="3"></a>    common_name   TEXT    <span class="kw">NOT</span> <span class="kw">NULL</span>,             <span class="co">-- cannot be missing</span></span>
+<span id="cb2-4"><a aria-label="4"></a>    mass_g        <span class="dt">REAL</span>    <span class="kw">CHECK</span> (mass_g <span class="op">&gt;</span> <span class="dv">0</span>),   <span class="co">-- must be positive</span></span>
+<span id="cb2-5"><a aria-label="5"></a>    listed_date   <span class="dt">DATE</span>,                         <span class="co">-- nullable (optional)</span></span>
+<span id="cb2-6"><a aria-label="6"></a>    <span class="kw">UNIQUE</span> (common_name)                        <span class="co">-- no duplicate names</span></span>
+<span id="cb2-7"><a aria-label="7"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><br></p>
+<div class="fragment">
+<p>This is the database equivalent of everything we saw go wrong in the ASDN CSVs:</p>
+<ul>
+<li><code>'470'</code> in a percent column → <code>CHECK (conceal BETWEEN 0 AND 100)</code> rejects it</li>
+<li><code>'n '</code> in a boolean column → <code>BOOLEAN NOT NULL</code> rejects it</li>
+<li><code>'BYKR'</code> for a nonexistent site → <code>REFERENCES site(site_code)</code> rejects it</li>
+</ul>
+<p><strong>Violations are rejected at write time — not discovered years later.</strong></p>
+</div>
+</section>
+<section id="summary" class="slide level2" data-menu-title="Summary">
+<h2></h2>
+<p><span class="slide-title">Summary &amp; Looking Ahead</span></p>
+<hr>
+<p><strong>Key ideas from today:</strong></p>
+<ol type="1">
+<li class="fragment"><p>Spreadsheets let problems in silently. Databases enforce structure at every write, so inconsistency, bad values, and broken links are caught before they enter the data.</p></li>
+<li class="fragment"><p>Every table represents one subject. Every row is one instance of it. Every column holds one type of value. NULL means no value was recorded, not zero and not an empty string.</p></li>
+<li class="fragment"><p><strong>Primary keys</strong> uniquely identify rows. <strong>Foreign keys</strong> link tables and enforce referential integrity.</p></li>
+<li class="fragment"><p><strong>Constraints</strong> (<code>NOT NULL</code>, <code>CHECK</code>, <code>UNIQUE</code>, <code>PRIMARY KEY</code>, <code>REFERENCES</code>) encode data rules in the schema itself, catching errors at write time.</p></li>
+</ol>
+<p><br></p>
+<div class="fragment">
+<p><strong>Thursday:</strong> We’ll build <strong>Entity-Relationship (ER) diagrams</strong>, the visual language for planning database structure <em>before</em> writing SQL.</p>
+</div>
 
 
 </section>
@@ -490,44 +1728,6 @@ Some content
         ]
       });
     </script>
-    
-    <script>
-      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-      // slide changes (different for each slide format).
-      (function () {
-        // dispatch for htmlwidgets
-        function fireSlideEnter() {
-          const event = window.document.createEvent("Event");
-          event.initEvent("slideenter", true, true);
-          window.document.dispatchEvent(event);
-        }
-
-        function fireSlideChanged(previousSlide, currentSlide) {
-          fireSlideEnter();
-
-          // dispatch for shiny
-          if (window.jQuery) {
-            if (previousSlide) {
-              window.jQuery(previousSlide).trigger("hidden");
-            }
-            if (currentSlide) {
-              window.jQuery(currentSlide).trigger("shown");
-            }
-          }
-        }
-
-        // hookup for slidy
-        if (window.w3c_slidy) {
-          window.w3c_slidy.add_observer(function (slide_num) {
-            // slide_num starts at position 1
-            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-          });
-        }
-
-      })();
-    </script>
-
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")

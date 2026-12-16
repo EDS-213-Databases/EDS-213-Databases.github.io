@@ -1,0 +1,34 @@
+---
+title: "Worksheet 8.2: SQL injection, access control, and CARE"
+subtitle: "EDS 213 | Week 8 | Thursday, February 25, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** This Python code builds a SQL query from user input:
+
+```python
+species = input("Enter species code: ")
+query = f"SELECT * FROM nests WHERE species_code = '{species}'"
+```
+
+A user enters: `' OR '1'='1`
+
+What SQL query gets executed? What data would it return? How do you fix the code?
+
+<br><br><br>
+
+**2.** What is the role of `--` in a SQL injection attack? What does the input `'; DROP TABLE nests; --` do when injected into the query above?
+
+<br><br><br>
+
+**3.** Explain the difference between **FAIR** and **CARE** principles in one sentence each. Are they in conflict? Give an example from Indigenous environmental monitoring where they both apply.
+
+<br><br><br>
+
+**4.** A research team collects water quality data from streams on tribal land as part of a partnership with a tribal nation. The tribe asks that exact site locations not be published. Under CARE principles, how should the team handle this in their data publication?
+
+<br>

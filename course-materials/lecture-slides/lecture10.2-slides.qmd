@@ -1,0 +1,399 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 10.2]{.custom-title}
+
+[*Beyond relational databases*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 10 | Thursday, March 11^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture you will be able to:
+
+- Articulate the strengths of the relational model and when it is the right tool
+- Describe the main NoSQL database categories and their ideal use cases
+- Explain when a time-series, graph, or document database outperforms a relational one
+- Describe what cloud analytics databases offer and their trade-offs vs. local DuckDB
+- Apply a decision framework to choose an appropriate database type for a new project
+
+---
+
+## {#relational-strengths data-menu-title="Relational Model Strengths"}
+
+[The relational model's strengths]{.slide-title}
+
+<hr>
+
+The relational model, formalized by E.F. Codd in 1970, has dominated data management for 50+ years for good reasons:
+
+**ACID transactions**
+
+- **A**tomicity: a transaction completes fully or not at all
+- **C**onsistency: the database is always in a valid state
+- **I**solation: concurrent transactions don't interfere with each other
+- **D**urability: committed data survives crashes
+
+**Well-defined schema**
+
+- Data types enforced at write time — no "accidental" type coercions
+- Constraints (NOT NULL, FOREIGN KEY, UNIQUE) ensure integrity
+
+**Powerful SQL**
+
+- Declarative: describe what you want, not how to get it
+- 50+ years of optimization tooling
+- Universal skill across PostgreSQL, MySQL, SQLite, DuckDB, Snowflake
+
+**Ecosystem maturity**
+
+- Decades of tools, ORMs, libraries, monitoring, backup solutions
+- Every programming language has SQL connectors
+
+---
+
+## {#relational-struggles data-menu-title="When Relational Databases Struggle"}
+
+[When relational databases struggle]{.slide-title}
+
+<hr>
+
+The relational model has real limitations:
+
+**Semi-structured or unstructured data**
+
+- A schema requires every row to have the same columns
+- Species observations with variable fields (mammals vs. birds vs. plants) need ugly workarounds
+- JSON documents, text, images don't fit neatly into typed columns
+
+**Flexible schemas**
+
+- Schema migrations are expensive when data requirements change frequently
+- A startup iterating on its data model needs schema flexibility, not rigidity
+
+**Horizontal scaling**
+
+- Traditional relational databases scale vertically (bigger server), not horizontally (more servers)
+- Distributing a single relational table across 100 machines is very hard to do while preserving ACID
+- Web-scale systems (billions of users) need a different architecture
+
+**Graph-structured data**
+
+- Representing a food web or social network as tables requires expensive recursive JOIN queries
+- Relational databases are not optimized for path traversal or graph connectivity queries
+
+---
+
+## {#nosql-overview data-menu-title="NoSQL: A Family of Alternatives"}
+
+[NoSQL: a family of alternatives]{.slide-title}
+
+<hr>
+
+**"NoSQL"** (originally "Not Only SQL") is an umbrella term for databases that depart from the relational model.
+
+NoSQL databases sacrifice some relational features (usually strict ACID or fixed schemas) in exchange for:
+
+- Flexible schemas
+- Horizontal scalability
+- Optimized performance for specific data shapes
+
+**Four main NoSQL families:**
+
+| Category | Optimized for | Examples |
+|---|---|---|
+| **Document** | Flexible, nested records | MongoDB, CouchDB, Firestore |
+| **Key-value** | Ultra-fast lookups by key | Redis, DynamoDB, Memcached |
+| **Wide-column** | Very wide rows, sparse data | Cassandra, HBase, Bigtable |
+| **Graph** | Connected data, traversal queries | Neo4j, Neptune, TigerGraph |
+
+---
+
+## {#document-dbs data-menu-title="Document Databases"}
+
+[Document databases]{.slide-title}
+
+<hr>
+
+**MongoDB, CouchDB, Google Firestore**
+
+Data is stored as self-describing documents (JSON or BSON), not rows and columns.
+
+```json
+{
+  "_id": "obs_7291",
+  "species": "Dunlin",
+  "observer": "J. Smith",
+  "location": {"lat": 71.38, "lon": -156.98},
+  "attributes": {
+    "age_class": "adult",
+    "plumage": "breeding",
+    "wing_chord_mm": 112.5
+  },
+  "photos": ["img_001.jpg", "img_002.jpg"]
+}
+```
+
+**Advantages:**
+
+- Each document can have different fields — perfect for heterogeneous records (mammals have different attributes than birds)
+- No schema migration needed when you add a new field
+- Naturally maps to objects in Python and R
+
+**When to use:** Species occurrence records with highly variable attribute sets; content management systems; event logs
+
+---
+
+## {#key-value-stores data-menu-title="Key-Value Stores"}
+
+[Key-value stores]{.slide-title}
+
+<hr>
+
+**Redis, DynamoDB, Memcached**
+
+The simplest data model: every item is a key (unique string) → value (any data).
+
+```python
+# Redis example
+cache.set("species:SNPL:common_name", "Snowy Plover")
+cache.get("species:SNPL:common_name")  # → "Snowy Plover"
+
+# DynamoDB: primary key lookup
+table.get_item(Key={"station_id": "EPA-CA-0042", "date": "2024-06-15"})
+```
+
+**Advantages:**
+
+- Extremely fast O(1) lookups — sub-millisecond at scale
+- Simple to operate; horizontally scalable
+- Redis runs entirely in memory — useful for real-time applications
+
+**When to use:**
+
+- **Caching** query results or API responses
+- **Real-time sensor readings** — write latest value by sensor ID
+- **Session storage** — user sessions in a web application
+- **Rate limiting and counters** — track API calls per user
+
+---
+
+## {#graph-databases data-menu-title="Graph Databases"}
+
+[Graph databases]{.slide-title}
+
+<hr>
+
+**Neo4j, Amazon Neptune, TigerGraph**
+
+Data is stored as **nodes** (entities) and **edges** (relationships) — optimized for traversal queries.
+
+```cypher
+// Neo4j Cypher query: find all species within 2 predator links of Snowy Owl
+MATCH (s:Species {name: "Snowy Owl"})-[:PREYS_ON*1..2]->(prey)
+RETURN prey.name, prey.trophic_level
+```
+
+**Why not SQL?** The equivalent recursive CTE in SQL is complex, slow, and breaks for graphs with cycles.
+
+**Environmental applications:**
+
+- **Food webs** — which species are connected, what are the trophic paths?
+- **Species interaction networks** — pollination, seed dispersal, parasitism
+- **Watershed networks** — which monitoring stations are upstream of which?
+- **Phylogenetic trees** — traversal of taxonomic hierarchies
+
+---
+
+## {#timeseries-dbs data-menu-title="Time-Series Databases"}
+
+[Time-series databases]{.slide-title}
+
+<hr>
+
+**InfluxDB, TimescaleDB (PostgreSQL extension), QuestDB**
+
+Optimized for high-volume time-stamped data:
+
+```sql
+-- TimescaleDB query: hourly average temperature from 500 stations
+SELECT time_bucket('1 hour', timestamp) AS hour,
+       station_id,
+       AVG(temperature_c) AS avg_temp
+FROM sensor_readings
+WHERE timestamp > NOW() - INTERVAL '30 days'
+GROUP BY hour, station_id;
+```
+
+**Advantages over standard relational:**
+
+- Automatic time-based partitioning (each week/month in its own chunk)
+- Compression optimized for time-series patterns (run-length encoding for repeated values)
+- Continuous aggregates: pre-computed rollups updated automatically as new data arrives
+- Downsampling: automatically reduce resolution for older data
+
+**When to use:**
+
+- Climate monitoring stations (temperature, precipitation, CO₂)
+- IoT sensors: water quality, air quality, soil moisture
+- Satellite data with regular time intervals
+
+---
+
+## {#cloud-databases data-menu-title="Cloud Databases"}
+
+[Cloud databases]{.slide-title}
+
+<hr>
+
+**BigQuery (Google), Snowflake, Amazon Redshift, Databricks**
+
+Cloud analytics databases offer SQL over petabyte-scale data with no infrastructure to manage:
+
+| Feature | Local DuckDB | Cloud analytics DB |
+|---|---|---|
+| Scale | Laptop/server RAM and disk | Petabytes; auto-scaling |
+| Cost | Free (open source) | Pay-per-query or pay-per-TB |
+| Setup | `pip install duckdb` | Cloud account; data upload |
+| Performance | Fast for GB-scale | Fast for TB–PB scale |
+| Collaboration | Single user | Teams; access control |
+| Data ingestion | Local files only | S3, GCS, Azure Blob, streaming |
+
+**Environmental science relevance:**
+
+- Landsat and Sentinel-2 imagery analysis at continental scale (petabytes)
+- Global GBIF occurrence analysis (billions of records)
+- Climate model output comparison across multiple GCMs
+
+---
+
+## {#newsql data-menu-title="NewSQL"}
+
+[NewSQL: best of both worlds]{.slide-title}
+
+<hr>
+
+**CockroachDB, Google Spanner, TiDB, YugabyteDB**
+
+NewSQL databases attempt to combine:
+
+- **Full SQL** — standard SQL with ACID transactions
+- **Horizontal scalability** — data distributed across many nodes
+- **Fault tolerance** — automatic failover with no data loss
+
+```sql
+-- Standard SQL works unchanged on CockroachDB
+SELECT species_code, COUNT(*) AS n
+FROM observations
+WHERE obs_year = 2024
+GROUP BY species_code
+ORDER BY n DESC;
+```
+
+**How they achieve this:**
+
+- Distributed consensus protocols (Raft, Paxos) for ACID across nodes
+- Automatic sharding of tables across machines
+- Distributed query execution
+
+**Relevance for environmental science:** Most project databases don't need NewSQL scale. But large collaborative monitoring networks (thousands of sites, millions of records per year) might benefit.
+
+---
+
+## {#how-to-choose data-menu-title="How to Choose"}
+
+[How to choose]{.slide-title}
+
+<hr>
+
+Work through these questions for any new project:
+
+**1. What is the data shape?**
+
+- Tabular, fixed columns → relational
+- Hierarchical, variable fields → document
+- Dense time series → time-series DB
+- Nodes + edges (networks, trees) → graph
+
+**2. What are the query patterns?**
+
+- Complex multi-table joins → relational/SQL
+- Key lookups only → key-value
+- Path traversal, connectivity → graph
+- Time-window aggregations → time-series
+
+**3. What is the scale?**
+
+- GB on laptop → DuckDB
+- TB in cloud → BigQuery / Snowflake
+- Real-time IoT at web scale → Cassandra / InfluxDB
+
+**4. How important is schema flexibility?**
+
+- Schema changes are rare, data integrity is paramount → relational
+- Rapid iteration, heterogeneous records → document or key-value
+
+---
+
+## {#env-landscape data-menu-title="Environmental Data Science Landscape"}
+
+[Environmental data science landscape]{.slide-title}
+
+<hr>
+
+A practical map of database choices for environmental science work:
+
+| Use case | Recommended database type |
+|---|---|
+| Project database (nests, sites, species) | **Relational** — DuckDB for analysis, PostgreSQL if multi-user |
+| Climate station readings over decades | **Time-series** — TimescaleDB or InfluxDB |
+| Food web or species interaction network | **Graph** — Neo4j or use recursive CTEs in relational for small graphs |
+| Species occurrence records (variable fields) | **Document** — MongoDB, or relational with JSONB column in PostgreSQL |
+| Global remote sensing analysis | **Cloud analytics** — BigQuery + Google Earth Engine |
+| Real-time sensor dashboard | **Key-value cache** (Redis) + relational backend |
+| Most LTER and monitoring datasets | **Relational** — DuckDB locally, PostgreSQL for shared access |
+
+**The honest answer:** For 90% of environmental science projects, a well-designed relational database is the right tool. Know the alternatives so you recognize the 10%.
+
+---
+
+## {#summary-10-2 data-menu-title="Summary / Course Wrap-Up"}
+
+[Summary — and course wrap-up]{.slide-title}
+
+<hr>
+
+**Key takeaways from Lecture 10.2:**
+
+- Relational databases excel at ACID transactions, enforced schemas, and complex SQL
+- Document DBs: flexible records with variable fields (MongoDB)
+- Key-value stores: ultra-fast lookups, caching, real-time data (Redis)
+- Graph DBs: network traversal, food webs, ecological networks (Neo4j)
+- Time-series DBs: high-volume time-stamped sensor data (InfluxDB, TimescaleDB)
+- Cloud analytics: petabyte-scale SQL, pay-per-query (BigQuery, Snowflake)
+- For most environmental science projects: relational (DuckDB / PostgreSQL) is the right choice
+
+**Course wrap-up:**
+
+You've built a complete environmental database, written analytical SQL, connected it to R and Python, documented it with EML metadata, navigated sensitive data, chosen a license, and published a data package.
+
+These skills compose the data management backbone of environmental data science. We hope you use them on research that matters.
+
+**Lab 10 (Friday):** Final project showcases — present your work and submit your complete data package.

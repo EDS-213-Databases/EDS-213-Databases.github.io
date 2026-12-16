@@ -1,0 +1,32 @@
+---
+title: "Worksheet 2.1: Normalization"
+subtitle: "EDS 213 | Week 2 | Tuesday, January 12, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Consider this table: `field_observations`
+
+| obs_id | site_code | site_name | site_lat | site_lon | observer_id | observer_name | observer_email | species_code | species_name | count | date |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | BARR | Barrow | 71.3 | -156.8 | 42 | M. Smith | m@email.com | DUNL | Dunlin | 15 | 2024-06-01 |
+| 2 | BARR | Barrow | 71.3 | -156.8 | 42 | M. Smith | m@email.com | SNPL | Snowy Plover | 3 | 2024-06-01 |
+
+## Questions
+
+**1.** Is this table in **First Normal Form (1NF)**? Justify your answer. If not, fix it.
+
+<br><br><br>
+
+**2.** Suppose `site_name`, `site_lat`, and `site_lon` depend only on `site_code` (not on the full composite key `obs_id`). What **normal form violation** does this represent? How would you fix it?
+
+<br><br><br>
+
+**3.** After fixing the violation from Q2, suppose `observer_email` depends on `observer_name` rather than on `observer_id`. What **normal form violation** is this? Fix it.
+
+<br><br><br>
+
+**4.** After all your fixes, list the tables you now have with their primary keys.
+
+<br><br>

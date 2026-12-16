@@ -1,0 +1,451 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 2.2]{.custom-title}
+
+[*Data cleaning and data types for ingest*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 2 | Thursday, January 14^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture, you will be able to:
+
+<br>
+
+- Identify at least six **common data quality issues** in raw environmental datasets
+- Apply **ISO 8601** date formatting and explain why it matters for database ingest
+- Choose appropriate **SQL data types** for numeric, text, date, and boolean columns
+- Develop a strategy for standardizing **missing value representations** to NULL
+- Use `pivot_longer` (R) or `melt` (Python) to convert wide data to long format
+- Describe a reproducible **data cleaning pipeline** from raw to ingest-ready
+
+---
+
+## {#common-issues data-menu-title="Common data quality issues"}
+
+[Common data quality issues]{.slide-title}
+
+<hr>
+
+Real environmental data is messy. Here are the six issues you'll encounter most often:
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+**1. Inconsistent date formats**
+`6/1/2019`, `2019-06-01`, `June 1 2019`, `01-06-2019` — all represent the same day
+
+**2. Wrong data types**
+Numeric columns stored as text (`"15%"`, `"N/A"`)
+
+**3. Inconsistent NULL representations**
+`NA`, `N/A`, blank, `999`, `9999`, `-99`, `"none"`
+:::
+
+::: {.column width="50%"}
+**4. Units embedded in numeric fields**
+`"15%"`, `"71.3N"`, `"5 m"` — cannot be cast to a number as-is
+
+**5. Wide vs. long format**
+Columns like `jan_cover`, `feb_cover`, `mar_cover` violate 1NF
+
+**6. Temporal resolution mismatches**
+Mixing daily and weekly records in the same column
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+Every one of these issues will cause a COPY or INSERT to fail — or silently load wrong data.
+:::
+
+---
+
+## {#date-formats data-menu-title="Date formats"}
+
+[Date formats and ISO 8601]{.slide-title}
+
+<hr>
+
+**ISO 8601** is the international standard for date and time representation:
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+| Format | Example | Status |
+|---|---|---|
+| ISO 8601 date | `2024-06-01` | **Use this** |
+| US short | `6/1/2024` | Ambiguous |
+| European | `01/06/2024` | Ambiguous |
+| Written out | `June 1, 2024` | Cannot parse |
+| Excel serial | `45444` | Dangerous |
+
+<br>
+
+`6/1/2024` — is this June 1 or January 6?
+It depends on locale. DuckDB can't know.
+
+:::
+
+::: {.column width="50%"}
+
+**Why it matters for ingest:**
+
+DuckDB's `DATE` type expects `YYYY-MM-DD`. If your column has mixed formats, the COPY will fail on the first non-ISO row.
+
+<br>
+
+**Fix in R:**
+```r
+library(lubridate)
+df$date <- mdy(df$date)   # or ymd(), dmy()
+df$date <- format(df$date, "%Y-%m-%d")
+```
+
+**Fix in Python:**
+```python
+import pandas as pd
+df['date'] = pd.to_datetime(df['date']).dt.strftime('%Y-%m-%d')
+```
+
+:::
+
+::::
+
+---
+
+## {#sql-data-types data-menu-title="SQL data types"}
+
+[SQL data types]{.slide-title}
+
+<hr>
+
+Choosing the right data type prevents silent data corruption and improves query performance.
+
+<br>
+
+| SQL Type | DuckDB alias | Use for |
+|---|---|---|
+| `INTEGER` | `INT` | Counts, IDs, years — no decimals |
+| `BIGINT` | | Very large integers (> 2 billion) |
+| `DOUBLE` | `FLOAT8`, `REAL` | Coordinates, measurements, percentages |
+| `DECIMAL(p,s)` | `NUMERIC` | Financial data, exact decimal precision |
+| `VARCHAR` | `TEXT` | Species codes, names, notes |
+| `DATE` | | Calendar dates: `2024-06-01` |
+| `TIMESTAMP` | | Date + time: `2024-06-01 09:30:00` |
+| `BOOLEAN` | `BOOL` | True/false flags |
+| `NULL` | | Missing/unknown — not a type, but a marker |
+
+<br>
+
+::: {.fragment}
+**Golden rule:** Use the most specific type that correctly represents the data. Don't store coordinates as VARCHAR. Don't store counts as DOUBLE.
+:::
+
+---
+
+## {#missing-values data-menu-title="Missing values"}
+
+[Missing values: standardize to NULL]{.slide-title}
+
+<hr>
+
+A single dataset can represent "missing" in a dozen ways. You must standardize them all to SQL `NULL` before ingest.
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+**Common missing value codes:**
+
+| In raw data | Meaning | Fix |
+|---|---|---|
+| (blank cell) | Missing | → NULL |
+| `NA` | R missing | → NULL |
+| `N/A` | Excel missing | → NULL |
+| `999` | Sensor error code | → NULL |
+| `-99` | Historical code | → NULL |
+| `9999` | Out-of-range sentinel | → NULL |
+| `none` / `None` | Python None as string | → NULL |
+
+:::
+
+::: {.column width="45%"}
+
+**In R (readr):**
+```r
+read_csv("data.csv",
+  na = c("", "NA", "N/A",
+         "999", "-99", "9999",
+         "none"))
+```
+
+**In Python (pandas):**
+```python
+import pandas as pd
+na_vals = ["", "NA", "N/A",
+           "999", "-99", "9999",
+           "none"]
+df = pd.read_csv("data.csv",
+                 na_values=na_vals)
+```
+
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+**Warning:** `0` and `NULL` are fundamentally different. Zero means "measured and found to be zero". NULL means "unknown or not measured". Never replace `0` with `NULL`.
+:::
+
+---
+
+## {#wide-vs-long data-menu-title="Wide vs. long format"}
+
+[Wide vs. long format]{.slide-title}
+
+<hr>
+
+Environmental cover data often comes in "wide" format — one column per species or time period. This violates 1NF and must be converted to long format for database ingest.
+
+<br>
+
+**Wide format (violates 1NF):**
+
+| site | year | dunl_cover | snpl_cover | rutu_cover |
+|---|---|---|---|---|
+| BARR | 2022 | 15 | 3 | 7 |
+| BARR | 2023 | 12 | 5 | 9 |
+
+<br>
+
+::: {.fragment}
+
+**Long format (1NF — ready for ingest):**
+
+| site | year | species | cover |
+|---|---|---|---|
+| BARR | 2022 | DUNL | 15 |
+| BARR | 2022 | SNPL | 3 |
+| BARR | 2022 | RUTU | 7 |
+
+**R:** `pivot_longer(cols = ends_with("_cover"), names_to = "species", values_to = "cover")`
+
+**Python:** `df.melt(id_vars=["site", "year"], var_name="species", value_name="cover")`
+
+:::
+
+---
+
+## {#type-coercion data-menu-title="Data type coercion"}
+
+[Data type coercion in DuckDB]{.slide-title}
+
+<hr>
+
+When loading data, DuckDB must convert text values to the declared column type. This is **casting**.
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+**Implicit cast** (DuckDB tries automatically):
+
+```sql
+-- DuckDB will try to cast '71.3' to DOUBLE
+CREATE TABLE sites (
+  site_code VARCHAR,
+  latitude DOUBLE
+);
+COPY sites FROM 'sites.csv' (HEADER TRUE);
+```
+
+If a value like `'71.3N'` can't be cast → error or NULL depending on settings.
+
+:::
+
+::: {.column width="45%"}
+
+**Explicit cast** (you control it):
+
+```sql
+-- CAST() function
+SELECT CAST('2024-06-01' AS DATE);
+
+-- :: shorthand (DuckDB/PostgreSQL)
+SELECT '2024-06-01'::DATE;
+SELECT '15.3'::DOUBLE;
+SELECT '42'::INTEGER;
+
+-- TRY_CAST: returns NULL instead of error
+SELECT TRY_CAST('N/A' AS INTEGER);
+-- returns NULL, not an error
+```
+
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+Use `TRY_CAST` when you're not sure if all values are castable — it's safer than letting a COPY fail on row 50,000.
+:::
+
+---
+
+## {#cleaning-pipeline data-menu-title="The cleaning pipeline"}
+
+[The cleaning pipeline]{.slide-title}
+
+<hr>
+
+A reproducible cleaning pipeline is not optional — it's what separates science from guesswork.
+
+<br>
+
+**Step 1 — Inspect:**
+Profile the raw data. `summary()` in R, `.describe()` in pandas. Look for unexpected ranges, formats, NULLs.
+
+**Step 2 — Document issues:**
+Write down every problem you find. Create a "data quality log" before touching the data.
+
+**Step 3 — Clean:**
+Write a script that transforms raw → cleaned. The script should be runnable top-to-bottom with no manual steps.
+
+**Step 4 — Validate:**
+After cleaning, verify: row counts match expectations, ranges are plausible, no unexpected NULLs, dates parse correctly.
+
+**Step 5 — Document again:**
+Add comments to your script explaining *why* you made each decision (not just *what* you did).
+
+<br>
+
+::: {.fragment}
+Your script lives in version control. Future you (and your collaborators) will thank you.
+:::
+
+---
+
+## {#tools-for-cleaning data-menu-title="Tools for cleaning"}
+
+[Tools for cleaning]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**R — tidyverse toolkit:**
+
+```r
+library(readr)    # read_csv with NA handling
+library(dplyr)    # filter, mutate, rename
+library(tidyr)    # pivot_longer, pivot_wider
+library(lubridate)# date parsing
+library(janitor)  # clean_names(), tabyl()
+
+# Profile column types
+glimpse(df)
+# Check for unexpected values
+df |> count(habitat_type)
+# Standardize a column
+df |> mutate(
+  date = ymd(date),
+  cover = as.numeric(
+    str_remove(cover, "%")
+  )
+)
+```
+
+:::
+
+::: {.column width="50%"}
+
+**Python — pandas toolkit:**
+
+```python
+import pandas as pd
+import numpy as np
+
+# Profile
+df.dtypes
+df.describe()
+df.isnull().sum()
+
+# Standardize
+df['date'] = pd.to_datetime(df['date'])
+df['cover'] = (
+  df['cover']
+  .str.replace('%', '')
+  .astype(float)
+)
+
+# Replace missing value codes
+df.replace({'999': np.nan,
+            '-99': np.nan}, inplace=True)
+```
+
+Both tools output clean CSVs that DuckDB can COPY in directly.
+
+:::
+
+::::
+
+---
+
+## {#summary data-menu-title="Summary"}
+
+[Summary]{.slide-title}
+
+<hr>
+
+**Key takeaways:**
+
+::: {.incremental}
+1. **Inspect before you ingest.** The six most common issues — inconsistent dates, wrong types, inconsistent NULLs, units in numeric fields, wide format, temporal mismatches — will all cause database errors or silent data corruption.
+
+2. **ISO 8601 (YYYY-MM-DD)** is the only unambiguous date format. Standardize to it before writing a single CREATE TABLE statement.
+
+3. **A cleaning script is a scientific artifact.** It should be fully reproducible, documented, and version-controlled — not a series of manual Excel edits.
+:::
+
+<br>
+
+::: {.fragment}
+**Friday lab:** You'll audit your project dataset for data quality issues and begin writing your cleaning script.
+:::
+
+---

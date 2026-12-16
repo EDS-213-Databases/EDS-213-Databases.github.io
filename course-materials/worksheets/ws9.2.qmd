@@ -1,0 +1,25 @@
+---
+title: "Worksheet 9.2: Choosing a repository and publishing a data package"
+subtitle: "EDS 213 | Week 9 | Thursday, March 4, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** List the components that should be included in a complete, publishable data package for a database you've built in this course. (Aim for at least 6 items.)
+
+<br><br><br>
+
+**2.** You are publishing a small ecological dataset (3 CSVs, ~5MB total) from a journal article. You want a permanent DOI and don't want to pay a submission fee. Which repository would you choose — **EDI**, **Zenodo**, or **Dryad** — and why?
+
+<br><br><br>
+
+**3.** What is the difference between publishing to a **sandbox/staging** repository and a **production** repository? What would happen if you accidentally published sensitive data to production?
+
+<br><br><br>
+
+**4.** Your data package is published and a year later you discover a small error in one CSV. How should you handle this — delete and re-publish, update in place, or create a new version? What should happen to the original DOI?
+
+<br>

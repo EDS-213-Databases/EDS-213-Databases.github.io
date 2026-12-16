@@ -1,0 +1,335 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 10.1]{.custom-title}
+
+[*Capstone — archiving a database end to end*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 10 | Tuesday, March 9^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture you will be able to:
+
+- Describe every step in the full pipeline from raw data to published, citable data package
+- Identify common submission errors and how to fix them
+- Explain why repositories prefer open formats over proprietary database files
+- Apply long-term preservation best practices to format selection
+- Use version control concepts for data versioning
+- Articulate what makes a data package good enough for a stranger to reuse it
+
+---
+
+## {#full-pipeline data-menu-title="The Full Pipeline"}
+
+[The full pipeline]{.slide-title}
+
+<hr>
+
+The complete arc from raw observations to published, citable dataset:
+
+```
+Raw data files
+     ↓  (cleaning script: R or Python)
+Clean CSVs
+     ↓  (schema.sql + DuckDB)
+Relational database (.duckdb)
+     ↓  (SQL queries + ggplot2 / matplotlib)
+Figures + analytical results
+     ↓  (data dictionary + ezEML)
+EML metadata record
+     ↓  (all components bundled + README)
+Data package
+     ↓  (EDI, Zenodo, or Dryad)
+Published dataset with DOI
+```
+
+Each arrow is a tool or process you've learned this quarter. The goal is a reproducible pipeline where someone else can replicate every step.
+
+---
+
+## {#what-weve-built data-menu-title="What We've Built"}
+
+[What we've built]{.slide-title}
+
+<hr>
+
+Looking back at the full course arc:
+
+| Week | Topic | Skills gained |
+|---|---|---|
+| 1–2 | Relational model & normalization | ERDs, 1NF/2NF/3NF, schema design |
+| 3–4 | SQL fundamentals | SELECT, WHERE, JOIN, GROUP BY, subqueries |
+| 5 | Advanced SQL & Python/R | Window functions, CTEs, DBI, duckdb |
+| 6 | Performance & spatial | Indexes, Parquet, DuckDB spatial extension |
+| 7 | Metadata | EML, data dictionaries, ezEML |
+| 8 | Sensitive data & ethics | De-identification, CARE, SQL injection |
+| 9 | Licensing & publication | FAIR, DOIs, Creative Commons, repositories |
+| 10 | Capstone | End-to-end assembly and publication |
+
+You now have the full data management stack — from raw data to published, documented, citable dataset.
+
+---
+
+## {#reproducibility-checklist data-menu-title="Reproducibility Checklist"}
+
+[Reproducibility checklist]{.slide-title}
+
+<hr>
+
+The test: **can someone rebuild your database from scratch using only your published package?**
+
+- [ ] Raw data files are included (or clearly cited if from a public source)
+- [ ] `clean_data.R` / `clean_data.py` runs without error on a fresh environment
+- [ ] `schema.sql` creates all tables with correct types and constraints
+- [ ] Loading the clean CSVs into DuckDB with the schema recreates the database exactly
+- [ ] `analysis.qmd` / `analysis.ipynb` runs against the recreated database and reproduces all figures
+- [ ] README explains every step in plain English
+- [ ] A person who doesn't know you personally could do all of the above
+
+::: {.callout-tip}
+Test this yourself: clone your package to a fresh directory, follow your own README, and see if you can rebuild it. You will almost certainly find at least one missing step.
+:::
+
+---
+
+## {#common-errors data-menu-title="Common Submission Errors"}
+
+[Common submission errors]{.slide-title}
+
+<hr>
+
+The most frequent mistakes when submitting to EDI or Zenodo:
+
+**EML validation failures**
+
+- Missing required fields: title, abstract, creator, contact are all required
+- Units spelled wrong: EML has a controlled vocabulary for units; "celsius" ≠ "degree" ≠ "degreeCelsius"
+- Missing `measurementScale` on one or more attributes
+- Bounding coordinates in wrong order (EML wants West, East, North, South)
+
+**File issues**
+
+- Broken relative paths in cleaning scripts (`../../data/raw.csv` doesn't exist on a new machine)
+- CSV encoding issues (Excel saves as Latin-1 on Windows; EML expects UTF-8)
+- Missing files referenced in the README or schema
+
+**Metadata issues**
+
+- License not specified (defaults to "unspecified" which prevents reuse)
+- Temporal coverage uses formatted dates instead of ISO 8601
+- README not updated to reflect the final set of files
+
+---
+
+## {#archiving-formats data-menu-title="Database Archiving Considerations"}
+
+[Database archiving considerations]{.slide-title}
+
+<hr>
+
+**Should you submit the `.duckdb` file?**
+
+- Repositories prefer **open, software-independent formats**
+- A `.duckdb` binary file requires DuckDB to read — if DuckDB changes its format, the file may become unreadable
+- Recommended approach: submit CSVs + schema SQL + Parquet for large tables
+
+**What to submit:**
+
+| Data size | Recommended formats |
+|---|---|
+| Small tables (< 100 MB total) | CSV files + `schema.sql` |
+| Large tables (100 MB – 10 GB) | Parquet files + `schema.sql` |
+| Very large tables (> 10 GB) | Parquet (partitioned) + `schema.sql`; consider a cloud repository |
+
+**The `schema.sql` file** is the preservation artifact for your database structure — it documents every table, every column, every constraint, every foreign key relationship.
+
+---
+
+## {#long-term-preservation data-menu-title="Long-Term Data Management"}
+
+[Long-term data management]{.slide-title}
+
+<hr>
+
+Good preservation format choices outlive the software that created them:
+
+**Preferred formats (open, well-documented, widely supported):**
+
+- Text: CSV, TSV, plain text (UTF-8)
+- Columnar: Parquet (Apache open standard)
+- Spatial: GeoJSON, Shapefile, GeoTIFF
+- Database schema: plain SQL DDL
+- Documents: PDF/A (archival PDF)
+
+**Avoid for long-term preservation:**
+
+- Excel `.xlsx` — binary, format may change, formulas can alter values
+- Access `.mdb` / `.accdb` — proprietary Microsoft format
+- Proprietary GIS formats specific to one software version
+
+**Format migration:**
+
+Repositories like EDI commit to migrating formats over time as standards change. When you deposit data now, the repository takes on responsibility for ensuring it remains accessible in 20 years — but only if you use open formats.
+
+---
+
+## {#version-control-data data-menu-title="Version Control for Data"}
+
+[Version control for data]{.slide-title}
+
+<hr>
+
+Git is not designed for large binary files or large datasets. Alternatives:
+
+**Repository versioning (simplest)**
+
+- EDI, Zenodo, and Dryad support data versioning natively
+- Each version gets its own DOI; the base DOI resolves to the latest version
+- Document changes in the metadata when creating a new version
+
+**DVC (Data Version Control)**
+
+- Git extension that tracks large files and ML artifacts
+- Stores pointers in Git, actual data in S3/Azure/Google Cloud
+- Useful for ML pipelines; less common in ecology
+
+**git-annex**
+
+- Stores large file contents in a separate annex; Git tracks metadata
+- Supports many storage backends (SSH, S3, etc.)
+- Used by some neuroimaging and genomics communities
+
+**Best practice for this course:** Use repository versioning (EDI or Zenodo). When you correct data, create a new version with a new DOI and document the change.
+
+---
+
+## {#good-data-package data-menu-title="What Makes a Good Data Package?"}
+
+[What makes a good data package?]{.slide-title}
+
+<hr>
+
+**The stranger test:** A researcher who has never met you should be able to find, download, understand, and reuse your data without asking you a single question.
+
+**The README + metadata should answer:**
+
+- What is this data? (abstract)
+- Who collected it? (creator + contact)
+- When and where? (temporal + geographic coverage)
+- How was it collected? (methods)
+- What does each column mean? (data dictionary)
+- What can I do with it? (license)
+- How do I cite it? (DOI + suggested citation)
+- How do I rebuild the database? (schema.sql + README instructions)
+
+**Signs of a poor data package:**
+
+- Variable names are abbreviations with no explanation
+- Units are missing or inconsistent
+- The README says "see the paper" (the paper may be paywalled or not yet published)
+- The cleaning script uses hardcoded paths to the author's laptop
+
+---
+
+## {#peer-review-data data-menu-title="Peer Review of Data"}
+
+[Peer review of data]{.slide-title}
+
+<hr>
+
+Scientific data can be peer reviewed just like a paper:
+
+**Journal data editors**
+
+- Some journals (Nature, PLOS ONE) have data editors who check deposits
+- They verify data availability, file integrity, and that the data matches the paper
+
+**Repository curation**
+
+- EDI and Dryad provide curation: staff review metadata completeness, file integrity, and EML validation
+- Reviewers may send revision requests before accepting
+
+**Community review**
+
+- Earth Science Information Partners (ESIP) and similar groups develop data quality guidelines
+- Some data journals (Scientific Data, Earth System Science Data) publish peer-reviewed data papers alongside repository deposits
+
+**Data papers:**
+
+- A data paper describes a dataset without analyzing it
+- Peer reviewers check the data collection methods and metadata, not statistical conclusions
+- Provides a citable paper for data creators; *Scientific Data* and *ESSD* are top venues
+
+---
+
+## {#data-impact data-menu-title="Your Data's Impact"}
+
+[Your data's impact]{.slide-title}
+
+<hr>
+
+Publishing data is a career investment, not just a compliance requirement:
+
+**Data reuse metrics**
+
+- Zenodo and EDI show download counts on the landing page
+- DataCite tracks data citations across the literature
+- Some repositories show how many times your dataset was linked in papers
+
+**Data citations**
+
+- Google Scholar indexes data citations from DataCite-registered DOIs
+- Data citations can appear on your CV, ORCID profile, and grant applications
+- NSF and NIH increasingly accept data publications as evidence of scholarly productivity
+
+**Secondary publications**
+
+- A heavily-reused dataset can generate a data paper years after initial publication
+- Species distribution models, comparative analyses, and meta-analyses all depend on well-documented data
+
+**Example:** The LTER datasets deposited at EDI have generated hundreds of papers by researchers who were not part of the original project — enabled entirely by good metadata and open licensing.
+
+---
+
+## {#summary-10-1 data-menu-title="Summary / Congratulations"}
+
+[Summary]{.slide-title}
+
+<hr>
+
+**The full pipeline:**
+
+raw data → cleaning script → DuckDB schema → SQL queries → figures → data dictionary → EML → data package → published DOI
+
+**Key archiving decisions:**
+
+- Submit CSVs + `schema.sql` (not the `.duckdb` binary file)
+- Use open formats: CSV, Parquet, plain SQL
+- Test reproducibility before submitting
+- Validate EML; fix errors before they reach the repository
+
+**What makes data reusable:**
+
+The stranger test — if someone who has never met you can find, download, understand, and rebuild your database using only your published package, you've done it right.
+
+**Tomorrow (Lab 10):** Final project showcases — 3 minutes to tell us about your database, your schema decisions, a query you're proud of, and what you learned about publishing data.
+
+**Friday:** Final project due by end of lab.

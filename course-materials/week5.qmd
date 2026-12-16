@@ -1,0 +1,38 @@
+---
+title: "Advanced SQL & databases from code"
+subtitle: "Week 5 | February 2 – February 6, 2027"
+description: "Window functions, views, data modification, and querying databases from R and Python."
+---
+
+## {{< fa person-chalkboard title="a person pointing at a chalkboard" >}} Lecture Materials {#lecture-materials}
+
+### Tuesday, February 2 — Window functions, views, and data modification
+
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 5.1: Window functions, views, data modification and transactions](lecture-slides/lecture5.1-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 5.1](worksheets/ws5.1.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+### Thursday, February 4 — Querying databases from R and Python
+
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 5.2: Querying databases from R and Python](lecture-slides/lecture5.2-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 5.2](worksheets/ws5.2.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+## {{< fa flask title="a flask" >}} Lab {#lab}
+
+| Lab | Description |
+|---|---|
+| [Lab 5: Write an analytical question and its queries](labs/lab5.qmd) | Formulate an analytical question for your project and write the SQL queries to answer it |
+: {.hover .bordered tbl-colwidths="[45,55]"}
+
+## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}
+
+| Type | Assignment | Assigned | Due |
+|---|---|---|---|
+| HW | Homework Assignment 2 | 1/28/2027 | 2/3/2027, 11:59pm |
+| M | Milestone 3: Analytical question, queries & figures | 2/5/2027 | 2/14/2027, 11:59pm |
+: {.hover .bordered tbl-colwidths="[12,48,20,20]"}

@@ -1,0 +1,560 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 1.2]{.custom-title}
+
+[*Data modeling and ER diagrams*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 1 | Thursday, January 7^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#day1-recap data-menu-title="Day 1 recap"}
+
+[Day 1 recap]{.slide-title}
+
+<hr>
+
+**Relational databases — the good:**
+
+- Structured, expressive, consistency-guaranteeing
+- Support collaboration; require schema definition upfront
+- Concurrency, fault tolerance, performance tools built in
+
+<br>
+
+**The downsides:**
+
+- Less flexible than spreadsheets
+- Larger up-front investment
+- Data lock-in risk
+
+<br>
+
+::: {.fragment}
+**Today's question:** How do we design a database *before* writing any SQL?
+:::
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture, you will be able to:
+
+<br>
+
+- Define **data modeling** and explain why it matters
+- Describe the difference between **conceptual** and **logical** models
+- Read and draw **Entity-Relationship (ER) diagrams** using crow's foot notation
+- Identify **entities, attributes, and relationships** in a real dataset
+- Recognize **1:1, 1:N, and M:N** cardinalities and resolve M:N with a junction table
+
+---
+
+## {#what-is-data-modeling data-menu-title="What is data modeling?"}
+
+[What is data modeling?]{.slide-title}
+
+<hr>
+
+**Data modeling** is the activity of identifying data elements, articulating their semantics, and naming, organizing, and relating them.
+
+<br>
+
+For a relational database, that means defining:
+
+- **Entities** — the things you track (tables)
+- **Attributes** — their properties (columns)
+- **Relationships** — how entities connect (foreign keys)
+- **Constraints** — rules the database enforces
+
+<br>
+
+::: {.fragment}
+Compared to raw CSV files: a data model is more **expressive** and **rigorous** — it documents meaning, not just structure.
+:::
+
+---
+
+## {#why-model data-menu-title="Why model first?"}
+
+[Why model before writing SQL?]{.slide-title}
+
+<hr>
+
+::: {.columns}
+
+::: {.column width="55%"}
+
+> "Even though the data modelling phase represents only a relatively small share of the total development effort of data systems, **its impact on the final result is probably greater than that of any other phase.**"
+
+[— Wohner 2022]{.body-text-s}
+
+<br>
+
+> "Best Practice #1: **Always create a data model before you start attempting to manage the data.**"
+
+[— Burnett 2022]{.body-text-s}
+
+:::
+
+::: {.column width="45%"}
+
+A good model **before** coding:
+
+- Prevents duplicate and inconsistent data
+- Makes queries natural and efficient
+- Documents the domain for collaborators
+- Saves time fixing structural problems later
+
+:::
+
+:::
+
+---
+
+## {#case-study-intro data-menu-title="Case study: Wohner 2022"}
+
+[Case study: data modeling in practice]{.slide-title}
+
+<hr>
+
+**Designing and implementing a data model for describing environmental monitoring and research sites**
+
+[Wohner et al. (2022)]{.body-text-s}
+
+<br>
+
+The team built a database to track environmental monitoring sites across Europe. What decisions did they have to make?
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Naming**
+
+> "One example was the field 'site owner'. It was not clear to users what this exactly meant…"
+
+:::
+
+::: {.column width="50%"}
+
+**Organization**
+
+> "Three types of layers: (1) core fields standardised across domains, (2) fields standardised within each domain, (3) catalogue-specific fields."
+
+:::
+
+::::
+
+---
+
+## {#case-study-cont data-menu-title="Case study continued"}
+
+[Case study: what else did they consider?]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Interoperability**
+
+> "'site status' was revised to utilise the WIGOS Codes registry."
+
+<br>
+
+**Data representation**
+
+> "Geographic information is now realised through three separate fields: (1) centroid/representative coordinates, …"
+
+:::
+
+::: {.column width="50%"}
+
+**Business rules**
+
+> "At least one contact person and metadata creator has to be linked to a site record…"
+
+<br>
+
+**Functionality enabled**
+
+> "Using the REST-API … enables potent queries by combining multiple filters."
+
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+Every one of these is a **data modeling decision** — not a SQL decision. They happen on paper (or in a diagram) first.
+:::
+
+---
+
+## {#conceptual-vs-logical data-menu-title="Conceptual vs. logical"}
+
+[Two levels of modeling]{.slide-title}
+
+<hr>
+
+| Level | Focus | Audience |
+|---|---|---|
+| **Conceptual** | Entities and relationships | Domain experts, stakeholders |
+| **Logical** | Tables, columns, keys, types | Database designers |
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Conceptual:**
+
+"Sites have many Observations. Each Observation records one Species."
+
+:::
+
+::: {.column width="50%"}
+
+**Logical:**
+
+```sql
+observations.site_code
+  REFERENCES sites.site_code
+
+observations.species_code
+  REFERENCES species.species_code
+```
+
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+In this course we focus on the **conceptual and logical** levels — not physical implementation details like indexes.
+:::
+
+---
+
+## {#er-diagrams data-menu-title="ER diagrams"}
+
+[Entity-Relationship diagrams]{.slide-title}
+
+<hr>
+
+Peter Chen introduced ER diagrams in 1976 as a visual language for database structure.
+
+<br>
+
+An ER diagram shows:
+
+- **Entities** — the "nouns" of your database (rectangles)
+- **Attributes** — properties of each entity
+- **Relationships** — lines connecting entities
+- **Cardinality** — how many on each side
+
+<br>
+
+We'll use **crow's foot notation** — the most common in practice.
+
+::: {.fragment}
+
+ER diagrams are **implementation-independent**: the same diagram applies to DuckDB, PostgreSQL, or any other system.
+
+:::
+
+---
+
+## {#cardinality data-menu-title="Cardinality"}
+
+[Cardinality]{.slide-title}
+
+<hr>
+
+**Cardinality** is the numerical relationship between entity instances.
+
+<br>
+
+| Relationship | Example |
+|---|---|
+| **One-to-one (1:1)** | Each field station has one lead researcher |
+| **One-to-many (1:N)** | One site has many observations |
+| **Many-to-many (M:N)** | Many observers work at many sites |
+
+<br>
+
+**Mandatory vs. optional:**
+
+- **Mandatory**: every observation *must* belong to a site
+- **Optional**: a site *may* have no observations yet
+
+<br>
+
+::: {.fragment}
+**1:N** relationships are most common in environmental databases. M:N always require a **junction table**.
+:::
+
+---
+
+## {#crows-foot data-menu-title="Crow's foot notation"}
+
+[Crow's foot notation]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="45%"}
+
+**End symbols (at the entity end):**
+
+| Symbol | Meaning |
+|---|---|
+| Single bar `\|` | Exactly one |
+| Circle `O` | Zero (optional) |
+| Crow's foot `<` | Many |
+
+<br>
+
+**Combined (min..max):**
+
+| Symbol | Meaning |
+|---|---|
+| `\|\|` | One and only one |
+| `O\|` | Zero or one |
+| `\|<` | One or many |
+| `O<` | Zero or many |
+
+:::
+
+::: {.column width="55%"}
+
+**Reading a relationship:**
+
+```
+  SITE           OBSERVATION
+  ┌──────┐          ┌──────┐
+  │      │  ||──O<  │      │
+  └──────┘          └──────┘
+```
+
+Left to right: *"One site has zero or many observations"*
+
+Right to left: *"Each observation belongs to exactly one site"*
+
+<br>
+
+The crow's foot is always at the **many** end. The single bar is always at the **one** end.
+
+:::
+
+::::
+
+---
+
+## {#one-to-many data-menu-title="1:N example"}
+
+[One-to-many: Site → Observations]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+**sites**
+
+| site_code | site_name | latitude |
+|---|---|---|
+| BARR | Barrow | 71.3 |
+| BURN | Burnside | 65.9 |
+
+<br>
+
+**observations**
+
+| obs_id | site_code | species | count | date |
+|---|---|---|---|---|
+| 1 | BARR | DUNL | 15 | 2024-06-01 |
+| 2 | BARR | SNPL | 3 | 2024-06-01 |
+| 3 | BURN | DUNL | 8 | 2024-06-02 |
+
+:::
+
+::: {.column width="45%"}
+
+`site_code` in `observations` is the **foreign key** linking to `sites`.
+
+<br>
+
+BARR appears multiple times in `observations` — the **many** side.
+
+BARR appears once in `sites` (it's the PK) — the **one** side.
+
+<br>
+
+Deleting BARR while observations reference it → **orphaned rows** → database rejects it.
+
+:::
+
+::::
+
+---
+
+## {#many-to-many data-menu-title="M:N and junction tables"}
+
+[Many-to-many: Observers ↔ Sites]{.slide-title}
+
+<hr>
+
+An observer can work at many sites. A site can have many observers. → **Junction table** required.
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="30%"}
+
+**observers**
+
+| obs_id | name |
+|---|---|
+| P01 | M. Smith |
+| P02 | A. Rivera |
+
+:::
+
+::: {.column width="38%"}
+
+**camp_assignment** (junction)
+
+| obs_id | site_code | start | end |
+|---|---|---|---|
+| P01 | BARR | 06-01 | 07-15 |
+| P01 | BURN | 07-20 | 08-10 |
+| P02 | BARR | 06-01 | 07-01 |
+
+:::
+
+::: {.column width="30%"}
+
+**sites**
+
+| site_code | site_name |
+|---|---|
+| BARR | Barrow |
+| BURN | Burnside |
+
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+Junction table PK: `(obs_id, site_code)`. It carries its own attributes — start/end dates are properties of the *assignment*, not of the observer or the site.
+:::
+
+---
+
+## {#er-walkthrough data-menu-title="Full ER diagram"}
+
+[Putting it together: an ER diagram]{.slide-title}
+
+<hr>
+
+**Arctic shorebird monitoring schema (conceptual)**
+
+<br>
+
+```
+SITES               OBSERVATIONS              SPECIES
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│ site_code PK │    │ obs_id PK    │    │ species_code │
+│ site_name    │──< │ site_code FK │ >──│   PK         │
+│ latitude     │    │ species_code │    │ common_name  │
+│ longitude    │    │   FK         │    │ sci_name     │
+└──────────────┘    │ count        │    └──────────────┘
+                    │ obs_date     │
+                    └──────────────┘
+```
+
+<br>
+
+- **SITES → OBSERVATIONS**: one site, many observations (1:N)
+- **SPECIES → OBSERVATIONS**: one species, many observations (1:N)
+- **OBSERVATIONS** is itself the junction between sites and species
+
+---
+
+## {#art-of-modeling data-menu-title="Art of data modeling"}
+
+[The art of data modeling]{.slide-title}
+
+<hr>
+
+Data modeling is a **balancing act**:
+
+<br>
+
+| Consideration | Tension |
+|---|---|
+| **Fidelity** | Capture real-world complexity |
+| **Functional requirements** | Support the queries you need |
+| **Understandability** | Others must maintain it |
+| **Data availability** | You can only model what you have |
+
+<br>
+
+::: {.fragment}
+There is rarely one "correct" model. The goal is a model that serves your users, is honest about uncertainty, and can grow as your needs evolve.
+:::
+
+---
+
+## {#summary data-menu-title="Summary"}
+
+[Summary & Looking Ahead]{.slide-title}
+
+<hr>
+
+**Key ideas from today:**
+
+::: {.incremental}
+1. **Data modeling** happens before SQL. Even a small time investment here has outsized impact on the final system (Wohner 2022).
+
+2. **ER diagrams** (crow's foot notation) are the visual language for communicating schema structure to domain experts and collaborators.
+
+3. **Cardinality** (1:1, 1:N, M:N) determines how tables are linked. M:N always resolves to a junction table with its own attributes.
+:::
+
+<br>
+
+::: {.fragment}
+**Next week:** We'll formalize table structure with **normalization** (1NF–3NF) — eliminating redundancy and preventing update anomalies.
+
+**Friday lab:** Explore datasets and begin sketching ER diagrams for your final project.
+:::

@@ -1,0 +1,372 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 8.2]{.custom-title}
+
+[*SQL injection, access control, and CARE principles*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 8 | Thursday, February 25^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture you will be able to:
+
+- Explain how a SQL injection attack works and demonstrate the fix
+- Explain the principle of least privilege and basic SQL access control
+- Distinguish FAIR principles from CARE principles and explain when each applies
+- Describe Indigenous data sovereignty and its implications for environmental research
+- Apply CARE principles when designing a data publication for community-partnered data
+
+---
+
+## {#sql-injection-attack data-menu-title="SQL Injection: The Attack"}
+
+[SQL injection: the attack]{.slide-title}
+
+<hr>
+
+**SQL injection** occurs when user input is inserted directly into a SQL string, allowing an attacker to alter the query's structure.
+
+This is not a theoretical risk — it has been used to steal millions of records from hospitals, government agencies, and universities.
+
+The classic illustration: XKCD #327 "Exploits of a Mom"
+
+> A school's student database receives a new enrollment: **Robert'); DROP TABLE Students; --**
+
+The school's response: "We call him Little Bobby Tables."
+
+The database's response: lost all student records.
+
+::: {.callout-warning}
+SQL injection is consistently ranked in the OWASP Top 10 most critical web application security vulnerabilities. It's not just a theoretical concern for researchers building data portals or Shiny apps.
+:::
+
+---
+
+## {#injection-example data-menu-title="SQL Injection Example"}
+
+[SQL injection example]{.slide-title}
+
+<hr>
+
+**Vulnerable Python code:**
+
+```python
+species = input("Enter species code: ")
+query = f"SELECT * FROM nests WHERE species_code = '{species}'"
+con.execute(query)
+```
+
+**What a normal user enters:** `SNPL`
+
+Generated SQL: `SELECT * FROM nests WHERE species_code = 'SNPL'` ✓
+
+**What an attacker enters:** `' OR '1'='1`
+
+Generated SQL:
+```sql
+SELECT * FROM nests WHERE species_code = '' OR '1'='1'
+```
+
+Since `'1'='1'` is always true, **this returns every row in the table** — ignoring the filter entirely.
+
+**More destructive input:** `'; DROP TABLE nests; --`
+
+```sql
+SELECT * FROM nests WHERE species_code = ''; DROP TABLE nests; --'
+```
+
+---
+
+## {#sql-comment data-menu-title="Why -- Matters"}
+
+[Why `--` matters]{.slide-title}
+
+<hr>
+
+The `--` sequence starts a **single-line SQL comment** — everything after it on that line is ignored by the database.
+
+```sql
+SELECT * FROM nests WHERE species_code = '';
+DROP TABLE nests;
+--'
+-- ↑ The trailing quote from the original query is commented out,
+--   so the injected SQL is syntactically valid.
+```
+
+**The `;` before it** ends the first statement and begins a new one — allowing the attacker to inject a completely separate SQL command.
+
+**Combined effect:**
+
+1. The original SELECT runs (possibly returning nothing or everything)
+2. `DROP TABLE nests` runs and destroys the table
+3. The trailing `'` is hidden in a comment so there's no syntax error
+
+---
+
+## {#parameterized-queries data-menu-title="Parameterized Queries"}
+
+[Parameterized queries: the fix]{.slide-title}
+
+<hr>
+
+**Never** concatenate user input into SQL strings. Use **parameterized queries** (also called prepared statements):
+
+**R (DBI):**
+
+```r
+library(DBI)
+species <- "SNPL"  # or from user input
+
+# SAFE: use ? placeholder
+result <- dbGetQuery(con,
+  "SELECT * FROM nests WHERE species_code = ?",
+  params = list(species)
+)
+```
+
+**Python (duckdb):**
+
+```python
+species = input("Enter species code: ")
+
+# SAFE: use ? placeholder
+result = con.execute(
+    "SELECT * FROM nests WHERE species_code = ?",
+    [species]
+).df()
+```
+
+The database treats the parameter as a **data value**, not as SQL code — no matter what the user types.
+
+---
+
+## {#least-privilege data-menu-title="Principle of Least Privilege"}
+
+[Principle of least privilege]{.slide-title}
+
+<hr>
+
+**Principle of least privilege:** Every user and program should have only the minimum permissions needed to do their job.
+
+**Applied to databases:**
+
+| Role | Should have | Should NOT have |
+|---|---|---|
+| Public web portal user | SELECT on specific tables | INSERT, UPDATE, DELETE, DROP |
+| Data entry app | SELECT + INSERT on input tables | DROP, ALTER, access to other tables |
+| Analysis script | SELECT on all tables | Any write access |
+| Database administrator | Full access | — (but log all DBA actions) |
+
+**Why it matters:**
+
+- SQL injection via a SELECT-only user can't DROP tables
+- A compromised application can't delete or modify data it doesn't have write access to
+- Limits blast radius of any security breach
+
+---
+
+## {#access-control data-menu-title="Access Control in SQL"}
+
+[Access control in SQL]{.slide-title}
+
+<hr>
+
+Standard SQL access control uses GRANT and REVOKE:
+
+```sql
+-- Create a read-only role
+CREATE ROLE read_only;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO read_only;
+
+-- Create a user and assign the role
+CREATE USER analyst_01 WITH PASSWORD 'secure_password';
+GRANT read_only TO analyst_01;
+
+-- Grant specific table access
+GRANT SELECT, INSERT ON nests TO data_entry_user;
+
+-- Revoke permission
+REVOKE INSERT ON nests FROM data_entry_user;
+```
+
+**Row-level security (PostgreSQL):**
+
+```sql
+-- Users only see their own observations
+ALTER TABLE observations ENABLE ROW LEVEL SECURITY;
+CREATE POLICY user_rows ON observations
+  USING (observer_id = current_user_id());
+```
+
+::: {.callout-note}
+DuckDB does not currently support multi-user access control — it's a single-user analytical database. Access control is relevant when you deploy to PostgreSQL, MySQL, or cloud databases.
+:::
+
+---
+
+## {#fair-review data-menu-title="FAIR Principles"}
+
+[FAIR principles]{.slide-title}
+
+<hr>
+
+A brief review before we introduce CARE:
+
+**Wilkinson et al. (2016), *Scientific Data*** introduced FAIR:
+
+| Principle | Meaning |
+|---|---|
+| **F**indable | Data has a persistent identifier (DOI) and rich metadata indexed by a search engine |
+| **A**ccessible | Data can be retrieved by its identifier using an open protocol; authentication where necessary |
+| **I**nteroperable | Data uses standard vocabularies and formats that can be integrated with other datasets |
+| **R**eusable | Data has a clear license, rich provenance, and meets community standards |
+
+FAIR focuses on **data characteristics** — what properties the data/metadata should have to be useful.
+
+---
+
+## {#care-principles data-menu-title="CARE Principles"}
+
+[CARE principles]{.slide-title}
+
+<hr>
+
+**Global Indigenous Data Alliance (2020)** developed CARE as a complement to FAIR:
+
+| Principle | Meaning |
+|---|---|
+| **C**ollective benefit | Data ecosystems should enable Indigenous peoples to derive benefit from their data |
+| **A**uthority to control | Indigenous peoples' rights to their data must be recognized and upheld |
+| **R**esponsibility | Those working with Indigenous data have a responsibility to share how it is used |
+| **E**thics | Indigenous peoples' rights and wellbeing should be the primary concern at all stages |
+
+CARE focuses on **data governance and power** — who controls data, who benefits, and who bears the risk.
+
+Developed in response to growing concern that FAIR principles alone could enable extraction of Indigenous data without community benefit or consent.
+
+---
+
+## {#fair-vs-care data-menu-title="FAIR vs. CARE"}
+
+[FAIR vs. CARE]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+**FAIR**
+
+- Developed by the research infrastructure community
+- Focuses on data properties
+- Goal: maximize data reuse across the research community
+- Assumes open access is desirable
+- Applies to all scientific data
+:::
+
+::: {.column width="50%"}
+**CARE**
+
+- Developed by and for Indigenous communities
+- Focuses on data governance and relationships
+- Goal: ensure communities control data about themselves and benefit from its use
+- Recognizes that "open" can harm vulnerable communities
+- Applies especially to data about or from Indigenous peoples
+:::
+
+::::
+
+**They are complementary, not competing.** A dataset can be both FAIR and CARE-aligned:
+
+- Findable and accessible under appropriate access controls
+- Reusable with terms that require community benefit sharing
+- Interoperable while respecting cultural protocols
+
+---
+
+## {#indigenous-data-sovereignty data-menu-title="Indigenous Data Sovereignty"}
+
+[Indigenous data sovereignty]{.slide-title}
+
+<hr>
+
+**Indigenous data sovereignty** is the right of Indigenous peoples to govern the collection, ownership, and application of data about their communities, territories, and peoples.
+
+**Key frameworks:**
+
+- **UNDRIP Article 31** (UN Declaration on the Rights of Indigenous Peoples): Indigenous peoples have the right to maintain, control, protect, and develop their cultural heritage, traditional knowledge, and traditional cultural expressions
+- **OCAP Principles** (Canada — First Nations Information Governance Centre): **O**wnership, **C**ontrol, **A**ccess, **P**ossession
+- **Te Mana Raraunga** (Aotearoa/New Zealand): Maori data sovereignty network
+
+**What this means in practice:**
+
+- Tribes and nations are data stewards of data collected about their communities and lands
+- Data sharing agreements should include tribal review and approval
+- Communities should be co-investigators, not just data sources
+
+---
+
+## {#implications data-menu-title="Implications for Environmental Scientists"}
+
+[Implications for environmental scientists]{.slide-title}
+
+<hr>
+
+When your research involves Indigenous lands, communities, or traditional ecological knowledge:
+
+**Before data collection:**
+
+- Engage the community as a research partner from the start — not an afterthought
+- Develop a formal data sharing agreement that specifies ownership, access, and use restrictions
+- Obtain tribal ICZM (Indigenous Community Zone Management) approval where applicable
+- Identify whether IRB approval is also needed
+
+**When publishing:**
+
+- Apply access restrictions to location data, traditional knowledge, and culturally sensitive sites
+- Use Creative Commons NonCommercial or custom licenses that restrict extraction without benefit sharing
+- Acknowledge the land and the data stewardship relationship in the dataset's metadata
+
+**In your data package:**
+
+- Document any data use restrictions clearly in the README and sensitive data statement
+- Do not publish restricted data to open repositories without community approval
+
+---
+
+## {#summary-8-2 data-menu-title="Summary"}
+
+[Summary]{.slide-title}
+
+<hr>
+
+**Key takeaways from Lecture 8.2:**
+
+- SQL injection inserts malicious SQL through user input; always use parameterized queries
+- The `--` comment and `;` statement separator make injection attacks syntactically valid
+- Principle of least privilege: grant only the permissions each user/app needs
+- FAIR = data properties (findable, accessible, interoperable, reusable)
+- CARE = data governance (collective benefit, authority to control, responsibility, ethics) — developed for Indigenous data
+- FAIR and CARE are complementary — not every dataset can or should be fully open
+- Indigenous data sovereignty: tribes and nations have rights to govern data about their communities and lands
+- Environmental scientists working with Indigenous communities must engage as partners, obtain agreements, and apply appropriate data restrictions
+
+**Lab 8 (Friday):** Assess your dataset's sensitive data risk and write a sensitive data statement

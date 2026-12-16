@@ -1,0 +1,25 @@
+---
+title: "Worksheet 9.1: FAIR principles, licensing, and DOIs"
+subtitle: "EDS 213 | Week 9 | Tuesday, March 2, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** For each FAIR principle (Findable, Accessible, Interoperable, Reusable), give **one concrete action** a data publisher could take to satisfy it.
+
+<br><br><br>
+
+**2.** You want to publish your dataset so that anyone can use it without restrictions — not even attribution. Which Creative Commons license (or equivalent) would you choose? Which would you choose if you require attribution but allow any use?
+
+<br><br><br>
+
+**3.** What is a DOI and why is it preferred over a URL for citing data? What happens to a DOI if the repository server moves to a new address?
+
+<br><br><br>
+
+**4.** Write a properly formatted data citation for a hypothetical dataset: "Bird Nesting Database, Version 2.0" by Adams, A. and Vidal Meza, A., published in 2027 on EDI with DOI 10.6073/pasta/example123.
+
+<br>

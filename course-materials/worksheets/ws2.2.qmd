@@ -1,0 +1,35 @@
+---
+title: "Worksheet 2.2: Data cleaning and data types for ingest"
+subtitle: "EDS 213 | Week 2 | Thursday, January 14, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Consider this raw CSV excerpt
+
+```
+site,date,water_cover,snow_cover,land_cover,total_cover,observer
+BARR,6/1/2019,15%,30,55.0,100,Smith
+BURN,2019-06-02,,20,80,100,Jones
+BYLO,June 3 2019,10,25,65,100,
+CAKR,06-04-2019,5,-99,na,na,Rivera
+```
+
+## Questions
+
+**1.** List **all data quality issues** you can spot in this excerpt (aim for at least 5).
+
+<br><br><br>
+
+**2.** What SQL **data type** would you use for each column (`date`, `water_cover`, `snow_cover`, `land_cover`, `total_cover`)? Explain your reasoning for at least two columns.
+
+<br><br><br>
+
+**3.** How should missing values be represented when you load this CSV into DuckDB? What do you need to do to the raw data first?
+
+<br><br><br>
+
+**4.** The `water_cover`, `snow_cover`, and `land_cover` columns should sum to 100. Write a SQL `CHECK` constraint that enforces this rule on a `cover_data` table.
+
+<br><br>

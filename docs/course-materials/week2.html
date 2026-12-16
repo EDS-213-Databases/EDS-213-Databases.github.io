@@ -2,21 +2,24 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Monday January 13th, 2025">
+<meta name="description" content="Database normalization (1NF–3NF), tidy data principles, and preparing data for ingest.">
 
-<title>This week’s topic(s) – EDS 123</title>
+<title>Normalization and data cleaning – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -41,10 +44,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-ee4c798a696f410de894479ed283eeec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-17e5a23d094ee4d3ea1f9bf67e0e3d54.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c07af1c1c2910fe174d56940b5047d0d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-7762f986edf8c518471291e0501fc1dd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/quarto-contrib/fontawesome6-0.1.0/all.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/fontawesome6-0.1.0/latex-fontsize.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
@@ -82,14 +85,11 @@ ul.task-list li input[type="checkbox"] {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top quarto-banner">
-    <div id="quarto-announcement" data-announcement-id="be99f6dfe8a07351b2c3882b0f62a19d" class="alert alert-primary hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p>This website is currently under development! (edit or remove this banner in <code>_quarto.yml</code>)</p>
-</div></div>
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">EDS 123</span>
+    <span class="navbar-title">EDS 213</span>
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -113,11 +113,43 @@ ul.task-list li input[type="checkbox"] {
     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-course-materials">    
         <li>
     <a class="dropdown-item" href="../course-materials/week1.html">
- <span class="dropdown-text">week 1 (DD/MM) - <strong>short topic description</strong></span></a>
+ <span class="dropdown-text">week 1 (1/5) — Relational databases and data modeling</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../course-materials/week2.html">
- <span class="dropdown-text">week 2 (DD/MM) - <strong>short topic description</strong></span></a>
+ <span class="dropdown-text">week 2 (1/12) — Normalization and data cleaning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week3.html">
+ <span class="dropdown-text">week 3 (1/19) — Introduction to SQL &amp; DuckDB</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week4.html">
+ <span class="dropdown-text">week 4 (1/26) — Combining tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week5.html">
+ <span class="dropdown-text">week 5 (2/2) — Advanced SQL &amp; databases from code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week6.html">
+ <span class="dropdown-text">week 6 (2/9) — Performance &amp; spatial data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week7.html">
+ <span class="dropdown-text">week 7 (2/16) — Documenting your work: metadata</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week8.html">
+ <span class="dropdown-text">week 8 (2/23) — Sensitive data &amp; ethics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week9.html">
+ <span class="dropdown-text">week 9 (3/2) — Data licensing &amp; publication</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week10.html">
+ <span class="dropdown-text">week 10 (3/9) — Capstone &amp; wrap-up</span></a>
   </li>  
     </ul>
   </li>
@@ -167,19 +199,19 @@ ul.task-list li input[type="checkbox"] {
 <!-- content -->
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
-    <div class="quarto-title column-page">
-      <h1 class="title">This week’s topic(s)</h1>
-            <p class="subtitle lead">Week 2</p>
+    <div class="quarto-title column-page-left">
+      <h1 class="title">Normalization and data cleaning</h1>
+            <p class="subtitle lead">Week 2 | January 12 – January 16, 2027</p>
                   <div>
         <div class="description">
-          Monday January 13<sup>th</sup>, 2025
+          Database normalization (1NF–3NF), tidy data principles, and preparing data for ingest.
         </div>
       </div>
                 </div>
   </div>
     
   
-  <div class="quarto-title-meta column-page">
+  <div class="quarto-title-meta column-page-left">
 
       
     
@@ -190,19 +222,125 @@ ul.task-list li input[type="checkbox"] {
   </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#lecture-materials" id="toc-lecture-materials" class="nav-link active" data-scroll-target="#lecture-materials"><i class="fa-solid fa-person-chalkboard" title="a person pointing at a chalkboard" aria-label="person-chalkboard"></i> Lecture Materials</a>
+  <ul class="collapse">
+  <li><a href="#tuesday-january-12-normalization-and-tidy-data" id="toc-tuesday-january-12-normalization-and-tidy-data" class="nav-link" data-scroll-target="#tuesday-january-12-normalization-and-tidy-data">Tuesday, January 12 — Normalization and tidy data</a></li>
+  <li><a href="#thursday-january-14-data-cleaning-and-data-types-for-ingest" id="toc-thursday-january-14-data-cleaning-and-data-types-for-ingest" class="nav-link" data-scroll-target="#thursday-january-14-data-cleaning-and-data-types-for-ingest">Thursday, January 14 — Data cleaning and data types for ingest</a></li>
+  </ul></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><i class="fa-solid fa-flask" title="a flask" aria-label="flask"></i> Lab</a></li>
+  <li><a href="#assignment-reminders" id="toc-assignment-reminders" class="nav-link" data-scroll-target="#assignment-reminders"><i class="fa-solid fa-pencil" title="pencil" aria-label="pencil"></i> Assignment Reminders</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content quarto-banner-title-block column-page" id="quarto-document-content">
+<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
 
 
 
 
 
-<p><span class="body-text-l"><em>Week 2 materials coming soon!</em></span></p>
+<section id="lecture-materials" class="level2">
+<h2 class="anchored" data-anchor-id="lecture-materials"><i class="fa-solid fa-person-chalkboard" title="a person pointing at a chalkboard" aria-label="person-chalkboard"></i> Lecture Materials</h2>
+<section id="tuesday-january-12-normalization-and-tidy-data" class="level3">
+<h3 class="anchored" data-anchor-id="tuesday-january-12-normalization-and-tidy-data">Tuesday, January 12 — Normalization and tidy data</h3>
+<table class="table-hover table-bordered caption-top table">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 65%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><strong>Lecture slides</strong></td>
+<td><a href="../course-materials/lecture-slides/lecture2.1-slides.html" target="_blank">Lecture 2.1: Normalization (1NF–3NF) and tidy data</a></td>
+</tr>
+<tr class="even">
+<td><strong>Worksheet</strong></td>
+<td><a href="../course-materials/worksheets/ws2.1.html">Worksheet 2.1</a></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="thursday-january-14-data-cleaning-and-data-types-for-ingest" class="level3">
+<h3 class="anchored" data-anchor-id="thursday-january-14-data-cleaning-and-data-types-for-ingest">Thursday, January 14 — Data cleaning and data types for ingest</h3>
+<table class="table-hover table-bordered caption-top table">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 65%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><strong>Lecture slides</strong></td>
+<td><a href="../course-materials/lecture-slides/lecture2.2-slides.html" target="_blank">Lecture 2.2: Data cleaning and data types for ingest</a></td>
+</tr>
+<tr class="even">
+<td><strong>Worksheet</strong></td>
+<td><a href="../course-materials/worksheets/ws2.2.html">Worksheet 2.2</a></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="lab" class="level2">
+<h2 class="anchored" data-anchor-id="lab"><i class="fa-solid fa-flask" title="a flask" aria-label="flask"></i> Lab</h2>
+<table class="table-hover table-bordered caption-top table">
+<colgroup>
+<col style="width: 45%">
+<col style="width: 55%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Lab</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="../course-materials/labs/lab2.html">Lab 2: Pick a dataset and sketch its ER diagram</a></td>
+<td>Choose your final project dataset and begin your entity-relationship diagram</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="assignment-reminders" class="level2">
+<h2 class="anchored" data-anchor-id="assignment-reminders"><i class="fa-solid fa-pencil" title="pencil" aria-label="pencil"></i> Assignment Reminders</h2>
+<table class="table-hover table-bordered caption-top table">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 48%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Assignment</th>
+<th>Assigned</th>
+<th>Due</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M</td>
+<td>Milestone 1: Dataset proposal &amp; first ER diagram</td>
+<td>1/8/2027</td>
+<td>1/17/2027, 11:59pm</td>
+</tr>
+<tr class="even">
+<td>HW</td>
+<td>Homework Assignment 1</td>
+<td>1/14/2027</td>
+<td>1/20/2027, 11:59pm</td>
+</tr>
+</tbody>
+</table>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -609,13 +747,13 @@ ul.task-list li input[type="checkbox"] {
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>This work is licensed under &lt;your preferred license&gt;</p>
+<p>This work is licensed under CC BY 4.0</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
     </div>
     <div class="nav-footer-right">
-<p>This website is built with <a href="https://github.com/UCSB-MEDS/EDS-website-template"><i class="fa-brands fa-github" title="the github octocat logo" aria-label="github"></i></a> and <a href="https://quarto.org/">Quarto</a></p>
+<p>This website is built with <a href="https://github.com/EDS-213-Databases/EDS-213-Databases.github.io"><i class="fa-brands fa-github" title="the github octocat logo" aria-label="github"></i></a> and <a href="https://quarto.org/">Quarto</a></p>
 </div>
   </div>
 </footer>

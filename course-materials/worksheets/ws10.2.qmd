@@ -1,0 +1,29 @@
+---
+title: "Worksheet 10.2: Beyond relational databases"
+subtitle: "EDS 213 | Week 10 | Thursday, March 11, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** For each of the following data scenarios, suggest a database type (relational, document, key-value, graph, time-series) and explain why:
+   - Daily temperature readings from 500 weather stations over 10 years
+   - A food web showing which species eat which other species
+   - Species observation records where different taxa have very different attribute sets
+   - A 3-table normalized dataset of bird nests, sites, and species
+
+<br><br><br>
+
+**2.** What is a **NoSQL** database, and does "NoSQL" mean "no SQL"? Name one NoSQL database and one use case where it outperforms a relational database.
+
+<br><br><br>
+
+**3.** Cloud analytics databases like BigQuery and Snowflake offer SQL interfaces over petabyte-scale data. What advantage does this give environmental scientists working with large remote sensing datasets? What is the main tradeoff compared to a local DuckDB database?
+
+<br><br><br>
+
+**4.** After this course, you're working on a project that involves tracking changes to a river network's topology over time (new channels, removed dams, changed connections). What database type would you consider and why?
+
+<br>

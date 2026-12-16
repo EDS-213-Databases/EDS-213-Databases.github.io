@@ -1,0 +1,58 @@
+---
+title: "Lab 8: Assess your dataset's sensitive data risk"
+subtitle: "EDS 213 | Week 8 | Friday, February 27, 2027"
+format: html
+---
+
+## Overview
+
+Today you'll systematically assess whether your project dataset contains sensitive information and document your findings in a sensitive data statement — a required component of your final data package.
+
+## Step 1: Identify sensitive attributes
+
+Review every variable in your data dictionary and classify each as:
+- **Not sensitive** — no risk of harm if published openly
+- **Potentially sensitive** — may need generalization or review
+- **Sensitive** — requires de-identification or restricted access
+
+Use this checklist:
+
+| Sensitivity type | Does your dataset contain this? | Variables affected |
+|---|---|---|
+| Human subject data (names, identifiers, locations) | | |
+| Precise locations of threatened/endangered species | | |
+| Locations of culturally sensitive sites | | |
+| Commercially sensitive species data | | |
+| Proprietary data from a third party | | |
+| Data under a data sharing agreement with restrictions | | |
+
+## Step 2: Apply de-identification where needed
+
+For each sensitive variable, choose a de-identification method:
+- **Suppress**: remove the column entirely
+- **Generalize**: reduce precision (exact GPS → 10km grid; exact date → year)
+- **Aggregate**: replace individual values with group summaries
+- **Pseudonymize**: replace with an anonymous ID (keep the ID–identity mapping private)
+
+Document every change you make.
+
+## Step 3: Write your sensitive data statement
+
+Your final data package must include a brief sensitive data statement (~1 page) that addresses:
+
+1. **Summary**: Does the dataset contain sensitive data? (Yes / No / Partially)
+2. **Sensitive attributes identified**: List and describe each
+3. **De-identification applied**: What you changed and why
+4. **Residual risk**: What risk (if any) remains after de-identification
+5. **Access restrictions**: Does any portion require restricted access?
+
+## Checkpoint
+
+Before leaving lab:
+- [ ] All variables assessed for sensitivity
+- [ ] De-identification plan documented
+- [ ] Draft sensitive data statement started (even just an outline)
+
+## Looking ahead
+
+**Milestone 4** (due 2/28 at 11:59 pm): Submit your data dictionary, EML draft, and completed sensitive data statement.

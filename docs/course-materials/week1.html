@@ -2,21 +2,24 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Monday January 6th, 2025">
+<meta name="description" content="Why databases? The relational model, tables, keys, and ER diagrams.">
 
-<title>This week’s topic(s) – EDS 123</title>
+<title>Relational databases and data modeling – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -41,10 +44,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-ee4c798a696f410de894479ed283eeec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-17e5a23d094ee4d3ea1f9bf67e0e3d54.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c07af1c1c2910fe174d56940b5047d0d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-7762f986edf8c518471291e0501fc1dd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/quarto-contrib/fontawesome6-0.1.0/all.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/fontawesome6-0.1.0/latex-fontsize.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
@@ -82,14 +85,11 @@ ul.task-list li input[type="checkbox"] {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top quarto-banner">
-    <div id="quarto-announcement" data-announcement-id="be99f6dfe8a07351b2c3882b0f62a19d" class="alert alert-primary hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p>This website is currently under development! (edit or remove this banner in <code>_quarto.yml</code>)</p>
-</div></div>
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">EDS 123</span>
+    <span class="navbar-title">EDS 213</span>
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -103,7 +103,7 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="https://docs.google.com/document/d/1hoo2DEroXlqBhhc6LmnsYFe8_7IbHny5yk7yXLfQp-4/edit?usp=sharing" target="_blank"> 
+    <a class="nav-link" href="https://docs.google.com/document/d/1JYxrgqn7-mBnasZi6tckABPO1pqgHEm3RlTfG-WXB8I/edit?usp=sharing" target="_blank"> 
 <span class="menu-text">syllabus</span></a>
   </li>  
   <li class="nav-item dropdown ">
@@ -113,11 +113,43 @@ ul.task-list li input[type="checkbox"] {
     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-course-materials">    
         <li>
     <a class="dropdown-item" href="../course-materials/week1.html">
- <span class="dropdown-text">week 1 (DD/MM) - <strong>short topic description</strong></span></a>
+ <span class="dropdown-text">week 1 (1/5) — Relational databases and data modeling</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../course-materials/week2.html">
- <span class="dropdown-text">week 2 (DD/MM) - <strong>short topic description</strong></span></a>
+ <span class="dropdown-text">week 2 (1/12) — Normalization and data cleaning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week3.html">
+ <span class="dropdown-text">week 3 (1/19) — Introduction to SQL &amp; DuckDB</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week4.html">
+ <span class="dropdown-text">week 4 (1/26) — Combining tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week5.html">
+ <span class="dropdown-text">week 5 (2/2) — Advanced SQL &amp; databases from code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week6.html">
+ <span class="dropdown-text">week 6 (2/9) — Performance &amp; spatial data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week7.html">
+ <span class="dropdown-text">week 7 (2/16) — Documenting your work: metadata</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week8.html">
+ <span class="dropdown-text">week 8 (2/23) — Sensitive data &amp; ethics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week9.html">
+ <span class="dropdown-text">week 9 (3/2) — Data licensing &amp; publication</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../course-materials/week10.html">
+ <span class="dropdown-text">week 10 (3/9) — Capstone &amp; wrap-up</span></a>
   </li>  
     </ul>
   </li>
@@ -168,11 +200,11 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-page-left">
-      <h1 class="title">This week’s topic(s)</h1>
-            <p class="subtitle lead">Week 1</p>
+      <h1 class="title">Relational databases and data modeling</h1>
+            <p class="subtitle lead">Week 1 | January 5 – January 9, 2027</p>
                   <div>
         <div class="description">
-          Monday January 6<sup>th</sup>, 2025
+          Why databases? The relational model, tables, keys, and ER diagrams.
         </div>
       </div>
                 </div>
@@ -195,8 +227,12 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#lecture-materials" id="toc-lecture-materials" class="nav-link active" data-scroll-target="#lecture-materials"><i class="fa-solid fa-person-chalkboard" title="a person pointing at a chalkboard" aria-label="person-chalkboard"></i> Lecture Materials</a></li>
-  <li><a href="#discussion-materials" id="toc-discussion-materials" class="nav-link" data-scroll-target="#discussion-materials"><i class="fa-solid fa-comments" title="two speech bubbles" aria-label="comments"></i> Discussion Materials</a></li>
+  <li><a href="#lecture-materials" id="toc-lecture-materials" class="nav-link active" data-scroll-target="#lecture-materials"><i class="fa-solid fa-person-chalkboard" title="a person pointing at a chalkboard" aria-label="person-chalkboard"></i> Lecture Materials</a>
+  <ul class="collapse">
+  <li><a href="#tuesday-january-5-why-databases-the-relational-model" id="toc-tuesday-january-5-why-databases-the-relational-model" class="nav-link" data-scroll-target="#tuesday-january-5-why-databases-the-relational-model">Tuesday, January 5 — Why databases? The relational model</a></li>
+  <li><a href="#thursday-january-7-data-modeling-and-er-diagrams" id="toc-thursday-january-7-data-modeling-and-er-diagrams" class="nav-link" data-scroll-target="#thursday-january-7-data-modeling-and-er-diagrams">Thursday, January 7 — Data modeling and ER diagrams</a></li>
+  </ul></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><i class="fa-solid fa-flask" title="a flask" aria-label="flask"></i> Lab</a></li>
   <li><a href="#assignment-reminders" id="toc-assignment-reminders" class="nav-link" data-scroll-target="#assignment-reminders"><i class="fa-solid fa-pencil" title="pencil" aria-label="pencil"></i> Assignment Reminders</a></li>
   </ul>
 </nav>
@@ -208,60 +244,64 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>The following layout is only a suggestion
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Add / arrange content in whatever way is best your course – be sure to check out examples of other <a href="https://github.com/UCSB-MEDS/EDS-website-template?tab=readme-ov-file#an-optional-eds-course-website-template">MEDS course websites</a> for inspiration!</p>
-</div>
-</div>
 <section id="lecture-materials" class="level2">
 <h2 class="anchored" data-anchor-id="lecture-materials"><i class="fa-solid fa-person-chalkboard" title="a person pointing at a chalkboard" aria-label="person-chalkboard"></i> Lecture Materials</h2>
-<p>Consider linking to lecture materials in a table. Check out this <a href="https://www.tablesgenerator.com/markdown_tables">Markdown Tables Generator</a> for quickly formatting tables.</p>
+<section id="tuesday-january-5-why-databases-the-relational-model" class="level3">
+<h3 class="anchored" data-anchor-id="tuesday-january-5-why-databases-the-relational-model">Tuesday, January 5 — Why databases? The relational model</h3>
 <table class="table-hover table-bordered caption-top table">
 <colgroup>
-<col style="width: 50%">
-<col style="width: 25%">
-<col style="width: 25%">
+<col style="width: 35%">
+<col style="width: 65%">
 </colgroup>
-<thead>
-<tr class="header">
-<th>Lecture slides</th>
-<th>Code-along template</th>
-<th>Code-along key</th>
-</tr>
-</thead>
 <tbody>
 <tr class="odd">
-<td><a href="../course-materials/lecture-slides/lecture1.1-slides.html" target="_blank">Lecture 1.1: topic X</a></td>
-<td><a href="../course-materials/labs/lab1.1.html">Lab 1.1</a></td>
-<td><a href="../course-materials/keys/key1.1.html">Lab 1.1 Key</a></td>
+<td><strong>Lecture slides</strong></td>
+<td><a href="../course-materials/lecture-slides/lecture1.1-slides.html" target="_blank">Lecture 1.1: Why databases? The relational model</a></td>
 </tr>
 <tr class="even">
-<td><a href="https://docs.google.com/presentation/d/1RNYxX9qQhGsSob9sei0RoeRNIuxFwP6CuekkG1iCDkY/edit?usp=sharing" target="_blank">Lecture 1.2: topic X</a></td>
-<td><em>NA</em></td>
-<td><em>NA</em></td>
+<td><strong>Worksheet</strong></td>
+<td><a href="../course-materials/worksheets/ws1.1.html">Worksheet 1.1</a></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="discussion-materials" class="level2">
-<h2 class="anchored" data-anchor-id="discussion-materials"><i class="fa-solid fa-comments" title="two speech bubbles" aria-label="comments"></i> Discussion Materials</h2>
+<section id="thursday-january-7-data-modeling-and-er-diagrams" class="level3">
+<h3 class="anchored" data-anchor-id="thursday-january-7-data-modeling-and-er-diagrams">Thursday, January 7 — Data modeling and ER diagrams</h3>
 <table class="table-hover table-bordered caption-top table">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 65%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><strong>Lecture slides</strong></td>
+<td><a href="../course-materials/lecture-slides/lecture1.2-slides.html" target="_blank">Lecture 1.2: Data modeling and ER diagrams</a></td>
+</tr>
+<tr class="even">
+<td><strong>Worksheet</strong></td>
+<td><a href="../course-materials/worksheets/ws1.2.html">Worksheet 1.2</a></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="lab" class="level2">
+<h2 class="anchored" data-anchor-id="lab"><i class="fa-solid fa-flask" title="a flask" aria-label="flask"></i> Lab</h2>
+<table class="table-hover table-bordered caption-top table">
+<colgroup>
+<col style="width: 45%">
+<col style="width: 55%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>Discussion slides</th>
+<th>Lab</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><a href="../course-materials/discussion-materials/week1-discussion-slides.html" target="_blank">Disucssion 1 slides</a></td>
+<td><a href="../course-materials/labs/lab1.html">Lab 1: Install DuckDB and browse candidate project datasets</a></td>
+<td>Set up your environment and start exploring potential final project datasets</td>
 </tr>
 </tbody>
 </table>
@@ -270,25 +310,31 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="assignment-reminders"><i class="fa-solid fa-pencil" title="pencil" aria-label="pencil"></i> Assignment Reminders</h2>
 <table class="table-hover table-bordered caption-top table">
 <colgroup>
+<col style="width: 12%">
+<col style="width: 48%">
 <col style="width: 20%">
-<col style="width: 30%">
 <col style="width: 20%">
-<col style="width: 30%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Assignment Type</th>
-<th>Assignment Title</th>
-<th>Date Assigned</th>
-<th>Date Due</th>
+<th>Type</th>
+<th>Assignment</th>
+<th>Assigned</th>
+<th>Due</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>HW</td>
-<td><a href="../course-materials/assignments/HW1.html">Homework Assignment #1</a></td>
-<td>DD/MM/YYYY</td>
-<td>DD/MM/YYYY, 11:59pm PT</td>
+<td>FP</td>
+<td>Final Project</td>
+<td>1/8/2027</td>
+<td>3/12/2027</td>
+</tr>
+<tr class="even">
+<td>M</td>
+<td>Milestone 1: Dataset proposal &amp; first ER diagram</td>
+<td>1/8/2027</td>
+<td>1/17/2027, 11:59pm</td>
 </tr>
 </tbody>
 </table>
@@ -701,13 +747,13 @@ ul.task-list li input[type="checkbox"] {
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>This work is licensed under &lt;your preferred license&gt;</p>
+<p>This work is licensed under CC BY 4.0</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
     </div>
     <div class="nav-footer-right">
-<p>This website is built with <a href="https://github.com/UCSB-MEDS/EDS-website-template"><i class="fa-brands fa-github" title="the github octocat logo" aria-label="github"></i></a> and <a href="https://quarto.org/">Quarto</a></p>
+<p>This website is built with <a href="https://github.com/EDS-213-Databases/EDS-213-Databases.github.io"><i class="fa-brands fa-github" title="the github octocat logo" aria-label="github"></i></a> and <a href="https://quarto.org/">Quarto</a></p>
 </div>
   </div>
 </footer>

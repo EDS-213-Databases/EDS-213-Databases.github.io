@@ -1,0 +1,61 @@
+---
+title: "Lab 3: Clean your data and write your schema"
+subtitle: "EDS 213 | Week 3 | Friday, January 23, 2027"
+format: html
+---
+
+## Overview
+
+Today you'll address data quality issues in your project dataset and write a SQL schema (CREATE TABLE statements) that reflects your ER diagram from last week.
+
+## Step 1: Data quality audit
+
+Open your raw data files and check for each of the following issues. Document each issue you find and how you plan to fix it:
+
+| Issue | Present? | How to fix |
+|---|---|---|
+| Inconsistent date formats | | |
+| Numeric columns stored as text | | |
+| Inconsistent NULL representation (NA, N/A, 999, blank) | | |
+| Units embedded in numeric values (e.g., "15%") | | |
+| Wide format where long format is needed | | |
+| Duplicate rows | | |
+
+## Step 2: Clean your data
+
+Write a cleaning script (R or Python) that addresses all issues from Step 1. Your script should:
+
+- Be reproducible (runs top-to-bottom with no manual steps)
+- Document decisions with comments ("why", not just "what")
+- Output cleaned CSV files to a `data/processed/` folder
+
+## Step 3: Write your SQL schema
+
+For each table in your dataset, write a `CREATE TABLE` statement that:
+
+- Specifies appropriate **data types** for each column
+- Declares a **primary key**
+- Adds **NOT NULL** constraints where appropriate
+- Adds **FOREIGN KEY** references between tables
+- Adds any relevant **CHECK** constraints
+
+Example:
+```sql
+CREATE TABLE sites (
+  site_code VARCHAR PRIMARY KEY,
+  site_name VARCHAR NOT NULL,
+  latitude DOUBLE CHECK (latitude BETWEEN -90 AND 90),
+  longitude DOUBLE CHECK (longitude BETWEEN -180 AND 180)
+);
+```
+
+## Checkpoint
+
+Before leaving lab, show your instructor or TA:
+- [ ] Data quality issues documented
+- [ ] Cleaning script drafted (doesn't need to be complete)
+- [ ] At least one `CREATE TABLE` statement written
+
+## Looking ahead
+
+**Milestone 2** (due 1/31 at 11:59 pm): Submit your complete cleaning script, SQL schema (all CREATE TABLE statements), and a loaded DuckDB database file.

@@ -1,0 +1,25 @@
+---
+title: "Worksheet 1.1: Why databases? The relational model"
+subtitle: "EDS 213 | Week 1 | Tuesday, January 5, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes. Submit on paper or take a photo.
+
+## Questions
+
+**1.** A researcher stores field observations in a spreadsheet with columns: `site_name`, `site_lat`, `site_lon`, `observer_name`, `observer_email`, `species_code`, `species_common_name`, `count`, `date`. List **two specific problems** this design creates if the data grows over time.
+
+<br><br><br>
+
+**2.** For the spreadsheet above, suggest how you would split the data into **two or more tables**. Name the tables and list the key columns in each.
+
+<br><br><br>
+
+**3.** What is a **primary key**? Choose one of your tables from question 2 and identify its primary key. Could you use a natural key (combination of existing columns), or would you add a surrogate key? Why?
+
+<br><br><br>
+
+**4.** What is a **foreign key**? Draw a simple arrow diagram showing how your tables from question 2 would be linked.
+
+<br><br>

@@ -1,0 +1,340 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 7.2]{.custom-title}
+
+[*Data dictionaries and writing metadata hands-on*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 7 | Thursday, February 18^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture you will be able to:
+
+- Create a complete data dictionary with all required fields for each variable
+- Assign the correct EML measurement scale (nominal, ordinal, interval, ratio, dateTime) to a variable
+- Write an EML `attributeList` structure for a data table
+- Document geographic, temporal, and methods coverage in EML
+- Use the ezEML web tool to create and validate an EML record
+
+---
+
+## {#data-dictionary-def data-menu-title="What Is a Data Dictionary?"}
+
+[What is a data dictionary?]{.slide-title}
+
+<hr>
+
+A **data dictionary** provides variable-level documentation — it answers every question a reuser would have about each column.
+
+Required fields for each variable:
+
+| Field | Description |
+|---|---|
+| `variable_name` | Exact column name as it appears in the data file |
+| `description` | Plain-language explanation of what the variable measures |
+| `data_type` | Storage type: INTEGER, DOUBLE, VARCHAR, DATE, BOOLEAN |
+| `units` | For numeric variables: meters, degrees Celsius, count, etc. |
+| `range` / `valid_values` | Min–max for continuous; allowed codes for categorical |
+| `missing_value_code` | How missing data is represented (should be NULL in a database) |
+
+::: {.callout-tip}
+A good description answers: what exactly is being measured? at what point in time or space? by what method? with what instrument?
+:::
+
+---
+
+## {#data-dict-example data-menu-title="Data Dictionary Example"}
+
+[Data dictionary example]{.slide-title}
+
+<hr>
+
+A data dictionary for a shorebird nest monitoring dataset:
+
+| variable_name | description | data_type | units | range / values | NA_code |
+|---|---|---|---|---|---|
+| `nest_id` | Unique identifier for each nest visit record | INTEGER | — | 1–99999 | NULL |
+| `site_code` | 4-letter code for monitoring site (see site table) | VARCHAR | — | BARR, BROW, CAKR, ... | NULL |
+| `num_eggs` | Total number of eggs counted during this nest visit | INTEGER | count | 0–8 | NULL |
+| `air_temp_c` | Air temperature at nest, measured with Kestrel 3000 | DOUBLE | degrees Celsius | -40–40 | NULL |
+| `obs_date` | Date of nest visit (ISO 8601 format) | DATE | — | 2015-05-01 to 2024-08-31 | NULL |
+
+::: {.callout-note}
+Notice that `site_code` references a lookup table — the data dictionary should say that, not just list all possible values inline.
+:::
+
+---
+
+## {#writing-descriptions data-menu-title="Writing Good Variable Descriptions"}
+
+[Writing good variable descriptions]{.slide-title}
+
+<hr>
+
+**Weak description:** "Temperature measurement"
+
+**Strong description:** "Air temperature in degrees Celsius measured at nest height (5–10 cm above ground) using a Kestrel 3000 handheld anemometer, recorded within 10 minutes of nest observation"
+
+**What to include:**
+
+- **What** is being measured (not just the column name restated)
+- **Units** (even if there's a separate units field — repeat for clarity)
+- **Instrument or method** for measured values
+- **Codes** explained: if `habitat_type = 'WM'`, say "WM = wet meadow"
+- **Timing**: "at time of nest visit" vs. "daily average"
+- **QA notes**: "values > 4 were flagged as suspect and set to NULL"
+
+::: {.callout-warning}
+Never write "see field notes" as a description. Field notes are not part of the data package.
+:::
+
+---
+
+## {#dd-tools data-menu-title="Data Dictionary Tools"}
+
+[Data dictionary tools]{.slide-title}
+
+<hr>
+
+You have several options for creating and storing a data dictionary:
+
+**Plain CSV / spreadsheet** — simple, universally readable, easy to maintain alongside your data files
+
+**Frictionless Data Package** — `datapackage.json` schema describes fields, types, and constraints in JSON
+
+**R: `datadictionary` or `pointblank` packages**
+
+```r
+library(pointblank)
+create_informant(tbl = nests_df) |>
+  info_columns(vars(num_eggs), info = "Count of eggs at nest visit") |>
+  get_informant_report()
+```
+
+**EML: attributeList** — the most complete option for repository submission; connects variable documentation to the full metadata record
+
+**SQL comments on columns** — useful for in-database documentation:
+
+```sql
+COMMENT ON COLUMN nests.num_eggs IS
+  'Total eggs counted per nest visit; integer 0–8; NULL = not counted';
+```
+
+---
+
+## {#eml-attributelist data-menu-title="EML: Writing attributeList"}
+
+[EML: writing attributeList]{.slide-title}
+
+<hr>
+
+Each variable in an EML `dataTable` gets an `attribute` element:
+
+```xml
+<attribute>
+  <attributeName>num_eggs</attributeName>
+  <attributeDefinition>Total number of eggs counted during this nest visit
+  </attributeDefinition>
+  <measurementScale>
+    <ratio>
+      <unit><standardUnit>number</standardUnit></unit>
+      <numericDomain>
+        <numberType>integer</numberType>
+        <bounds>
+          <minimum exclusive="false">0</minimum>
+          <maximum exclusive="false">8</maximum>
+        </bounds>
+      </numericDomain>
+    </ratio>
+  </measurementScale>
+</attribute>
+```
+
+---
+
+## {#measurement-scales data-menu-title="Measurement Scales in EML"}
+
+[Measurement scales in EML]{.slide-title}
+
+<hr>
+
+EML requires you to specify the measurement scale for each variable:
+
+| Scale | Description | Environmental example |
+|---|---|---|
+| **Nominal** | Named categories with no order | Species code, habitat type, site name |
+| **Ordinal** | Ordered categories, but intervals not equal | Habitat quality (Poor/Fair/Good/Excellent) |
+| **Interval** | Numeric, equal intervals, no true zero | Temperature in Celsius (0°C is not "no temperature") |
+| **Ratio** | Numeric, equal intervals, true zero | Egg count, body mass, distance, rainfall |
+| **dateTime** | Date or time values | Observation date, timestamp |
+
+::: {.callout-tip}
+When in doubt: if zero means "none of the thing", it's ratio. If zero is arbitrary (like 0°C), it's interval. Most ecological count and measurement variables are ratio.
+:::
+
+---
+
+## {#eml-geographic data-menu-title="EML: Geographic Coverage"}
+
+[EML: geographic coverage]{.slide-title}
+
+<hr>
+
+The `geographicCoverage` element documents where data was collected:
+
+```xml
+<coverage>
+  <geographicCoverage>
+    <geographicDescription>
+      Coastal tundra near Utqiagvik (Barrow), Alaska, USA,
+      within 10 km of the Arctic coast
+    </geographicDescription>
+    <boundingCoordinates>
+      <westBoundingCoordinate>-157.1</westBoundingCoordinate>
+      <eastBoundingCoordinate>-156.4</eastBoundingCoordinate>
+      <northBoundingCoordinate>71.4</northBoundingCoordinate>
+      <southBoundingCoordinate>71.2</southBoundingCoordinate>
+    </boundingCoordinates>
+  </geographicCoverage>
+</coverage>
+```
+
+**In ezEML:** fill in the text description and the four bounding coordinates. Coordinates use decimal degrees; west and south are negative.
+
+---
+
+## {#eml-temporal data-menu-title="EML: Temporal Coverage"}
+
+[EML: temporal coverage]{.slide-title}
+
+<hr>
+
+The `temporalCoverage` element documents when data was collected — not when it was published:
+
+**Range of dates:**
+
+```xml
+<temporalCoverage>
+  <rangeOfDates>
+    <beginDate><calendarDate>2015-05-15</calendarDate></beginDate>
+    <endDate><calendarDate>2024-08-03</calendarDate></endDate>
+  </rangeOfDates>
+</temporalCoverage>
+```
+
+**Single date (for a snapshot dataset):**
+
+```xml
+<temporalCoverage>
+  <singleDateTime>
+    <calendarDate>2024-07-01</calendarDate>
+  </singleDateTime>
+</temporalCoverage>
+```
+
+Use ISO 8601 format: `YYYY-MM-DD`. Do not write "June 2024."
+
+---
+
+## {#eml-methods data-menu-title="EML: Methods Section"}
+
+[EML: methods section]{.slide-title}
+
+<hr>
+
+The `methods` element is where you document **how** the data was collected:
+
+```xml
+<methods>
+  <methodStep>
+    <description>
+      <para>Nest monitoring followed the protocol of Meltofte et al. (2007).
+      All nests were located by systematic searches of 1-km² study plots
+      during the incubation period (June 1–July 15 each year).</para>
+      <para>Nest contents were recorded at each visit: egg count,
+      incubation stage (float test), and presence of predator activity.
+      Air temperature was measured with a Kestrel 3000 at nest height.</para>
+    </description>
+  </methodStep>
+  <sampling>
+    <studyExtent>
+      <description>Five 1-km² plots in coastal tundra, monitored annually
+      2015–2024.</description>
+    </studyExtent>
+    <samplingDescription>Plots visited every 3–5 days during breeding season.
+    </samplingDescription>
+  </sampling>
+</methods>
+```
+
+---
+
+## {#eml-tools data-menu-title="Tools for Writing EML"}
+
+[Tools for writing EML]{.slide-title}
+
+<hr>
+
+You do not need to write EML XML by hand. Two recommended tools:
+
+**ezEML** (web-based, recommended for this course)
+
+- URL: [https://ezeml.edirepository.org](https://ezeml.edirepository.org)
+- Form-based interface — fill in fields, upload data files
+- Validates EML as you go, showing errors
+- Submit directly to EDI staging or production from within the tool
+- No programming required
+
+**EMLassemblyline** (R package)
+
+```r
+library(EMLassemblyline)
+# Template-based workflow: generates EML from CSV templates
+template_core_metadata(path = "metadata/", license = "CCBY")
+template_table_attributes(path = "metadata/", data.path = "data/")
+make_eml(path = "metadata/", data.path = "data/", ...)
+```
+
+Best for large projects with many tables, or when you want EML generation to be part of a reproducible pipeline.
+
+---
+
+## {#summary-7-2 data-menu-title="Summary and Lab Preview"}
+
+[Summary and lab preview]{.slide-title}
+
+<hr>
+
+**Key takeaways from Lecture 7.2:**
+
+- A data dictionary documents every variable: name, description, type, units, valid range, missing value code
+- Good descriptions are specific: include units, instrument, timing, and code explanations
+- EML `measurementScale` forces you to characterize each variable: nominal, ordinal, interval, ratio, dateTime
+- Geographic coverage needs both a text description and bounding coordinates
+- Temporal coverage uses ISO 8601 dates and refers to data collection time, not publication date
+- The methods section documents sampling design, instruments, and QA/QC
+- **ezEML** makes writing EML accessible without XML knowledge
+
+**Lab 7 (Friday):**
+
+1. Build a complete data dictionary for all your project tables
+2. Start an EML record in ezEML — fill in title, abstract, creator, coverage, and one data table
+3. Run the validator and fix any errors

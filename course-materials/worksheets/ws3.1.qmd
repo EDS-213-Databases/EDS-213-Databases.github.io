@@ -1,0 +1,25 @@
+---
+title: "Worksheet 3.1: CREATE TABLE and SELECT"
+subtitle: "EDS 213 | Week 3 | Tuesday, January 19, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** Write a `CREATE TABLE` statement for a `sites` table with columns: `site_code` (text, primary key), `site_name` (text, not null), `latitude` (decimal), `longitude` (decimal), `habitat_type` (text). Add a `CHECK` constraint that latitude is between -90 and 90.
+
+<br><br><br>
+
+**2.** Write a SQL query to list all sites where `habitat_type = 'tundra'`, ordered alphabetically by `site_name`.
+
+<br><br><br>
+
+**3.** You load a CSV into DuckDB with `CREATE TABLE observations AS SELECT * FROM read_csv_auto('obs.csv')`. DuckDB infers the `date` column as `VARCHAR`. Write an `ALTER TABLE` or `CREATE TABLE` approach to fix the data type to `DATE`.
+
+<br><br><br>
+
+**4.** What is the difference between `COPY observations FROM 'obs.csv'` and `CREATE TABLE observations AS SELECT * FROM read_csv_auto('obs.csv')`? When would you prefer each approach?
+
+<br>

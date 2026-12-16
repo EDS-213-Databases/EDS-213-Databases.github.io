@@ -1,0 +1,468 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 5.1]{.custom-title}
+
+[*Window functions, views, data modification and transactions*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 5 | Tuesday, February 2^nd^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture, you will be able to:
+
+<br>
+
+- Explain the key difference between **window functions** and `GROUP BY` aggregations
+- Write queries using `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()`, `LAG()`, and `LEAD()`
+- Use aggregate window functions for **running totals** and **moving averages**
+- Create **views** and explain when to use them vs. temporary tables
+- Write safe `INSERT`, `UPDATE`, and `DELETE` statements
+- Use `BEGIN`, `COMMIT`, and `ROLLBACK` to manage transactions
+
+---
+
+## {#window-concept data-menu-title="Window functions: concept"}
+
+[Window functions: concept]{.slide-title}
+
+<hr>
+
+The critical difference between `GROUP BY` and window functions:
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**GROUP BY** collapses rows:
+
+```sql
+SELECT site_code,
+       AVG(count) AS avg_count
+FROM observations
+GROUP BY site_code;
+-- One row per site
+-- Individual obs rows are gone
+```
+
+| site_code | avg_count |
+|---|---|
+| BARR | 12.4 |
+| BURN | 8.9 |
+
+:::
+
+::: {.column width="50%"}
+
+**Window function** keeps all rows:
+
+```sql
+SELECT obs_id,
+       site_code,
+       count,
+       AVG(count) OVER (
+         PARTITION BY site_code
+       ) AS site_avg
+FROM observations;
+-- Every row is returned
+-- Plus the computed window value
+```
+
+| obs_id | site_code | count | site_avg |
+|---|---|---|---|
+| 1 | BARR | 15 | 12.4 |
+| 2 | BARR | 8 | 12.4 |
+| 3 | BURN | 9 | 8.9 |
+
+:::
+
+::::
+
+---
+
+## {#window-syntax data-menu-title="Window function syntax"}
+
+[Window function syntax]{.slide-title}
+
+<hr>
+
+```sql
+function_name() OVER (
+  PARTITION BY column(s)   -- divide rows into groups (like GROUP BY)
+  ORDER BY column(s)       -- order within each partition
+  ROWS/RANGE BETWEEN ...   -- optional frame specification
+)
+```
+
+<br>
+
+**PARTITION BY** is optional — omit it to apply the function over all rows:
+
+```sql
+-- Rank all observations by count (no partitioning)
+SELECT obs_id,
+       site_code,
+       count,
+       RANK() OVER (ORDER BY count DESC) AS rank_overall
+FROM observations;
+
+-- Rank within each site
+SELECT obs_id,
+       site_code,
+       count,
+       RANK() OVER (PARTITION BY site_code
+                    ORDER BY count DESC) AS rank_in_site
+FROM observations;
+```
+
+---
+
+## {#ranking-functions data-menu-title="Ranking functions"}
+
+[Ranking functions]{.slide-title}
+
+<hr>
+
+```sql
+SELECT obs_id, site_code, count,
+       ROW_NUMBER() OVER (PARTITION BY site_code ORDER BY count DESC) AS rn,
+       RANK()       OVER (PARTITION BY site_code ORDER BY count DESC) AS rnk,
+       DENSE_RANK() OVER (PARTITION BY site_code ORDER BY count DESC) AS dense_rnk
+FROM observations;
+```
+
+<br>
+
+**Example output (with tied count = 10):**
+
+| obs_id | count | ROW_NUMBER | RANK | DENSE_RANK |
+|---|---|---|---|---|
+| 1 | 15 | 1 | 1 | 1 |
+| 2 | 10 | 2 | 2 | 2 |
+| 3 | 10 | 3 | 2 | 2 |
+| 4 | 7 | 4 | 4 | 3 |
+
+<br>
+
+- `ROW_NUMBER`: always unique, arbitrary tiebreaking
+- `RANK`: ties get the same rank; next rank **skips** (no rank 3 above)
+- `DENSE_RANK`: ties get the same rank; next rank **does not skip**
+
+---
+
+## {#offset-functions data-menu-title="Offset functions"}
+
+[Offset functions: LAG and LEAD]{.slide-title}
+
+<hr>
+
+`LAG()` and `LEAD()` let you look at the **previous or next row** within the window.
+
+<br>
+
+```sql
+-- Year-over-year change in total birds per site
+SELECT site_code,
+       obs_year,
+       total_birds,
+       LAG(total_birds) OVER (
+         PARTITION BY site_code
+         ORDER BY obs_year
+       ) AS prev_year_total,
+       total_birds - LAG(total_birds) OVER (
+         PARTITION BY site_code
+         ORDER BY obs_year
+       ) AS yoy_change
+FROM (
+  SELECT site_code,
+         YEAR(obs_date) AS obs_year,
+         SUM(count) AS total_birds
+  FROM observations
+  GROUP BY site_code, YEAR(obs_date)
+) yearly;
+```
+
+<br>
+
+`LAG(col, 2)` looks back 2 rows. `LEAD(col, 1, 0)` looks forward 1 row, defaulting to 0 if there is no next row.
+
+---
+
+## {#aggregate-windows data-menu-title="Aggregate windows"}
+
+[Aggregate windows: running totals and moving averages]{.slide-title}
+
+<hr>
+
+Standard aggregate functions work as window functions when combined with `OVER`:
+
+<br>
+
+```sql
+-- Running total of observations over time (all sites combined)
+SELECT obs_date,
+       count,
+       SUM(count) OVER (
+         ORDER BY obs_date
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS running_total
+FROM observations
+ORDER BY obs_date;
+
+-- 3-year moving average of total birds per site
+SELECT site_code,
+       obs_year,
+       total_birds,
+       AVG(total_birds) OVER (
+         PARTITION BY site_code
+         ORDER BY obs_year
+         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+       ) AS moving_avg_3yr
+FROM yearly_totals
+ORDER BY site_code, obs_year;
+```
+
+---
+
+## {#views data-menu-title="Views"}
+
+[Views]{.slide-title}
+
+<hr>
+
+A **view** is a named, stored query that behaves like a table. It does not store data — it re-executes the query every time it is referenced.
+
+<br>
+
+```sql
+-- Create a view summarizing active sites
+CREATE VIEW site_summary AS
+SELECT s.site_code,
+       s.site_name,
+       s.habitat_type,
+       COUNT(o.obs_id) AS total_observations,
+       MAX(o.obs_date) AS last_observed
+FROM sites s
+LEFT JOIN observations o ON s.site_code = o.site_code
+GROUP BY s.site_code, s.site_name, s.habitat_type;
+
+-- Use it like a table
+SELECT * FROM site_summary WHERE total_observations > 50;
+
+-- Drop a view
+DROP VIEW site_summary;
+```
+
+<br>
+
+**Views are useful for:** Saving complex queries, restricting access to sensitive columns, presenting a simplified interface to downstream users.
+
+---
+
+## {#views-vs-temp-tables data-menu-title="Views vs. temp tables"}
+
+[Views vs. temporary tables]{.slide-title}
+
+<hr>
+
+| | View | Temporary table |
+|---|---|---|
+| **Storage** | No data stored; query re-runs | Data physically stored |
+| **Up-to-date** | Always current | Snapshot at creation time |
+| **Performance** | Re-executes every time | Fast repeated access |
+| **Scope** | Persistent (until dropped) | Session or transaction only |
+| **Use case** | Simplify complex queries; share query logic | Intermediate result used multiple times in a session |
+
+<br>
+
+```sql
+-- Temporary table (gone when session ends)
+CREATE TEMP TABLE high_sites AS
+SELECT site_code FROM site_summary
+WHERE total_observations > 50;
+
+-- Use it repeatedly without re-running the complex subquery
+SELECT * FROM high_sites;
+SELECT * FROM observations WHERE site_code IN (SELECT site_code FROM high_sites);
+```
+
+---
+
+## {#insert-update-delete data-menu-title="INSERT, UPDATE, DELETE"}
+
+[INSERT, UPDATE, DELETE]{.slide-title}
+
+<hr>
+
+```sql
+-- INSERT: add one row
+INSERT INTO sites (site_code, site_name, latitude, longitude)
+VALUES ('TLKN', 'Talkeetna', 62.3, -150.1);
+
+-- INSERT: add multiple rows
+INSERT INTO sites (site_code, site_name, latitude, longitude)
+VALUES ('TLKN', 'Talkeetna', 62.3, -150.1),
+       ('SKWT', 'Skwentna', 61.9, -151.2);
+
+-- UPDATE: change existing data
+UPDATE sites
+SET habitat_type = 'boreal_forest'
+WHERE site_code = 'TLKN';
+
+-- DELETE: remove rows
+DELETE FROM observations
+WHERE obs_date < '2010-01-01';
+```
+
+<br>
+
+::: {.fragment}
+**Always test your WHERE clause with a SELECT first:**
+
+```sql
+-- Before deleting:
+SELECT * FROM observations WHERE obs_date < '2010-01-01';
+-- If that looks right, then:
+DELETE FROM observations WHERE obs_date < '2010-01-01';
+```
+:::
+
+---
+
+## {#update-delete-safety data-menu-title="UPDATE and DELETE safety"}
+
+[UPDATE and DELETE safety]{.slide-title}
+
+<hr>
+
+A `DELETE` or `UPDATE` without a `WHERE` clause affects **every row in the table**. This is usually catastrophic.
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+**Always use WHERE:**
+
+```sql
+-- DANGEROUS: deletes ALL rows
+DELETE FROM observations;
+
+-- SAFE: deletes only old rows
+DELETE FROM observations
+WHERE obs_date < '2010-01-01';
+
+-- DANGEROUS: sets all observers to NULL
+UPDATE observations
+SET observer = NULL;
+
+-- SAFE: sets one site's observer
+UPDATE observations
+SET observer = 'J. Rivera'
+WHERE site_code = 'BURN'
+  AND obs_date = '2024-06-05';
+```
+
+:::
+
+::: {.column width="45%"}
+
+**Safety protocol:**
+
+1. Write your DELETE/UPDATE
+2. Change `DELETE`/`UPDATE SET …` to `SELECT *`
+3. Run the SELECT and verify the rows
+4. Change back to DELETE/UPDATE
+5. Run it inside a transaction so you can roll back
+
+<br>
+
+DuckDB does not have a "recycle bin". Deleted rows are gone unless you have a backup or used a transaction.
+
+:::
+
+::::
+
+---
+
+## {#transactions data-menu-title="Transactions"}
+
+[Transactions]{.slide-title}
+
+<hr>
+
+A **transaction** is a sequence of SQL operations that execute as a single, all-or-nothing unit.
+
+<br>
+
+```sql
+-- Start a transaction
+BEGIN;
+
+-- Make changes
+UPDATE nests SET num_eggs = 4 WHERE nest_id = 101;
+DELETE FROM nests WHERE nest_id = 999;
+
+-- Verify the changes look correct
+SELECT * FROM nests WHERE nest_id IN (101, 999);
+
+-- If everything looks good:
+COMMIT;
+
+-- If something went wrong:
+ROLLBACK;   -- undoes everything since BEGIN
+```
+
+<br>
+
+**ACID properties** that transactions guarantee:
+- **Atomicity**: all-or-nothing — partial completion is impossible
+- **Consistency**: database moves from one valid state to another
+- **Isolation**: concurrent transactions don't interfere
+- **Durability**: once committed, changes survive crashes
+
+---
+
+## {#summary data-menu-title="Summary"}
+
+[Summary]{.slide-title}
+
+<hr>
+
+**Key takeaways:**
+
+::: {.incremental}
+1. **Window functions** add computed columns (rankings, running totals, prior-row comparisons) without collapsing rows — unlike `GROUP BY`. The `OVER (PARTITION BY … ORDER BY …)` syntax is the key.
+
+2. **Views** are stored queries, not stored data. They keep complex query logic DRY and always reflect the current state of the underlying tables.
+
+3. **Transactions** (`BEGIN` / `COMMIT` / `ROLLBACK`) are your safety net for destructive operations. Always test a DELETE or UPDATE with a SELECT first, then wrap in a transaction.
+:::
+
+<br>
+
+::: {.fragment}
+**Thursday:** Querying databases from R and Python — the bridge between your SQL skills and your data science workflows.
+:::
+
+---

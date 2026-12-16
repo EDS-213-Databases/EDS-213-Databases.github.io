@@ -1,7 +1,38 @@
 ---
-title: "This week's topic(s)"
-subtitle: "Week 2"
-description: "Monday January 13^th^, 2025"
+title: "Normalization and data cleaning"
+subtitle: "Week 2 | January 12 – January 16, 2027"
+description: "Database normalization (1NF–3NF), tidy data principles, and preparing data for ingest."
 ---
 
-[*Week 2 materials coming soon!*]{.body-text-l}
+## {{< fa person-chalkboard title="a person pointing at a chalkboard" >}} Lecture Materials {#lecture-materials}
+
+### Tuesday, January 12 — Normalization and tidy data
+
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 2.1: Normalization (1NF–3NF) and tidy data](lecture-slides/lecture2.1-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 2.1](worksheets/ws2.1.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+### Thursday, January 14 — Data cleaning and data types for ingest
+
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 2.2: Data cleaning and data types for ingest](lecture-slides/lecture2.2-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 2.2](worksheets/ws2.2.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+## {{< fa flask title="a flask" >}} Lab {#lab}
+
+| Lab | Description |
+|---|---|
+| [Lab 2: Pick a dataset and sketch its ER diagram](labs/lab2.qmd) | Choose your final project dataset and begin your entity-relationship diagram |
+: {.hover .bordered tbl-colwidths="[45,55]"}
+
+## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}
+
+| Type | Assignment | Assigned | Due |
+|---|---|---|---|
+| M | Milestone 1: Dataset proposal & first ER diagram | 1/8/2027 | 1/17/2027, 11:59pm |
+| HW | Homework Assignment 1 | 1/14/2027 | 1/20/2027, 11:59pm |
+: {.hover .bordered tbl-colwidths="[12,48,20,20]"}

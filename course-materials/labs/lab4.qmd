@@ -1,0 +1,72 @@
+---
+title: "Lab 4: Ingest your data and enforce keys"
+subtitle: "EDS 213 | Week 4 | Friday, January 30, 2027"
+format: html
+---
+
+## Overview
+
+Today you'll load your cleaned data into DuckDB, enforce primary and foreign key constraints, and validate that the data loaded correctly.
+
+## Step 1: Create your database
+
+Start a new DuckDB database file for your project:
+
+```sql
+-- In the DuckDB shell:
+-- duckdb my_project.duckdb
+-- Or in R/Python, connect to a file path
+```
+
+Run your `CREATE TABLE` statements from Lab 3 to create the schema.
+
+## Step 2: Load your data
+
+Load each cleaned CSV using COPY:
+
+```sql
+COPY sites FROM 'data/processed/sites_clean.csv' (HEADER TRUE);
+COPY observations FROM 'data/processed/observations_clean.csv' (HEADER TRUE);
+```
+
+If a COPY fails, check:
+- Column names match exactly (case-sensitive in some contexts)
+- Data types are compatible
+- Primary key values are unique
+- Foreign key values exist in the parent table
+
+## Step 3: Validate your data
+
+Run these validation queries for each table:
+
+```sql
+-- Check row counts match your source CSV
+SELECT COUNT(*) FROM sites;
+
+-- Check for NULL primary keys
+SELECT * FROM sites WHERE site_code IS NULL;
+
+-- Check for orphaned foreign keys
+SELECT o.* FROM observations o
+LEFT JOIN sites s ON o.site_code = s.site_code
+WHERE s.site_code IS NULL;
+
+-- Check a few rows look right
+SELECT * FROM observations LIMIT 10;
+```
+
+## Step 4: Document any issues
+
+If you find data integrity violations, document them and decide: fix the cleaning script, adjust the constraint, or document an exception. All decisions should be noted in your Milestone 2 submission.
+
+## Checkpoint
+
+Before leaving lab:
+- [ ] All tables created with correct schema
+- [ ] All data loaded (or specific errors documented)
+- [ ] Validation queries run and results checked
+- [ ] DuckDB .duckdb file saved
+
+## Looking ahead
+
+**Milestone 2** (due 1/31 at 11:59 pm): Submit cleaning script, schema SQL, and your `.duckdb` database file.

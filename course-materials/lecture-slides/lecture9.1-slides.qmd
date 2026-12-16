@@ -1,0 +1,365 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 9.1]{.custom-title}
+
+[*FAIR principles, licensing, DOIs and data citation*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 9 | Tuesday, March 2^nd^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture you will be able to:
+
+- Apply the four FAIR principles to assess or improve a dataset
+- Explain the difference between copyright in data, databases, and software
+- Choose the appropriate Creative Commons or Open Data Commons license for a dataset
+- Define a DOI and explain why it is preferred over a URL for data citation
+- Write a properly formatted data citation using the DataCite metadata schema
+- Explain why funder and publisher mandates make data citation increasingly required
+
+---
+
+## {#fair-deeper data-menu-title="FAIR: A Deeper Look"}
+
+[FAIR: a deeper look]{.slide-title}
+
+<hr>
+
+**Wilkinson et al. (2016)** in *Scientific Data* defined 15 sub-principles under the four FAIR principles:
+
+**Findable**
+
+- F1: Data has a globally unique and persistent identifier
+- F2: Data is described with rich metadata
+- F3: Metadata clearly includes the identifier of the data it describes
+- F4: Data and metadata are registered or indexed in a searchable resource
+
+**Accessible**
+
+- A1: Data is retrievable by its identifier using a standardized communication protocol
+- A1.1: The protocol is open, free, and universally implementable
+- A1.2: The protocol allows for authentication and authorization where necessary
+- A2: Metadata are accessible even when the data are no longer available
+
+**Interoperable**
+
+- I1: Metadata uses a formal, accessible, shared, broadly applicable language
+- I2: Metadata uses vocabularies that follow FAIR principles
+- I3: Metadata includes qualified references to other (meta)data
+
+**Reusable**
+
+- R1: Metadata has a plurality of accurate and relevant attributes
+- R1.1: Metadata is released with a clear and accessible data usage license
+- R1.2: Metadata is associated with detailed provenance
+- R1.3: Metadata meets domain-relevant community standards
+
+---
+
+## {#what-can-be-licensed data-menu-title="What Can Be Licensed?"}
+
+[What can be licensed?]{.slide-title}
+
+<hr>
+
+Understanding copyright in data is surprisingly complex:
+
+**Facts are not copyrightable in the US** (Feist v. Rural Telephone, 1991)
+
+- Raw observational data (a temperature reading, a GPS coordinate) is a fact — not protected by copyright
+- You cannot own a fact, even if you measured it
+
+**Compilations may be protected**
+
+- A database that exhibits sufficient creativity in selection and arrangement may have copyright protection
+- The structure of your data package (which files, how organized) may be copyrightable even if individual records are not
+
+**Creative content is protected**
+
+- Your README, methods descriptions, and narrative text are copyrightable
+- Code is copyrightable as a creative work
+
+**Software has different rules**
+
+- Use MIT, Apache 2.0, or GPL for code — not Creative Commons, which is not designed for software
+
+::: {.callout-tip}
+Best practice: apply a license regardless of copyright status. It signals your intent and prevents ambiguity for reusers.
+:::
+
+---
+
+## {#cc-licenses data-menu-title="Creative Commons Licenses"}
+
+[Creative Commons licenses]{.slide-title}
+
+<hr>
+
+Creative Commons provides standardized licenses with combinations of four conditions:
+
+| Symbol | Condition | Meaning |
+|---|---|---|
+| BY | Attribution | Credit the creator |
+| SA | ShareAlike | Derivatives must use the same license |
+| NC | NonCommercial | Only non-commercial use |
+| ND | NoDerivatives | No remixing or adaptation |
+
+**The CC licenses:**
+
+| License | BY | SA | NC | ND |
+|---|---|---|---|---|
+| **CC0** | — | — | — | — |
+| **CC BY** | ✓ | | | |
+| **CC BY-SA** | ✓ | ✓ | | |
+| **CC BY-NC** | ✓ | | ✓ | |
+| **CC BY-ND** | ✓ | | | ✓ |
+| **CC BY-NC-SA** | ✓ | ✓ | ✓ | |
+
+---
+
+## {#cc0-vs-ccby data-menu-title="CC0 vs. CC BY"}
+
+[CC0 vs. CC BY]{.slide-title}
+
+<hr>
+
+**CC0 (Public Domain Dedication)**
+
+- No rights reserved — anyone can use, modify, redistribute, even commercially, without attribution
+- Not technically a license — a waiver of all rights to the extent allowed by law
+- Recommended by EDI, Dryad, and many science data repositories for scientific data
+- Rationale: scientific norms already require citation; a legal attribution requirement creates friction for aggregation
+
+**CC BY (Attribution)**
+
+- Anyone can use and redistribute, but must give credit to the creator
+- Most popular CC license overall
+- Some repositories (Zenodo, Figshare) default to CC BY
+
+**For scientific data, consider CC0:**
+
+- Makes integration into large data aggregations frictionless
+- Scientific citation norms mean you'll be credited anyway
+- Avoids legal complexity when your data is combined with other CC0 datasets in a repository
+
+::: {.callout-note}
+CC BY-NC or CC BY-ND significantly limit reuse — a researcher building a commercial product (e.g., an environmental consulting report) cannot use NC-licensed data. Use restrictive licenses only when you have a specific reason.
+:::
+
+---
+
+## {#other-licenses data-menu-title="Other Data Licenses"}
+
+[Other data licenses]{.slide-title}
+
+<hr>
+
+**Open Data Commons** licenses — designed specifically for databases:
+
+| License | Equivalent to | Key feature |
+|---|---|---|
+| **PDDL** (Public Domain Dedication and License) | CC0 | Full public domain for databases |
+| **ODC-By** (Attribution License) | CC BY | Attribution required for database |
+| **ODbL** (Open Database License) | CC BY-SA | Attribution + ShareAlike for databases |
+
+**Why database-specific licenses?**
+
+In some jurisdictions (especially EU), databases have a separate "sui generis database right" independent of copyright. CC licenses cover copyright but not database rights. ODC licenses cover both.
+
+**For software:**
+
+| License | Key properties |
+|---|---|
+| **MIT** | Very permissive; attribution required; widely used |
+| **Apache 2.0** | Permissive; patent grant; attribution required |
+| **GPL v3** | Copyleft; derivatives must also be GPL; ensures openness |
+
+---
+
+## {#open-data-commons data-menu-title="Open Data Commons"}
+
+[Open Data Commons]{.slide-title}
+
+<hr>
+
+**Open Data Commons** (opendatacommons.org) is maintained by the Open Knowledge Foundation.
+
+The three ODC licenses form a spectrum:
+
+**PDDL** — "do anything, no conditions"
+
+Appropriate for factual data you want completely free from legal constraints. Used by OpenStreetMap contributors.
+
+**ODC-By** — "use freely, credit me"
+
+Attribution required when you publicly use, distribute, or build upon the database.
+
+**ODbL** — "use and share alike"
+
+Attribution required AND any adapted database must also be released under ODbL. Ensures derived databases remain open.
+
+::: {.callout-tip}
+For most environmental science data: CC0 or CC BY for data files, MIT or Apache 2.0 for code. If you're building a database that EU law might protect, consider ODC licenses.
+:::
+
+---
+
+## {#what-is-doi data-menu-title="What Is a DOI?"}
+
+[What is a DOI?]{.slide-title}
+
+<hr>
+
+A **DOI (Digital Object Identifier)** is a persistent, unique identifier for a digital object.
+
+**Structure:** `10.6073/pasta/abc123def456`
+
+- `10.6073` — the registrant prefix (assigned to EDI by the International DOI Foundation)
+- `/pasta/abc123def456` — the suffix (assigned by the repository)
+
+**How it works:**
+
+1. Repository mints a DOI and registers it with a DOI resolver (doi.org)
+2. DOI resolves to a landing page URL
+3. If the repository moves servers, they update the resolver — the DOI never changes
+
+**DOI vs. URL:**
+
+| Feature | URL | DOI |
+|---|---|---|
+| Persistence | Breaks when server moves | Permanent; maintained by repository |
+| Uniqueness | Not guaranteed | Globally unique |
+| Machine-readable | No standard metadata | DataCite metadata schema |
+| Standard for citation | No | Yes — in APA, ACS, Nature styles |
+
+---
+
+## {#data-citation data-menu-title="Data Citation"}
+
+[Data citation]{.slide-title}
+
+<hr>
+
+**DataCite** provides the standard metadata schema for data citations. A data citation should include:
+
+**Author(s).** (Year). *Title of dataset*. Version. Repository Name. DOI.
+
+**Example:**
+
+Adams, A., & Vidal Meza, A. (2027). *Bird nesting database, Barrow Alaska, 2015–2024*. Version 2.0. Environmental Data Initiative. https://doi.org/10.6073/pasta/example123
+
+**In practice:**
+
+- Authors: list all data creators (not just paper authors)
+- Year: year of publication to the repository (not data collection)
+- Version: data version if the repository supports versioning
+- Repository: full name of the repository
+- DOI: always use the full resolvable URL `https://doi.org/...`
+
+::: {.callout-note}
+Cite your own data in your methods section: "Data are available at [doi]." This creates a bidirectional link between the paper and the dataset.
+:::
+
+---
+
+## {#why-cite-data data-menu-title="Why Cite Data?"}
+
+[Why cite data?]{.slide-title}
+
+<hr>
+
+**Credit to data creators**
+
+- Data collection is expensive and time-consuming
+- Researchers deserve academic credit for their data, not just their papers
+- Data citations appear in Google Scholar and can be tracked
+
+**Reproducibility**
+
+- A citation with a DOI and version number means another researcher can retrieve exactly the data you used
+- A URL to a lab website is not reproducible — it may change or disappear
+
+**Tracking reuse**
+
+- Repositories like EDI and Zenodo track download counts and citations
+- DataCite tracks citations across the literature
+- Reuse metrics demonstrate the impact of your data investment
+
+**Funder and publisher requirements**
+
+- NSF, NIH, and many other funders now require data deposit with persistent identifiers
+- Over 100 journals (Nature, Science, PLOS) have data availability requirements
+- Many journals now enforce data citation in references, not just supplementary material
+
+---
+
+## {#license-decision data-menu-title="Choosing a License: Decision Framework"}
+
+[Choosing a license: decision framework]{.slide-title}
+
+<hr>
+
+Walk through these questions to choose your license:
+
+**1. Is any of the data under third-party restrictions?**
+
+- If yes: check your data sharing agreement — you may not be able to publish freely at all
+
+**2. Are there community or sovereignty restrictions?**
+
+- If yes: use a custom agreement or restrict access; CC licenses may not be appropriate
+
+**3. Do you want attribution when others use your data?**
+
+- No: **CC0** (or PDDL for a database)
+- Yes: **CC BY** (or ODC-By for a database)
+
+**4. Do you want derivatives to be released under the same license?**
+
+- Yes: **CC BY-SA** (or ODbL)
+
+**5. Do you want to restrict commercial use?**
+
+- Note: CC BY-NC significantly limits reuse; most scientific funders prefer open commercial use
+
+**For most environmental science data: CC0 or CC BY. For code: MIT or Apache 2.0.**
+
+---
+
+## {#summary-9-1 data-menu-title="Summary"}
+
+[Summary]{.slide-title}
+
+<hr>
+
+**Key takeaways from Lecture 9.1:**
+
+- FAIR has 15 sub-principles across Findable, Accessible, Interoperable, Reusable
+- Facts are not copyrightable in the US, but data compilations and narrative text may be
+- CC0 = public domain; CC BY = attribution required; CC BY-SA = ShareAlike; NC and ND add restrictions
+- For most environmental science data, CC0 or CC BY is recommended
+- ODC licenses (PDDL, ODC-By, ODbL) cover both copyright and database rights — useful in EU contexts
+- Use MIT or Apache 2.0 for code, not Creative Commons
+- A DOI is a persistent, globally unique identifier that never changes even if the server moves
+- Data citation format: Author(s), Year, Title, Version, Repository, DOI
+- Cite your data in papers; funder and journal mandates increasingly require it
+
+**Thursday:** Choosing a repository and assembling a complete data package

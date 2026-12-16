@@ -1,0 +1,424 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 2.1]{.custom-title}
+
+[*Normalization (1NF–3NF) and tidy data*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 2 | Tuesday, January 12^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture, you will be able to:
+
+<br>
+
+- Define **database normalization** and explain why it matters
+- Identify **update, insertion, and deletion anomalies** in unnormalized data
+- Determine whether a table is in **1NF, 2NF, or 3NF**
+- **Decompose** an unnormalized table into 3NF by identifying functional dependencies
+- Connect normalization principles to Hadley Wickham's **tidy data** framework
+
+---
+
+## {#what-is-normalization data-menu-title="What is normalization?"}
+
+[What is normalization?]{.slide-title}
+
+<hr>
+
+**Database normalization** is the systematic process of organizing the columns and tables of a relational database to:
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+- Reduce **data redundancy** (the same fact stored in multiple places)
+- Improve **data integrity** (constraints that keep data consistent)
+- Eliminate **data anomalies** (problems caused by redundancy)
+:::
+
+::: {.column width="50%"}
+Normalization proceeds through a series of **Normal Forms** (NF), each building on the last:
+
+1NF → 2NF → 3NF → BCNF → 4NF → 5NF
+
+**In practice, 3NF is almost always sufficient.**
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+Normalization is based on the concept of **functional dependency**: column B is *functionally dependent* on column A if knowing A's value uniquely determines B's value.
+
+`site_code → site_name` (knowing the site code tells you the site name)
+:::
+
+---
+
+## {#why-normalize data-menu-title="Why normalize?"}
+
+[Why normalize? Anomalies]{.slide-title}
+
+<hr>
+
+Consider a single table mixing observations, site info, and observer info:
+
+| obs_id | site_code | site_name | observer_name | observer_email | species | count |
+|---|---|---|---|---|---|---|
+| 1 | BARR | Barrow | M. Smith | m@ucsb.edu | DUNL | 15 |
+| 2 | BARR | Barrow | M. Smith | m@ucsb.edu | SNPL | 3 |
+| 3 | BURN | Burnside | J. Rivera | j@ucsb.edu | DUNL | 8 |
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="33%"}
+**Update anomaly**
+
+Smith changes email. You must update *every* row where Smith appears. Miss one → inconsistent data.
+:::
+
+::: {.column width="33%"}
+**Insertion anomaly**
+
+You can't add a new observer to the system until they have made an observation. Observer data is trapped inside observation rows.
+:::
+
+::: {.column width="33%"}
+**Deletion anomaly**
+
+If you delete Rivera's observation (the only one), you lose all information about Rivera and Burnside.
+:::
+
+::::
+
+---
+
+## {#1nf data-menu-title="First Normal Form (1NF)"}
+
+[First Normal Form (1NF)]{.slide-title}
+
+<hr>
+
+A table is in **1NF** if and only if:
+
+<br>
+
+1. Every column contains **atomic values** — no lists, no comma-separated values, no arrays in a cell
+2. There are **no repeating groups** — no "species_1", "species_2", "species_3" columns
+3. Every row is **unique** — there is a primary key (or candidate key)
+
+<br>
+
+::: {.fragment}
+
+**The key intuition:** Each cell holds exactly one value. Each row holds exactly one "fact".
+
+<br>
+
+If you find yourself writing "DUNL, SNPL, RUTU" in a single cell, that's a 1NF violation.
+If you find yourself making columns like `count_jan`, `count_feb`, `count_mar`, that's also a 1NF violation (repeating groups).
+
+:::
+
+---
+
+## {#1nf-example data-menu-title="1NF example"}
+
+[1NF example]{.slide-title}
+
+<hr>
+
+**Before (violates 1NF):**
+
+| site_code | obs_date | species_observed |
+|---|---|---|
+| BARR | 2024-06-01 | DUNL, SNPL, RUTU |
+| BURN | 2024-06-02 | DUNL |
+
+The `species_observed` column holds multiple values — not atomic.
+
+<br>
+
+::: {.fragment}
+
+**After (1NF):**
+
+| site_code | obs_date | species_code |
+|---|---|---|
+| BARR | 2024-06-01 | DUNL |
+| BARR | 2024-06-01 | SNPL |
+| BARR | 2024-06-01 | RUTU |
+| BURN | 2024-06-02 | DUNL |
+
+Each row now represents one observation of one species. The primary key becomes `(site_code, obs_date, species_code)`.
+
+This is the **long format** preferred by both databases and tidy data.
+
+:::
+
+---
+
+## {#2nf data-menu-title="Second Normal Form (2NF)"}
+
+[Second Normal Form (2NF)]{.slide-title}
+
+<hr>
+
+A table is in **2NF** if it is in 1NF **and** every non-key column is **fully functionally dependent** on the *entire* primary key (no partial dependencies).
+
+<br>
+
+**Partial dependency:** A non-key column depends on only *part* of a composite primary key.
+
+<br>
+
+This only matters when the primary key is **composite** (made of two or more columns).
+
+<br>
+
+::: {.fragment}
+
+**Example:**
+
+PK = `(obs_id, species_code)` — but `species_name` only depends on `species_code`, not on `obs_id`.
+
+`species_name` is partially dependent on the PK → **2NF violation**.
+
+**Fix:** Move `species_name` to a separate `species` table with PK `species_code`.
+
+:::
+
+---
+
+## {#2nf-example data-menu-title="2NF example"}
+
+[2NF example]{.slide-title}
+
+<hr>
+
+**Before (1NF, but violates 2NF):**
+
+PK = `(site_code, species_code)`
+
+| **site_code** | **species_code** | site_name | site_lat | species_name | count |
+|---|---|---|---|---|---|
+| BARR | DUNL | Barrow | 71.3 | Dunlin | 15 |
+| BARR | SNPL | Barrow | 71.3 | Snowy Plover | 3 |
+
+`site_name` and `site_lat` depend only on `site_code`, not on `(site_code, species_code)`.
+
+<br>
+
+**After (2NF):**
+
+**sites:** `site_code (PK)`, `site_name`, `site_lat`
+
+**species:** `species_code (PK)`, `species_name`
+
+**observations:** `site_code (FK)`, `species_code (FK)`, `count` — with PK `(site_code, species_code)`
+
+---
+
+## {#3nf data-menu-title="Third Normal Form (3NF)"}
+
+[Third Normal Form (3NF)]{.slide-title}
+
+<hr>
+
+A table is in **3NF** if it is in 2NF **and** every non-key column is **directly** dependent on the primary key (no transitive dependencies).
+
+<br>
+
+**Transitive dependency:** Column C depends on column B, which depends on the PK A.
+`A → B → C` (C depends on A only *through* B)
+
+<br>
+
+::: {.fragment}
+
+**Example:**
+
+PK = `observer_id`
+
+`observer_id → observer_name → observer_email`
+
+The email depends on the name, which depends on the ID. If two observers have the same name, their emails collide.
+
+**Fix:** Move `observer_name → observer_email` to a separate `observers` table.
+
+:::
+
+---
+
+## {#3nf-example data-menu-title="3NF example"}
+
+[3NF example]{.slide-title}
+
+<hr>
+
+**Before (2NF, but violates 3NF):**
+
+PK = `obs_id`
+
+| obs_id | site_code | observer_id | observer_name | observer_email | count |
+|---|---|---|---|---|---|
+| 1 | BARR | 42 | M. Smith | m@ucsb.edu | 15 |
+| 2 | BARR | 42 | M. Smith | m@ucsb.edu | 3 |
+
+`observer_email` depends on `observer_name`, not directly on `obs_id` → transitive dependency.
+
+<br>
+
+::: {.fragment}
+
+**After (3NF):**
+
+**observers:** `observer_id (PK)`, `observer_name`, `observer_email`
+
+**observations:** `obs_id (PK)`, `site_code (FK)`, `observer_id (FK)`, `count`
+
+Now updating Smith's email requires changing exactly one row in `observers`.
+
+:::
+
+---
+
+## {#tidy-data data-menu-title="Connection to tidy data"}
+
+[Connection to tidy data]{.slide-title}
+
+<hr>
+
+Hadley Wickham's **tidy data** (2014) defines the same principles from a data analysis perspective:
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Tidy data rules:**
+
+1. Each **variable** is a column
+2. Each **observation** is a row
+3. Each **type of observational unit** forms a table
+
+<br>
+
+Rule 3 is essentially 2NF/3NF: don't mix site attributes with species attributes in the same table.
+
+:::
+
+::: {.column width="50%"}
+
+| Normalization | Tidy data equivalent |
+|---|---|
+| Atomic values (1NF) | Each variable is a column |
+| No repeating groups (1NF) | No wide-format count columns |
+| No partial deps (2NF) | Separate tables per unit type |
+| No transitive deps (3NF) | Separate tables per unit type |
+
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+Normalized databases and tidy data frames follow the same underlying logic. Data that is tidy in R is very close to being normalized for a database.
+:::
+
+---
+
+## {#practical-advice data-menu-title="Practical advice"}
+
+[Practical advice on normalization]{.slide-title}
+
+<hr>
+
+**Start at 3NF.** For most environmental databases, 3NF eliminates the most harmful anomalies while keeping queries manageable.
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+**Signs you need to normalize more:**
+
+- You're updating the same value in dozens of rows
+- You can't add a record without also adding an unrelated record
+- Deleting a record destroys information you wanted to keep
+
+<br>
+
+**When to denormalize:**
+
+- Analytical queries that join 8+ tables get slow
+- You're building a read-only reporting layer (data warehouse)
+- The business rule genuinely requires redundancy
+
+:::
+
+::: {.column width="45%"}
+
+**Rule of thumb:**
+
+> *"Normalize until it hurts, then denormalize until it works."*
+
+<br>
+
+For this course: **always start normalized**. Only denormalize if you can demonstrate a performance need and document the tradeoff explicitly.
+
+:::
+
+::::
+
+---
+
+## {#summary data-menu-title="Summary"}
+
+[Summary]{.slide-title}
+
+<hr>
+
+**Key takeaways:**
+
+::: {.incremental}
+1. **Anomalies** (update, insertion, deletion) arise from redundancy. Normalization systematically eliminates redundancy by decomposing tables.
+
+2. **1NF**: atomic values, no repeating groups. **2NF**: no partial dependencies on composite PK. **3NF**: no transitive dependencies (non-key columns depend directly on the PK, not on other non-key columns).
+
+3. **Tidy data** (Wickham 2014) is essentially normalization applied to data frames: each variable a column, each observation a row, each unit of observation a separate table.
+:::
+
+<br>
+
+::: {.fragment}
+**Thursday:** We'll cover data cleaning and data types — the practical steps to get real-world messy data ready for database ingest.
+:::
+
+---

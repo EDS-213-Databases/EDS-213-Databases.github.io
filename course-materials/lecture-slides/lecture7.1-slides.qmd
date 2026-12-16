@@ -1,0 +1,315 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 7.1]{.custom-title}
+
+[*Metadata standards (EML, ISO 19115, schema.org)*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 7 | Tuesday, February 16^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture you will be able to:
+
+- Define metadata and explain its role in data discoverability and reuse
+- Distinguish between dataset-level, table-level, and variable-level metadata
+- Identify the primary use case for EML, ISO 19115, schema.org, and Dublin Core
+- Describe the key structural elements of an EML record
+- Explain what it means for data to be interoperable (the "I" in FAIR)
+
+---
+
+## {#what-is-metadata data-menu-title="What Is Metadata?"}
+
+[What is metadata?]{.slide-title}
+
+<hr>
+
+**Metadata is data about data** — it answers the questions a future user would ask:
+
+| Question | Metadata element |
+|---|---|
+| **Who** created it? | Creator, contact, organization |
+| **What** does it contain? | Title, abstract, variable descriptions |
+| **When** was it collected? | Temporal coverage, publication date |
+| **Where** was it collected? | Geographic coverage, bounding box |
+| **Why** was it collected? | Project description, funding |
+| **How** was it collected? | Methods, instruments, QA/QC procedures |
+
+::: {.callout-note}
+Without metadata, data is an orphan — numbers without context. Metadata transforms a file into a *findable, understandable, reusable* scientific resource.
+:::
+
+---
+
+## {#why-metadata-matters data-menu-title="Why Metadata Matters"}
+
+[Why metadata matters]{.slide-title}
+
+<hr>
+
+**Discoverability** — Repository search engines index metadata fields, not data content. A dataset without a title and keywords cannot be found via search.
+
+**Reproducibility** — Without methods documentation, another researcher cannot replicate your data collection. What instrument did you use? What was the detection limit? Were values flagged as QC failures?
+
+**Reuse** — Without variable descriptions and units, a reuser cannot know if `temp` is in Celsius or Fahrenheit, or whether `count` refers to individuals or colonies.
+
+**Compliance** — Funders (NSF, NOAA, NIH) increasingly mandate data management plans and metadata submission. Many journals now require data deposit with metadata.
+
+::: {.callout-warning}
+A common experience in ecology: data collected 20 years ago is uninterpretable because the collector is unavailable and no metadata was written. The data exists but cannot be used.
+:::
+
+---
+
+## {#metadata-levels data-menu-title="Levels of Metadata"}
+
+[Levels of metadata]{.slide-title}
+
+<hr>
+
+Good metadata exists at three levels:
+
+**Dataset level** — describes the whole dataset
+
+- Title, abstract, creator, geographic and temporal coverage, keywords, license, methods summary
+
+**Table level** — describes an individual data file or database table
+
+- File name, description, number of records, encoding, delimiter, missing value codes
+
+**Variable level** — describes each column
+
+- Column name, plain-language definition, data type, units, valid range, measurement method, missing value code
+
+::: {.callout-tip}
+Think of it like a scientific paper: the abstract covers the whole study (dataset), the methods section covers the approach (table/collection level), and the data dictionary covers each measured variable (variable level).
+:::
+
+---
+
+## {#why-standards data-menu-title="Metadata Standards: Why Standards?"}
+
+[Metadata standards: why standards?]{.slide-title}
+
+<hr>
+
+A **metadata standard** is an agreed-upon vocabulary and structure for recording metadata.
+
+**Without standards:**
+
+- Every repository invents its own fields → interoperability breaks down
+- Automated harvesting and aggregation impossible
+- Search across repositories requires custom translation
+
+**With standards:**
+
+- A query to DataONE can search across EDI, KNB, and PANGAEA simultaneously
+- Metadata fields have defined meanings — `geographic bounding box` means the same thing everywhere
+- Machine-readable: software can parse, validate, and display metadata without human intervention
+
+**Repository requirements:**
+
+| Repository | Required standard |
+|---|---|
+| EDI / KNB | EML |
+| PANGAEA | ISO 19115 / Dublin Core |
+| Zenodo | DataCite |
+| FGDC geoportals | ISO 19115 |
+
+---
+
+## {#eml-overview data-menu-title="EML: Ecological Metadata Language"}
+
+[EML: Ecological Metadata Language]{.slide-title}
+
+<hr>
+
+**EML** is an XML-based metadata standard designed specifically for ecology and environmental science.
+
+- Developed by the LTER (Long Term Ecological Research) network
+- Used by EDI, KNB, DataONE, and most LTER sites
+- Describes datasets, methods, personnel, geographic and temporal coverage, and individual data attributes
+- Fully machine-readable and validatable
+
+**Why XML?**
+
+- Hierarchical structure naturally fits nested metadata (dataset → data table → attribute)
+- Schema validation catches errors before submission
+- Language-independent: Python, R, Java can all parse it
+
+```xml
+<eml:eml packageId="knb-lter-mcm.1.1" ...>
+  <dataset>
+    <title>Bird Nesting Database, Barrow Alaska, 2015–2024</title>
+    <creator>...</creator>
+    <coverage>...</coverage>
+    <dataTable>...</dataTable>
+  </dataset>
+</eml:eml>
+```
+
+---
+
+## {#eml-structure data-menu-title="EML Structure"}
+
+[EML structure]{.slide-title}
+
+<hr>
+
+Key elements of an EML document:
+
+| Element | Contains |
+|---|---|
+| `title` | Descriptive title: what, where, when |
+| `abstract` | 2–4 sentence description of the dataset |
+| `keywordSet` | Controlled vocabulary terms (LTER CV, GCMD) |
+| `intellectualRights` | License (e.g., CC0, CC BY) |
+| `coverage` | Geographic, temporal, and taxonomic coverage |
+| `methods` | Sampling design, instruments, QA/QC |
+| `dataTable` | Description of each data file |
+| `attributeList` | Variable-level documentation (the data dictionary) |
+
+::: {.callout-note}
+The `attributeList` inside each `dataTable` is where most of the scientific value lives — it's the structured data dictionary that documents every column.
+:::
+
+---
+
+## {#iso-19115 data-menu-title="ISO 19115"}
+
+[ISO 19115]{.slide-title}
+
+<hr>
+
+**ISO 19115** is the international standard for geographic information and geospatial metadata.
+
+- Developed by ISO/TC 211 (Geographic Information)
+- Broader scope than EML: covers maps, imagery, services, and datasets
+- Used by FGDC (Federal Geographic Data Committee), NOAA, USGS, EPA, and most government GIS portals
+- More complex than EML: hundreds of defined elements, many optional
+
+**Key elements of ISO 19115:**
+
+- `identificationInfo` — title, abstract, keywords, language
+- `extent` — geographic bounding box, temporal extent
+- `lineage` — provenance, processing steps
+- `distributionInfo` — how to access the data
+- `dataQualityInfo` — completeness, accuracy assessments
+
+**Common profile:** ISO 19115-2 extends the standard to cover imagery and gridded data (remote sensing).
+
+---
+
+## {#schema-org data-menu-title="Schema.org"}
+
+[Schema.org]{.slide-title}
+
+<hr>
+
+**Schema.org** is a vocabulary created by Google, Microsoft, Yahoo, and Yandex to make web content machine-readable.
+
+- JSON-LD format (JavaScript Object Notation for Linked Data)
+- The `Dataset` schema makes datasets findable via **Google Dataset Search**
+- Embedded in a repository's HTML page as a `<script type="application/ld+json">` block
+
+**Minimal Dataset schema example:**
+
+```json
+{
+  "@context": "https://schema.org/",
+  "@type": "Dataset",
+  "name": "Bird Nesting Database, Barrow Alaska",
+  "description": "Annual nest monitoring data for shorebirds...",
+  "url": "https://portal.edirepository.org/nis/mapbrowse?packageid=...",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "temporalCoverage": "2015/2024",
+  "spatialCoverage": {"@type": "Place", "name": "Barrow, Alaska"}
+}
+```
+
+EDI, Zenodo, and Dryad all emit Schema.org metadata automatically from their records.
+
+---
+
+## {#standards-comparison data-menu-title="Metadata Standards Comparison"}
+
+[Metadata standards comparison]{.slide-title}
+
+<hr>
+
+| Standard | Primary domain | Format | Used by |
+|---|---|---|---|
+| **EML** | Ecology / LTER | XML | EDI, KNB, DataONE, LTER |
+| **ISO 19115** | Geospatial / government | XML / JSON | FGDC, NOAA, USGS, EPA |
+| **Dublin Core** | Any digital resource (minimal) | XML / RDF | Libraries, general repositories |
+| **DataCite** | DOI-identified datasets | XML / JSON | Zenodo, Dryad, Figshare |
+| **schema.org Dataset** | Web discoverability | JSON-LD | All major repositories (auto-generated) |
+
+**You don't have to choose just one** — repositories often store metadata in one standard (e.g., EML) and expose it in others automatically (DataCite for DOIs, schema.org for search engines).
+
+---
+
+## {#where-metadata-lives data-menu-title="Where Does Metadata Live?"}
+
+[Where does metadata live?]{.slide-title}
+
+<hr>
+
+Metadata can be stored in several places:
+
+**Alongside data in a repository**
+- An EML `.xml` file submitted with your data CSVs to EDI
+- A `datapackage.json` file in a Frictionless Data package
+
+**Embedded in the file format**
+- Parquet footer contains schema, column statistics, and optional key-value metadata
+- GeoTIFF embeds CRS, resolution, and bounding box in the file header
+
+**As a sidecar file**
+- `README.md` — human-readable documentation next to data files
+- `data_dictionary.csv` — variable-level documentation in a spreadsheet
+
+**In a database**
+- Comments on tables and columns in SQL: `COMMENT ON COLUMN nests.num_eggs IS 'Count of eggs per nest visit';`
+
+::: {.callout-tip}
+Best practice: machine-readable metadata (EML/DataCite) for the repository, plus a human-readable README for GitHub and direct reuse.
+:::
+
+---
+
+## {#summary-7-1 data-menu-title="Summary"}
+
+[Summary]{.slide-title}
+
+<hr>
+
+**Key takeaways from Lecture 7.1:**
+
+- Metadata answers who, what, when, where, why, and how about a dataset — without it, data cannot be found or reused
+- Three levels: dataset-level (title/abstract), table-level (file description), variable-level (data dictionary)
+- Standards enable interoperability — machines can search and harvest across repositories
+- **EML**: XML, ecology-focused, used by EDI/KNB/LTER; has a detailed `attributeList` for every variable
+- **ISO 19115**: international standard for geospatial data; used by FGDC, NOAA, USGS
+- **schema.org Dataset**: JSON-LD, makes data findable on Google Dataset Search
+- **Dublin Core**: minimal general standard; **DataCite**: for DOI-identified datasets
+
+**Thursday:** Data dictionaries and writing EML hands-on with ezEML

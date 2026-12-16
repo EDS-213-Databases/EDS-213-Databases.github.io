@@ -1,0 +1,310 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 9.2]{.custom-title}
+
+[*Choosing a repository and publishing a data package*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 9 | Thursday, March 4^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture you will be able to:
+
+- Describe what constitutes a complete, publishable data package
+- Compare EDI, Zenodo, and Dryad on key criteria for choosing a repository
+- Explain the difference between sandbox/staging and production repository submissions
+- Use a submission checklist to verify a data package is ready to publish
+- Describe best practices for data versioning and what to do after publication
+
+---
+
+## {#data-package-def data-menu-title="What Is a Data Package?"}
+
+[What is a data package?]{.slide-title}
+
+<hr>
+
+A **data package** is a complete, self-contained bundle of everything needed to find, understand, and reuse a dataset.
+
+The goal: someone you've never met should be able to download your data package and:
+
+1. Understand what it contains (metadata + README)
+2. Trust the data quality (methods + QA/QC documentation)
+3. Reproduce your database from scratch (schema + cleaning script)
+4. Understand every variable (data dictionary)
+5. Know their rights (license)
+6. Cite you properly (DOI + citation info)
+
+::: {.callout-note}
+A data package is different from just "uploading a CSV." It's a curated, documented, reproducible artifact.
+:::
+
+---
+
+## {#package-components data-menu-title="Data Package Components"}
+
+[Data package components]{.slide-title}
+
+<hr>
+
+A complete data package for this course includes:
+
+| Component | File | Purpose |
+|---|---|---|
+| Data files | `*.csv` or `*.parquet` | The actual data, one file per table |
+| SQL schema | `schema.sql` | All `CREATE TABLE` statements; recreates the database |
+| Cleaning script | `clean_data.R` or `clean_data.py` | Reproducible pipeline from raw → clean |
+| Analysis code | `analysis.qmd` or `analysis.ipynb` | SQL queries + figures |
+| Data dictionary | `data_dictionary.csv` | Variable-level documentation |
+| EML metadata | `metadata.xml` | Machine-readable metadata for repository |
+| README | `README.md` | Human-readable overview + ER diagram |
+| Sensitive data statement | `sensitive_data_statement.pdf` | Documents any sensitivity review |
+
+---
+
+## {#repository-types data-menu-title="Repository Types"}
+
+[Repository types]{.slide-title}
+
+<hr>
+
+| Type | Examples | Best for |
+|---|---|---|
+| **Domain-specific** | EDI, KNB, GBIF, PANGAEA, IEDA | Data within specific scientific domains; expert curation; community search |
+| **General** | Zenodo, Dryad, Figshare, OSF | Any data type; paper-linked data; no domain requirement |
+| **Institutional** | UCSB Library, university IRs | Affiliation-specific; often lower cost or free for affiliates |
+| **Government** | data.gov, NOAA ERDDAP, USGS ScienceBase | Government-funded datasets; specific regulatory requirements |
+
+**Key factors when choosing:**
+
+- Does it accept my data type and format?
+- Does it mint permanent DOIs?
+- What are the metadata requirements?
+- Is there a cost?
+- Does my funder or journal mandate a specific repository?
+- Will my target community find data here?
+
+---
+
+## {#edi-repo data-menu-title="EDI"}
+
+[EDI (Environmental Data Initiative)]{.slide-title}
+
+<hr>
+
+**EDI** is the primary repository for LTER ecological data and a leading home for environmental science datasets.
+
+**Key features:**
+
+- Requires EML metadata — the most rigorous metadata standard in ecology
+- Provides permanent DOIs minted through DataCite
+- Full curation support: EDI staff review and validate your package
+- Free to submit; long-term preservation funded by NSF
+- Integrated with DataONE, Google Dataset Search, and the LTER network
+- Portal search at [https://portal.edirepository.org](https://portal.edirepository.org)
+
+**When to use EDI:**
+
+- You're submitting ecological or environmental data
+- You want rigorous curation and peer-level review
+- Your data is part of an LTER or NSF-funded project
+- You need EML metadata for compatibility with other LTER datasets
+
+---
+
+## {#zenodo-repo data-menu-title="Zenodo"}
+
+[Zenodo]{.slide-title}
+
+<hr>
+
+**Zenodo** is a general-purpose open research repository hosted by CERN.
+
+**Key features:**
+
+- Free for any file type and any research domain
+- 50 GB limit per record (can request more)
+- Automatic GitHub integration: publish a release and get a DOI instantly
+- DOIs minted immediately; no curation delay
+- Accepts datasets, code, papers, presentations, and more
+- Sandbox environment: [https://sandbox.zenodo.org](https://sandbox.zenodo.org)
+
+**When to use Zenodo:**
+
+- You want to quickly publish code + data together
+- Your dataset doesn't fit a domain-specific repository
+- You need a DOI for a GitHub repository release
+- You're sharing supplementary materials for a paper
+
+::: {.callout-note}
+Zenodo does not provide curation review. You are responsible for data quality and metadata completeness.
+:::
+
+---
+
+## {#dryad-repo data-menu-title="Dryad"}
+
+[Dryad]{.slide-title}
+
+<hr>
+
+**Dryad** is a journal-independent repository focused on data underlying published research.
+
+**Key features:**
+
+- Strong emphasis on data quality and peer review
+- Curation team reviews every submission
+- Accepts any data type associated with a research article
+- DOIs minted and linked to the companion paper
+- Charges a data publication charge (DPC) of ~$120 for most submissions (sometimes waived)
+- Partner journals waive the DPC if you submit through their workflow
+
+**When to use Dryad:**
+
+- You're publishing data alongside a journal article
+- Your journal requires Dryad submission
+- You want curation review of your data package
+
+::: {.callout-note}
+Dryad is best for paper-linked datasets. For standalone monitoring datasets not tied to a specific paper, EDI or Zenodo are better choices.
+:::
+
+---
+
+## {#how-to-choose data-menu-title="How to Choose a Repository"}
+
+[How to choose a repository]{.slide-title}
+
+<hr>
+
+Work through these criteria:
+
+**1. Domain fit** — Does your domain have a preferred repository? Ecology → EDI/KNB; Genomics → NCBI; Geospatial → PANGAEA
+
+**2. Funder requirements** — NSF DMP requirements often specify acceptable repositories; check your award
+
+**3. Journal requirements** — Many journals have approved repository lists; Dryad is widely accepted
+
+**4. Metadata requirements** — Can you provide EML? Or do you need a simpler workflow (Zenodo)?
+
+**5. Permanence and DOI** — Does the repository commit to long-term preservation? Does it mint DOIs?
+
+**6. Cost** — Zenodo and EDI are free; Dryad charges ~$120; Figshare has free and paid tiers
+
+**7. Searchability** — Will your target community discover data here? Domain repositories are better searchable within a community
+
+---
+
+## {#sandbox-repos data-menu-title="Sandbox Repositories for Practice"}
+
+[Sandbox repositories for practice]{.slide-title}
+
+<hr>
+
+**Always use a sandbox before submitting to production.**
+
+**EDI staging environment:**
+
+- URL: [https://portal-s.edirepository.org](https://portal-s.edirepository.org)
+- Identical interface to production EDI
+- Packages are not permanently stored and do not get real DOIs
+- Use for: testing EML validation, checking file uploads, practicing the full workflow
+
+**Zenodo sandbox:**
+
+- URL: [https://sandbox.zenodo.org](https://sandbox.zenodo.org)
+- Requires a separate account from production Zenodo
+- Deposits get test DOIs that look real but resolve to sandbox.zenodo.org
+- Use for: practicing the deposit workflow, testing metadata fields
+
+::: {.callout-warning}
+Create separate accounts for sandbox vs. production Zenodo. The systems do not share accounts or data.
+:::
+
+---
+
+## {#submission-checklist data-menu-title="Submission Checklist"}
+
+[Submission checklist]{.slide-title}
+
+<hr>
+
+Before clicking "Submit" on a repository, verify:
+
+- [ ] All data files included; no broken file references
+- [ ] EML validates without errors (run the validator in ezEML)
+- [ ] README is complete: describes the package, lists all files, includes ER diagram
+- [ ] Data dictionary documents every column in every table
+- [ ] License is specified (CC0 or CC BY recommended)
+- [ ] Sensitive data review complete; sensitive attributes de-identified or restricted
+- [ ] All cleaning and analysis code runs from start to finish on a fresh environment
+- [ ] Authors, affiliations, and ORCIDs are correct
+- [ ] Keywords include both free text and controlled vocabulary terms
+- [ ] Geographic and temporal coverage are filled in
+- [ ] Methods section describes how data was collected
+
+---
+
+## {#after-publication data-menu-title="After Publication"}
+
+[After publication]{.slide-title}
+
+<hr>
+
+**Cite your own data** in every paper that uses it. Add the data citation to your CV.
+
+**Link in papers** — mention the repository and DOI in the methods section and data availability statement.
+
+**Update metadata if needed** — most repositories allow metadata corrections without changing the DOI; check the repository's versioning policy.
+
+**Versioning:**
+
+- If data is corrected or extended, create a new version
+- The original DOI should still resolve (or redirect to the latest version)
+- Each version should have its own DOI so specific analyses remain reproducible
+- Document what changed between versions in the metadata
+
+**Monitor for reuse:**
+
+- Check your DOI in Google Scholar and DataCite for citations
+- Some repositories (Zenodo, EDI) show download counts on the landing page
+- Reuse citations can be included in future grant applications as evidence of impact
+
+---
+
+## {#summary-9-2 data-menu-title="Summary"}
+
+[Summary]{.slide-title}
+
+<hr>
+
+**Key takeaways from Lecture 9.2:**
+
+- A data package = data + schema + cleaning code + analysis code + data dictionary + EML + README + sensitive data statement
+- Repository types: domain-specific (EDI, KNB), general (Zenodo, Dryad), institutional, government
+- EDI: ecology-focused, requires EML, free, long-term preservation — best for environmental datasets
+- Zenodo: any type, free, 50GB, DOI immediately, GitHub integration — best for code + data bundles
+- Dryad: paper-linked, curation review, ~$120, journal partner waivers
+- Always test in a sandbox before production submission
+- Use the submission checklist: validate EML, check all files, confirm license and sensitive data review
+- After publication: cite your data, link in papers, version for corrections, track reuse
+
+**Lab 9 (Friday):** Assemble your data package and submit to EDI staging or Zenodo sandbox

@@ -1,0 +1,38 @@
+---
+title: "Data licensing & publication"
+subtitle: "Week 9 | March 2 – March 6, 2027"
+description: "FAIR principles, licensing, DOIs, choosing a repository, and publishing a documented data package."
+---
+
+## {{< fa person-chalkboard title="a person pointing at a chalkboard" >}} Lecture Materials {#lecture-materials}
+
+### Tuesday, March 2 — FAIR principles, licensing, and DOIs
+
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 9.1: FAIR principles, licensing, DOIs and data citation](lecture-slides/lecture9.1-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 9.1](worksheets/ws9.1.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+### Thursday, March 4 — Choosing a repository and publishing a data package
+
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 9.2: Choosing a repository and publishing a data package](lecture-slides/lecture9.2-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 9.2](worksheets/ws9.2.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+## {{< fa flask title="a flask" >}} Lab {#lab}
+
+| Lab | Description |
+|---|---|
+| [Lab 9: Submit your draft data package to a sandbox repository](labs/lab9.qmd) | Prepare and submit your data package to a test repository (EDI sandbox or Zenodo) |
+: {.hover .bordered tbl-colwidths="[45,55]"}
+
+## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}
+
+| Type | Assignment | Assigned | Due |
+|---|---|---|---|
+| HW | Homework Assignment 5 | 2/25/2027 | 3/3/2027, 11:59pm |
+| M | Milestone 5: Draft data package submitted to sandbox repository | 2/26/2027 | 3/7/2027, 11:59pm |
+: {.hover .bordered tbl-colwidths="[12,48,20,20]"}

@@ -1,35 +1,38 @@
 ---
-title: "This week's topic(s)"
-subtitle: "Week 1"
-description: "Monday January 6^th^, 2025"
+title: "Relational databases and data modeling"
+subtitle: "Week 1 | January 5 – January 9, 2027"
+description: "Why databases? The relational model, tables, keys, and ER diagrams."
 ---
-
-::: {.callout-tip}
-## The following layout is only a suggestion
-Add / arrange content in whatever way is best your course -- be sure to check out examples of other [MEDS course websites](https://github.com/UCSB-MEDS/EDS-website-template?tab=readme-ov-file#an-optional-eds-course-website-template) for inspiration!
-:::
 
 ## {{< fa person-chalkboard title="a person pointing at a chalkboard" >}} Lecture Materials {#lecture-materials}
 
-Consider linking to lecture materials in a table. Check out this [Markdown Tables Generator](https://www.tablesgenerator.com/markdown_tables) for quickly formatting tables.
+### Tuesday, January 5 — Why databases? The relational model
 
-| Lecture slides | Code-along template |  Code-along key |
-|----------------|------|------------|
-| [Lecture 1.1: topic X](lecture-slides/lecture1.1-slides.qmd){target="_blank"} | [Lab 1.1](labs/lab1.1.qmd) | [Lab 1.1 Key](keys/key1.1.qmd) |
-| [Lecture 1.2: topic X](https://docs.google.com/presentation/d/1RNYxX9qQhGsSob9sei0RoeRNIuxFwP6CuekkG1iCDkY/edit?usp=sharing){target="_blank"} | *NA* | *NA* |
-: {.hover .bordered tbl-colwidths="[50,25,25]"} 
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 1.1: Why databases? The relational model](lecture-slides/lecture1.1-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 1.1](worksheets/ws1.1.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
 
-## {{< fa comments title="two speech bubbles" >}} Discussion Materials {#discussion-materials}
+### Thursday, January 7 — Data modeling and ER diagrams
 
-| Discussion slides |
-|----------------|
-| [Disucssion 1 slides](discussion-materials/week1-discussion-slides.qmd){target="_blank"} | 
-: {.hover .bordered} 
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 1.2: Data modeling and ER diagrams](lecture-slides/lecture1.2-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 1.2](worksheets/ws1.2.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+## {{< fa flask title="a flask" >}} Lab {#lab}
+
+| Lab | Description |
+|---|---|
+| [Lab 1: Install DuckDB and browse candidate project datasets](labs/lab1.qmd) | Set up your environment and start exploring potential final project datasets |
+: {.hover .bordered tbl-colwidths="[45,55]"}
 
 ## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}
 
-| Assignment Type | Assignment Title                              | Date Assigned  | Date Due                   |
-|-----------------|-----------------------------------------------|----------------|----------------------------|
-| HW              | [Homework Assignment #1](assignments/HW1.qmd) | DD/MM/YYYY     | DD/MM/YYYY, 11:59pm PT     |
-: {.hover .bordered tbl-colwidths="[20,30,20,30]"} 
-
+| Type | Assignment | Assigned | Due |
+|---|---|---|---|
+| FP | Final Project | 1/8/2027 | 3/12/2027 |
+| M | Milestone 1: Dataset proposal & first ER diagram | 1/8/2027 | 1/17/2027, 11:59pm |
+: {.hover .bordered tbl-colwidths="[12,48,20,20]"}

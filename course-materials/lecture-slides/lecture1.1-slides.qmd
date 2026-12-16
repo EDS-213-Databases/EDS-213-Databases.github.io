@@ -1,141 +1,854 @@
 ---
-format: 
+format:
   revealjs:
     slide-number: true
     highlight-style: a11y
     chalkboard: true
-    theme: 
+    theme:
       - ../../meds-slides-styles.scss
 ---
 
-## {#title-slide data-menu-title="Title Slide" background="#053660"} 
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
 
-<!-- Apply class selectors from meds-slides-styles.scss using the `[some content]{.selector}` syntax -->
-[EDS 123: Lecture 1]{.custom-title}
+[EDS 213: Lecture 1.1]{.custom-title}
 
-[*Today's topic here*]{.custom-subtitle}
+[*Why databases? Tables, rows, keys and the relational model*]{.custom-subtitle}
 
 <hr class="hr-teal">
 
-[Week 1 | January 6^th^, 2025]{.custom-subtitle3}
+[Week 1 | Tuesday, January 5^th^, 2027]{.custom-subtitle3}
 
 ---
 
-## {#welcome data-menu-title="Welcome to EDS 123!"} 
+## {#welcome data-menu-title="Welcome to EDS 213!"}
 
-[Welcome to EDS 123!]{.slide-title}
-
-<!-- Creates a dark blue horizontal line -->
-<hr>
-
-This is the default text size
-
-<!-- Adding a "break" creates a bit more space between lines of text -->
-<br> 
-
-<!-- Three dots with a space between each means that the next content won't appear until you advance the slide -->
-. . . 
-
-[I can apply a class selector from `meds-slides-styles.scss` to change the size of this text]{.body-text-m}
-
-<br> 
-
-. . . 
-
-Similarly, I can apply a class selector(s) to [modify the appearance of a subset]{.sanchez-font .teal-text} of text
-
-::: {.footer}
-Check out this [demo presentation](https://quarto.org/docs/presentations/revealjs/#overview) for examples of all the cool capabilities of Revealjs
-:::
-
----
-
-## {#block-level-styling data-menu-title="Block-level styling"} 
-
-[You can also apply styles to blocks of content]{.slide-title2}
-
-<hr>
-
-[We can use divs to apply styling to all content within the div gates (`:::`):]{.body-text-m}
-
-```
-::: {.selector1 .selector2}
-Some content
-:::
-```
-
-<br>
-
-[For example:]{.body-text-m}
-
-::: {.center-text .body-text-m .dark-blue-text}
-**This text is bolded**
-
-*This text is italicized*
-:::
-
----
-
-## {#embedded-code data-menu-title="Embedded code"} 
-
-[Here is some embedded & rendered code]{.slide-title}
-
-<hr>
-
-```{r}
-#| eval: true
-#| echo: true
-#| out-width: "100%"
-#| fig-align: "center"
-library(palmerpenguins)
-library(ggplot2)
-
-ggplot(data = penguins, aes(x = bill_length_mm, y = bill_depth_mm, color = species)) +
-  geom_point()
-```
-
----
-
-## {#rendered-code data-menu-title="Rendered code"} 
-
-[Alternatively, we can render just the output]{.slide-title}
-
-<hr>
-
-```{r}
-#| eval: true
-#| echo: false
-#| out-width: "100%"
-#| fig-align: "center"
-library(palmerpenguins)
-library(ggplot2)
-
-ggplot(data = penguins, aes(x = body_mass_g, fill = species)) +
-  geom_histogram(position = "identity", alpha = 0.5)
-```
-
----
-
-## {#columns data-menu-title="Columns"} 
-
-[You can arrange content in columns]{.slide-title}
+[Welcome to EDS 213!]{.slide-title}
 
 <hr>
 
 :::: {.columns}
 
-<!-- Left-hand column -->
-::: {.column width="50%"}
-Learn more about the MEDS program on the [Bren website](https://bren.ucsb.edu/masters-programs/master-environmental-data-science).
+::: {.column width="55%"}
+**Databases and Data Management**
+
+[Master of Environmental Data Science | Winter 2027]{.body-text-m}
+
+<br>
+
+| | |
+|---|---|
+| **Instructor** | Annie Adams |
+| **Office hours** | Thu 2–3 pm, Bren 3414 |
+| **TA** | Alessandra Vidal Meza |
+| **Class** | Tue/Thu 8:00–9:15 am, Bren 1424 |
+| **Lab** | Fri 10:30–11:50 am, Bren 3022A |
+| **Contact** | Slack (best) |
+| **Website** | eds-213-databases.github.io |
+
 :::
 
-<!-- Right-hand column -->
-::: {.column width="50%"}
-![](images/week1/bren-hex.png){width="80%" fig-alt="The Bren School logo"}
+::: {.column width="45%"}
+
+**Computing requirements:**
+
+- DuckDB (see course website for install guide)
+- R + Python with `duckdb` and `DBI`
+- GitHub account
+- Minimum MEDS device specs
+
+<br>
+
+All materials, assignments, and announcements live on the **course website**.
 
 :::
 
 ::::
 
+---
+
+## {#course-overview data-menu-title="What we'll cover"}
+
+[What we'll cover this quarter]{.slide-title}
+
+<hr>
+
+| Week | Topic |
+|---|---|
+| 1 | Relational databases and data modeling |
+| 2 | Normalization and data cleaning |
+| 3 | Introduction to SQL & DuckDB |
+| 4 | Combining tables (joins, CTEs, subqueries) |
+| 5 | Advanced SQL & databases from code (R & Python) |
+| 6 | Performance, Parquet, and spatial data |
+| 7 | Documenting your work: metadata |
+| 8 | Sensitive data & ethics |
+| 9 | Data licensing & publication |
+| 10 | Capstone: archive a database end-to-end |
+
+::: {.fragment}
+Every lecture has a short in-class **worksheet** (pairs, graded for completion). Every Friday is a **lab** that builds toward your final project.
+:::
+
+---
+
+## {#grading data-menu-title="How you'll be evaluated"}
+
+[How you'll be evaluated]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+| Weight | Assessment |
+|---|---|
+| **55%** | 5 Homework Assignments (11% each) |
+| **20%** | ~18 In-Class Worksheets (3 lowest dropped) |
+| **10%** | 5 Project Milestones (2% each) |
+| **15%** | Final Project (data package + showcase) |
+
+:::
+
+::: {.column width="50%"}
+
+**Final Project**
+
+Each student designs a database from a dataset with ≥ 3 related tables, then publishes it as a complete data package — data files, SQL schema, cleaning code, data dictionary, EML metadata, and README.
+
+Presented as a **3-minute showcase** in Week 10 lab (3/12).
+
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+**One revision** on any HW (with revision memo). **One 24-hour late pass** for HW. No final exam.
+:::
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of today's lecture, you will be able to:
+
+<br>
+
+- Explain **why databases** exist and what problems they solve
+- Describe **when to use** a relational database vs. a spreadsheet
+- Define the vocabulary: **relation, tuple, attribute, domain, NULL**
+- Distinguish **primary keys** from **foreign keys** and explain what each enforces
+- Sketch a simple **multi-table design**, including a many-to-many relationship
+
+---
+
+## {#the-problem data-menu-title="The problem: what field data looks like"}
+
+[What 5 years of field data looks like]{.slide-title}
+
+<hr>
+
+**Arctic Shorebird Demographics Network (ASDN)** — 16 sites, 5+ field seasons, 20+ observers.
+
+The data arrives as a folder of 11 CSV files:
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+| File | What it contains |
+|---|---|
+| `site.csv` | 16 field sites with coordinates |
+| `camp_assignment.csv` | who was at which site, when |
+| `bird_nests.csv` | nest locations and status |
+| `bird_eggs.csv` | egg measurements per nest |
+| `bird_captures.csv` | banding and morphometrics |
+
+:::
+
+::: {.column width="50%"}
+
+| File | What it contains |
+|---|---|
+| `bird_sightings.csv` | species counts by date/site |
+| `snow_cover.csv` | % snow coverage over time |
+| `weather.csv` | daily temperature and precip |
+| `pred_lemm.csv` | predator and lemming surveys |
+| `study_plot.csv` | plot boundaries and areas |
+| `personnel.csv` | observer names and roles |
+
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+Every file has a `Site` column. Every file has a `Year` column. Some are linked, but nothing *enforces* the links.
+:::
+
+---
+
+## {#the-problem-sites data-menu-title="Problem: inconsistent site codes"}
+
+[Problem 1: no enforcement of values]{.slide-title}
+
+<hr>
+
+`bird_sightings.csv` — same site, recorded three different ways across five seasons:
+
+| Year | **Site** | Species | Count | Observer |
+|---|---|---|---|---|
+| 2020 | **BARR** | DUNL | 12 | P. Heglund |
+| 2021 | **Barrow** | DUNL | 9 | M. Robards |
+| 2022 | **barrow** | DUNL | 14 | P. Heglund |
+| 2023 | **BARR** | SNPL | 3 | J. Liebezeit |
+| 2024 | **Barrow, AK** | DUNL | 11 | M. Robards |
+
+<br>
+
+::: {.fragment}
+
+A query for `Site = 'BARR'` returns 2 rows. The true total is 5 rows, but different abbreviations of the site makes it tricky to recover this.
 
 
+:::
+
+---
+
+## {#the-problem-types data-menu-title="Problem: type chaos"}
+
+[Problem 2: no type enforcement]{.slide-title}
+
+<hr>
+
+`pred_lemm.csv` — "Did more than one person conduct the survey?" should be yes/no:
+
+| Date | Site | **Team_count** | Lemm_count |
+|---|---|---|---|
+| 2020-06-10 | BARR | **y** | 3 |
+| 2020-06-11 | BARR | **n** | 1 |
+| 2020-06-12 | BYLO | **N** | 2 |
+| 2021-07-01 | BURN | **n ** | 0 |
+| 2022-06-20 | CAKR | **NaN** | 4 |
+
+[5 representations of 2 values.]{.body-text-s}
+
+::: {.fragment}
+In a database: `Team_count BOOLEAN NOT NULL` only allows `TRUE` or `FALSE` to be accepted.
+:::
+
+---
+
+## {#the-problem-range data-menu-title="Problem: invalid values"}
+
+[Problem 2 (cont'd): no range enforcement]{.slide-title}
+
+<hr>
+
+`bird_nests.csv` — "% of nest concealed by vegetation" should be 0–100:
+
+| nest_id | Site | **conceal** | fate |
+|---|---|---|---|
+| N001 | BARR | **90** | Hatch |
+| N002 | BYLO | **200** | Fail |
+| N003 | BURN | **unk** | Hatch |
+| N004 | BARR | **-** | Fail |
+| N005 | CAKR | **<1** | Hatch |
+| N006 | BARR | **470** | Unknown |
+
+[Invalid values, text strings, and missing data  are all present in what should be a numeric column]{.body-text-s}
+
+::: {.fragment}
+In a database: `conceal REAL CHECK (conceal BETWEEN 0 AND 100)` would reject row 2, 3, 4, 5, and 6 at entry.
+:::
+
+---
+
+## {#the-problem-links data-menu-title="Problem: broken links between files"}
+
+[Problem 3: no enforced links between files]{.slide-title}
+
+<hr>
+
+The 11 files are related, but nothing enforces those relationships.
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+`camp_assignment.csv` — who was at which site:
+
+| Name | **Site** | Start | End |
+|---|---|---|---|
+| M. Robards | BARR | 2022-06-01 | 2022-07-20 |
+| P. Heglund | BURN | 2022-06-05 | 2022-08-01 |
+| J. Liebezeit | **BYKR** | 2022-06-10 | 2022-07-15 |
+
+<br>
+
+`site.csv` — the 16 valid site codes:
+
+| Code | Site name |
+|---|---|
+| BARR | Barrow |
+| BURN | Burnside |
+| BYLO | Bylot Island |
+| … | … |
+
+:::
+
+::: {.column width="45%"}
+
+`BYKR` does not exist in `site.csv`.
+
+<br>
+
+A spreadsheet will accept it silently.
+
+<br>
+
+::: {.fragment}
+Downstream: joins fail, counts are wrong, and the error propagates and might never be caught.
+
+<br>
+
+**A database rejects row 3 at write time.** The error is caught immediately since it doesn't have a relation with another table.
+:::
+
+:::
+
+::::
+
+---
+
+## {#the-solution data-menu-title="The solution: relational databases"}
+
+[The solution: a relational database!]{.slide-title}
+
+<hr>
+
+A relational database enforces structure so your data automatically stays consistent.
+
+<br>
+
+**What you get:**
+
+- **One authoritative copy** of each piece of information
+    - No more `site_data_v3_FINAL_USE_THIS.csv`
+- **Rules enforced at every write**
+    - Bad values, missing references, and type mismatches are rejected before they enter
+- **Any question answerable with a single query**
+    - No manual file joining required
+- **A schema that describes what your data means**
+    - Column types, allowed values, and relationships are declared in the database itself, not buried in a README
+
+---
+
+## {#databases-everywhere data-menu-title="Databases in environmental data"}
+
+[Multiple ways to interact with databases]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="33%"}
+
+**As a data consumer** 
+
+You query databases through portals like GBIF, NEON, CalCOFI. The search filters, download options, and API endpoints are all talking to a relational database on the backend.
+
+![](images/week1/gbif-screenshot.png){fig-alt="GBIF occurrence search interface" width="100%"}
+
+:::
+
+::: {.column width="33%"}
+
+**As a programmer**
+
+You connect to databases directly from R or Python to run queries, join tables, and pull results into your analysis.
+
+```r
+library(DBI)
+library(dplyr)
+
+con <- dbConnect(duckdb())
+tbl(con, "observations") |>
+  filter(species == "DUNL") |>
+  group_by(site_code) |>
+  summarize(total = sum(count))
+```
+
+:::
+
+::: {.column width="33%"}
+
+**As a data manager**
+
+You design the schema before writing any SQL. This is what CalCOFI did to organize 70+ years of cruise data. 
+
+![](images/week1/calcofi-screenshot.png){fig-alt="CalCOFI database schema diagram" width="100%"}
+
+:::
+
+::::
+
+---
+
+## {#when-to-use data-menu-title="When to use a database?"}
+
+[When to use a relational database?]{.slide-title}
+
+<hr>
+
+::: {.incremental}
+
+- **Your data involves multiple related types of things**
+    - Sites, species, observers, nests, eggs, plots (each is its own entity)
+    - Relationships between them need to be enforced, not assumed
+
+- **Multiple people are collecting or using the data**
+    - Concurrent access without overwriting each other's work
+    - A single shared source of truth instead of emailed spreadsheets
+
+- **Data accumulates over time**
+    - New seasons, new sites, new observers get added to the same structure
+    - Queries work the same in year 1 as in year 10
+
+- **You want errors caught before they enter the data**
+    - Constraints, types, and foreign keys enforce correctness at every write
+
+:::
+
+
+
+---
+
+## {#history data-menu-title="A brief history of databases"}
+
+[A brief history of databases]{.slide-title}
+
+<hr>
+
+::: {.incremental}
+
+- **1960s — hierarchical and network databases**
+    - Data stored as rigid trees; queries required knowing the exact physical path through the structure
+    - IBM's IMS (1966) was built for NASA's Apollo program to track 2 million parts across thousands of suppliers — the first database to manage data at that scale
+
+- **1970 — the relational model**
+    - Edgar Codd (IBM): store data as independent tables where relationships are declared separately and resolved at query time
+    - You ask *what* you want; the database figures out *how* to get it
+
+- **1970s–80s — SQL and commercial databases**
+    - SQL developed at IBM; Oracle, DB2, and Ingres brought it to market
+    - Became the dominant model for business data worldwide
+
+- **1990s–present — the open source era**
+    - PostgreSQL, MySQL, and SQLite made relational databases free and ubiquitous
+    - Embedded everywhere: websites, apps, instruments, GIS tools
+
+- **2000s–present — NoSQL, NewSQL, and beyond**
+    - Document stores (MongoDB), column stores (Cassandra), graph databases (Neo4j)
+    - But SQL and the relational model remain the default for structured scientific data
+
+:::
+
+---
+
+## {#relational-model-intro data-menu-title="The relational model" background="#053660"}
+
+
+[*Tables, rows, columns, keys, and relationships*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[The structure behind every database you will build, query, and publish]{.custom-subtitle3}
+
+---
+
+## {#basic-unit data-menu-title="Basic unit: the table"}
+
+[Basic unit: the table]{.slide-title}
+
+<hr>
+
+The **table** (or *relation*) is the fundamental unit of a relational database.
+
+| site_code | site_name | region | latitude | longitude |
+|---|---|---|---|---|
+| BARR | Barrow | Arctic | 71.3 | -156.8 |
+| BURN | Burnside | Subarctic | 65.9 | -108.0 |
+| BYLO | Bylot Island | Arctic | 73.1 | -79.9 |
+| CAKR | Cape Krusenstern | Arctic | 67.1 | -163.5 |
+
+[SITE]{.body-text-s}
+
+<br>
+
+A table represents **one subject**. This table is about *sites*. It knows nothing about species, observations, or observers. Those live in their own tables.
+
+---
+
+## {#entity data-menu-title="Entity"}
+
+[The entity]{.slide-title}
+
+<hr>
+
+An **entity** is the subject a table describes. Every row in the table is one instance of that entity.
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Examples of entities in ASDN:**
+
+| Entity | Table |
+|---|---|
+| A field site | `site` |
+| A bird species | `species` |
+| A single observation | `bird_sightings` |
+| A field observer | `personnel` |
+| A nest | `bird_nests` |
+
+:::
+
+::: {.column width="50%"}
+
+**How to identify an entity:**
+
+Ask: *"What is one of these?"*
+
+- One **site** = Barrow
+- One **observation** = 12 Dunlin counted at Barrow on June 15
+- One **nest** = nest #N001 at Bylot Island
+
+If you can point to a single instance of it, it's an entity.
+
+:::
+
+::::
+
+---
+
+## {#rows data-menu-title="Rows"}
+
+[Rows]{.slide-title}
+
+<hr>
+
+A **row** (or *tuple*) is one recorded instance of the entity. Each row captures everything known about that single instance.
+
+| site_code | site_name | region | latitude |
+|---|---|---|---|
+| BARR | Barrow | Arctic | 71.3 |
+| BURN | Burnside | Subarctic | 65.9 |
+| BYLO | Bylot Island | Arctic | 73.1 |
+| CAKR | Cape Krusenstern | Arctic | 67.1 |
+
+This table has one row for each  field site. Adding a new site would mean adding a new row. Removing a site would mean deleting a row.
+
+<br>
+
+**Two important properties:**
+
+- **Unordered** — a table is not a list and does not have an order to it. Your query can return a specific order, but the rows inside the tables themselves are not ordered. 
+- **Unique** — no two rows represent the same site. This is enforced by the **primary key** (more on that shortly).
+
+---
+
+## {#columns data-menu-title="Columns"}
+
+[Columns]{.slide-title}
+
+<hr>
+
+Each **column** (or *attribute*) describes one property of the entity. Every cell in a column holds the same *type* of value.
+
+| site_code | site_name | **latitude** | **longitude** | **habitat_type** |
+|---|---|---|---|---|
+| BARR | Barrow | **71.3** | **-156.8** | **Coastal tundra** |
+| BURN | Burnside | **65.9** | **-108.0** | **Inland tundra** |
+| BYLO | Bylot Island | **73.1** | **-79.9** | **Arctic tundra** |
+| CAKR | Cape Krusenstern | **67.1** | **-163.5** | **Coastal tundra** |
+
+<br>
+
+- `latitude` and `longitude` are `REAL`
+- `habitat_type` is `TEXT`
+
+---
+
+## {#columns-typed data-menu-title="Columns: types" .smaller}
+
+[Columns: strictly typed]{.slide-title}
+
+<hr>
+
+Every column has exactly one **data type**. The database enforces it on every write.
+
+| species_code | common_name | mass_g | migratory | listed_date |
+|---|---|---|---|---|
+| DUNL | Dunlin | 51.5 | TRUE | NULL |
+| SNPL | Snowy Plover | 42.0 | TRUE | 2014-11-20 |
+| LESA | Least Sandpiper | 21.3 | TRUE | NULL |
+| WESA | Western Sandpiper | 28.0 | TRUE | NULL |
+
+<br>
+
+**Common data types:**
+
+| Type | Stores |
+|---|---|
+| `TEXT` | Any string of characters  |
+| `INTEGER` | Whole numbers  |
+| `REAL` | Decimal numbers  |
+| `BOOLEAN` | True or false only |
+| `DATE` | Calendar dates in a standard format |
+
+---
+
+## {#columns-typed-discussion data-menu-title="Columns: types discussion"}
+
+[Columns: strictly typed]{.slide-title}
+
+<hr>
+
+| species_code | common_name | mass_g | migratory | listed_date |
+|---|---|---|---|---|
+| DUNL | Dunlin | 51.5 | TRUE | NULL |
+| SNPL | Snowy Plover | 42.0 | TRUE | 2014-11-20 |
+| LESA | Least Sandpiper | 21.3 | TRUE | NULL |
+| WESA | Western Sandpiper | 28.0 | TRUE | NULL |
+
+<br>
+
+::: {.callout-note icon=false}
+## 💬 Discussion
+What type would you assign to each column? What happens if someone stores `"51.5 g"` in `mass_g`?
+:::
+
+::: {.fragment}
+`TEXT`, `TEXT`, `REAL`, `BOOLEAN`, `DATE`. `"51.5 g"` is rejected: `mass_g` is typed `REAL`, so only a number is accepted. The unit belongs in the data dictionary, not the cell.
+:::
+
+---
+
+## {#null data-menu-title="NULL"}
+
+[NULL]{.slide-title}
+
+<hr>
+
+**NULL** is a special marker meaning *no value was recorded*. It is not a type and it can appear in any column regardless of type.
+
+| species_code | common_name | mass_g | listed_date |
+|---|---|---|---|
+| DUNL | Dunlin | 51.5 | **NULL** |
+| SNPL | Snowy Plover | 42.0 | 2014-11-20 |
+| LESA | Least Sandpiper | 21.3 | **NULL** |
+
+`listed_date` is NULL for Dunlin and Least Sandpiper. They dates are not listed, so there is no date. NULL is the correct answer here. `0` or `""` would be wrong because they imply a value exists.
+
+<br>
+
+- **NULL is not `NA`** — `NA` is R's equivalent concept; in SQL the only option is `NULL`
+- **NULL is allowed in any column by default**  but you can add `NOT NULL` to a column definition to require a value
+
+---
+
+## {#primary-keys data-menu-title="Primary keys"}
+
+[Primary keys]{.slide-title}
+
+<hr>
+
+A **primary key (PK)** is a column (or combination of columns) that uniquely identifies every row in a table. It must be **unique**, **non-null**, and **unchanging**.
+
+<br>
+
+Sometimes a column is naturally unique. `site_code` satisfies all three requirements:
+
+- **Unique** — no two sites share a four-letter code
+- **Non-null** — every site must have a code; a site without one is undefined
+- **Unchanging** — the code is assigned once and never reassigned
+
+| **site_code** | site_name | latitude |
+|---|---|---|
+| BARR | Barrow | 71.3 |
+| BURN | Burnside | 65.9 |
+| BYLO | Bylot Island | 73.1 |
+
+This is called a **natural key** because the uniqueness comes from the real world, not from the database.
+
+---
+
+## {#primary-keys-surrogate data-menu-title="Primary keys: surrogate"}
+
+[Primary keys: when there's no natural key]{.slide-title}
+
+<hr>
+
+For observations, two different observers counted Dunlin at Barrow on the same day. No single column (or combination) is naturally unique.
+
+| site | species | count | date | observer |
+|---|---|---|---|---|
+| BARR | DUNL | 12 | 2024-06-15 | P. Heglund |
+| BARR | DUNL | 8 | 2024-06-15 | M. Robards |
+
+::: {.fragment}
+
+We can fix this by adding a **surrogate key**. This is a column with no real-world meaning, whose only job is to give every row a unique identity:
+
+| **obs_id** | site | species | count | date | observer |
+|---|---|---|---|---|---|
+| **1047** | BARR | DUNL | 12 | 2024-06-15 | P. Heglund |
+| **1048** | BARR | DUNL | 8 | 2024-06-15 | M. Robards |
+
+`obs_id` is generated by the database. It never changes, never repeats, and never means anything other than "this specific row."
+
+:::
+
+---
+
+## {#foreign-keys data-menu-title="Foreign keys" .smaller}
+
+[Foreign keys]{.slide-title}
+
+<hr>
+
+A **foreign key (FK)** is a column that points to the primary key of another table, linking the two.
+
+**A foreign key:**
+
+- **Must match a value that exists** in the referenced table — the database rejects any value that doesn't
+- **Can repeat** — multiple observations can reference the same site
+
+[SITE — `site_code` is the PK]{.body-text-s}
+
+| **site_code** | site_name | latitude |
+|---|---|---|
+| BARR | Barrow | 71.3 |
+| BURN | Burnside | 65.9 |
+| BYLO | Bylot Island | 73.1 |
+
+[OBSERVATION — `site_code` is a FK pointing to SITE]{.body-text-s}
+
+| obs_id | **site_code** | species | count | date |
+|---|---|---|---|---|
+| 1047 | **BARR** | DUNL | 12 | 2024-06-15 |
+| 1048 | **BARR** | SNPL | 3 | 2024-06-15 |
+| 1049 | **BURN** | DUNL | 5 | 2024-06-16 |
+
+[BARR repeats — that's expected and allowed. A PK never repeats; a FK usually does.]{.body-text-s}
+
+---
+
+## {#foreign-keys-discussion data-menu-title="Foreign keys: discussion"}
+
+[Foreign keys]{.slide-title}
+
+<hr>
+
+[SITE — `site_code` is the PK]{.body-text-s}
+
+| **site_code** | site_name | latitude |
+|---|---|---|
+| BARR | Barrow | 71.3 |
+| BURN | Burnside | 65.9 |
+| BYLO | Bylot Island | 73.1 |
+
+[OBSERVATION — `site_code` is a FK pointing to SITE]{.body-text-s}
+
+| obs_id | **site_code** | species | count | date |
+|---|---|---|---|---|
+| 1047 | **BARR** | DUNL | 12 | 2024-06-15 |
+| 1048 | **BARR** | SNPL | 3 | 2024-06-15 |
+| 1049 | **BURN** | DUNL | 5 | 2024-06-16 |
+
+::: {.callout-note icon=false}
+## 💬 Discussion
+What happens if we try to delete Barrow from SITE?
+:::
+
+::: {.fragment}
+The database **rejects it** because observations 1047 and 1048 reference BARR and would be left without a valid site.
+
+This is called **referential integrity**: a FK guarantees that every value it holds points to a row that actually exists. The database enforces this automatically.
+:::
+
+---
+
+## {#constraints data-menu-title="Constraints"}
+
+[Constraints]{.slide-title}
+
+<hr>
+
+**Constraints** are rules declared on a column that the database enforces automatically.
+
+<br>
+
+```sql
+CREATE TABLE species (
+    species_code  TEXT    PRIMARY KEY,          -- unique + not null
+    common_name   TEXT    NOT NULL,             -- cannot be missing
+    mass_g        REAL    CHECK (mass_g > 0),   -- must be positive
+    listed_date   DATE,                         -- nullable (optional)
+    UNIQUE (common_name)                        -- no duplicate names
+);
+```
+
+<br>
+
+::: {.fragment}
+
+This is the database equivalent of everything we saw go wrong in the ASDN CSVs:
+
+- `'470'` in a percent column → `CHECK (conceal BETWEEN 0 AND 100)` rejects it
+- `'n '` in a boolean column → `BOOLEAN NOT NULL` rejects it
+- `'BYKR'` for a nonexistent site → `REFERENCES site(site_code)` rejects it
+
+**Violations are rejected at write time — not discovered years later.**
+
+:::
+
+---
+
+## {#summary data-menu-title="Summary"}
+
+[Summary & Looking Ahead]{.slide-title}
+
+<hr>
+
+**Key ideas from today:**
+
+::: {.incremental}
+1. Spreadsheets let problems in silently. Databases enforce structure at every write, so inconsistency, bad values, and broken links are caught before they enter the data.
+
+2. Every table represents one subject. Every row is one instance of it. Every column holds one type of value. NULL means no value was recorded, not zero and not an empty string.
+
+3. **Primary keys** uniquely identify rows. **Foreign keys** link tables and enforce referential integrity. 
+
+4. **Constraints** (`NOT NULL`, `CHECK`, `UNIQUE`, `PRIMARY KEY`, `REFERENCES`) encode data rules in the schema itself, catching errors at write time.
+:::
+
+<br>
+
+::: {.fragment}
+**Thursday:** We'll build **Entity-Relationship (ER) diagrams**, the visual language for planning database structure *before* writing SQL.
+:::

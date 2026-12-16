@@ -1,0 +1,25 @@
+---
+title: "Worksheet 6.2: Spatial data with DuckDB"
+subtitle: "EDS 213 | Week 6 | Thursday, February 11, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** What two lines of SQL do you need to run before using spatial functions in a new DuckDB session?
+
+<br><br>
+
+**2.** You have a table `species_obs(obs_id, species_code, latitude, longitude)` with decimal coordinates (WGS84). Write SQL to create a geometry column from these coordinates using `ST_Point`.
+
+<br><br><br>
+
+**3.** You have a table `protected_areas(area_id, name, geom)` with polygon geometries. Write a spatial JOIN query to find all species observations that fall inside any protected area. Which spatial function would you use?
+
+<br><br><br>
+
+**4.** A monitoring station is at latitude 34.4208, longitude -119.6982. Write a SQL query to find the 3 closest species observations from your `species_obs` table, using `ST_Distance`. What units does ST_Distance return by default for geographic coordinates, and what function would you use to get meters?
+
+<br>

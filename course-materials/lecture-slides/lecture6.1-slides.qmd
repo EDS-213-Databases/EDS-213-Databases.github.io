@@ -1,0 +1,382 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 6.1]{.custom-title}
+
+[*Query plans, indexes, columnar storage and Parquet*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 6 | Tuesday, February 9^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture you will be able to:
+
+- Read and interpret a DuckDB query plan using `EXPLAIN` and `EXPLAIN ANALYZE`
+- Explain what an index is, when to create one, and when not to
+- Describe the difference between row-oriented and columnar storage
+- Query Parquet files directly with DuckDB, including glob patterns
+- Articulate why columnar storage is faster for analytical workloads
+
+---
+
+## {#query-execution data-menu-title="How DuckDB Executes a Query"}
+
+[How DuckDB executes a query]{.slide-title}
+
+<hr>
+
+Every SQL statement passes through a four-stage pipeline before returning results:
+
+| Stage | What happens |
+|---|---|
+| **Parse** | SQL text is validated and converted to an abstract syntax tree (AST) |
+| **Plan** | The AST becomes a logical query plan (sequence of operations) |
+| **Optimize** | The optimizer rewrites the plan to minimize cost (reorder joins, push predicates down) |
+| **Execute** | The physical plan runs against actual data using vectorized execution |
+
+::: {.callout-note}
+DuckDB's optimizer is cost-based: it uses statistics about your data (row counts, distinct values) to choose the fastest physical plan.
+:::
+
+---
+
+## {#explain-slide data-menu-title="EXPLAIN and EXPLAIN ANALYZE"}
+
+[EXPLAIN and EXPLAIN ANALYZE]{.slide-title}
+
+<hr>
+
+**`EXPLAIN`** shows the logical plan without executing the query:
+
+```sql
+EXPLAIN SELECT * FROM nests WHERE site_code = 'BARR';
+```
+
+**`EXPLAIN ANALYZE`** executes the query and shows actual timing and row counts:
+
+```sql
+EXPLAIN ANALYZE SELECT AVG(num_eggs) FROM nests GROUP BY site_code;
+```
+
+**What to look for:**
+
+- **SEQ_SCAN** — a full sequential scan (reads every row); expensive on large tables
+- **FILTER** — a predicate applied after a scan; ideally pushed down before the scan
+- **HASH_JOIN** vs. **NESTED_LOOP** — join algorithms; hash joins are usually faster for large tables
+- **PROJECTION** — column selection; with columnar storage, unused columns cost nothing
+
+---
+
+## {#full-table-scan data-menu-title="What Is a Full Table Scan?"}
+
+[What is a full table scan?]{.slide-title}
+
+<hr>
+
+A **full table scan** reads every row in a table to find matching records.
+
+```sql
+-- Without an index, DuckDB reads all 10 million rows:
+SELECT * FROM observations WHERE observer_id = 42;
+```
+
+- DuckDB reads the data sequentially from storage
+- For small tables: perfectly fine — overhead of an index isn't worth it
+- For large tables with selective filters: very expensive
+
+**Cost grows linearly with table size** — a 10x larger table takes ~10x longer to scan.
+
+::: {.callout-tip}
+DuckDB's columnar storage already avoids scanning unused columns, so full table scans are less painful than in row-oriented databases. But selective indexes still help enormously on high-cardinality filtered columns.
+:::
+
+---
+
+## {#what-is-index data-menu-title="What Is an Index?"}
+
+[What is an index?]{.slide-title}
+
+<hr>
+
+An **index** is a separate data structure that maps column values to their row locations — like a book's back-of-the-book index.
+
+**B-tree structure (most common):**
+
+- Values stored in sorted order in a balanced tree
+- Lookup cost: O(log n) instead of O(n) for a full scan
+- DuckDB can jump directly to matching rows
+
+**How it works:**
+
+```
+Index on site_code:
+  BARR → rows [1, 7, 23, 44, ...]
+  BROW → rows [2, 8, 25, ...]
+  CAKR → rows [3, 9, 27, ...]
+```
+
+**Write overhead trade-off:**
+
+- Every INSERT, UPDATE, DELETE must also update the index
+- More indexes = slower writes, more disk space
+- For read-heavy analytical workloads: usually worth it
+
+---
+
+## {#when-to-index data-menu-title="When to Use an Index"}
+
+[When to use an index]{.slide-title}
+
+<hr>
+
+**Good candidates for indexes:**
+
+- High-cardinality columns (many distinct values): `observer_id`, `species_code`, `timestamp`
+- Frequently filtered columns: columns that appear in `WHERE` clauses often
+- Foreign key columns: speeds up joins between tables
+- Columns used in `ORDER BY` with `LIMIT` queries
+
+**Poor candidates for indexes:**
+
+- **Small tables** — a full scan is faster than the index overhead
+- **Low-cardinality columns** — `sex` (M/F/U), `status` (active/inactive); index rarely selective enough to help
+- **Columns never used in filters or joins**
+- **Write-heavy tables** — the index maintenance cost outweighs the read benefit
+
+::: {.callout-warning}
+More is not better. A table with 20 indexes on a 100-row table is wasted overhead.
+:::
+
+---
+
+## {#create-index data-menu-title="Creating and Dropping Indexes"}
+
+[Creating and dropping indexes in DuckDB]{.slide-title}
+
+<hr>
+
+**Create an index:**
+
+```sql
+-- Basic syntax
+CREATE INDEX idx_nests_site ON nests(site_code);
+
+-- Unique index (also enforces uniqueness)
+CREATE UNIQUE INDEX idx_obs_id ON observations(obs_id);
+
+-- Multi-column index (useful when filtering on both columns together)
+CREATE INDEX idx_obs_site_year ON observations(site_code, year);
+```
+
+**Drop an index:**
+
+```sql
+DROP INDEX IF EXISTS idx_nests_site;
+```
+
+**Check existing indexes:**
+
+```sql
+-- DuckDB: list all indexes
+SELECT * FROM duckdb_indexes();
+```
+
+::: {.callout-note}
+DuckDB does not use indexes for aggregations over entire columns (e.g., `AVG(num_eggs)` without a WHERE clause). Its columnar vectorized engine is already fast for those.
+:::
+
+---
+
+## {#row-vs-columnar data-menu-title="Row vs. Columnar Storage"}
+
+[Row vs. columnar storage]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+**Row-oriented (PostgreSQL, MySQL, SQLite)**
+
+Each row is stored contiguously on disk:
+
+```
+[id=1, site='BARR', eggs=3, date='2024-06-01']
+[id=2, site='BROW', eggs=2, date='2024-06-02']
+[id=3, site='BARR', eggs=4, date='2024-06-01']
+```
+
+- Fast for `SELECT * FROM nests WHERE id = 1`
+- Must read full rows even when only needing 1 column
+- Best for **OLTP** (online transaction processing)
+:::
+
+::: {.column width="50%"}
+**Columnar (DuckDB, Parquet, Arrow)**
+
+Each column is stored contiguously:
+
+```
+site:  ['BARR', 'BROW', 'BARR', ...]
+eggs:  [3, 2, 4, ...]
+date:  ['2024-06-01', '2024-06-02', ...]
+```
+
+- Fast for `SELECT AVG(eggs) FROM nests`
+- Reads only the columns needed
+- Best for **OLAP** (online analytical processing)
+:::
+
+::::
+
+---
+
+## {#columnar-fast data-menu-title="Why Columnar Is Fast for Analytics"}
+
+[Why columnar is fast for analytics]{.slide-title}
+
+<hr>
+
+Three reasons columnar storage wins for analytical queries:
+
+**1. Only reads needed columns**
+
+```sql
+SELECT AVG(num_eggs) FROM nests; -- reads ONLY the num_eggs column
+```
+A 100-column table reads 1/100th of the data for a single-column aggregate.
+
+**2. Superior compression**
+
+- Values in the same column share a type and often similar values
+- Dictionary encoding, run-length encoding, bit-packing all work better
+- Parquet files are often 5–10x smaller than equivalent CSVs
+
+**3. Vectorized execution**
+
+- DuckDB processes values in batches (vectors of 1024–2048 values)
+- Modern CPUs execute SIMD (Single Instruction, Multiple Data) instructions on batches
+- Avoids per-row function call overhead
+
+---
+
+## {#parquet-format data-menu-title="Parquet Format"}
+
+[Parquet format]{.slide-title}
+
+<hr>
+
+**Apache Parquet** is an open columnar file format widely used in data engineering.
+
+**File structure:**
+
+```
+Parquet file
+├── Row group 1 (e.g., rows 1–100,000)
+│   ├── Column chunk: site_code  [compressed]
+│   ├── Column chunk: num_eggs   [compressed]
+│   └── Column chunk: obs_date   [compressed]
+├── Row group 2 (rows 100,001–200,000)
+│   └── ...
+└── Footer (metadata: schema, row group offsets, statistics)
+```
+
+**Key features:**
+
+- Schema embedded in the footer — no header row parsing
+- Per-column compression: Snappy, Zstandard, LZ4, Gzip
+- Column statistics in the footer enable **predicate pushdown** (DuckDB skips row groups that can't match your WHERE clause)
+- Language-agnostic: readable by Python, R, Spark, DuckDB, Arrow
+
+---
+
+## {#querying-parquet data-menu-title="Querying Parquet with DuckDB"}
+
+[Querying Parquet with DuckDB]{.slide-title}
+
+<hr>
+
+DuckDB can query Parquet files directly — no import step needed:
+
+```sql
+-- Query a single Parquet file
+SELECT * FROM 'observations.parquet' LIMIT 10;
+
+-- Count rows without loading into memory
+SELECT COUNT(*) FROM 'data/observations.parquet';
+
+-- Glob pattern: query all matching files as one virtual table
+SELECT site_code, COUNT(*) AS n
+FROM read_parquet('data/obs_*.parquet')
+GROUP BY site_code
+ORDER BY n DESC;
+
+-- Multiple directories with ** glob
+SELECT * FROM read_parquet('data/**/*.parquet');
+
+-- Write query results back to Parquet
+COPY (SELECT * FROM nests WHERE site_code = 'BARR')
+TO 'barr_nests.parquet' (FORMAT PARQUET);
+```
+
+::: {.callout-tip}
+`read_parquet()` accepts a list of files or glob patterns. DuckDB uses the Parquet footer statistics to skip row groups that don't match your WHERE clause — without reading the data.
+:::
+
+---
+
+## {#parquet-vs-csv data-menu-title="Parquet vs. CSV"}
+
+[Parquet vs. CSV]{.slide-title}
+
+<hr>
+
+| Feature | CSV | Parquet |
+|---|---|---|
+| File size | Larger (no compression) | 3–10x smaller |
+| Read speed | Slow (parse every byte) | Fast (columnar + skip row groups) |
+| Schema | Inferred at read time (errors possible) | Embedded in footer (reliable) |
+| Data types | Everything is a string | Native types: INTEGER, DOUBLE, DATE, BOOLEAN |
+| Partial column reads | No (read full rows) | Yes (read only needed columns) |
+| Human-readable | Yes | No (binary format) |
+| Tooling support | Universal | Python, R, Spark, DuckDB, Arrow |
+
+**Rule of thumb:** Use CSV for small files you need to inspect manually. Use Parquet for large datasets in analytical pipelines.
+
+---
+
+## {#summary-6-1 data-menu-title="Summary"}
+
+[Summary]{.slide-title}
+
+<hr>
+
+**Key takeaways from Lecture 6.1:**
+
+- Use `EXPLAIN` and `EXPLAIN ANALYZE` to read DuckDB query plans and spot full table scans
+- Indexes (B-tree) speed up lookups on high-cardinality, frequently-filtered columns — but add write overhead
+- Create indexes on foreign keys and common filter columns; avoid them on small tables and low-cardinality columns
+- Columnar storage (DuckDB, Parquet) is fast for analytics because it reads only needed columns, compresses better, and uses vectorized execution
+- Parquet files can be queried directly in DuckDB with glob patterns — no import needed
+- Parquet preserves data types, embeds the schema, and is 3–10x smaller than CSV
+
+**Next class:** Spatial data with DuckDB spatial extension
+
+**Worksheet 6.1** — work with a partner on query plans and Parquet queries

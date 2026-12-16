@@ -1,0 +1,51 @@
+---
+title: "Lab 2: Pick a dataset and sketch its ER diagram"
+subtitle: "EDS 213 | Week 2 | Friday, January 16, 2027"
+format: html
+---
+
+## Overview
+
+Today you'll commit to your final project dataset and create your first ER diagram. By end of lab you should have a chosen dataset, documentation of its tables and relationships, and a draft ER diagram.
+
+## Step 1: Choose your dataset
+
+Your dataset must have:
+- At least **3 related tables** (can be in multiple CSVs/files)
+- Meaningful **relationships** between tables (not just lookups)
+- Environmental relevance
+
+If you haven't chosen yet, revisit the repositories from Lab 1. Run your choice by your instructor or TA before proceeding.
+
+## Step 2: Document your dataset
+
+For each table in your dataset, fill in:
+
+| Table name | # rows (approx.) | Key columns | Likely primary key |
+|---|---|---|---|
+| | | | |
+
+Identify all relationships between tables. For each relationship, note:
+- Which table is the "parent" (1 side)
+- Which table is the "child" (many side)
+- The column(s) that link them (foreign key)
+
+## Step 3: Sketch your ER diagram
+
+Using [dbdiagram.io](https://dbdiagram.io), draw software, or paper:
+
+1. Draw a box for each table
+2. List key columns inside each box (mark PKs and FKs)
+3. Draw lines between related tables
+4. Label cardinalities using crow's foot notation
+
+## Checkpoint
+
+Before leaving lab, show your instructor or TA:
+- [ ] Dataset chosen and documented
+- [ ] At least 3 tables identified with their relationships
+- [ ] Draft ER diagram (can still be rough)
+
+## Looking ahead
+
+**Milestone 1** (due 1/17 at 11:59 pm): Submit your dataset proposal and ER diagram on Canvas. The proposal should include: dataset title, source/DOI, number of tables, brief description of relationships, and why you chose it. Attach your ER diagram.

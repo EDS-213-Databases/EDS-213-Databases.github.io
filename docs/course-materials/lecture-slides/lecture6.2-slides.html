@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<link href="../../images/bren-hex.png" rel="icon" type="image/png">
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f49d933d7b24259f59a642e5d060301.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
+
+  <title>EDS 213 – lecture6.2-slides</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #767676;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #767676;  padding-left: 4px; }
+    div.sourceCode
+      { color: #545454; background-color: #fefefe; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #545454; } /* Normal */
+    code span.al { color: #7928a1; } /* Alert */
+    code span.an { color: #696969; } /* Annotation */
+    code span.at { color: #a55a00; } /* Attribute */
+    code span.bn { color: #7928a1; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #d91e18; } /* ControlFlow */
+    code span.ch { color: #008000; } /* Char */
+    code span.cn { color: #d91e18; } /* Constant */
+    code span.co { color: #696969; } /* Comment */
+    code span.cv { color: #696969; font-style: italic; } /* CommentVar */
+    code span.do { color: #696969; font-style: italic; } /* Documentation */
+    code span.dt { color: #7928a1; } /* DataType */
+    code span.dv { color: #7928a1; } /* DecVal */
+    code span.er { color: #7928a1; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #a55a00; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #696969; } /* Information */
+    code span.kw { color: #d91e18; } /* Keyword */
+    code span.op { color: #00769e; } /* Operator */
+    code span.ot { color: #d91e18; } /* Other */
+    code span.pp { color: #7928a1; } /* Preprocessor */
+    code span.sc { color: #00769e; } /* SpecialChar */
+    code span.ss { color: #008000; } /* SpecialString */
+    code span.st { color: #008000; } /* String */
+    code span.va { color: #a55a00; } /* Variable */
+    code span.vs { color: #008000; } /* VerbatimString */
+    code span.wa { color: #696969; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-457694915f383dcf7dfd674e402e8585.css">
+  <link href="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+
+<section id="title-slide" class="slide level2 center" data-menu-title="Title Slide" data-background="#053660">
+<h2></h2>
+<p><span class="custom-title">EDS 213: Lecture 6.2</span></p>
+<p><span class="custom-subtitle"><em>Spatial data with DuckDB spatial</em></span></p>
+<hr class="hr-teal">
+<p><span class="custom-subtitle3">Week 6 | Thursday, February 11<sup>th</sup>, 2027</span></p>
+</section>
+<section id="learning-objectives" class="slide level2" data-menu-title="Learning Objectives">
+<h2></h2>
+<p><span class="slide-title">Learning Objectives</span></p>
+<hr>
+<p>By the end of this lecture you will be able to:</p>
+<ul>
+<li>Explain why spatial data is essential in environmental science</li>
+<li>Describe the core spatial data types (point, linestring, polygon) and their representations</li>
+<li>Install and load the DuckDB spatial extension</li>
+<li>Create spatial tables and perform key spatial operations using <code>ST_*</code> functions</li>
+<li>Write a spatial join query to relate observations to geographic features</li>
+<li>Find the nearest feature using <code>ST_Distance</code> and <code>ORDER BY</code></li>
+</ul>
+</section>
+<section id="why-spatial" class="slide level2" data-menu-title="Why Spatial Data?">
+<h2></h2>
+<p><span class="slide-title">Why spatial data for environmental science?</span></p>
+<hr>
+<p>Nearly every environmental dataset has a <strong>where</strong> dimension:</p>
+<ul>
+<li><strong>Species distributions</strong> — where are individuals observed? How does range shift with climate?</li>
+<li><strong>Habitat mapping</strong> — which land cover types intersect a protected area?</li>
+<li><strong>Monitoring networks</strong> — which weather station is closest to an observation site?</li>
+<li><strong>Climate data</strong> — what temperature is at this location, interpolated from gridded data?</li>
+<li><strong>Watershed analysis</strong> — which observations fall within a given watershed polygon?</li>
+</ul>
+<p>Spatial questions require spatial operations — filtering, joining, measuring distances, and computing areas — that standard SQL can’t answer without extension support.</p>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>DuckDB’s <code>spatial</code> extension brings a full PostGIS-like spatial SQL environment to your local DuckDB database.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="spatial-types" class="slide level2" data-menu-title="Spatial Data Types">
+<h2></h2>
+<p><span class="slide-title">Spatial data types</span></p>
+<hr>
+<p>The OGC Simple Features standard defines core geometry types:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Point</strong></td>
+<td>A single location</td>
+<td>Nest site: (34.42, -119.70)</td>
+</tr>
+<tr class="even">
+<td><strong>LineString</strong></td>
+<td>A sequence of points forming a line</td>
+<td>A river reach, a road</td>
+</tr>
+<tr class="odd">
+<td><strong>Polygon</strong></td>
+<td>A closed ring of points</td>
+<td>A protected area boundary</td>
+</tr>
+<tr class="even">
+<td><strong>MultiPoint</strong></td>
+<td>Multiple points</td>
+<td>All nest sites for a species</td>
+</tr>
+<tr class="odd">
+<td><strong>MultiPolygon</strong></td>
+<td>Multiple polygons</td>
+<td>Discontiguous national park units</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Two common serialization formats:</strong></p>
+<ul>
+<li><strong>WKT (Well-Known Text)</strong> — human-readable: <code>POINT(-119.70 34.42)</code>, <code>POLYGON((x1 y1, x2 y2, ...))</code></li>
+<li><strong>WKB (Well-Known Binary)</strong> — compact binary format; used in Parquet and databases</li>
+</ul>
+</section>
+<section id="crs-slide" class="slide level2" data-menu-title="Coordinate Reference Systems">
+<h2></h2>
+<p><span class="slide-title">Coordinate reference systems</span></p>
+<hr>
+<p>A <strong>CRS</strong> (Coordinate Reference System) defines what the numbers in your geometry mean.</p>
+<p><strong>EPSG:4326 — WGS84 (the GPS standard)</strong></p>
+<ul>
+<li>Longitude/latitude in decimal degrees</li>
+<li>Used by GPS devices, most web APIs, GBIF, iNaturalist</li>
+<li><code>POINT(-119.6982 34.4208)</code> — longitude first, then latitude</li>
+</ul>
+<p><strong>EPSG:3857 — Web Mercator</strong></p>
+<ul>
+<li>Used by Google Maps, OpenStreetMap tiles</li>
+<li>Units: meters (approximately), but distorted at high latitudes</li>
+</ul>
+<p><strong>Projected CRS (e.g., UTM, Albers Equal Area)</strong></p>
+<ul>
+<li>Coordinates in meters on a flat plane</li>
+<li>Accurate for distance and area calculations within a region</li>
+</ul>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Warning</strong></p>
+</div>
+<div class="callout-content">
+<p>Always check and document the CRS of your data. Mixing CRS without reprojecting gives wrong results. <code>ST_Distance</code> on EPSG:4326 returns degrees, not meters — use <code>ST_Distance</code> with <code>use_spheroid=true</code> or reproject to a metric CRS.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="spatial-extension" class="slide level2" data-menu-title="DuckDB Spatial Extension">
+<h2></h2>
+<p><span class="slide-title">DuckDB spatial extension</span></p>
+<hr>
+<p>The <code>spatial</code> extension adds geometry types and 50+ spatial functions to DuckDB:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a aria-label="1"></a><span class="co">-- Install (once per machine)</span></span>
+<span id="cb1-2"><a aria-label="2"></a>INSTALL spatial;</span>
+<span id="cb1-3"><a aria-label="3"></a></span>
+<span id="cb1-4"><a aria-label="4"></a><span class="co">-- Load (each new session)</span></span>
+<span id="cb1-5"><a aria-label="5"></a>LOAD spatial;</span>
+<span id="cb1-6"><a aria-label="6"></a></span>
+<span id="cb1-7"><a aria-label="7"></a><span class="co">-- Confirm it's loaded</span></span>
+<span id="cb1-8"><a aria-label="8"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> duckdb_extensions() <span class="kw">WHERE</span> extension_name <span class="op">=</span> <span class="st">'spatial'</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>After loading, you have access to:</p>
+<ul>
+<li>The <code>GEOMETRY</code> data type for storing spatial features</li>
+<li><code>ST_*</code> functions for creating, analyzing, and relating geometries</li>
+<li>Native reading of shapefiles, GeoJSON, and WKB from Parquet</li>
+<li>Support for spatial indexes (R-tree) on geometry columns</li>
+</ul>
+</section>
+<section id="creating-spatial-tables" class="slide level2" data-menu-title="Creating Spatial Tables">
+<h2></h2>
+<p><span class="slide-title">Creating spatial tables</span></p>
+<hr>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a aria-label="1"></a>LOAD spatial;</span>
+<span id="cb2-2"><a aria-label="2"></a></span>
+<span id="cb2-3"><a aria-label="3"></a><span class="co">-- Create a table with a geometry column</span></span>
+<span id="cb2-4"><a aria-label="4"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> nest_sites (</span>
+<span id="cb2-5"><a aria-label="5"></a>    nest_id    <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb2-6"><a aria-label="6"></a>    species    <span class="dt">VARCHAR</span>,</span>
+<span id="cb2-7"><a aria-label="7"></a>    latitude   <span class="dt">DOUBLE</span>,</span>
+<span id="cb2-8"><a aria-label="8"></a>    longitude  <span class="dt">DOUBLE</span>,</span>
+<span id="cb2-9"><a aria-label="9"></a>    geom       GEOMETRY</span>
+<span id="cb2-10"><a aria-label="10"></a>);</span>
+<span id="cb2-11"><a aria-label="11"></a></span>
+<span id="cb2-12"><a aria-label="12"></a><span class="co">-- Insert using ST_Point(longitude, latitude) — note: lon first</span></span>
+<span id="cb2-13"><a aria-label="13"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> nest_sites <span class="kw">VALUES</span></span>
+<span id="cb2-14"><a aria-label="14"></a>  (<span class="dv">1</span>, <span class="st">'SNPL'</span>, <span class="fl">34.4208</span>, <span class="op">-</span><span class="fl">119.6982</span>, ST_Point(<span class="op">-</span><span class="fl">119.6982</span>, <span class="fl">34.4208</span>)),</span>
+<span id="cb2-15"><a aria-label="15"></a>  (<span class="dv">2</span>, <span class="st">'DUNL'</span>, <span class="fl">34.5100</span>, <span class="op">-</span><span class="fl">120.1023</span>, ST_Point(<span class="op">-</span><span class="fl">120.1023</span>, <span class="fl">34.5100</span>));</span>
+<span id="cb2-16"><a aria-label="16"></a></span>
+<span id="cb2-17"><a aria-label="17"></a><span class="co">-- Create geometry from WKT text</span></span>
+<span id="cb2-18"><a aria-label="18"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> nest_sites (nest_id, species, geom) <span class="kw">VALUES</span></span>
+<span id="cb2-19"><a aria-label="19"></a>  (<span class="dv">3</span>, <span class="st">'WIPL'</span>, ST_GeomFromText(<span class="st">'POINT(-118.9500 34.3800)'</span>));</span>
+<span id="cb2-20"><a aria-label="20"></a></span>
+<span id="cb2-21"><a aria-label="21"></a><span class="co">-- Build geometry column from existing lat/lon columns</span></span>
+<span id="cb2-22"><a aria-label="22"></a><span class="kw">UPDATE</span> nest_sites <span class="kw">SET</span> geom <span class="op">=</span> ST_Point(longitude, latitude);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="spatial-functions" class="slide level2" data-menu-title="Key Spatial Functions">
+<h2></h2>
+<p><span class="slide-title">Key spatial functions</span></p>
+<hr>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Returns</th>
+<th>Use case</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ST_Distance(a, b)</code></td>
+<td>DOUBLE</td>
+<td>Distance between two geometries</td>
+</tr>
+<tr class="even">
+<td><code>ST_Contains(a, b)</code></td>
+<td>BOOLEAN</td>
+<td>Does polygon a contain geometry b?</td>
+</tr>
+<tr class="odd">
+<td><code>ST_Intersects(a, b)</code></td>
+<td>BOOLEAN</td>
+<td>Do two geometries share any space?</td>
+</tr>
+<tr class="even">
+<td><code>ST_Buffer(geom, dist)</code></td>
+<td>GEOMETRY</td>
+<td>Zone of given distance around a geometry</td>
+</tr>
+<tr class="odd">
+<td><code>ST_Area(geom)</code></td>
+<td>DOUBLE</td>
+<td>Area of a polygon</td>
+</tr>
+<tr class="even">
+<td><code>ST_Length(geom)</code></td>
+<td>DOUBLE</td>
+<td>Length of a linestring</td>
+</tr>
+<tr class="odd">
+<td><code>ST_Centroid(geom)</code></td>
+<td>POINT</td>
+<td>Center point of a geometry</td>
+</tr>
+<tr class="even">
+<td><code>ST_X(point)</code> / <code>ST_Y(point)</code></td>
+<td>DOUBLE</td>
+<td>Extract longitude / latitude from a point</td>
+</tr>
+<tr class="odd">
+<td><code>ST_AsText(geom)</code></td>
+<td>VARCHAR</td>
+<td>Convert geometry to WKT</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Tip</strong></p>
+</div>
+<div class="callout-content">
+<p>For accurate distances in meters, either reproject to a metric CRS first or use <code>ST_Distance_Spheroid()</code> where available.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="spatial-joins" class="slide level2" data-menu-title="Spatial Joins">
+<h2></h2>
+<p><span class="slide-title">Spatial joins</span></p>
+<hr>
+<p>A <strong>spatial join</strong> links two tables based on a spatial relationship instead of a shared key.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a aria-label="1"></a><span class="co">-- Which nest sites fall inside a protected area?</span></span>
+<span id="cb3-2"><a aria-label="2"></a><span class="kw">SELECT</span></span>
+<span id="cb3-3"><a aria-label="3"></a>    n.nest_id,</span>
+<span id="cb3-4"><a aria-label="4"></a>    n.species,</span>
+<span id="cb3-5"><a aria-label="5"></a>    p.area_name</span>
+<span id="cb3-6"><a aria-label="6"></a><span class="kw">FROM</span> nest_sites <span class="kw">AS</span> n</span>
+<span id="cb3-7"><a aria-label="7"></a><span class="kw">JOIN</span> protected_areas <span class="kw">AS</span> p</span>
+<span id="cb3-8"><a aria-label="8"></a>  <span class="kw">ON</span> ST_Intersects(n.geom, p.geom);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a aria-label="1"></a><span class="co">-- Count observations per protected area</span></span>
+<span id="cb4-2"><a aria-label="2"></a><span class="kw">SELECT</span></span>
+<span id="cb4-3"><a aria-label="3"></a>    p.area_name,</span>
+<span id="cb4-4"><a aria-label="4"></a>    <span class="fu">COUNT</span>(n.nest_id) <span class="kw">AS</span> nest_count</span>
+<span id="cb4-5"><a aria-label="5"></a><span class="kw">FROM</span> protected_areas <span class="kw">AS</span> p</span>
+<span id="cb4-6"><a aria-label="6"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> nest_sites <span class="kw">AS</span> n</span>
+<span id="cb4-7"><a aria-label="7"></a>  <span class="kw">ON</span> ST_Contains(p.geom, n.geom)</span>
+<span id="cb4-8"><a aria-label="8"></a><span class="kw">GROUP</span> <span class="kw">BY</span> p.area_name</span>
+<span id="cb4-9"><a aria-label="9"></a><span class="kw">ORDER</span> <span class="kw">BY</span> nest_count <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p><code>ST_Intersects</code> is the most general: it returns true if the geometries share any point. <code>ST_Contains</code> is stricter: the first geometry must fully contain the second.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="loading-spatial" class="slide level2" data-menu-title="Loading Spatial Data">
+<h2></h2>
+<p><span class="slide-title">Loading spatial data</span></p>
+<hr>
+<p><strong>From a Parquet file with WKB geometry:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a aria-label="1"></a>LOAD spatial;</span>
+<span id="cb5-2"><a aria-label="2"></a></span>
+<span id="cb5-3"><a aria-label="3"></a><span class="co">-- WKB binary stored in Parquet → geometry column</span></span>
+<span id="cb5-4"><a aria-label="4"></a><span class="kw">SELECT</span> ST_GeomFromWKB(geometry) <span class="kw">AS</span> geom, species_code</span>
+<span id="cb5-5"><a aria-label="5"></a><span class="kw">FROM</span> read_parquet(<span class="st">'gbif_observations.parquet'</span>)</span>
+<span id="cb5-6"><a aria-label="6"></a><span class="kw">LIMIT</span> <span class="dv">5</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>From WKT text in a CSV:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a aria-label="1"></a><span class="kw">SELECT</span> ST_GeomFromText(wkt_column) <span class="kw">AS</span> geom</span>
+<span id="cb6-2"><a aria-label="2"></a><span class="kw">FROM</span> read_csv(<span class="st">'sites.csv'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Reading shapefiles directly:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a aria-label="1"></a><span class="co">-- DuckDB spatial can read shapefiles natively</span></span>
+<span id="cb7-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> ST_Read(<span class="st">'protected_areas.shp'</span>);</span>
+<span id="cb7-3"><a aria-label="3"></a></span>
+<span id="cb7-4"><a aria-label="4"></a><span class="co">-- or GeoJSON</span></span>
+<span id="cb7-5"><a aria-label="5"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> ST_Read(<span class="st">'watersheds.geojson'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="nearest-station" class="slide level2" data-menu-title="Nearest Monitoring Station">
+<h2></h2>
+<p><span class="slide-title">Example: nearest monitoring station</span></p>
+<hr>
+<p>Find the closest air quality monitoring station to each bird nest:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a aria-label="1"></a>LOAD spatial;</span>
+<span id="cb8-2"><a aria-label="2"></a></span>
+<span id="cb8-3"><a aria-label="3"></a><span class="co">-- For each nest, find the single nearest monitoring station</span></span>
+<span id="cb8-4"><a aria-label="4"></a><span class="kw">SELECT</span></span>
+<span id="cb8-5"><a aria-label="5"></a>    n.nest_id,</span>
+<span id="cb8-6"><a aria-label="6"></a>    n.species,</span>
+<span id="cb8-7"><a aria-label="7"></a>    s.station_name,</span>
+<span id="cb8-8"><a aria-label="8"></a>    ST_Distance(n.geom, s.geom) <span class="kw">AS</span> dist_degrees</span>
+<span id="cb8-9"><a aria-label="9"></a><span class="kw">FROM</span> nest_sites <span class="kw">AS</span> n</span>
+<span id="cb8-10"><a aria-label="10"></a><span class="kw">CROSS</span> <span class="kw">JOIN</span> monitoring_stations <span class="kw">AS</span> s</span>
+<span id="cb8-11"><a aria-label="11"></a>QUALIFY <span class="fu">ROW_NUMBER</span>() <span class="kw">OVER</span> (</span>
+<span id="cb8-12"><a aria-label="12"></a>    <span class="kw">PARTITION</span> <span class="kw">BY</span> n.nest_id</span>
+<span id="cb8-13"><a aria-label="13"></a>    <span class="kw">ORDER</span> <span class="kw">BY</span> ST_Distance(n.geom, s.geom)</span>
+<span id="cb8-14"><a aria-label="14"></a>) <span class="op">=</span> <span class="dv">1</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Simpler approach for one nest:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb9-1"><a aria-label="1"></a><span class="kw">SELECT</span> station_name, ST_Distance(</span>
+<span id="cb9-2"><a aria-label="2"></a>    ST_Point(<span class="op">-</span><span class="fl">119.6982</span>, <span class="fl">34.4208</span>),</span>
+<span id="cb9-3"><a aria-label="3"></a>    geom</span>
+<span id="cb9-4"><a aria-label="4"></a>) <span class="kw">AS</span> dist</span>
+<span id="cb9-5"><a aria-label="5"></a><span class="kw">FROM</span> monitoring_stations</span>
+<span id="cb9-6"><a aria-label="6"></a><span class="kw">ORDER</span> <span class="kw">BY</span> dist</span>
+<span id="cb9-7"><a aria-label="7"></a><span class="kw">LIMIT</span> <span class="dv">1</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="env-datasets" class="slide level2" data-menu-title="Connecting to Environmental Datasets">
+<h2></h2>
+<p><span class="slide-title">Connecting to environmental datasets</span></p>
+<hr>
+<p>Many major environmental datasets are available as spatial data:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th>Spatial content</th>
+<th>Format available</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>GBIF</strong></td>
+<td>Species occurrence points (lat/lon)</td>
+<td>CSV, Parquet (via GBIF cloud)</td>
+</tr>
+<tr class="even">
+<td><strong>EPA Air Quality</strong></td>
+<td>Monitoring station locations</td>
+<td>CSV with lat/lon</td>
+</tr>
+<tr class="odd">
+<td><strong>NLCD</strong></td>
+<td>Land cover raster (30m grid)</td>
+<td>GeoTIFF (need raster tools)</td>
+</tr>
+<tr class="even">
+<td><strong>TIGER/Line</strong></td>
+<td>US boundaries, roads, watersheds</td>
+<td>Shapefile, GeoJSON</td>
+</tr>
+<tr class="odd">
+<td><strong>Protected Planet</strong></td>
+<td>Protected area polygons globally</td>
+<td>Shapefile, GeoJSON</td>
+</tr>
+<tr class="even">
+<td><strong>NHD</strong></td>
+<td>National Hydrography (rivers, lakes)</td>
+<td>Shapefile, GeoPackage</td>
+</tr>
+<tr class="odd">
+<td><strong>PRISM</strong></td>
+<td>Climate normals (gridded)</td>
+<td>GeoTIFF</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Workflow tip:</strong> Download the spatial data, convert to Parquet or load into DuckDB, then join to your project database using spatial functions.</p>
+</section>
+<section id="summary-6-2" class="slide level2" data-menu-title="Summary">
+<h2></h2>
+<p><span class="slide-title">Summary</span></p>
+<hr>
+<p><strong>Key takeaways from Lecture 6.2:</strong></p>
+<ul>
+<li>Spatial data is fundamental in environmental science — most datasets have a geographic component</li>
+<li>Core geometry types: Point, LineString, Polygon; represented as WKT (text) or WKB (binary)</li>
+<li>Always document and check CRS — WGS84 (EPSG:4326) is the most common standard</li>
+<li>Enable spatial in DuckDB with <code>INSTALL spatial; LOAD spatial;</code></li>
+<li>Create geometry columns using <code>ST_Point()</code> or <code>ST_GeomFromText()</code></li>
+<li>Key functions: <code>ST_Distance</code>, <code>ST_Intersects</code>, <code>ST_Contains</code>, <code>ST_Buffer</code>, <code>ST_Area</code></li>
+<li>Spatial joins use <code>ST_Intersects</code> or <code>ST_Contains</code> in the JOIN condition</li>
+<li>DuckDB can read shapefiles, GeoJSON, and WKB from Parquet natively</li>
+</ul>
+<p><strong>Lab 6:</strong> Query your project database from R/Python and create visualizations for Milestone 3</p>
+
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../../site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../../site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../../site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../../site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../../site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../../site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

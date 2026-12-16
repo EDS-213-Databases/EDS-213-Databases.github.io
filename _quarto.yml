@@ -3,27 +3,37 @@ project:
   output-dir: docs
 
 website:
-  announcement:
-    icon: info-circle
-    dismissable: false
-    type: primary
-    position: above-navbar
-    content: "This website is currently under development! (edit or remove this banner in `_quarto.yml`)"
-  title: "EDS 123"
+  title: "EDS 213"
   favicon: images/bren-hex.png
   navbar:
     right:
       - href: index.qmd
         text: home
       - text: syllabus
-        href: https://docs.google.com/document/d/1hoo2DEroXlqBhhc6LmnsYFe8_7IbHny5yk7yXLfQp-4/edit?usp=sharing
+        href: https://docs.google.com/document/d/1JYxrgqn7-mBnasZi6tckABPO1pqgHEm3RlTfG-WXB8I/edit?usp=sharing
         target: _blank
       - text: course materials
         menu:
-          - text: week 1 (DD/MM) - **short topic description**
+          - text: "week 1 (1/5) — Relational databases and data modeling"
             href: course-materials/week1.qmd
-          - text: week 2 (DD/MM) - **short topic description**
+          - text: "week 2 (1/12) — Normalization and data cleaning"
             href: course-materials/week2.qmd
+          - text: "week 3 (1/19) — Introduction to SQL & DuckDB"
+            href: course-materials/week3.qmd
+          - text: "week 4 (1/26) — Combining tables"
+            href: course-materials/week4.qmd
+          - text: "week 5 (2/2) — Advanced SQL & databases from code"
+            href: course-materials/week5.qmd
+          - text: "week 6 (2/9) — Performance & spatial data"
+            href: course-materials/week6.qmd
+          - text: "week 7 (2/16) — Documenting your work: metadata"
+            href: course-materials/week7.qmd
+          - text: "week 8 (2/23) — Sensitive data & ethics"
+            href: course-materials/week8.qmd
+          - text: "week 9 (3/2) — Data licensing & publication"
+            href: course-materials/week9.qmd
+          - text: "week 10 (3/9) — Capstone & wrap-up"
+            href: course-materials/week10.qmd
       - text: assignments
         href: assignments.qmd
       - text: resources
@@ -42,8 +52,8 @@ website:
             url: https://github.com/UCSB-MEDS/EDS-website-template/issues
   page-footer:
     background: dark
-    right: This website is built with [{{< fa brands github title="the github octocat logo" >}}](https://github.com/UCSB-MEDS/EDS-website-template) and [Quarto](https://quarto.org/)
-    left: This work is licensed under \<your preferred license\> 
+    right: This website is built with [{{< fa brands github title="the github octocat logo" >}}](https://github.com/EDS-213-Databases/EDS-213-Databases.github.io) and [Quarto](https://quarto.org/)
+    left: "This work is licensed under CC BY 4.0"
 
 format:
   html:

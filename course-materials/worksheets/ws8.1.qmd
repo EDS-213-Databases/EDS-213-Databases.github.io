@@ -1,0 +1,31 @@
+---
+title: "Worksheet 8.1: Sensitive data and de-identification"
+subtitle: "EDS 213 | Week 8 | Tuesday, February 23, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** Classify each of the following as a **direct identifier**, **indirect identifier**, or **not sensitive** in the context of a citizen science bird observation dataset:
+   - Observer's full name
+   - Observer's country of residence
+   - Exact GPS coordinates of a nesting site (for a threatened species)
+   - Date of observation (year only)
+   - Number of eggs counted
+   - Observer's email address
+
+<br><br><br>
+
+**2.** A dataset contains: zip code, age, sex, and diagnosis for 500 individuals. Latanya Sweeney showed that 87% of Americans can be uniquely identified by DOB + sex + zip code. Even if you remove names, is this dataset safe to publish openly? Explain **k-anonymity** and how you would apply it.
+
+<br><br><br>
+
+**3.** You have precise GPS coordinates of owl nest locations for a threatened species. You want to publish the dataset. What de-identification approach would you apply and why? What standard/guidelines would you consult?
+
+<br><br><br>
+
+**4.** What is the difference between **de-identification** and **anonymization**? Can de-identified data ever be re-identified?
+
+<br>

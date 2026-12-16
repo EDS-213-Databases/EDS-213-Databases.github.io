@@ -1,0 +1,39 @@
+---
+title: "Documenting your work: metadata"
+subtitle: "Week 7 | February 16 – February 20, 2027"
+description: "Metadata standards (EML, ISO 19115, schema.org), data dictionaries, and writing metadata for your project."
+---
+
+## {{< fa person-chalkboard title="a person pointing at a chalkboard" >}} Lecture Materials {#lecture-materials}
+
+### Tuesday, February 16 — Metadata standards
+
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 7.1: Metadata standards (EML, ISO 19115, schema.org)](lecture-slides/lecture7.1-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 7.1](worksheets/ws7.1.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+### Thursday, February 18 — Data dictionaries and writing metadata
+
+| | |
+|---|---|
+| **Lecture slides** | [Lecture 7.2: Data dictionaries and writing metadata hands-on](lecture-slides/lecture7.2-slides.qmd){target="_blank"} |
+| **Worksheet** | [Worksheet 7.2](worksheets/ws7.2.qmd) |
+: {.hover .bordered tbl-colwidths="[35,65]"}
+
+## {{< fa flask title="a flask" >}} Lab {#lab}
+
+| Lab | Description |
+|---|---|
+| [Lab 7: Write metadata for your project](labs/lab7.qmd) | Create a data dictionary and draft an EML metadata record for your database |
+: {.hover .bordered tbl-colwidths="[45,55]"}
+
+## {{< fa pencil title="pencil" >}} Assignment Reminders {#assignment-reminders}
+
+| Type | Assignment | Assigned | Due |
+|---|---|---|---|
+| HW | Homework Assignment 3 | 2/11/2027 | 2/17/2027, 11:59pm |
+| HW | Homework Assignment 4 | 2/18/2027 | 2/24/2027, 11:59pm |
+| M | Milestone 4: Data dictionary, EML draft & sensitive data assessment | 2/19/2027 | 2/28/2027, 11:59pm |
+: {.hover .bordered tbl-colwidths="[12,48,20,20]"}

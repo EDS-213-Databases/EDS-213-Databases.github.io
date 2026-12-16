@@ -1,0 +1,48 @@
+---
+title: "Lab 10: Final project showcases"
+subtitle: "EDS 213 | Week 10 | Friday, March 12, 2027"
+format: html
+---
+
+## Overview
+
+Today is the culmination of your work all quarter. Each student will give a 3-minute showcase presentation followed by peer review of one classmate's data package.
+
+## Your 3-minute showcase
+
+Your showcase should cover four things — spend about 45 seconds on each:
+
+1. **Your question**: What environmental question motivated your database? Why does it matter?
+2. **Your schema**: Walk through your ER diagram. What design decisions did you make, and why?
+3. **A key query**: Share one SQL query you're proud of. What does it reveal?
+4. **What it took to publish**: What surprised you about the metadata/publication process?
+
+You may use slides, your database in live DuckDB, your website page, or any combination. There is no required format — clarity and confidence matter more than polish.
+
+## Final project submission
+
+Submit to Canvas before the end of lab today (3/12/2027):
+
+- [ ] Link to your sandbox repository deposit (from Milestone 5)
+- [ ] All data package components (can be a zip file or GitHub link):
+  - Cleaned data CSVs (or Parquet)
+  - `schema.sql`
+  - Cleaning script
+  - Analysis code with figures
+  - Data dictionary (CSV)
+  - EML metadata (`.xml`)
+  - `README.md` with ER diagram
+  - Sensitive data statement
+
+## Peer review
+
+After presentations, review one classmate's package (assigned randomly). Complete the peer review form on Canvas:
+- Can you find the data? (Findable)
+- Can you open and read the data? (Accessible)
+- Do the variable names and units make sense? (Understandable)
+- Could you reproduce the database from the README and schema alone? (Reproducible)
+- One strength and one suggestion for improvement
+
+## Congratulations!
+
+You've built a database, written SQL, queried from code, documented your data, navigated sensitive data, chosen a license, and published a data package. These skills will serve you throughout your career as an environmental data scientist.

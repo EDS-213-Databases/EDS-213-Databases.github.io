@@ -1,0 +1,326 @@
+---
+format:
+  revealjs:
+    slide-number: true
+    highlight-style: a11y
+    chalkboard: true
+    theme:
+      - ../../meds-slides-styles.scss
+---
+
+## {#title-slide data-menu-title="Title Slide" background="#053660"}
+
+[EDS 213: Lecture 8.1]{.custom-title}
+
+[*Direct and indirect identifiers, de-identification*]{.custom-subtitle}
+
+<hr class="hr-teal">
+
+[Week 8 | Tuesday, February 23^rd^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture you will be able to:
+
+- Distinguish between direct identifiers, indirect identifiers, and non-sensitive attributes
+- Explain how combinations of indirect identifiers can re-identify individuals
+- Identify the types of sensitive data that arise in environmental science
+- Apply de-identification techniques: suppression, generalization, aggregation, pseudonymization
+- Explain k-anonymity and why it matters for small datasets
+- Describe guidelines for de-identifying sensitive species location data
+
+---
+
+## {#sensitive-data-def data-menu-title="What Is Sensitive Data?"}
+
+[What is sensitive data?]{.slide-title}
+
+<hr>
+
+**Sensitive data** is data that could cause harm if disclosed without appropriate controls.
+
+Harms can be to:
+
+- **Individuals** — embarrassment, discrimination, legal jeopardy, physical danger
+- **Species** — poaching, collection pressure, habitat disturbance
+- **Communities** — violation of cultural sovereignty, economic harm
+- **Organizations** — legal liability, proprietary information loss
+
+::: {.callout-note}
+In environmental science, most data is not sensitive — species counts, weather measurements, and soil chemistry are rarely a problem. But citizen science data, human subject surveys, and precise locations of threatened species require careful attention.
+:::
+
+---
+
+## {#direct-identifiers data-menu-title="Direct Identifiers"}
+
+[Direct identifiers]{.slide-title}
+
+<hr>
+
+**Direct identifiers** uniquely identify an individual by themselves:
+
+- Full name
+- Social Security Number / national ID number
+- Email address
+- Phone number
+- Home address
+- GPS coordinates of a person's residence or regular location
+- Photograph / biometric data
+- Medical record number, patient ID
+
+**Rule:** If you can identify a specific person from a single field, it's a direct identifier.
+
+::: {.callout-warning}
+In citizen science datasets, `observer_name` and `observer_email` are direct identifiers. Even publishing an observer's neighborhood + date of observation can be risky for some individuals.
+:::
+
+---
+
+## {#indirect-identifiers data-menu-title="Indirect Identifiers"}
+
+[Indirect identifiers]{.slide-title}
+
+<hr>
+
+**Indirect identifiers** (quasi-identifiers) do not uniquely identify alone, but combinations can:
+
+- Age or date of birth
+- ZIP code or census tract
+- Sex / gender
+- Race / ethnicity
+- Occupation or employer
+- General geographic area
+- Diagnosis or health condition
+
+**The Sweeney finding (2000):**
+
+Latanya Sweeney demonstrated that **87% of Americans** could be uniquely identified using only three attributes: **date of birth + sex + 5-digit ZIP code** — all considered "non-identifying" at the time.
+
+She re-identified the Massachusetts Governor's medical records from "anonymized" hospital data using this combination.
+
+---
+
+## {#environmental-sensitivities data-menu-title="Environmental Data Sensitivities"}
+
+[Environmental data sensitivities]{.slide-title}
+
+<hr>
+
+Environmental datasets present their own categories of sensitivity:
+
+| Sensitivity type | Example |
+|---|---|
+| **At-risk species locations** | Precise GPS of owl nests, rare plant colonies, sea turtle nesting beaches |
+| **Commercially targeted species** | Locations of ginseng, rare orchids, abalones, caviar-producing sturgeon |
+| **Indigenous sacred sites** | Locations of culturally significant features documented in research partnership |
+| **Human subject data in citizen science** | Observer identities, home locations inferred from observation patterns |
+| **Private land access** | GPS waypoints that reveal access routes to private property |
+| **Proprietary third-party data** | Data licensed from a company under a non-disclosure agreement |
+
+---
+
+## {#legal-frameworks data-menu-title="Legal Frameworks"}
+
+[Legal frameworks]{.slide-title}
+
+<hr>
+
+Several legal frameworks govern sensitive data in environmental research:
+
+| Framework | Scope | Key rule |
+|---|---|---|
+| **HIPAA** (US) | Health/medical data | 18 specific identifiers must be removed for "safe harbor" de-identification |
+| **FERPA** (US) | Education records | Student data protected; IRB approval required for research use |
+| **GDPR** (EU) | All personal data, EU residents | Explicit consent, right to erasure, data minimization principle |
+| **US Privacy Act** | Federal agency records | Limits collection and disclosure of personal information by agencies |
+| **IRB protocols** | Human subjects research | Research involving people requires Institutional Review Board approval |
+
+::: {.callout-note}
+If your citizen science project collects any data about human participants (even just their names and locations), you need to review IRB requirements. Talk to your faculty advisor before collecting.
+:::
+
+---
+
+## {#de-id-techniques data-menu-title="De-Identification Techniques"}
+
+[De-identification techniques]{.slide-title}
+
+<hr>
+
+| Technique | Description | Example |
+|---|---|---|
+| **Suppression** | Remove the sensitive column entirely | Drop `observer_email` from the published dataset |
+| **Generalization** | Reduce precision of a value | Exact GPS → 10 km grid cell; exact age → age bracket (20–30) |
+| **Aggregation** | Replace individual values with group summaries | Report count per site instead of individual observations |
+| **Noise addition** | Add random perturbation to continuous values | Add ±0.5°C random noise to temperature readings |
+| **Pseudonymization** | Replace real IDs with anonymous tokens | `observer_name` → `OBS_7291`; keep the lookup table private |
+
+**Key principle:** de-identification is a spectrum, not a binary state. More de-identification = less re-identification risk AND less data utility.
+
+---
+
+## {#generalization-example data-menu-title="Generalization Example"}
+
+[Generalization example]{.slide-title}
+
+<hr>
+
+**Original sensitive record:**
+
+| obs_id | observer | lat | lon | date | species |
+|---|---|---|---|---|---|
+| 1001 | Jane Smith | 71.3842 | -156.9821 | 2024-06-15 | Snowy Owl |
+
+**After generalization:**
+
+| obs_id | lat_10km | lon_10km | year | species |
+|---|---|---|---|---|
+| 1001 | 71.4 | -157.0 | 2024 | Snowy Owl |
+
+**What was done:**
+
+- Observer name: **suppressed** (column removed)
+- GPS coordinates: **generalized** to 0.1° grid (~10 km at this latitude)
+- Date: **generalized** to year only
+
+::: {.callout-tip}
+For the Snowy Owl this level of generalization is probably fine. For a critically endangered species at a known nest site, more aggressive generalization (1° grid, or suppress entirely) may be needed.
+:::
+
+---
+
+## {#k-anonymity data-menu-title="k-Anonymity"}
+
+[k-anonymity]{.slide-title}
+
+<hr>
+
+**k-anonymity:** A dataset satisfies k-anonymity if every record is indistinguishable from at least k−1 other records with respect to quasi-identifiers.
+
+**Example (k=1, NOT k-anonymous):**
+
+| age | zip | sex | diagnosis |
+|---|---|---|---|
+| 32 | 93105 | F | Asthma |
+
+This record is unique — anyone knowing this combination can identify the individual.
+
+**After generalization (k=3):**
+
+| age_bracket | zip_prefix | sex | diagnosis |
+|---|---|---|---|
+| 30–40 | 931** | F | Asthma |
+| 30–40 | 931** | F | Diabetes |
+| 30–40 | 931** | F | Hypertension |
+
+Now no single record can be singled out. Minimum k=2 is a floor; k≥5 is safer for sensitive contexts.
+
+---
+
+## {#l-diversity data-menu-title="l-Diversity"}
+
+[l-diversity]{.slide-title}
+
+<hr>
+
+**k-anonymity's weakness:** Even with k=5, all 5 records might have the same sensitive attribute value.
+
+| age_bracket | zip | sex | diagnosis |
+|---|---|---|---|
+| 30–40 | 931** | F | Cancer |
+| 30–40 | 931** | F | Cancer |
+| 30–40 | 931** | F | Cancer |
+
+Knowing the quasi-identifiers, an attacker knows the diagnosis with certainty.
+
+**l-diversity** extends k-anonymity: within each equivalence class (group of k-anonymous records), there must be at least l **distinct** values of the sensitive attribute.
+
+**l=3 would require:**
+
+| age_bracket | zip | sex | diagnosis |
+|---|---|---|---|
+| 30–40 | 931** | F | Cancer |
+| 30–40 | 931** | F | Asthma |
+| 30–40 | 931** | F | Diabetes |
+
+---
+
+## {#species-de-id data-menu-title="De-Identification for Species Data"}
+
+[De-identification for species data]{.slide-title}
+
+<hr>
+
+**Chapman & Grafton (2008)** — the standard reference for spatial generalization of biodiversity data:
+
+Recommended coordinate precision by IUCN threat category:
+
+| Threat status | Precision to publish |
+|---|---|
+| Critically Endangered (CR) | 1° grid (~100 km) or suppress |
+| Endangered (EN) | 0.1° grid (~10 km) |
+| Vulnerable (VU) | 0.01° grid (~1 km) |
+| Near Threatened / Least Concern | Full precision (or 0.001°) |
+
+**Practical steps:**
+
+1. Look up each species' IUCN status in your dataset
+2. Apply the appropriate coordinate rounding
+3. Document what you did in the sensitive data statement
+4. Consider whether collection-level aggregation is safer than individual records
+
+---
+
+## {#over-de-id data-menu-title="Cost of Over-De-Identification"}
+
+[Cost of over-de-identification]{.slide-title}
+
+<hr>
+
+De-identification is a trade-off. Too aggressive and the data loses scientific value.
+
+**Example:** A shorebird dataset with GPS precision reduced from ±10 m to ±100 km:
+
+- Cannot be used for habitat analysis (is the nest in wet tundra or upland?)
+- Cannot be linked to weather station data (which station is closest?)
+- Cannot be used to study within-site habitat selection
+- Species distribution models become unusable
+
+**Principles for the right balance:**
+
+- Apply the minimum de-identification needed to remove the risk
+- Publish two versions if feasible: a restricted full-precision version for vetted researchers and a generalized public version
+- Document all decisions in a sensitive data statement
+- Let the IUCN threat category guide spatial precision, not personal caution
+
+::: {.callout-note}
+When in doubt, consult the GBIF data quality guidelines or Chapman & Grafton 2008.
+:::
+
+---
+
+## {#summary-8-1 data-menu-title="Summary"}
+
+[Summary]{.slide-title}
+
+<hr>
+
+**Key takeaways from Lecture 8.1:**
+
+- **Direct identifiers** uniquely identify individuals; **indirect identifiers** can re-identify when combined
+- Sweeney (2000): 87% re-identification with just DOB + sex + ZIP
+- Environmental sensitivities include at-risk species locations, Indigenous sacred sites, and human subject data in citizen science
+- Legal frameworks: HIPAA (health), FERPA (education), GDPR (EU personal data), IRB for human subjects research
+- De-identification techniques: suppression, generalization, aggregation, noise addition, pseudonymization
+- **k-anonymity**: each record indistinguishable from k−1 others on quasi-identifiers; **l-diversity** adds diversity of sensitive values
+- For species data, follow Chapman & Grafton (2008) coordinate precision guidelines by IUCN threat status
+- Over-de-identification destroys scientific value — apply minimum necessary protection
+
+**Thursday:** SQL injection, access control, and CARE principles

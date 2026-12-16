@@ -1,0 +1,36 @@
+---
+title: "Worksheet 1.2: Data modeling and ER diagrams"
+subtitle: "EDS 213 | Week 1 | Thursday, January 7, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes. Submit on paper or take a photo.
+
+## Scenario
+
+You are building a database to track bird banding operations at multiple field sites. The database needs to track:
+- Field sites (name, coordinates, habitat type)
+- Bird captures (date, site, band number)
+- Individual birds (band number, species, sex, age class)
+- Species (species code, common name, scientific name)
+
+## Questions
+
+**1.** List the **entities** in this database. For each entity, list 2–3 attributes.
+
+<br><br><br>
+
+**2.** Using crow's foot notation (or plain text), describe the **cardinality** of each relationship:
+   - Site → Bird captures
+   - Bird capture → Individual bird
+   - Individual bird → Species
+
+<br><br><br>
+
+**3.** Is there any **many-to-many** relationship in this database? If yes, what junction table would you create to resolve it?
+
+<br><br><br>
+
+**4.** Sketch a simple **ER diagram** (boxes for entities, lines for relationships). Label the cardinalities.
+
+<br><br>

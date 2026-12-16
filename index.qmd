@@ -1,32 +1,20 @@
 ---
-title: "Course Title"
+title: "EDS 213: Databases and Data Management"
 subtitle: "Master of Environmental Data Science (MEDS)"
-description: "Winter 2025"
+description: "Winter 2027"
 title-block-banner: false
 toc: false
 ---
 
 ::: {.center-text}
-![](images/bren-meds-hex.png){width="25%" fig-alt="Alt text here."}
-:::
-
-::: {.center-text .gray-text}
-*Add your own relevant image to the `images/` folder, then update the file name in `index.qmd` so that it points to the correct image.* 
+![](images/eds213-meds-er.png){width="75%" fig-alt="Bren School MEDS hex logo."}
 :::
 
 <br>
 
-::: {.callout-tip}
-### Some tips for getting started:
-
-- make updates to this landing page by editing the `index.qmd` file in your repo's root directory
-- the landing page of your website *must* be named `index` -- do not change this name; it also should live in the root directory of your project
-- crop headshots in the shape of a circle before adding them to your repo (if you want them to appear as circles)
-:::
-
 ## Course Description
 
-Add your course description here (can be copied over from your syllabus or the affiliated Bren course page)
+This course will teach students how to store and manage environmental information. The course will focus on relational database structure, schemas and data relationships, and introduce SQL as a means to create and query databases. This course also covers the concept of metadata as well as archiving data products on data repositories to make them available to the broader community.
 
 ## Teaching Team
 
@@ -42,42 +30,47 @@ Add your course description here (can be copied over from your syllabus or the a
 **Instructor**
 :::
 ```{r}
-#| eval: true 
+#| eval: true
 #| echo: false
 #| fig-align: "center"
-#| out-width: "45%" 
-#| fig-alt: "A photo of course instructor, [name here]"
-knitr::include_graphics("images/tbd.png")
+#| out-width: "45%"
+#| fig-alt: "A photo of course instructor, Annie Adams"
+knitr::include_graphics("images/Annie.png")
 ```
 ::: {.center-text}
-[**Instructor's Name**]{.teal-text}  
-**Email:** [email@ucsb.edu](mailto::email@bren.ucsb.edu)  
-**Learn more:** link to preferred online profile here  
+[**Annie Adams**](https://annieradams.github.io/){.teal-text}
+
+**Email:** [aradams@bren.ucsb.edu](mailto:aradams@bren.ucsb.edu)
+
+**Office:** Bren Hall 3414
+
+**Student hours:** Thursdays 2–3 pm (Bren Hall 3414)
+
 :::
 :::
 
 <!-- Right-hand column -->
 ::: {.g-col-12 .g-col-md-6}
 ::: {.center-text .body-text-l}
-**TA**
+**Teaching Assistant**
 :::
 ```{r}
-#| eval: true 
+#| eval: true
 #| echo: false
 #| fig-align: "center"
-#| out-width: "45%" 
-#| fig-alt: "A photo of course TA, [name here]"
-knitr::include_graphics("images/tbd.png")
+#| out-width: "45%"
+#| fig-alt: "A photo of course TA, Alessandra Vidal Meza"
+knitr::include_graphics("images/alessandra.png")
 ```
 ::: {.center-text}
-[**TA's Name**]{.teal-text}  
-**Email:** [email@bren.ucsb.edu](mailto::email@bren.ucsb.edu)   
-**Learn more:** link to preferred online profile here
+[**Alessandra Vidal Meza**]{.teal-text}
+
+**Email:** [avidalmeza@bren.ucsb.edu](mailto:avidalmeza@bren.ucsb.edu)
+
+
+**Student hours:** Thursday 11 am - 12 pm ( )
+
 :::
 :::
 
 :::
-
-## Acknowledgements
-
-Add any acknowledgements here (e.g. any resources or people you drew lots of inspiration or help from when building your materials?)

@@ -1,0 +1,25 @@
+---
+title: "Worksheet 5.1: Window functions, views, and transactions"
+subtitle: "EDS 213 | Week 5 | Tuesday, February 2, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** Given a table `nests(nest_id, site_code, species_code, year, num_eggs)`, write a window function query that adds a column showing the **rank of each nest by num_eggs within each site** (highest eggs = rank 1). Use `RANK()`.
+
+<br><br><br>
+
+**2.** What is the difference between `RANK()` and `DENSE_RANK()` when there are ties? Give an example.
+
+<br><br><br>
+
+**3.** Write a `CREATE VIEW` statement called `site_summary` that shows each site_code with the total nest count and average number of eggs. How is a view different from a temp table?
+
+<br><br><br>
+
+**4.** You want to delete all nests from 2015. Before executing `DELETE FROM nests WHERE year = 2015`, what SQL statement would you run first to verify you're deleting the right rows? What transaction command would you use to safely test the delete?
+
+<br>

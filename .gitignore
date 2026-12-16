@@ -10,3 +10,6 @@
 .positai
 
 **/*.quarto_ipynb
+
+.claude/worktrees/
+.claire/worktrees/

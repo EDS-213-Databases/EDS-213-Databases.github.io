@@ -1,0 +1,29 @@
+---
+title: "Worksheet 7.2: Data dictionaries and EML"
+subtitle: "EDS 213 | Week 7 | Thursday, February 18, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** Write a data dictionary entry (as a small table) for the column `num_eggs` from a nest monitoring dataset. Include: variable name, description, data type, units, valid range, missing value code.
+
+<br><br><br>
+
+**2.** In EML, the `measurementScale` for a variable can be nominal, ordinal, interval, ratio, or dateTime. What measurement scale would you assign to each of these variables, and why?
+   - `species_code` (e.g., "DUNL", "SNPL")
+   - `habitat_quality` (Poor / Fair / Good / Excellent)
+   - `temperature_c` (air temperature in Celsius)
+   - `nest_count` (integer count of nests)
+
+<br><br><br>
+
+**3.** Why is it important to document the **methods** used to collect data in metadata, not just the data itself? Give an example where missing methods documentation could cause a researcher to misinterpret the data.
+
+<br><br><br>
+
+**4.** What tool would you use to write EML for the EDI repository, and what does it require as input?
+
+<br>

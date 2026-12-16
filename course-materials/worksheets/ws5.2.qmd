@@ -1,0 +1,25 @@
+---
+title: "Worksheet 5.2: Querying databases from R and Python"
+subtitle: "EDS 213 | Week 5 | Thursday, February 4, 2027"
+format: html
+---
+
+Work with a partner. You have ~10 minutes.
+
+## Questions
+
+**1.** In R, write the code to: (a) connect to a DuckDB database file called `birds.duckdb`, (b) run a query that counts nests per species, and (c) disconnect.
+
+<br><br><br>
+
+**2.** In Python, write the equivalent code using the `duckdb` package. Use `.df()` to return a pandas DataFrame.
+
+<br><br><br>
+
+**3.** Why should you use **parameterized queries** (e.g., `?` placeholders) instead of string interpolation when passing user input to SQL? Give a brief example of what could go wrong with string interpolation.
+
+<br><br><br>
+
+**4.** You prompt an LLM with your database schema and ask it to write a query. It produces SQL that runs without error but returns 0 rows. List **three things you would check** to diagnose why the query might be wrong.
+
+<br>
