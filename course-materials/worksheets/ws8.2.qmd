@@ -1,7 +1,7 @@
 ---
 title: "Worksheet 8.2: SQL injection, access control, and CARE"
 subtitle: "EDS 213 | Week 8 | Thursday, February 25, 2027"
-format: html
+format: pdf
 ---
 
 Work with a partner. You have ~10 minutes.

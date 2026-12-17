@@ -1,7 +1,7 @@
 ---
 title: "Worksheet 5.1: Window functions, views, and transactions"
 subtitle: "EDS 213 | Week 5 | Tuesday, February 2, 2027"
-format: html
+format: pdf
 ---
 
 Work with a partner. You have ~10 minutes.

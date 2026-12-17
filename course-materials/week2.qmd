@@ -1,7 +1,7 @@
 ---
 title: "Normalization and data cleaning"
 subtitle: "Week 2 | January 12 – January 16, 2027"
-description: "Database normalization (1NF–3NF), tidy data principles, and preparing data for ingest."
+description: "Database normalization, tidy data principles, and preparing data for ingest."
 ---
 
 ## {{< fa person-chalkboard title="a person pointing at a chalkboard" >}} Lecture Materials {#lecture-materials}
@@ -19,7 +19,8 @@ description: "Database normalization (1NF–3NF), tidy data principles, and prep
 | | |
 |---|---|
 | **Lecture slides** | [Lecture 2.2: A tour of DuckDB](lecture-slides/lecture2.2-slides.qmd){target="_blank"} |
-| **Coding activity** | [Week 2 cleaning activity](discussion-materials/week2_cleaning_template.qmd) — download and open in RStudio |
+| **Coding activity (R)** | [Week 2 cleaning template](discussion-materials/week2_cleaning_template.qmd) — download and open in Positron |
+| **Coding activity (SQL)** | [load_stream_chemistry.sql](discussion-materials/load_stream_chemistry.sql) — run in the DuckDB CLI |
 | **Worksheet** | [Worksheet 2.2](worksheets/ws2.2.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 

@@ -1,7 +1,7 @@
 ---
 title: "Worksheet 10.2: Beyond relational databases"
 subtitle: "EDS 213 | Week 10 | Thursday, March 11, 2027"
-format: html
+format: pdf
 ---
 
 Work with a partner. You have ~10 minutes.

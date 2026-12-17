@@ -1,7 +1,7 @@
 ---
 title: "Worksheet 3.1: CREATE TABLE and SELECT"
 subtitle: "EDS 213 | Week 3 | Tuesday, January 19, 2027"
-format: html
+format: pdf
 ---
 
 Work with a partner. You have ~10 minutes.

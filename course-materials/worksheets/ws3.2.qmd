@@ -1,7 +1,7 @@
 ---
 title: "Worksheet 3.2: Aggregation, GROUP BY, HAVING, and NULL logic"
 subtitle: "EDS 213 | Week 3 | Thursday, January 21, 2027"
-format: html
+format: pdf
 ---
 
 Work with a partner. You have ~10 minutes.

@@ -18,8 +18,6 @@ The raw file has four data quality problems introduced for teaching purposes. Yo
 #| message: false
 library(tidyverse)
 library(lubridate)
-library(DBI)
-library(duckdb)
 ```
 
 Download the data file:
@@ -38,6 +36,7 @@ download.file(
 Load the data and get a first look.
 
 ```{r}
+#| eval: false
 # Load the data
 chem <- ___
 
@@ -51,6 +50,7 @@ ___
 **Question:** What data type did R assign to `timestamp_local`? Why is that a problem for database ingest?
 
 ```{r}
+#| eval: false
 # Check for inconsistent site names
 # Hint: use count() on site_code and site_name together
 ___
@@ -59,6 +59,7 @@ ___
 **Question:** How many unique values of `site_name` are there per `site_code`? What does that tell you?
 
 ```{r}
+#| eval: false
 # Check the range of numeric chemistry columns
 ___
 ```
@@ -72,6 +73,7 @@ ___
 The `timestamp_local` column contains three different formats. Use `parse_date_time()` to handle all of them, then drop the original column.
 
 ```{r}
+#| eval: false
 chem <- chem |>
   mutate(
     date = parse_date_time(
@@ -95,6 +97,7 @@ The dataset uses three different codes for missing data: `-999`, `N/A`, and `nd`
 Replace all of them with `NA`, then cast all chemistry columns to numeric.
 
 ```{r}
+#| eval: false
 numeric_cols <- c("nh4_uM", "no3_uM", "po4_uM",
                   "tdn_uM", "tdp_uM", "tpc_uM",
                   "tpn_uM", "spec_cond_uSpercm")
@@ -118,6 +121,7 @@ chem |> summarise(across(everything(), ~ sum(is.na(.))))
 Some `site_name` values are lowercase. Standardize them to title case.
 
 ```{r}
+#| eval: false
 chem <- chem |>
   mutate(site_name = ___)
 
@@ -130,6 +134,7 @@ chem |> count(___, ___)
 ## Part 5: Write the clean CSV
 
 ```{r}
+#| eval: false
 # Write to a new file — na = "" so DuckDB reads blanks as NULL
 write_csv(chem, "stream_chemistry_clean.csv", na = "")
 
@@ -142,61 +147,29 @@ nrow(read_csv("stream_chemistry_clean.csv"))
 
 ## Part 6: Load into DuckDB
 
-Now load your clean CSV into a DuckDB database.
+Create a new file called `load_stream_chemistry.sql`. Add the SQL below, filling in the blanks, then run it from your terminal:
 
-```{r}
-# Create a file-backed DuckDB connection
-con <- dbConnect(duckdb(), dbdir = "stream_chemistry.db")
+```bash
+duckdb stream_chemistry.db
+.read load_stream_chemistry.sql
 ```
 
-```{r}
-# Create the table with explicit column types
-dbExecute(con, "
-  CREATE TABLE stream_chemistry (
-    site_code         VARCHAR,
-    site_name         VARCHAR,
-    date              DATE,
-    nh4_uM            DOUBLE,
-    no3_uM            DOUBLE,
-    po4_uM            DOUBLE,
-    tdn_uM            DOUBLE,
-    tdp_uM            DOUBLE,
-    tpc_uM            DOUBLE,
-    tpn_uM            DOUBLE,
-    spec_cond_uSpercm DOUBLE
-  )
-")
+```sql
+-- Create the table and load from CSV in one step
+CREATE TABLE stream_chemistry AS
+SELECT * FROM read_csv_auto(___, nullstr = '');
 
-# Load the clean CSV
-dbExecute(con,
-  "COPY stream_chemistry
-   FROM 'stream_chemistry_clean.csv'
-   (HEADER TRUE, NULLSTR '')"
-)
-```
+-- Verify: check column names and types
+DESCRIBE stream_chemistry;
 
-```{r}
-# Verify the table loaded correctly
-dbListTables(con)
-dbGetQuery(con, "DESCRIBE stream_chemistry")
-dbGetQuery(con, "SELECT * FROM stream_chemistry LIMIT 5")
-```
+-- Preview the first few rows
+SELECT * FROM stream_chemistry LIMIT 5;
 
-```{r}
-# How many rows loaded?
-dbGetQuery(con, "SELECT COUNT(*) AS n FROM stream_chemistry")
-```
+-- How many rows loaded?
+SELECT COUNT(*) AS n FROM stream_chemistry;
 
-```{r}
-# Try a query: average nitrate by site, sorted highest to lowest
-dbGetQuery(con, "
-  ___
-")
-```
-
-```{r}
-# Close the connection
-dbDisconnect(con, shutdown = TRUE)
+-- Try a query: average nitrate by site, sorted highest to lowest
+___
 ```
 
 **Question:** Where is `stream_chemistry.db` stored? What would you need to share with a collaborator so they could open the same database?

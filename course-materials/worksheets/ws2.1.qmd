@@ -1,32 +1,74 @@
 ---
 title: "Worksheet 2.1: Normalization"
 subtitle: "EDS 213 | Week 2 | Tuesday, January 12, 2027"
-format: html
+format: pdf
 ---
 
-Work with a partner. You have ~10 minutes.
+## The dataset
 
-## Consider this table: `field_observations`
+A researcher hands you this single table of bird observations:
 
-| obs_id | site_code | site_name | site_lat | site_lon | observer_id | observer_name | observer_email | species_code | species_name | count | date |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | BARR | Barrow | 71.3 | -156.8 | 42 | M. Smith | m@email.com | DUNL | Dunlin | 15 | 2024-06-01 |
-| 2 | BARR | Barrow | 71.3 | -156.8 | 42 | M. Smith | m@email.com | SNPL | Snowy Plover | 3 | 2024-06-01 |
+| obs_id | site_code | site_name | site_lat | site_lon | observer_name | observer_email | species_code | species_name | count | date |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | BARR | Barrow | 71.3 | -156.8 | M. Smith | m@email.com | DUNL | Dunlin | 15 | 2024-06-01 |
+| 2 | BARR | Barrow | 71.3 | -156.8 | M. Smith | m@email.com | SNPL | Snowy Plover | 3 | 2024-06-01 |
+| 3 | BURN | Burnside | 65.9 | -144.1 | J. Rivera | j@email.com | DUNL | Dunlin | 8 | 2024-06-03 |
+| 4 | BARR | Barrow | 71.3 | -156.8 | J. Rivera | j@email.com | RUTU | Ruddy Turnstone | 12 | 2024-06-05 |
 
-## Questions
+---
 
-**1.** Is this table in **First Normal Form (1NF)**? Justify your answer. If not, fix it.
+## Exercise 1 — Spot the problems
 
-<br><br><br>
+Without changing anything yet, answer these questions:
 
-**2.** Suppose `site_name`, `site_lat`, and `site_lon` depend only on `site_code` (not on the full composite key `obs_id`). What **normal form violation** does this represent? How would you fix it?
+**1a.** Smith changes her email address. How many rows need to be updated? What goes wrong if you miss one?
 
-<br><br><br>
+\vspace{2cm}
 
-**3.** After fixing the violation from Q2, suppose `observer_email` depends on `observer_name` rather than on `observer_id`. What **normal form violation** is this? Fix it.
+**1b.** You delete row 3 (Rivera's Burnside observation). What other information is lost?
 
-<br><br><br>
+\vspace{2cm}
 
-**4.** After all your fixes, list the tables you now have with their primary keys.
+**1c.** You want to add a new observer (K. Patel, k@email.com) before they've made any observations. Can you? Why or why not?
 
-<br><br>
+\vspace{2cm}
+
+---
+
+## Exercise 2 — Fix it: split into better tables
+
+Redesign the table into multiple tables so that each piece of information lives in exactly one place. Decide how many tables you need and what to name them.
+
+\vspace{0.4cm}
+
+**Table name:** \underline{\hspace{8cm}}
+
+\vspace{3cm}
+
+**Table name:** \underline{\hspace{8cm}}
+
+\vspace{3cm}
+
+**Table name:** \underline{\hspace{8cm}}
+
+\vspace{3cm}
+
+**Table name:** \underline{\hspace{8cm}}
+
+\vspace{3cm}
+
+---
+
+## Exercise 3 — Check your work
+
+**3a.** For each table you created, underline or circle its primary key.
+
+\vspace{2cm}
+
+**3b.** How would you now update Smith's email? How many rows change?
+
+\vspace{2cm}
+
+**3c.** Could you now add K. Patel before they've made an observation? Which table would you edit?
+
+\vspace{2cm}

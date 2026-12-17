@@ -26,7 +26,7 @@ format:
 
 <hr>
 
-DuckDB is an **in-process analytical database** — it runs inside your R or Python session, with no separate server to install or start.
+DuckDB is an **in-process analytical database** — it runs directly on your machine with no separate server to install or start.
 
 <br>
 
@@ -36,7 +36,7 @@ DuckDB is an **in-process analytical database** — it runs inside your R or Pyt
 
 **What makes it different:**
 
-- Runs entirely inside your process
+- No server, no host, no credentials
 - Stores everything in a **single portable `.db` file**
 - Optimized for **analytical queries** (column-oriented storage)
 - Full SQL — joins, aggregations, window functions, CTEs
@@ -47,8 +47,8 @@ DuckDB is an **in-process analytical database** — it runs inside your R or Pyt
 
 **What it is NOT:**
 
-- Not a server (no host, port, credentials)
-- Not SQLite (DuckDB is column-oriented and far faster for analytics)
+- Not a server (no host, port, or credentials to manage)
+- Not SQLite (DuckDB is column-oriented and faster for analytics)
 - Not a streaming database
 
 :::
@@ -77,13 +77,13 @@ Think of it as: *a full SQL engine that fits in a file and boots in milliseconds
 
 **Portability**
 
-Your entire database is one `.db` file. You can email it, put it on GitHub, or bundle it in an R package for others to install.
+Your entire database is one `.db` file. You can email it, put it on GitHub, or bundle it in a data package.
 
 <br>
 
 **Works everywhere**
 
-Native R and Python clients. Use `DBI` in R or `duckdb` in Python. Query results come back as data frames.
+A CLI, R client, Python client, and browser UI. Same SQL works in all of them.
 
 :::
 
@@ -91,13 +91,13 @@ Native R and Python clients. Use `DBI` in R or `duckdb` in Python. Query results
 
 **Can query CSVs directly**
 
-No `CREATE TABLE` required — DuckDB can read a CSV file on disk with SQL and infer the schema automatically.
+No `CREATE TABLE` required — DuckDB can read a CSV on disk with SQL and infer the schema automatically.
 
 <br>
 
 **Scales**
 
-Handles datasets larger than RAM. We'll start small, but the same workflow scales to millions of rows.
+Handles datasets larger than RAM. We'll start small, but the same workflow scales to hundreds of millions of rows.
 
 :::
 
@@ -105,9 +105,9 @@ Handles datasets larger than RAM. We'll start small, but the same workflow scale
 
 ---
 
-## {#install data-menu-title="Install and connect"}
+## {#install data-menu-title="Install and launch"}
 
-[Install and connect]{.slide-title}
+[Install and launch]{.slide-title}
 
 <hr>
 
@@ -115,45 +115,41 @@ Handles datasets larger than RAM. We'll start small, but the same workflow scale
 
 ::: {.column width="50%"}
 
-**Install once:**
+**Install the CLI:**
 
-```r
-install.packages("duckdb")
-install.packages("DBI")
+```bash
+# macOS
+brew install duckdb
+
+# or download from duckdb.org
 ```
 
 <br>
 
-**In-memory connection** (temporary — gone when R closes):
+**Launch in-memory** (temporary — gone when you quit):
 
-```r
-library(DBI)
-library(duckdb)
-
-con <- dbConnect(duckdb())
+```bash
+duckdb
 ```
 
 :::
 
 ::: {.column width="50%"}
 
-**File-backed connection** (persistent `.db` file):
+**Launch with a persistent file:**
 
-```r
-con <- dbConnect(
-  duckdb(),
-  dbdir = "my_database.db"
-)
+```bash
+duckdb stream_chemistry.db
 ```
-
-<br>
 
 The `.db` file is created if it doesn't exist, or opened if it does.
 
-Always close your connection when done:
+<br>
 
-```r
-dbDisconnect(con, shutdown = TRUE)
+**Quit:**
+
+```sql
+.quit
 ```
 
 :::
@@ -168,43 +164,33 @@ dbDisconnect(con, shutdown = TRUE)
 
 <hr>
 
-Two approaches — both work:
+DuckDB can create a table and load a CSV in one statement:
 
-<br>
-
-**Option 1: `COPY` (explicit schema)**
-
-```r
-dbExecute(con, "
-  CREATE TABLE stream_chemistry (
-    site_code VARCHAR,
-    site_name VARCHAR,
-    date      DATE,
-    nh4_uM    DOUBLE,
-    no3_uM    DOUBLE,
-    po4_uM    DOUBLE,
-    tdn_uM    DOUBLE,
-    spec_cond_uSpercm DOUBLE
-  )
-")
-
-dbExecute(con,
-  "COPY stream_chemistry FROM 'stream_chemistry_clean.csv'
-   (HEADER TRUE, NULLSTR '')"
-)
+```sql
+CREATE TABLE stream_chemistry AS
+SELECT * FROM read_csv_auto('stream_chemistry_clean.csv', nullstr = '');
 ```
 
 <br>
 
 ::: {.fragment}
 
-**Option 2: `read_csv_auto` (schema inferred)**
+**What `read_csv_auto` does:**
 
-```r
-dbExecute(con,
-  "CREATE TABLE stream_chemistry AS
-   SELECT * FROM read_csv_auto('stream_chemistry_clean.csv')"
-)
+- Infers column names from the header row
+- Infers data types from the values
+- `nullstr = ''` tells DuckDB to read blank cells as `NULL`
+
+:::
+
+::: {.fragment}
+
+<br>
+
+**Verify it loaded:**
+
+```sql
+SELECT COUNT(*) FROM stream_chemistry;
 ```
 
 :::
@@ -217,23 +203,23 @@ dbExecute(con,
 
 <hr>
 
-```r
-# What tables exist?
-dbListTables(con)
+```sql
+-- What tables exist?
+.tables
 
-# What are the column names and types?
-dbGetQuery(con, "DESCRIBE stream_chemistry")
+-- What are the column names and types?
+DESCRIBE stream_chemistry;
 
-# Preview the data
-dbGetQuery(con, "SELECT * FROM stream_chemistry LIMIT 10")
+-- Preview the first few rows
+SELECT * FROM stream_chemistry LIMIT 10;
 
-# How many rows?
-dbGetQuery(con, "SELECT COUNT(*) FROM stream_chemistry")
+-- How many rows?
+SELECT COUNT(*) FROM stream_chemistry;
 
-# How many unique sites?
-dbGetQuery(con, "SELECT DISTINCT site_code, site_name
-                 FROM stream_chemistry
-                 ORDER BY site_code")
+-- How many unique sites?
+SELECT DISTINCT site_code, site_name
+FROM stream_chemistry
+ORDER BY site_code;
 ```
 
 ---
@@ -244,37 +230,55 @@ dbGetQuery(con, "SELECT DISTINCT site_code, site_name
 
 <hr>
 
-```r
-# Average nitrate by site
-dbGetQuery(con, "
-  SELECT site_code,
-         site_name,
-         ROUND(AVG(no3_uM), 2) AS mean_no3_uM,
-         COUNT(*)              AS n_samples
-  FROM stream_chemistry
-  WHERE no3_uM IS NOT NULL
-  GROUP BY site_code, site_name
-  ORDER BY mean_no3_uM DESC
-")
+```sql
+-- Average nitrate by site, highest to lowest
+SELECT site_code,
+       site_name,
+       ROUND(AVG(no3_uM), 2) AS mean_no3_uM,
+       COUNT(*)               AS n_samples
+FROM stream_chemistry
+WHERE no3_uM IS NOT NULL
+GROUP BY site_code, site_name
+ORDER BY mean_no3_uM DESC;
 ```
+
+::: {.fragment}
+
+```sql
+-- Which dates had the highest nitrate at Mission Creek?
+SELECT date, no3_uM
+FROM stream_chemistry
+WHERE site_code = 'MC00'
+  AND no3_uM IS NOT NULL
+ORDER BY no3_uM DESC
+LIMIT 5;
+```
+
+:::
+
+---
+
+## {#cli-commands data-menu-title="Useful CLI commands"}
+
+[Useful CLI commands]{.slide-title}
+
+<hr>
+
+<br>
+
+| Command | What it does |
+|---|---|
+| `.tables` | List all tables |
+| `.schema stream_chemistry` | Show the CREATE TABLE statement |
+| `.quit` | Exit DuckDB |
+| `.read load.sql` | Run all SQL from a file |
+| `.output results.csv` | Write query output to a CSV |
+| `.timer on` | Show query execution time |
 
 <br>
 
 ::: {.fragment}
-
-```r
-# Results come back as a data frame — pipe straight into ggplot
-library(ggplot2)
-
-dbGetQuery(con, "
-  SELECT date, site_code, no3_uM
-  FROM stream_chemistry
-  WHERE no3_uM IS NOT NULL
-") |>
-  ggplot(aes(x = date, y = no3_uM, color = site_code)) +
-  geom_line()
-```
-
+Meta-commands start with `.` — everything else is standard SQL.
 :::
 
 ---
@@ -289,14 +293,14 @@ dbGetQuery(con, "
 
 ::: {.column width="55%"}
 
-```r
-# Close the connection — the .db file persists on disk
-dbDisconnect(con, shutdown = TRUE)
+```bash
+# Close DuckDB — the .db file stays on disk
+.quit
 
-# Later — reopen and pick up where you left off
-con <- dbConnect(duckdb(), dbdir = "my_database.db")
-dbListTables(con)
-# [1] "stream_chemistry"
+# Reopen later and pick up where you left off
+duckdb stream_chemistry.db
+.tables
+# stream_chemistry
 ```
 
 <br>
@@ -305,7 +309,7 @@ Your `.db` file is your database. You can:
 
 - Share it via GitHub
 - Archive it with your data package
-- Bundle it in an R package (Lab 7!)
+- Send a collaborator one file — they get everything
 
 :::
 
@@ -318,9 +322,9 @@ my_project/
 ├── data/
 │   ├── stream_chemistry_dirty.csv
 │   └── stream_chemistry_clean.csv
-├── my_database.db        ← entire database
+├── stream_chemistry.db   ← entire database
 ├── clean.qmd             ← cleaning script
-└── analysis.qmd          ← queries + figures
+└── load.sql              ← ingest script
 ```
 
 :::
@@ -339,7 +343,7 @@ my_project/
 
 | | CSV | DuckDB |
 |---|---|---|
-| Relationships | Manual joins in R/Python | Foreign keys enforced by the database |
+| Relationships | Manual joins in code | Foreign keys enforced by the database |
 | Data types | Guessed on every read | Declared once, always correct |
 | Missing values | Inconsistent (`NA`, `-999`, blank) | Always `NULL` |
 | Performance | Loads entire file into memory | Column-oriented; reads only what it needs |
@@ -363,15 +367,15 @@ CSVs are for **input and output**. Databases are for **storage and analysis**.
 ::: {.incremental}
 1. **DuckDB** is an in-process analytical database — no server, one `.db` file, full SQL.
 
-2. **Connect** with `dbConnect(duckdb(), dbdir = "path.db")`. Load data with `COPY` (explicit schema) or `read_csv_auto` (inferred). Query with `dbGetQuery()`.
+2. **Launch** with `duckdb myfile.db`. Load data with `CREATE TABLE ... AS SELECT * FROM read_csv_auto(...)`. Explore with `DESCRIBE`, `SELECT`, `.tables`.
 
-3. **Results are data frames** — the full tidyverse and ggplot2 ecosystem works directly on query output.
+3. **Store queries in `.sql` files** and run them with `.read`. Your database, your cleaning steps, and your queries are all version-controllable artifacts.
 :::
 
 <br>
 
 ::: {.fragment}
-**Friday lab:** You'll ingest your own project data into DuckDB for the first time.
+**Up next:** live coding — clean the stream chemistry data in R, then load and query it in DuckDB.
 :::
 
 ---

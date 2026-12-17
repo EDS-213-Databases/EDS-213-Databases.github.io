@@ -10,8 +10,6 @@ format: html
 #| message: false
 library(tidyverse)
 library(lubridate)
-library(DBI)
-library(duckdb)
 ```
 
 ```{r}
@@ -139,60 +137,14 @@ nrow(read_csv("stream_chemistry_clean.csv"))
 
 ## Part 6: Load into DuckDB
 
-```{r}
-con <- dbConnect(duckdb(), dbdir = "stream_chemistry.db")
+Open a terminal in the same directory as `stream_chemistry_clean.csv`, then launch DuckDB and run the solution file:
+
+```bash
+duckdb stream_chemistry.db
+.read load_stream_chemistry.sql
 ```
 
-```{r}
-dbExecute(con, "
-  CREATE TABLE stream_chemistry (
-    site_code         VARCHAR,
-    site_name         VARCHAR,
-    date              DATE,
-    nh4_uM            DOUBLE,
-    no3_uM            DOUBLE,
-    po4_uM            DOUBLE,
-    tdn_uM            DOUBLE,
-    tdp_uM            DOUBLE,
-    tpc_uM            DOUBLE,
-    tpn_uM            DOUBLE,
-    spec_cond_uSpercm DOUBLE
-  )
-")
-
-dbExecute(con,
-  "COPY stream_chemistry
-   FROM 'stream_chemistry_clean.csv'
-   (HEADER TRUE, NULLSTR '')"
-)
-```
-
-```{r}
-dbListTables(con)
-dbGetQuery(con, "DESCRIBE stream_chemistry")
-dbGetQuery(con, "SELECT * FROM stream_chemistry LIMIT 5")
-dbGetQuery(con, "SELECT COUNT(*) AS n FROM stream_chemistry")
-```
-
-```{r}
-# Average nitrate by site, highest to lowest
-dbGetQuery(con, "
-  SELECT site_code,
-         site_name,
-         ROUND(AVG(no3_uM), 2) AS mean_no3_uM,
-         COUNT(*)              AS n_samples
-  FROM stream_chemistry
-  WHERE no3_uM IS NOT NULL
-  GROUP BY site_code, site_name
-  ORDER BY mean_no3_uM DESC
-")
-```
-
-> **Teaching note:** Ask: "Which site has the highest average nitrate? Why might that be?" Carpinteria Creek (CP01) and Mission Creek (MC00) are the most urbanized — good entry point for connecting data to environmental context.
-
-```{r}
-dbDisconnect(con, shutdown = TRUE)
-```
+See `keys/load_stream_chemistry.sql` for the full SQL.
 
 > **Teaching note:** Show students the `stream_chemistry.db` file in their working directory. It's their entire database in one file. Ask: "What would you need to send a collaborator so they could query this data?"
 

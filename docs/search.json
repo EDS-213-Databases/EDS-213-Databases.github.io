@@ -956,14 +956,14 @@
     "href": "course-materials/week2.html",
     "title": "Normalization and data cleaning",
     "section": "",
-    "text": "Lecture slides\nLecture 2.1: Normalization, data cleaning, and preparing data for ingest\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: A tour of DuckDB\n\n\nCoding activity\nWeek 2 cleaning activity — download and open in RStudio\n\n\nWorksheet\nWorksheet 2.2"
+    "text": "Lecture slides\nLecture 2.1: Normalization, data cleaning, and preparing data for ingest\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: A tour of DuckDB\n\n\nCoding activity (R)\nWeek 2 cleaning template — download and open in Positron\n\n\nCoding activity (SQL)\nload_stream_chemistry.sql — run in the DuckDB CLI\n\n\nWorksheet\nWorksheet 2.2"
   },
   {
     "objectID": "course-materials/week2.html#lecture-materials",
     "href": "course-materials/week2.html#lecture-materials",
     "title": "Normalization and data cleaning",
     "section": "",
-    "text": "Lecture slides\nLecture 2.1: Normalization, data cleaning, and preparing data for ingest\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: A tour of DuckDB\n\n\nCoding activity\nWeek 2 cleaning activity — download and open in RStudio\n\n\nWorksheet\nWorksheet 2.2"
+    "text": "Lecture slides\nLecture 2.1: Normalization, data cleaning, and preparing data for ingest\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: A tour of DuckDB\n\n\nCoding activity (R)\nWeek 2 cleaning template — download and open in Positron\n\n\nCoding activity (SQL)\nload_stream_chemistry.sql — run in the DuckDB CLI\n\n\nWorksheet\nWorksheet 2.2"
   },
   {
     "objectID": "course-materials/week2.html#lab",
@@ -1159,7 +1159,7 @@
     "href": "course-materials/worksheets/ws2.1.html",
     "title": "Worksheet 2.1: Normalization",
     "section": "",
-    "text": "Work with a partner. You have ~10 minutes."
+    "text": "A researcher hands you this single table of bird observations:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nobs_id\nsite_code\nsite_name\nsite_lat\nsite_lon\nobserver_name\nobserver_email\nspecies_code\nspecies_name\ncount\ndate\n\n\n\n\n1\nBARR\nBarrow\n71.3\n-156.8\nM. Smith\nm@email.com\nDUNL\nDunlin\n15\n2024-06-01\n\n\n2\nBARR\nBarrow\n71.3\n-156.8\nM. Smith\nm@email.com\nSNPL\nSnowy Plover\n3\n2024-06-01\n\n\n3\nBURN\nBurnside\n65.9\n-144.1\nJ. Rivera\nj@email.com\nDUNL\nDunlin\n8\n2024-06-03\n\n\n4\nBARR\nBarrow\n71.3\n-156.8\nJ. Rivera\nj@email.com\nRUTU\nRuddy Turnstone\n12\n2024-06-05"
   },
   {
     "objectID": "course-materials/worksheets/ws2.1.html#consider-this-table-field_observations",
@@ -2076,7 +2076,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary\n\n\n\nDuckDB is an in-process analytical database — no server, one .db file, full SQL.\nConnect with dbConnect(duckdb(), dbdir = \"path.db\"). Load data with COPY (explicit schema) or read_csv_auto (inferred). Query with dbGetQuery().\nResults are data frames — the full tidyverse and ggplot2 ecosystem works directly on query output.\n\n\n\n\nFriday lab: You’ll ingest your own project data into DuckDB for the first time."
+    "text": "Summary\n\n\nDuckDB is an in-process analytical database — no server, one .db file, full SQL.\nLaunch with duckdb myfile.db. Load data with CREATE TABLE ... AS SELECT * FROM read_csv_auto(...). Explore with DESCRIBE, SELECT, .tables.\nStore queries in .sql files and run them with .read. Your database, your cleaning steps, and your queries are all version-controllable artifacts.\n\n\n\nUp next: live coding — clean the stream chemistry data in R, then load and query it in DuckDB."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.1-slides.html#title-slide",
@@ -3735,56 +3735,56 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#what-is-duckdb",
     "title": "EDS 213",
     "section": "",
-    "text": "What is DuckDB?\n\nDuckDB is an in-process analytical database — it runs inside your R or Python session, with no separate server to install or start.\n\n\n\nWhat makes it different:\n\nRuns entirely inside your process\nStores everything in a single portable .db file\nOptimized for analytical queries (column-oriented storage)\nFull SQL — joins, aggregations, window functions, CTEs\n\n\nWhat it is NOT:\n\nNot a server (no host, port, credentials)\nNot SQLite (DuckDB is column-oriented and far faster for analytics)\nNot a streaming database\n\n\n\n\n\nThink of it as: a full SQL engine that fits in a file and boots in milliseconds."
+    "text": "What is DuckDB?\n\nDuckDB is an in-process analytical database — it runs directly on your machine with no separate server to install or start.\n\n\n\nWhat makes it different:\n\nNo server, no host, no credentials\nStores everything in a single portable .db file\nOptimized for analytical queries (column-oriented storage)\nFull SQL — joins, aggregations, window functions, CTEs\n\n\nWhat it is NOT:\n\nNot a server (no host, port, or credentials to manage)\nNot SQLite (DuckDB is column-oriented and faster for analytics)\nNot a streaming database\n\n\n\n\nThink of it as: a full SQL engine that fits in a file and boots in milliseconds."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#why-duckdb",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#why-duckdb",
     "title": "EDS 213",
     "section": "",
-    "text": "Why DuckDB for this course?\n\n\n\n\nPortability\nYour entire database is one .db file. You can email it, put it on GitHub, or bundle it in an R package for others to install.\n\nWorks everywhere\nNative R and Python clients. Use DBI in R or duckdb in Python. Query results come back as data frames.\n\nCan query CSVs directly\nNo CREATE TABLE required — DuckDB can read a CSV file on disk with SQL and infer the schema automatically.\n\nScales\nHandles datasets larger than RAM. We’ll start small, but the same workflow scales to millions of rows."
+    "text": "Why DuckDB for this course?\n\n\n\n\nPortability\nYour entire database is one .db file. You can email it, put it on GitHub, or bundle it in a data package.\n\nWorks everywhere\nA CLI, R client, Python client, and browser UI. Same SQL works in all of them.\n\nCan query CSVs directly\nNo CREATE TABLE required — DuckDB can read a CSV on disk with SQL and infer the schema automatically.\n\nScales\nHandles datasets larger than RAM. We’ll start small, but the same workflow scales to hundreds of millions of rows."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#install",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#install",
     "title": "EDS 213",
     "section": "",
-    "text": "Install and connect\n\n\n\nInstall once:\ninstall.packages(\"duckdb\")\ninstall.packages(\"DBI\")\n\nIn-memory connection (temporary — gone when R closes):\nlibrary(DBI)\nlibrary(duckdb)\n\ncon &lt;- dbConnect(duckdb())\n\nFile-backed connection (persistent .db file):\ncon &lt;- dbConnect(\n  duckdb(),\n  dbdir = \"my_database.db\"\n)\n\nThe .db file is created if it doesn’t exist, or opened if it does.\nAlways close your connection when done:\ndbDisconnect(con, shutdown = TRUE)"
+    "text": "Install and launch\n\n\n\nInstall the CLI:\n# macOS\nbrew install duckdb\n\n# or download from duckdb.org\n\nLaunch in-memory (temporary — gone when you quit):\nduckdb\n\nLaunch with a persistent file:\nduckdb stream_chemistry.db\nThe .db file is created if it doesn’t exist, or opened if it does.\n\nQuit:\n.quit"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#load-data",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#load-data",
     "title": "EDS 213",
     "section": "",
-    "text": "Load data from a CSV\n\nTwo approaches — both work:\n\nOption 1: COPY (explicit schema)\ndbExecute(con, \"\n  CREATE TABLE stream_chemistry (\n    site_code VARCHAR,\n    site_name VARCHAR,\n    date      DATE,\n    nh4_uM    DOUBLE,\n    no3_uM    DOUBLE,\n    po4_uM    DOUBLE,\n    tdn_uM    DOUBLE,\n    spec_cond_uSpercm DOUBLE\n  )\n\")\n\ndbExecute(con,\n  \"COPY stream_chemistry FROM 'stream_chemistry_clean.csv'\n   (HEADER TRUE, NULLSTR '')\"\n)\n\n\nOption 2: read_csv_auto (schema inferred)\ndbExecute(con,\n  \"CREATE TABLE stream_chemistry AS\n   SELECT * FROM read_csv_auto('stream_chemistry_clean.csv')\"\n)"
+    "text": "Load data from a CSV\n\nDuckDB can create a table and load a CSV in one statement:\nCREATE TABLE stream_chemistry AS\nSELECT * FROM read_csv_auto('stream_chemistry_clean.csv', nullstr = '');\n\n\nWhat read_csv_auto does:\n\nInfers column names from the header row\nInfers data types from the values\nnullstr = '' tells DuckDB to read blank cells as NULL\n\n\n\n\nVerify it loaded:\nSELECT COUNT(*) FROM stream_chemistry;"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#explore",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#explore",
     "title": "EDS 213",
     "section": "",
-    "text": "Explore your database\n\n# What tables exist?\ndbListTables(con)\n\n# What are the column names and types?\ndbGetQuery(con, \"DESCRIBE stream_chemistry\")\n\n# Preview the data\ndbGetQuery(con, \"SELECT * FROM stream_chemistry LIMIT 10\")\n\n# How many rows?\ndbGetQuery(con, \"SELECT COUNT(*) FROM stream_chemistry\")\n\n# How many unique sites?\ndbGetQuery(con, \"SELECT DISTINCT site_code, site_name\n                 FROM stream_chemistry\n                 ORDER BY site_code\")"
+    "text": "Explore your database\n\n-- What tables exist?\n.tables\n\n-- What are the column names and types?\nDESCRIBE stream_chemistry;\n\n-- Preview the first few rows\nSELECT * FROM stream_chemistry LIMIT 10;\n\n-- How many rows?\nSELECT COUNT(*) FROM stream_chemistry;\n\n-- How many unique sites?\nSELECT DISTINCT site_code, site_name\nFROM stream_chemistry\nORDER BY site_code;"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#first-queries",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#first-queries",
     "title": "EDS 213",
     "section": "",
-    "text": "First queries\n\n# Average nitrate by site\ndbGetQuery(con, \"\n  SELECT site_code,\n         site_name,\n         ROUND(AVG(no3_uM), 2) AS mean_no3_uM,\n         COUNT(*)              AS n_samples\n  FROM stream_chemistry\n  WHERE no3_uM IS NOT NULL\n  GROUP BY site_code, site_name\n  ORDER BY mean_no3_uM DESC\n\")\n\n\n# Results come back as a data frame — pipe straight into ggplot\nlibrary(ggplot2)\n\ndbGetQuery(con, \"\n  SELECT date, site_code, no3_uM\n  FROM stream_chemistry\n  WHERE no3_uM IS NOT NULL\n\") |&gt;\n  ggplot(aes(x = date, y = no3_uM, color = site_code)) +\n  geom_line()"
+    "text": "First queries\n\n-- Average nitrate by site, highest to lowest\nSELECT site_code,\n       site_name,\n       ROUND(AVG(no3_uM), 2) AS mean_no3_uM,\n       COUNT(*)               AS n_samples\nFROM stream_chemistry\nWHERE no3_uM IS NOT NULL\nGROUP BY site_code, site_name\nORDER BY mean_no3_uM DESC;\n\n-- Which dates had the highest nitrate at Mission Creek?\nSELECT date, no3_uM\nFROM stream_chemistry\nWHERE site_code = 'MC00'\n  AND no3_uM IS NOT NULL\nORDER BY no3_uM DESC\nLIMIT 5;"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#one-file",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#one-file",
     "title": "EDS 213",
     "section": "",
-    "text": "One file, one database\n\n\n\n# Close the connection — the .db file persists on disk\ndbDisconnect(con, shutdown = TRUE)\n\n# Later — reopen and pick up where you left off\ncon &lt;- dbConnect(duckdb(), dbdir = \"my_database.db\")\ndbListTables(con)\n# [1] \"stream_chemistry\"\n\nYour .db file is your database. You can:\n\nShare it via GitHub\nArchive it with your data package\nBundle it in an R package (Lab 7!)\n\n\nWhat lives in your project folder:\nmy_project/\n├── data/\n│   ├── stream_chemistry_dirty.csv\n│   └── stream_chemistry_clean.csv\n├── my_database.db        ← entire database\n├── clean.qmd             ← cleaning script\n└── analysis.qmd          ← queries + figures"
+    "text": "One file, one database\n\n\n\n# Close DuckDB — the .db file stays on disk\n.quit\n\n# Reopen later and pick up where you left off\nduckdb stream_chemistry.db\n.tables\n# stream_chemistry\n\nYour .db file is your database. You can:\n\nShare it via GitHub\nArchive it with your data package\nSend a collaborator one file — they get everything\n\n\nWhat lives in your project folder:\nmy_project/\n├── data/\n│   ├── stream_chemistry_dirty.csv\n│   └── stream_chemistry_clean.csv\n├── stream_chemistry.db   ← entire database\n├── clean.qmd             ← cleaning script\n└── load.sql              ← ingest script"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#duckdb-vs-csv",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#duckdb-vs-csv",
     "title": "EDS 213",
     "section": "",
-    "text": "Why not just use CSVs?\n\n\n\n\n\n\n\n\n\n\n\nCSV\nDuckDB\n\n\n\n\nRelationships\nManual joins in R/Python\nForeign keys enforced by the database\n\n\nData types\nGuessed on every read\nDeclared once, always correct\n\n\nMissing values\nInconsistent (NA, -999, blank)\nAlways NULL\n\n\nPerformance\nLoads entire file into memory\nColumn-oriented; reads only what it needs\n\n\nQueries\ndplyr or pandas\nFull SQL\n\n\nPortability\nOne file per table\nOne file for everything\n\n\n\n\n\nCSVs are for input and output. Databases are for storage and analysis."
+    "text": "Why not just use CSVs?\n\n\n\n\n\n\n\n\n\n\n\nCSV\nDuckDB\n\n\n\n\nRelationships\nManual joins in code\nForeign keys enforced by the database\n\n\nData types\nGuessed on every read\nDeclared once, always correct\n\n\nMissing values\nInconsistent (NA, -999, blank)\nAlways NULL\n\n\nPerformance\nLoads entire file into memory\nColumn-oriented; reads only what it needs\n\n\nQueries\ndplyr or pandas\nFull SQL\n\n\nPortability\nOne file per table\nOne file for everything\n\n\n\n\n\nCSVs are for input and output. Databases are for storage and analysis."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#normalization-goal",
@@ -3827,5 +3827,173 @@
     "title": "EDS 213",
     "section": "{#cleaning-pipeline data-menu-title=“The cleaning pipeline” style=“font-size: 0.85em}",
     "text": "{#cleaning-pipeline data-menu-title=“The cleaning pipeline” style=“font-size: 0.85em}\nThe cleaning pipeline\n\nStep 1: Inspect: Profile the raw data. summary() / .describe(). Look for unexpected ranges, formats, NULLs.\nStep 2: Document issues: Write down every problem before touching the data.\nStep 3: Clean: Write a script that cleans the raw data\nStep 4: Validate: Verify row counts, ranges, no unexpected NULLs, dates parse correctly.\nStep 5: Document again: Comment your script explaining why you made each decision."
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html",
+    "href": "course-materials/keys/week2_cleaning_solution.html",
+    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "section": "",
+    "text": "library(tidyverse)\n\nWarning: package 'ggplot2' was built under R version 4.5.2\n\n\nWarning: package 'tibble' was built under R version 4.5.2\n\n\nWarning: package 'tidyr' was built under R version 4.5.2\n\n\nWarning: package 'readr' was built under R version 4.5.2\n\n\nWarning: package 'purrr' was built under R version 4.5.2\n\n\nWarning: package 'dplyr' was built under R version 4.5.2\n\n\nWarning: package 'lubridate' was built under R version 4.5.2\n\nlibrary(lubridate)\n\n\ndownload.file(\n  \"https://raw.githubusercontent.com/EDS-213-Databases/EDS-213-Databases.github.io/main/course-materials/data/stream_chemistry_dirty.csv\",\n  \"stream_chemistry_dirty.csv\"\n)"
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html#setup",
+    "href": "course-materials/keys/week2_cleaning_solution.html#setup",
+    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "section": "",
+    "text": "library(tidyverse)\n\nWarning: package 'ggplot2' was built under R version 4.5.2\n\n\nWarning: package 'tibble' was built under R version 4.5.2\n\n\nWarning: package 'tidyr' was built under R version 4.5.2\n\n\nWarning: package 'readr' was built under R version 4.5.2\n\n\nWarning: package 'purrr' was built under R version 4.5.2\n\n\nWarning: package 'dplyr' was built under R version 4.5.2\n\n\nWarning: package 'lubridate' was built under R version 4.5.2\n\nlibrary(lubridate)\n\n\ndownload.file(\n  \"https://raw.githubusercontent.com/EDS-213-Databases/EDS-213-Databases.github.io/main/course-materials/data/stream_chemistry_dirty.csv\",\n  \"stream_chemistry_dirty.csv\"\n)"
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html#part-1-inspect",
+    "href": "course-materials/keys/week2_cleaning_solution.html#part-1-inspect",
+    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "section": "Part 1: Inspect",
+    "text": "Part 1: Inspect\n\nchem &lt;- read_csv(\"stream_chemistry_dirty.csv\")\n\nRows: 46 Columns: 11\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr (7): site_code, site_name, timestamp_local, tdn_uM, tdp_uM, tpc_uM, tpn_uM\ndbl (4): nh4_uM, no3_uM, po4_uM, spec_cond_uSpercm\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\nglimpse(chem)\n\nRows: 46\nColumns: 11\n$ site_code         &lt;chr&gt; \"AB00\", \"AB00\", \"AB00\", \"AB00\", \"AB00\", \"AB00\", \"AB0…\n$ site_name         &lt;chr&gt; \"Arroyo Burro\", \"Arroyo Burro\", \"Arroyo Burro\", \"Arr…\n$ timestamp_local   &lt;chr&gt; \"2000-10-23T00:00:00\", \"10/26/2000\", \"October 30 200…\n$ nh4_uM            &lt;dbl&gt; 0.3, 11.9, 2.1, 0.0, 1.4, 4.8, 2.9, 7.2, 0.5, 33.3, …\n$ no3_uM            &lt;dbl&gt; 92.4, 66.2, 56.6, 42.1, 38.7, 112.3, 88.1, 203.4, 0.…\n$ po4_uM            &lt;dbl&gt; -999.0, -999.0, 19.6, 3.8, 2.1, 8.4, 5.6, 14.1, 1.1,…\n$ tdn_uM            &lt;chr&gt; \"-999.0\", \"103.6\", \"127.9\", \"89.3\", \"N/A\", \"164.5\", …\n$ tdp_uM            &lt;chr&gt; \"-999.0\", \"1.7\", \"26.2\", \"4.2\", \"3.0\", \"9.1\", \"6.3\",…\n$ tpc_uM            &lt;chr&gt; \"-999.0\", \"-999.0\", \"-999.0\", \"221.5\", \"198.4\", \"nd\"…\n$ tpn_uM            &lt;chr&gt; \"-999.0\", \"-999.0\", \"-999.0\", \"18.3\", \"16.7\", \"nd\", …\n$ spec_cond_uSpercm &lt;dbl&gt; -999, -999, -999, 312, 287, 345, 298, 412, 189, -999…\n\ndim(chem)\n\n[1] 46 11\n\n\n\nTeaching note: timestamp_local will be read as character because the column has mixed formats — R can’t silently pick one. If it were uniform ISO 8601 it would parse automatically.\n\n\n# Inconsistent site names — lowercase entries mixed with title case\nchem |&gt; count(site_code, site_name) |&gt; print(n = 20)\n\n# A tibble: 11 × 3\n   site_code site_name             n\n   &lt;chr&gt;     &lt;chr&gt;             &lt;int&gt;\n 1 AB00      Arroyo Burro          7\n 2 AB00      arroyo burro          1\n 3 CP01      Carpinteria Creek     6\n 4 CP01      carpinteria creek     1\n 5 HO00      Honeydo Creek         6\n 6 HO00      honeydo creek         1\n 7 MC00      Mission Creek         7\n 8 MC00      mission creek         1\n 9 RG01      Refugio Creek         8\n10 RS02      Rattlesnake Creek     7\n11 RS02      rattlesnake creek     1\n\n\n\nTeaching note: \"arroyo burro\" and \"Arroyo Burro\" are different strings. DuckDB will treat them as different sites — silent data quality issue.\n\n\n# Suspicious numeric values — -999 is the missing value sentinel\nsummary(chem |&gt; select(nh4_uM:spec_cond_uSpercm))\n\n     nh4_uM           no3_uM          po4_uM           tdn_uM         \n Min.   : 0.000   Min.   :  0.4   Min.   :-999.00   Length:46         \n 1st Qu.: 0.625   1st Qu.: 66.5   1st Qu.:   3.50   Class :character  \n Median : 1.950   Median :112.3   Median :   7.35   Mode  :character  \n Mean   : 5.650   Mean   :250.9   Mean   :-114.27                     \n 3rd Qu.: 7.950   3rd Qu.:374.8   3rd Qu.:  22.98                     \n Max.   :33.300   Max.   :923.4   Max.   :  74.20                     \n    tdp_uM             tpc_uM             tpn_uM          spec_cond_uSpercm\n Length:46          Length:46          Length:46          Min.   :-999.00  \n Class :character   Class :character   Class :character   1st Qu.:-999.00  \n Mode  :character   Mode  :character   Mode  :character   Median : 282.50  \n                                                          Mean   : -61.28  \n                                                          3rd Qu.: 375.25  \n                                                          Max.   : 834.00  \n\n\n\nTeaching note: Point out the min values of -999 across multiple columns, and that tdn_uM reads as character because of the \"N/A\" and \"nd\" strings mixed in."
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html#part-2-fix-dates",
+    "href": "course-materials/keys/week2_cleaning_solution.html#part-2-fix-dates",
+    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "section": "Part 2: Fix dates",
+    "text": "Part 2: Fix dates\nThree formats present: - 2000-10-23T00:00:00 (ISO 8601 with time) - 10/26/2000 (US short m/d/Y) - October 30 2000 (written out)\n\nchem &lt;- chem |&gt;\n  mutate(\n    date = parse_date_time(\n      timestamp_local,\n      orders = c(\"YmdT\", \"mdy\", \"B d Y\")\n    ),\n    date = as.Date(date)\n  ) |&gt;\n  select(-timestamp_local)\n\nclass(chem$date)\n\n[1] \"Date\"\n\nrange(chem$date, na.rm = TRUE)\n\n[1] \"2000-10-23\" \"2001-02-04\"\n\n\n\nTeaching note: parse_date_time() tries each format in orders in sequence. The YmdT handles the ISO timestamp, mdy handles 10/26/2000, and B d Y handles October 30 2000. Demonstrate what happens if you omit one of the orders — it returns NA for unmatched rows."
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html#part-3-standardize-missing-values",
+    "href": "course-materials/keys/week2_cleaning_solution.html#part-3-standardize-missing-values",
+    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "section": "Part 3: Standardize missing values",
+    "text": "Part 3: Standardize missing values\nThree missing value codes: -999, N/A, nd\n\nnumeric_cols &lt;- c(\"nh4_uM\", \"no3_uM\", \"po4_uM\",\n                  \"tdn_uM\", \"tdp_uM\", \"tpc_uM\",\n                  \"tpn_uM\", \"spec_cond_uSpercm\")\n\nchem &lt;- chem |&gt;\n  mutate(across(\n    all_of(numeric_cols),\n    ~ as.character(.x) |&gt;\n      na_if(\"-999\") |&gt;\n      na_if(\"-999.0\") |&gt;\n      na_if(\"N/A\") |&gt;\n      na_if(\"nd\") |&gt;\n      as.numeric()\n  ))\n\nWarning: There was 1 warning in `mutate()`.\nℹ In argument: `across(...)`.\nCaused by warning:\n! NAs introduced by coercion\n\nchem |&gt; summarise(across(everything(), ~ sum(is.na(.))))\n\n# A tibble: 1 × 11\n  site_code site_name nh4_uM no3_uM po4_uM tdn_uM tdp_uM tpc_uM tpn_uM\n      &lt;int&gt;     &lt;int&gt;  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;\n1         0         0      0      0      6      8      2     14     14\n# ℹ 2 more variables: spec_cond_uSpercm &lt;int&gt;, date &lt;int&gt;\n\n\n\nTeaching note: We cast to character first so na_if() can match string representations of -999. The final as.numeric() does the type conversion — and silently returns NA for the \"1,023.4\" value in tdn_uM because of the comma. Ask students: “Is that the right behavior, or should we fix the comma first?” Show the fix:\nna_if(str_remove_all(.x, \",\"), \"...\")"
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html#part-4-standardize-site-names",
+    "href": "course-materials/keys/week2_cleaning_solution.html#part-4-standardize-site-names",
+    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "section": "Part 4: Standardize site names",
+    "text": "Part 4: Standardize site names\n\nchem &lt;- chem |&gt;\n  mutate(site_name = str_to_title(site_name))\n\n# Each site_code should now map to exactly one site_name\nchem |&gt; count(site_code, site_name)\n\n# A tibble: 6 × 3\n  site_code site_name             n\n  &lt;chr&gt;     &lt;chr&gt;             &lt;int&gt;\n1 AB00      Arroyo Burro          8\n2 CP01      Carpinteria Creek     7\n3 HO00      Honeydo Creek         7\n4 MC00      Mission Creek         8\n5 RG01      Refugio Creek         8\n6 RS02      Rattlesnake Creek     8\n\n\n\nTeaching note: str_to_title() capitalizes the first letter of each word. After this, every site_code maps to a single site_name — safe to use as a lookup in a normalized database."
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html#part-5-write-the-clean-file",
+    "href": "course-materials/keys/week2_cleaning_solution.html#part-5-write-the-clean-file",
+    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "section": "Part 5: Write the clean file",
+    "text": "Part 5: Write the clean file\n\nglimpse(chem)\n\nRows: 46\nColumns: 11\n$ site_code         &lt;chr&gt; \"AB00\", \"AB00\", \"AB00\", \"AB00\", \"AB00\", \"AB00\", \"AB0…\n$ site_name         &lt;chr&gt; \"Arroyo Burro\", \"Arroyo Burro\", \"Arroyo Burro\", \"Arr…\n$ nh4_uM            &lt;dbl&gt; 0.3, 11.9, 2.1, 0.0, 1.4, 4.8, 2.9, 7.2, 0.5, 33.3, …\n$ no3_uM            &lt;dbl&gt; 92.4, 66.2, 56.6, 42.1, 38.7, 112.3, 88.1, 203.4, 0.…\n$ po4_uM            &lt;dbl&gt; NA, NA, 19.6, 3.8, 2.1, 8.4, 5.6, 14.1, 1.1, 37.9, 2…\n$ tdn_uM            &lt;dbl&gt; NA, 103.6, 127.9, 89.3, NA, 164.5, 141.2, 281.6, 14.…\n$ tdp_uM            &lt;dbl&gt; NA, 1.7, 26.2, 4.2, 3.0, 9.1, 6.3, 15.8, 2.5, 41.8, …\n$ tpc_uM            &lt;dbl&gt; NA, NA, NA, 221.5, 198.4, NA, 312.4, 487.3, NA, 553.…\n$ tpn_uM            &lt;dbl&gt; NA, NA, NA, 18.3, 16.7, NA, 27.1, 41.2, NA, 43.8, 38…\n$ spec_cond_uSpercm &lt;dbl&gt; NA, NA, NA, 312, 287, 345, 298, 412, 189, NA, NA, 41…\n$ date              &lt;date&gt; 2000-10-23, 2000-10-26, 2000-10-30, 2000-11-15, 200…\n\nwrite_csv(chem, \"stream_chemistry_clean.csv\", na = \"\")\n\n# Confirm row counts match — no rows dropped, no rows added\nnrow(read_csv(\"stream_chemistry_dirty.csv\"))\n\nRows: 46 Columns: 11\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr (7): site_code, site_name, timestamp_local, tdn_uM, tdp_uM, tpc_uM, tpn_uM\ndbl (4): nh4_uM, no3_uM, po4_uM, spec_cond_uSpercm\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n\n[1] 46\n\nnrow(read_csv(\"stream_chemistry_clean.csv\"))\n\nRows: 46 Columns: 11\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr  (2): site_code, site_name\ndbl  (8): nh4_uM, no3_uM, po4_uM, tdn_uM, tdp_uM, tpc_uM, tpn_uM, spec_cond_...\ndate (1): date\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n\n[1] 46\n\n\n\nTeaching note: na = \"\" writes NA values as empty strings. When DuckDB COPYs this CSV, it reads empty cells as NULL — which is what we want. If you used na = \"NA\", DuckDB would see the string \"NA\" in numeric columns and throw an error."
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html#part-6-load-into-duckdb",
+    "href": "course-materials/keys/week2_cleaning_solution.html#part-6-load-into-duckdb",
+    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "section": "Part 6: Load into DuckDB",
+    "text": "Part 6: Load into DuckDB\nOpen a terminal in the same directory as stream_chemistry_clean.csv, then launch DuckDB and run the solution file:\nduckdb stream_chemistry.db\n.read load_stream_chemistry.sql\nSee keys/load_stream_chemistry.sql for the full SQL.\n\nTeaching note: Show students the stream_chemistry.db file in their working directory. It’s their entire database in one file. Ask: “What would you need to send a collaborator so they could query this data?”"
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html#reflection-answers",
+    "href": "course-materials/keys/week2_cleaning_solution.html#reflection-answers",
+    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "section": "Reflection answers",
+    "text": "Reflection answers\n\nIssues demonstrated: mixed date formats, inconsistent NULL representations (-999, N/A, nd), wrong data types (numeric columns read as character), inconsistent text values (site name case)\nIssue not demonstrated: wide vs. long format. Would look like separate columns for each site: AB00_no3_uM, MC00_no3_uM, etc. instead of a site_code column.\nForgetting NULLSTR '': DuckDB would read blank cells as empty strings (\"\") instead of NULL. Numeric columns would fail to load entirely — DuckDB can’t cast an empty string to DOUBLE and throws a conversion error. Even if the column were VARCHAR, the value \"\" is not the same as NULL — it would appear in COUNT(*) and pass IS NOT NULL checks, silently corrupting any downstream aggregation."
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html",
+    "title": "Week 2: Cleaning stream chemistry data",
+    "section": "",
+    "text": "In this activity you will clean a teaching version of the SBC LTER stream chemistry dataset — weekly nutrient samples from six Santa Barbara watersheds — and load the result into a DuckDB database.\nThe raw file has four data quality problems introduced for teaching purposes. Your job is to find and fix all of them."
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#overview",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#overview",
+    "title": "Week 2: Cleaning stream chemistry data",
+    "section": "",
+    "text": "In this activity you will clean a teaching version of the SBC LTER stream chemistry dataset — weekly nutrient samples from six Santa Barbara watersheds — and load the result into a DuckDB database.\nThe raw file has four data quality problems introduced for teaching purposes. Your job is to find and fix all of them."
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#setup",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#setup",
+    "title": "Week 2: Cleaning stream chemistry data",
+    "section": "Setup",
+    "text": "Setup\n\nlibrary(tidyverse)\n\nWarning: package 'ggplot2' was built under R version 4.5.2\n\n\nWarning: package 'tibble' was built under R version 4.5.2\n\n\nWarning: package 'tidyr' was built under R version 4.5.2\n\n\nWarning: package 'readr' was built under R version 4.5.2\n\n\nWarning: package 'purrr' was built under R version 4.5.2\n\n\nWarning: package 'dplyr' was built under R version 4.5.2\n\n\nWarning: package 'lubridate' was built under R version 4.5.2\n\nlibrary(lubridate)\n\nDownload the data file:\n\ndownload.file(\n  \"https://raw.githubusercontent.com/EDS-213-Databases/EDS-213-Databases.github.io/main/course-materials/data/stream_chemistry_dirty.csv\",\n  \"stream_chemistry_dirty.csv\"\n)"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-1-inspect",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-1-inspect",
+    "title": "Week 2: Cleaning stream chemistry data",
+    "section": "Part 1: Inspect",
+    "text": "Part 1: Inspect\nLoad the data and get a first look.\n\n# Load the data\nchem &lt;- ___\n\n# Inspect column names and types\n___\n\n# How many rows and columns?\n___\n\nQuestion: What data type did R assign to timestamp_local? Why is that a problem for database ingest?\n\n# Check for inconsistent site names\n# Hint: use count() on site_code and site_name together\n___\n\nQuestion: How many unique values of site_name are there per site_code? What does that tell you?\n\n# Check the range of numeric chemistry columns\n___\n\nQuestion: Do any values look suspicious? What are they and why do they cause problems?"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-2-fix-dates",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-2-fix-dates",
+    "title": "Week 2: Cleaning stream chemistry data",
+    "section": "Part 2: Fix dates",
+    "text": "Part 2: Fix dates\nThe timestamp_local column contains three different formats. Use parse_date_time() to handle all of them, then drop the original column.\n\nchem &lt;- chem |&gt;\n  mutate(\n    date = parse_date_time(\n      ___,          # column to parse\n      orders = ___  # vector of format codes\n    ),\n    date = as.Date(date)\n  ) |&gt;\n  select(___)       # remove timestamp_local\n\n# Verify: class should be \"Date\", range should be year 2000-2001\nclass(chem$date)\nrange(chem$date, na.rm = TRUE)"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-3-standardize-missing-values",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-3-standardize-missing-values",
+    "title": "Week 2: Cleaning stream chemistry data",
+    "section": "Part 3: Standardize missing values",
+    "text": "Part 3: Standardize missing values\nThe dataset uses three different codes for missing data: -999, N/A, and nd. Replace all of them with NA, then cast all chemistry columns to numeric.\n\nnumeric_cols &lt;- c(\"nh4_uM\", \"no3_uM\", \"po4_uM\",\n                  \"tdn_uM\", \"tdp_uM\", \"tpc_uM\",\n                  \"tpn_uM\", \"spec_cond_uSpercm\")\n\nchem &lt;- chem |&gt;\n  mutate(across(\n    all_of(numeric_cols),\n    ~ ___\n  ))\n\n# How many NAs are in each column now?\nchem |&gt; summarise(across(everything(), ~ sum(is.na(.))))\n\nQuestion: One tdn_uM value contains a comma (\"1,023.4\"). What does as.numeric() do with it? Is that acceptable, or should you fix the comma first?"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-4-standardize-site-names",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-4-standardize-site-names",
+    "title": "Week 2: Cleaning stream chemistry data",
+    "section": "Part 4: Standardize site names",
+    "text": "Part 4: Standardize site names\nSome site_name values are lowercase. Standardize them to title case.\n\nchem &lt;- chem |&gt;\n  mutate(site_name = ___)\n\n# Verify: each site_code should map to exactly one site_name\nchem |&gt; count(___, ___)"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-5-write-the-clean-csv",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-5-write-the-clean-csv",
+    "title": "Week 2: Cleaning stream chemistry data",
+    "section": "Part 5: Write the clean CSV",
+    "text": "Part 5: Write the clean CSV\n\n# Write to a new file — na = \"\" so DuckDB reads blanks as NULL\nwrite_csv(chem, \"stream_chemistry_clean.csv\", na = \"\")\n\n# Confirm row counts match — no rows should be dropped\nnrow(read_csv(\"stream_chemistry_dirty.csv\"))\nnrow(read_csv(\"stream_chemistry_clean.csv\"))"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-6-load-into-duckdb",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-6-load-into-duckdb",
+    "title": "Week 2: Cleaning stream chemistry data",
+    "section": "Part 6: Load into DuckDB",
+    "text": "Part 6: Load into DuckDB\nCreate a new file called load_stream_chemistry.sql. Add the SQL below, filling in the blanks, then run it from your terminal:\nduckdb stream_chemistry.db\n.read load_stream_chemistry.sql\n-- Create the table and load from CSV in one step\nCREATE TABLE stream_chemistry AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Verify: check column names and types\nDESCRIBE stream_chemistry;\n\n-- Preview the first few rows\nSELECT * FROM stream_chemistry LIMIT 5;\n\n-- How many rows loaded?\nSELECT COUNT(*) AS n FROM stream_chemistry;\n\n-- Try a query: average nitrate by site, sorted highest to lowest\n___\nQuestion: Where is stream_chemistry.db stored? What would you need to share with a collaborator so they could open the same database?"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#reflection",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#reflection",
+    "title": "Week 2: Cleaning stream chemistry data",
+    "section": "Reflection",
+    "text": "Reflection\n\nWhich of the six data quality issues from lecture did this dataset demonstrate?\nWhich issue did it not demonstrate? What would that look like in practice?\nWe used NULLSTR '' in the COPY statement. What would happen if we forgot it?"
+  },
+  {
+    "objectID": "course-materials/worksheets/ws2.1.html#the-dataset",
+    "href": "course-materials/worksheets/ws2.1.html#the-dataset",
+    "title": "Worksheet 2.1: Normalization",
+    "section": "",
+    "text": "A researcher hands you this single table of bird observations:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nobs_id\nsite_code\nsite_name\nsite_lat\nsite_lon\nobserver_name\nobserver_email\nspecies_code\nspecies_name\ncount\ndate\n\n\n\n\n1\nBARR\nBarrow\n71.3\n-156.8\nM. Smith\nm@email.com\nDUNL\nDunlin\n15\n2024-06-01\n\n\n2\nBARR\nBarrow\n71.3\n-156.8\nM. Smith\nm@email.com\nSNPL\nSnowy Plover\n3\n2024-06-01\n\n\n3\nBURN\nBurnside\n65.9\n-144.1\nJ. Rivera\nj@email.com\nDUNL\nDunlin\n8\n2024-06-03\n\n\n4\nBARR\nBarrow\n71.3\n-156.8\nJ. Rivera\nj@email.com\nRUTU\nRuddy Turnstone\n12\n2024-06-05"
+  },
+  {
+    "objectID": "course-materials/worksheets/ws2.1.html#exercise-1-spot-the-problems",
+    "href": "course-materials/worksheets/ws2.1.html#exercise-1-spot-the-problems",
+    "title": "Worksheet 2.1: Normalization",
+    "section": "Exercise 1 — Spot the problems",
+    "text": "Exercise 1 — Spot the problems\nWithout changing anything yet, answer these questions:\n1a. Smith changes her email address. How many rows need to be updated? What goes wrong if you miss one?\n1b. You delete row 3 (Rivera’s Burnside observation). What other information is lost?\n1c. You want to add a new observer (K. Patel, k@email.com) before they’ve made any observations. Can you? Why or why not?"
+  },
+  {
+    "objectID": "course-materials/worksheets/ws2.1.html#exercise-2-fix-it-split-into-better-tables",
+    "href": "course-materials/worksheets/ws2.1.html#exercise-2-fix-it-split-into-better-tables",
+    "title": "Worksheet 2.1: Normalization",
+    "section": "Exercise 2 — Fix it: split into better tables",
+    "text": "Exercise 2 — Fix it: split into better tables\nRedesign the table into multiple tables so that each piece of information lives in exactly one place. Decide how many tables you need and what to name them.\nTable name: \nTable name: \nTable name: \nTable name:"
+  },
+  {
+    "objectID": "course-materials/worksheets/ws2.1.html#exercise-3-check-your-work",
+    "href": "course-materials/worksheets/ws2.1.html#exercise-3-check-your-work",
+    "title": "Worksheet 2.1: Normalization",
+    "section": "Exercise 3 — Check your work",
+    "text": "Exercise 3 — Check your work\n3a. For each table you created, underline or circle its primary key.\n3b. How would you now update Smith’s email? How many rows change?\n3c. Could you now add K. Patel before they’ve made an observation? Which table would you edit?"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#cli-commands",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#cli-commands",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Useful CLI commands\n\n\n\n\n\nCommand\nWhat it does\n\n\n\n\n.tables\nList all tables\n\n\n.schema stream_chemistry\nShow the CREATE TABLE statement\n\n\n.quit\nExit DuckDB\n\n\n.read load.sql\nRun all SQL from a file\n\n\n.output results.csv\nWrite query output to a CSV\n\n\n.timer on\nShow query execution time\n\n\n\n\n\nMeta-commands start with . — everything else is standard SQL."
   }
 ]

@@ -102,7 +102,7 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="https://docs.google.com/document/d/1hoo2DEroXlqBhhc6LmnsYFe8_7IbHny5yk7yXLfQp-4/edit?usp=sharing" target="_blank"> 
+    <a class="nav-link" href="https://docs.google.com/document/d/1JYxrgqn7-mBnasZi6tckABPO1pqgHEm3RlTfG-WXB8I/edit?usp=sharing" target="_blank"> 
 <span class="menu-text">syllabus</span></a>
   </li>  
   <li class="nav-item dropdown ">
@@ -149,6 +149,53 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="../../course-materials/week10.html">
  <span class="dropdown-text">week 10 (3/9) — Capstone &amp; wrap-up</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-labs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">labs</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-labs">    
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab1.html">
+ <span class="dropdown-text">Lab 1 — Select a dataset &amp; define your schema</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab2.html">
+ <span class="dropdown-text">Lab 2 — Clean your data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab3.html">
+ <span class="dropdown-text">Lab 3 — Ingest data &amp; explore your database</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab4.html">
+ <span class="dropdown-text">Lab 4 — Develop an analytical question &amp; write SQL queries</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab5.html">
+ <span class="dropdown-text">Lab 5 — Documentation &amp; metadata</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab6.html">
+ <span class="dropdown-text">Lab 6 — Query to visualization</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab7.html">
+ <span class="dropdown-text">Lab 7 — Package your database</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab8.html">
+ <span class="dropdown-text">Lab 8 — Presentations</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab9.html">
+ <span class="dropdown-text">Lab 9 — Coming soon</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab10.html">
+ <span class="dropdown-text">Lab 10 — Coming soon</span></a>
   </li>  
     </ul>
   </li>
@@ -221,10 +268,12 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#consider-this-table-field_observations" id="toc-consider-this-table-field_observations" class="nav-link active" data-scroll-target="#consider-this-table-field_observations">Consider this table: <code>field_observations</code></a></li>
-  <li><a href="#questions" id="toc-questions" class="nav-link" data-scroll-target="#questions">Questions</a></li>
+  <li><a href="#the-dataset" id="toc-the-dataset" class="nav-link active" data-scroll-target="#the-dataset">The dataset</a></li>
+  <li><a href="#exercise-1-spot-the-problems" id="toc-exercise-1-spot-the-problems" class="nav-link" data-scroll-target="#exercise-1-spot-the-problems">Exercise 1 — Spot the problems</a></li>
+  <li><a href="#exercise-2-fix-it-split-into-better-tables" id="toc-exercise-2-fix-it-split-into-better-tables" class="nav-link" data-scroll-target="#exercise-2-fix-it-split-into-better-tables">Exercise 2 — Fix it: split into better tables</a></li>
+  <li><a href="#exercise-3-check-your-work" id="toc-exercise-3-check-your-work" class="nav-link" data-scroll-target="#exercise-3-check-your-work">Exercise 3 — Check your work</a></li>
   </ul>
-</nav>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="ws2.1.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
@@ -233,23 +282,22 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<p>Work with a partner. You have ~10 minutes.</p>
-<section id="consider-this-table-field_observations" class="level2">
-<h2 class="anchored" data-anchor-id="consider-this-table-field_observations">Consider this table: <code>field_observations</code></h2>
+<section id="the-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="the-dataset">The dataset</h2>
+<p>A researcher hands you this single table of bird observations:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 8%">
-<col style="width: 8%">
-<col style="width: 8%">
-<col style="width: 8%">
-<col style="width: 8%">
-<col style="width: 8%">
-<col style="width: 8%">
-<col style="width: 8%">
-<col style="width: 8%">
-<col style="width: 8%">
-<col style="width: 8%">
-<col style="width: 8%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -258,7 +306,6 @@ ul.task-list li input[type="checkbox"] {
 <th>site_name</th>
 <th>site_lat</th>
 <th>site_lon</th>
-<th>observer_id</th>
 <th>observer_name</th>
 <th>observer_email</th>
 <th>species_code</th>
@@ -274,7 +321,6 @@ ul.task-list li input[type="checkbox"] {
 <td>Barrow</td>
 <td>71.3</td>
 <td>-156.8</td>
-<td>42</td>
 <td>M. Smith</td>
 <td>m@email.com</td>
 <td>DUNL</td>
@@ -288,7 +334,6 @@ ul.task-list li input[type="checkbox"] {
 <td>Barrow</td>
 <td>71.3</td>
 <td>-156.8</td>
-<td>42</td>
 <td>M. Smith</td>
 <td>m@email.com</td>
 <td>SNPL</td>
@@ -296,19 +341,58 @@ ul.task-list li input[type="checkbox"] {
 <td>3</td>
 <td>2024-06-01</td>
 </tr>
+<tr class="odd">
+<td>3</td>
+<td>BURN</td>
+<td>Burnside</td>
+<td>65.9</td>
+<td>-144.1</td>
+<td>J. Rivera</td>
+<td>j@email.com</td>
+<td>DUNL</td>
+<td>Dunlin</td>
+<td>8</td>
+<td>2024-06-03</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>BARR</td>
+<td>Barrow</td>
+<td>71.3</td>
+<td>-156.8</td>
+<td>J. Rivera</td>
+<td>j@email.com</td>
+<td>RUTU</td>
+<td>Ruddy Turnstone</td>
+<td>12</td>
+<td>2024-06-05</td>
+</tr>
 </tbody>
 </table>
+<hr>
 </section>
-<section id="questions" class="level2">
-<h2 class="anchored" data-anchor-id="questions">Questions</h2>
-<p><strong>1.</strong> Is this table in <strong>First Normal Form (1NF)</strong>? Justify your answer. If not, fix it.</p>
-<p><br><br><br></p>
-<p><strong>2.</strong> Suppose <code>site_name</code>, <code>site_lat</code>, and <code>site_lon</code> depend only on <code>site_code</code> (not on the full composite key <code>obs_id</code>). What <strong>normal form violation</strong> does this represent? How would you fix it?</p>
-<p><br><br><br></p>
-<p><strong>3.</strong> After fixing the violation from Q2, suppose <code>observer_email</code> depends on <code>observer_name</code> rather than on <code>observer_id</code>. What <strong>normal form violation</strong> is this? Fix it.</p>
-<p><br><br><br></p>
-<p><strong>4.</strong> After all your fixes, list the tables you now have with their primary keys.</p>
-<p><br><br></p>
+<section id="exercise-1-spot-the-problems" class="level2">
+<h2 class="anchored" data-anchor-id="exercise-1-spot-the-problems">Exercise 1 — Spot the problems</h2>
+<p>Without changing anything yet, answer these questions:</p>
+<p><strong>1a.</strong> Smith changes her email address. How many rows need to be updated? What goes wrong if you miss one?</p>
+<p><strong>1b.</strong> You delete row 3 (Rivera’s Burnside observation). What other information is lost?</p>
+<p><strong>1c.</strong> You want to add a new observer (K. Patel, k@email.com) before they’ve made any observations. Can you? Why or why not?</p>
+<hr>
+</section>
+<section id="exercise-2-fix-it-split-into-better-tables" class="level2">
+<h2 class="anchored" data-anchor-id="exercise-2-fix-it-split-into-better-tables">Exercise 2 — Fix it: split into better tables</h2>
+<p>Redesign the table into multiple tables so that each piece of information lives in exactly one place. Decide how many tables you need and what to name them.</p>
+<p><strong>Table name:</strong> </p>
+<p><strong>Table name:</strong> </p>
+<p><strong>Table name:</strong> </p>
+<p><strong>Table name:</strong> </p>
+<hr>
+</section>
+<section id="exercise-3-check-your-work" class="level2">
+<h2 class="anchored" data-anchor-id="exercise-3-check-your-work">Exercise 3 — Check your work</h2>
+<p><strong>3a.</strong> For each table you created, underline or circle its primary key.</p>
+<p><strong>3b.</strong> How would you now update Smith’s email? How many rows change?</p>
+<p><strong>3c.</strong> Could you now add K. Patel before they’ve made an observation? Which table would you edit?</p>
 
 
 </section>

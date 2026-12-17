@@ -1,7 +1,7 @@
 ---
 title: "Worksheet 6.1: Query plans and indexes"
 subtitle: "EDS 213 | Week 6 | Tuesday, February 9, 2027"
-format: html
+format: pdf
 ---
 
 Work with a partner. You have ~10 minutes.

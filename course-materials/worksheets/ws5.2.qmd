@@ -1,7 +1,7 @@
 ---
 title: "Worksheet 5.2: Querying databases from R and Python"
 subtitle: "EDS 213 | Week 5 | Thursday, February 4, 2027"
-format: html
+format: pdf
 ---
 
 Work with a partner. You have ~10 minutes.
