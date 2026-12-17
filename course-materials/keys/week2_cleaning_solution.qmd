@@ -1,0 +1,205 @@
+---
+title: "Week 2: Cleaning stream chemistry data — Solution"
+subtitle: "EDS 213 | Thursday, January 14, 2027"
+format: html
+---
+
+## Setup
+
+```{r}
+#| message: false
+library(tidyverse)
+library(lubridate)
+library(DBI)
+library(duckdb)
+```
+
+```{r}
+download.file(
+  "https://raw.githubusercontent.com/EDS-213-Databases/EDS-213-Databases.github.io/main/course-materials/data/stream_chemistry_dirty.csv",
+  "stream_chemistry_dirty.csv"
+)
+```
+
+---
+
+## Part 1: Inspect
+
+```{r}
+chem <- read_csv("stream_chemistry_dirty.csv")
+
+glimpse(chem)
+dim(chem)
+```
+
+> **Teaching note:** `timestamp_local` will be read as `character` because the column has mixed formats — R can't silently pick one. If it were uniform ISO 8601 it would parse automatically.
+
+```{r}
+# Inconsistent site names — lowercase entries mixed with title case
+chem |> count(site_code, site_name) |> print(n = 20)
+```
+
+> **Teaching note:** `"arroyo burro"` and `"Arroyo Burro"` are different strings. DuckDB will treat them as different sites — silent data quality issue.
+
+```{r}
+# Suspicious numeric values — -999 is the missing value sentinel
+summary(chem |> select(nh4_uM:spec_cond_uSpercm))
+```
+
+> **Teaching note:** Point out the min values of -999 across multiple columns, and that `tdn_uM` reads as character because of the `"N/A"` and `"nd"` strings mixed in.
+
+---
+
+## Part 2: Fix dates
+
+Three formats present:
+- `2000-10-23T00:00:00` (ISO 8601 with time)
+- `10/26/2000` (US short m/d/Y)
+- `October 30 2000` (written out)
+
+```{r}
+chem <- chem |>
+  mutate(
+    date = parse_date_time(
+      timestamp_local,
+      orders = c("YmdT", "mdy", "B d Y")
+    ),
+    date = as.Date(date)
+  ) |>
+  select(-timestamp_local)
+
+class(chem$date)
+range(chem$date, na.rm = TRUE)
+```
+
+> **Teaching note:** `parse_date_time()` tries each format in `orders` in sequence. The `YmdT` handles the ISO timestamp, `mdy` handles `10/26/2000`, and `B d Y` handles `October 30 2000`. Demonstrate what happens if you omit one of the orders — it returns NA for unmatched rows.
+
+---
+
+## Part 3: Standardize missing values
+
+Three missing value codes: `-999`, `N/A`, `nd`
+
+```{r}
+numeric_cols <- c("nh4_uM", "no3_uM", "po4_uM",
+                  "tdn_uM", "tdp_uM", "tpc_uM",
+                  "tpn_uM", "spec_cond_uSpercm")
+
+chem <- chem |>
+  mutate(across(
+    all_of(numeric_cols),
+    ~ as.character(.x) |>
+      na_if("-999") |>
+      na_if("-999.0") |>
+      na_if("N/A") |>
+      na_if("nd") |>
+      as.numeric()
+  ))
+
+chem |> summarise(across(everything(), ~ sum(is.na(.))))
+```
+
+> **Teaching note:** We cast to `character` first so `na_if()` can match string representations of -999. The final `as.numeric()` does the type conversion — and silently returns `NA` for the `"1,023.4"` value in `tdn_uM` because of the comma. Ask students: "Is that the right behavior, or should we fix the comma first?" Show the fix:
+>
+> ```r
+> na_if(str_remove_all(.x, ","), "...")
+> ```
+
+---
+
+## Part 4: Standardize site names
+
+```{r}
+chem <- chem |>
+  mutate(site_name = str_to_title(site_name))
+
+# Each site_code should now map to exactly one site_name
+chem |> count(site_code, site_name)
+```
+
+> **Teaching note:** `str_to_title()` capitalizes the first letter of each word. After this, every `site_code` maps to a single `site_name` — safe to use as a lookup in a normalized database.
+
+---
+
+## Part 5: Write the clean file
+
+```{r}
+glimpse(chem)
+
+write_csv(chem, "stream_chemistry_clean.csv", na = "")
+
+# Confirm row counts match — no rows dropped, no rows added
+nrow(read_csv("stream_chemistry_dirty.csv"))
+nrow(read_csv("stream_chemistry_clean.csv"))
+```
+
+> **Teaching note:** `na = ""` writes `NA` values as empty strings. When DuckDB COPYs this CSV, it reads empty cells as NULL — which is what we want. If you used `na = "NA"`, DuckDB would see the string `"NA"` in numeric columns and throw an error.
+
+---
+
+## Part 6: Load into DuckDB
+
+```{r}
+con <- dbConnect(duckdb(), dbdir = "stream_chemistry.db")
+```
+
+```{r}
+dbExecute(con, "
+  CREATE TABLE stream_chemistry (
+    site_code         VARCHAR,
+    site_name         VARCHAR,
+    date              DATE,
+    nh4_uM            DOUBLE,
+    no3_uM            DOUBLE,
+    po4_uM            DOUBLE,
+    tdn_uM            DOUBLE,
+    tdp_uM            DOUBLE,
+    tpc_uM            DOUBLE,
+    tpn_uM            DOUBLE,
+    spec_cond_uSpercm DOUBLE
+  )
+")
+
+dbExecute(con,
+  "COPY stream_chemistry
+   FROM 'stream_chemistry_clean.csv'
+   (HEADER TRUE, NULLSTR '')"
+)
+```
+
+```{r}
+dbListTables(con)
+dbGetQuery(con, "DESCRIBE stream_chemistry")
+dbGetQuery(con, "SELECT * FROM stream_chemistry LIMIT 5")
+dbGetQuery(con, "SELECT COUNT(*) AS n FROM stream_chemistry")
+```
+
+```{r}
+# Average nitrate by site, highest to lowest
+dbGetQuery(con, "
+  SELECT site_code,
+         site_name,
+         ROUND(AVG(no3_uM), 2) AS mean_no3_uM,
+         COUNT(*)              AS n_samples
+  FROM stream_chemistry
+  WHERE no3_uM IS NOT NULL
+  GROUP BY site_code, site_name
+  ORDER BY mean_no3_uM DESC
+")
+```
+
+> **Teaching note:** Ask: "Which site has the highest average nitrate? Why might that be?" Carpinteria Creek (CP01) and Mission Creek (MC00) are the most urbanized — good entry point for connecting data to environmental context.
+
+```{r}
+dbDisconnect(con, shutdown = TRUE)
+```
+
+> **Teaching note:** Show students the `stream_chemistry.db` file in their working directory. It's their entire database in one file. Ask: "What would you need to send a collaborator so they could query this data?"
+
+---
+
+## Reflection answers
+
+1. **Issues demonstrated:** mixed date formats, inconsistent NULL representations (`-999`, `N/A`, `nd`), wrong data types (numeric columns read as character), inconsistent text values (site name case)
+2. **Issue not demonstrated:** wide vs. long format. Would look like separate columns for each site: `AB00_no3_uM`, `MC00_no3_uM`, etc. instead of a `site_code` column.
+3. **Forgetting `NULLSTR ''`:** DuckDB would read blank cells as empty strings (`""`) instead of `NULL`. Numeric columns would fail to load entirely — DuckDB can't cast an empty string to `DOUBLE` and throws a conversion error. Even if the column were `VARCHAR`, the value `""` is not the same as `NULL` — it would appear in `COUNT(*)` and pass `IS NOT NULL` checks, silently corrupting any downstream aggregation.

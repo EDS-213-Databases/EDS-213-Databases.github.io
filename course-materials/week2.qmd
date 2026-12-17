@@ -6,19 +6,20 @@ description: "Database normalization (1NF–3NF), tidy data principles, and prep
 
 ## {{< fa person-chalkboard title="a person pointing at a chalkboard" >}} Lecture Materials {#lecture-materials}
 
-### Tuesday, January 12 — Normalization and tidy data
+### Tuesday, January 12 — Normalization, data cleaning, and preparing data for ingest
 
 | | |
 |---|---|
-| **Lecture slides** | [Lecture 2.1: Normalization (1NF–3NF) and tidy data](lecture-slides/lecture2.1-slides.qmd){target="_blank"} |
+| **Lecture slides** | [Lecture 2.1: Normalization, data cleaning, and preparing data for ingest](lecture-slides/lecture2.1-slides.qmd){target="_blank"} |
 | **Worksheet** | [Worksheet 2.1](worksheets/ws2.1.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
-### Thursday, January 14 — Data cleaning and data types for ingest
+### Thursday, January 14 — A tour of DuckDB + live coding
 
 | | |
 |---|---|
-| **Lecture slides** | [Lecture 2.2: Data cleaning and data types for ingest](lecture-slides/lecture2.2-slides.qmd){target="_blank"} |
+| **Lecture slides** | [Lecture 2.2: A tour of DuckDB](lecture-slides/lecture2.2-slides.qmd){target="_blank"} |
+| **Coding activity** | [Week 2 cleaning activity](discussion-materials/week2_cleaning_template.qmd) — download and open in RStudio |
 | **Worksheet** | [Worksheet 2.2](worksheets/ws2.2.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 

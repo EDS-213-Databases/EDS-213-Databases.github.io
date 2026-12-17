@@ -34,6 +34,72 @@
       margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
       vertical-align: middle;
     }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #767676;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #767676;  padding-left: 4px; }
+    div.sourceCode
+      { color: #545454; background-color: #fefefe; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #545454; } /* Normal */
+    code span.al { color: #7928a1; } /* Alert */
+    code span.an { color: #696969; } /* Annotation */
+    code span.at { color: #a55a00; } /* Attribute */
+    code span.bn { color: #7928a1; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #d91e18; } /* ControlFlow */
+    code span.ch { color: #008000; } /* Char */
+    code span.cn { color: #d91e18; } /* Constant */
+    code span.co { color: #696969; } /* Comment */
+    code span.cv { color: #696969; font-style: italic; } /* CommentVar */
+    code span.do { color: #696969; font-style: italic; } /* Documentation */
+    code span.dt { color: #7928a1; } /* DataType */
+    code span.dv { color: #7928a1; } /* DecVal */
+    code span.er { color: #7928a1; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #a55a00; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #696969; } /* Information */
+    code span.kw { color: #d91e18; } /* Keyword */
+    code span.op { color: #00769e; } /* Operator */
+    code span.ot { color: #d91e18; } /* Other */
+    code span.pp { color: #7928a1; } /* Preprocessor */
+    code span.sc { color: #00769e; } /* SpecialChar */
+    code span.ss { color: #008000; } /* SpecialString */
+    code span.st { color: #008000; } /* String */
+    code span.va { color: #a55a00; } /* Variable */
+    code span.vs { color: #008000; } /* VerbatimString */
+    code span.wa { color: #696969; font-style: italic; } /* Warning */
   </style>
   <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-457694915f383dcf7dfd674e402e8585.css">
   <link href="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
@@ -138,7 +204,7 @@
 <section id="title-slide" class="slide level2 center" data-menu-title="Title Slide" data-background="#053660">
 <h2></h2>
 <p><span class="custom-title">EDS 213: Lecture 2.1</span></p>
-<p><span class="custom-subtitle"><em>Normalization (1NF–3NF) and tidy data</em></span></p>
+<p><span class="custom-subtitle"><em>Normalization, data cleaning, and preparing data for ingest</em></span></p>
 <hr class="hr-teal">
 <p><span class="custom-subtitle3">Week 2 | Tuesday, January 12<sup>th</sup>, 2027</span></p>
 </section>
@@ -149,40 +215,38 @@
 <p>By the end of this lecture, you will be able to:</p>
 <p><br></p>
 <ul>
-<li>Define <strong>database normalization</strong> and explain why it matters</li>
-<li>Identify <strong>update, insertion, and deletion anomalies</strong> in unnormalized data</li>
-<li>Determine whether a table is in <strong>1NF, 2NF, or 3NF</strong></li>
-<li><strong>Decompose</strong> an unnormalized table into 3NF by identifying functional dependencies</li>
-<li>Connect normalization principles to Hadley Wickham’s <strong>tidy data</strong> framework</li>
+<li>Explain why storing redundant data causes problems</li>
+<li>Apply three structural rules for organizing tables well</li>
+<li>Identify at least six <strong>common data quality issues</strong> in raw environmental datasets</li>
+<li>Apply <strong>ISO 8601</strong> date formatting and choose appropriate <strong>SQL data types</strong></li>
+<li>Develop a reproducible <strong>data cleaning pipeline</strong> from raw to ingest-ready</li>
 </ul>
 </section>
-<section id="what-is-normalization" class="slide level2" data-menu-title="What is normalization?">
+<section id="normalization-goal" class="slide level2" data-menu-title="What is normalization?">
 <h2></h2>
 <p><span class="slide-title">What is normalization?</span></p>
 <hr>
-<p><strong>Database normalization</strong> is the systematic process of organizing the columns and tables of a relational database to:</p>
+<p><strong>Normalization</strong> is the process of structuring a database to reduce redundancy and keep data consistent.</p>
 <p><br></p>
 <div class="columns">
 <div class="column" style="width:50%;">
+<p><strong>The problem with redundancy:</strong></p>
 <ul>
-<li>Reduce <strong>data redundancy</strong> (the same fact stored in multiple places)</li>
-<li>Improve <strong>data integrity</strong> (constraints that keep data consistent)</li>
-<li>Eliminate <strong>data anomalies</strong> (problems caused by redundancy)</li>
+<li>More copies of the same value means more chances for inconsistency</li>
+<li>Adding or deleting one record can unintentionally affect unrelated information</li>
+<li>Updating a single value requires finding and changing every row that contains it</li>
 </ul>
 </div><div class="column" style="width:50%;">
-<p>Normalization proceeds through a series of <strong>Normal Forms</strong> (NF), each building on the last:</p>
-<p>1NF → 2NF → 3NF → BCNF → 4NF → 5NF</p>
-<p><strong>In practice, 3NF is almost always sufficient.</strong></p>
+<p><strong>The guiding principle:</strong></p>
+<blockquote>
+<p><em>Each piece of information should live in exactly one place.</em></p>
+</blockquote>
+<p>A <code>site_name</code> column belongs in a <code>sites</code> table instead of being repeated in every row of an <code>observations</code> table.</p>
 </div></div>
-<p><br></p>
-<div class="fragment">
-<p>Normalization is based on the concept of <strong>functional dependency</strong>: column B is <em>functionally dependent</em> on column A if knowing A’s value uniquely determines B’s value.</p>
-<p><code>site_code → site_name</code> (knowing the site code tells you the site name)</p>
-</div>
 </section>
-<section id="why-normalize" class="slide level2" data-menu-title="Why normalize?">
+<section id="anomalies" class="slide level2" data-menu-title="What goes wrong">
 <h2></h2>
-<p><span class="slide-title">Why normalize? Anomalies</span></p>
+<p><span class="slide-title">What goes wrong without it</span></p>
 <hr>
 <p>Consider a single table mixing observations, site info, and observer info:</p>
 <table class="caption-top" style="width:100%;">
@@ -239,39 +303,23 @@
 <p><br></p>
 <div class="columns">
 <div class="column" style="width:33%;">
-<p><strong>Update anomaly</strong></p>
-<p>Smith changes email. You must update <em>every</em> row where Smith appears. Miss one → inconsistent data.</p>
+<p><strong>Update problem</strong></p>
+<p>Smith changes email. Every row with Smith must change. Missing one row leads to inconsistent data.</p>
 </div><div class="column" style="width:33%;">
-<p><strong>Insertion anomaly</strong></p>
-<p>You can’t add a new observer to the system until they have made an observation. Observer data is trapped inside observation rows.</p>
+<p><strong>Insertion problem</strong></p>
+<p>Can’t add an observer until they’ve made an observation. Their data is trapped inside observation rows.</p>
 </div><div class="column" style="width:33%;">
-<p><strong>Deletion anomaly</strong></p>
-<p>If you delete Rivera’s observation (the only one), you lose all information about Rivera and Burnside.</p>
+<p><strong>Deletion problem</strong></p>
+<p>Deleting Rivera’s only observation also destroys all information about Rivera and Burnside.</p>
 </div></div>
 </section>
-<section id="1nf" class="slide level2" data-menu-title="First Normal Form (1NF)">
+<section id="rule1" class="slide level2" data-menu-title="Rule 1: One value per cell">
 <h2></h2>
-<p><span class="slide-title">First Normal Form (1NF)</span></p>
+<p><span class="slide-title">Rule 1: One value per cell</span></p>
 <hr>
-<p>A table is in <strong>1NF</strong> if and only if:</p>
+<p>Each cell should hold exactly one value. Each row should represent exactly one fact.</p>
 <p><br></p>
-<ol type="1">
-<li>Every column contains <strong>atomic values</strong> — no lists, no comma-separated values, no arrays in a cell</li>
-<li>There are <strong>no repeating groups</strong> — no “species_1”, “species_2”, “species_3” columns</li>
-<li>Every row is <strong>unique</strong> — there is a primary key (or candidate key)</li>
-</ol>
-<p><br></p>
-<div class="fragment">
-<p><strong>The key intuition:</strong> Each cell holds exactly one value. Each row holds exactly one “fact”.</p>
-<p><br></p>
-<p>If you find yourself writing “DUNL, SNPL, RUTU” in a single cell, that’s a 1NF violation. If you find yourself making columns like <code>count_jan</code>, <code>count_feb</code>, <code>count_mar</code>, that’s also a 1NF violation (repeating groups).</p>
-</div>
-</section>
-<section id="1nf-example" class="slide level2" data-menu-title="1NF example">
-<h2></h2>
-<p><span class="slide-title">1NF example</span></p>
-<hr>
-<p><strong>Before (violates 1NF):</strong></p>
+<p><strong>Problem: multiple values in one cell:</strong></p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -286,17 +334,10 @@
 <td>2024-06-01</td>
 <td>DUNL, SNPL, RUTU</td>
 </tr>
-<tr class="even">
-<td>BURN</td>
-<td>2024-06-02</td>
-<td>DUNL</td>
-</tr>
 </tbody>
 </table>
-<p>The <code>species_observed</code> column holds multiple values — not atomic.</p>
-<p><br></p>
 <div class="fragment">
-<p><strong>After (1NF):</strong></p>
+<p><strong>Fix: one row per fact:</strong></p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -321,123 +362,31 @@
 <td>2024-06-01</td>
 <td>RUTU</td>
 </tr>
-<tr class="even">
-<td>BURN</td>
-<td>2024-06-02</td>
-<td>DUNL</td>
-</tr>
 </tbody>
 </table>
-<p>Each row now represents one observation of one species. The primary key becomes <code>(site_code, obs_date, species_code)</code>.</p>
-<p>This is the <strong>long format</strong> preferred by both databases and tidy data.</p>
-</div>
-</section>
-<section id="2nf" class="slide level2" data-menu-title="Second Normal Form (2NF)">
-<h2></h2>
-<p><span class="slide-title">Second Normal Form (2NF)</span></p>
-<hr>
-<p>A table is in <strong>2NF</strong> if it is in 1NF <strong>and</strong> every non-key column is <strong>fully functionally dependent</strong> on the <em>entire</em> primary key (no partial dependencies).</p>
-<p><br></p>
-<p><strong>Partial dependency:</strong> A non-key column depends on only <em>part</em> of a composite primary key.</p>
-<p><br></p>
-<p>This only matters when the primary key is <strong>composite</strong> (made of two or more columns).</p>
-<p><br></p>
+<p>Does this format look familiar?</p>
 <div class="fragment">
-<p><strong>Example:</strong></p>
-<p>PK = <code>(obs_id, species_code)</code> — but <code>species_name</code> only depends on <code>species_code</code>, not on <code>obs_id</code>.</p>
-<p><code>species_name</code> is partially dependent on the PK → <strong>2NF violation</strong>.</p>
-<p><strong>Fix:</strong> Move <code>species_name</code> to a separate <code>species</code> table with PK <code>species_code</code>.</p>
+<p>This is the <strong>tidy data</strong> format and also what databases expect.</p>
 </div>
-</section>
-<section id="2nf-example" class="slide level2" data-menu-title="2NF example">
-<h2></h2>
-<p><span class="slide-title">2NF example</span></p>
-<hr>
-<p><strong>Before (1NF, but violates 2NF):</strong></p>
-<p>PK = <code>(site_code, species_code)</code></p>
-<table class="caption-top" style="width:100%;">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>site_code</strong></th>
-<th><strong>species_code</strong></th>
-<th>site_name</th>
-<th>site_lat</th>
-<th>species_name</th>
-<th>count</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>BARR</td>
-<td>DUNL</td>
-<td>Barrow</td>
-<td>71.3</td>
-<td>Dunlin</td>
-<td>15</td>
-</tr>
-<tr class="even">
-<td>BARR</td>
-<td>SNPL</td>
-<td>Barrow</td>
-<td>71.3</td>
-<td>Snowy Plover</td>
-<td>3</td>
-</tr>
-</tbody>
-</table>
-<p><code>site_name</code> and <code>site_lat</code> depend only on <code>site_code</code>, not on <code>(site_code, species_code)</code>.</p>
-<p><br></p>
-<p><strong>After (2NF):</strong></p>
-<p><strong>sites:</strong> <code>site_code (PK)</code>, <code>site_name</code>, <code>site_lat</code></p>
-<p><strong>species:</strong> <code>species_code (PK)</code>, <code>species_name</code></p>
-<p><strong>observations:</strong> <code>site_code (FK)</code>, <code>species_code (FK)</code>, <code>count</code> — with PK <code>(site_code, species_code)</code></p>
-</section>
-<section id="3nf" class="slide level2" data-menu-title="Third Normal Form (3NF)">
-<h2></h2>
-<p><span class="slide-title">Third Normal Form (3NF)</span></p>
-<hr>
-<p>A table is in <strong>3NF</strong> if it is in 2NF <strong>and</strong> every non-key column is <strong>directly</strong> dependent on the primary key (no transitive dependencies).</p>
-<p><br></p>
-<p><strong>Transitive dependency:</strong> Column C depends on column B, which depends on the PK A. <code>A → B → C</code> (C depends on A only <em>through</em> B)</p>
-<p><br></p>
+</div>
 <div class="fragment">
-<p><strong>Example:</strong></p>
-<p>PK = <code>observer_id</code></p>
-<p><code>observer_id → observer_name → observer_email</code></p>
-<p>The email depends on the name, which depends on the ID. If two observers have the same name, their emails collide.</p>
-<p><strong>Fix:</strong> Move <code>observer_name → observer_email</code> to a separate <code>observers</code> table.</p>
+<p><strong>Also applies to repeating columns:</strong> <code>count_jan</code>, <code>count_feb</code>, <code>count_mar</code> → three columns encoding the same variable. Put it in rows instead.</p>
 </div>
 </section>
-<section id="3nf-example" class="slide level2" data-menu-title="3NF example">
+<section id="rule2" class="slide level2" data-menu-title="Rule 2: One entity per table">
 <h2></h2>
-<p><span class="slide-title">3NF example</span></p>
+<p><span class="slide-title">Rule 2: One entity per table</span></p>
 <hr>
-<p><strong>Before (2NF, but violates 3NF):</strong></p>
-<p>PK = <code>obs_id</code></p>
-<table class="caption-top" style="width:100%;">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
+<p>Each table should describe one kind of thing. Columns that describe something else belong in their own table.</p>
+<p><strong>Problem:</strong> <code>site_name</code> and <code>site_lat</code> describe the <em>site</em>, not the <em>observation</em></p>
+<table class="caption-top">
 <thead>
 <tr class="header">
 <th>obs_id</th>
 <th>site_code</th>
-<th>observer_id</th>
-<th>observer_name</th>
-<th>observer_email</th>
+<th>site_name</th>
+<th>site_lat</th>
+<th>species</th>
 <th>count</th>
 </tr>
 </thead>
@@ -445,123 +394,649 @@
 <tr class="odd">
 <td>1</td>
 <td>BARR</td>
-<td>42</td>
-<td>M. Smith</td>
-<td>m@ucsb.edu</td>
+<td>Barrow</td>
+<td>71.3</td>
+<td>DUNL</td>
 <td>15</td>
 </tr>
 <tr class="even">
 <td>2</td>
 <td>BARR</td>
-<td>42</td>
-<td>M. Smith</td>
-<td>m@ucsb.edu</td>
+<td>Barrow</td>
+<td>71.3</td>
+<td>SNPL</td>
 <td>3</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>BURN</td>
+<td>Burnside</td>
+<td>65.9</td>
+<td>DUNL</td>
+<td>8</td>
 </tr>
 </tbody>
 </table>
-<p><code>observer_email</code> depends on <code>observer_name</code>, not directly on <code>obs_id</code> → transitive dependency.</p>
-<p><br></p>
 <div class="fragment">
-<p><strong>After (3NF):</strong></p>
-<p><strong>observers:</strong> <code>observer_id (PK)</code>, <code>observer_name</code>, <code>observer_email</code></p>
-<p><strong>observations:</strong> <code>obs_id (PK)</code>, <code>site_code (FK)</code>, <code>observer_id (FK)</code>, <code>count</code></p>
-<p>Now updating Smith’s email requires changing exactly one row in <code>observers</code>.</p>
-</div>
-</section>
-<section id="tidy-data" class="slide level2" data-menu-title="Connection to tidy data">
-<h2></h2>
-<p><span class="slide-title">Connection to tidy data</span></p>
-<hr>
-<p>Hadley Wickham’s <strong>tidy data</strong> (2014) defines the same principles from a data analysis perspective:</p>
-<p><br></p>
+<p><strong>Fix:</strong> move site columns into their own table</p>
 <div class="columns">
-<div class="column" style="width:50%;">
-<p><strong>Tidy data rules:</strong></p>
-<ol type="1">
-<li>Each <strong>variable</strong> is a column</li>
-<li>Each <strong>observation</strong> is a row</li>
-<li>Each <strong>type of observational unit</strong> forms a table</li>
-</ol>
-<p><br></p>
-<p>Rule 3 is essentially 2NF/3NF: don’t mix site attributes with species attributes in the same table.</p>
-</div><div class="column" style="width:50%;">
+<div class="column" style="width:45%;">
+<p><strong>sites</strong></p>
 <table class="caption-top">
 <thead>
 <tr class="header">
-<th>Normalization</th>
-<th>Tidy data equivalent</th>
+<th>site_code</th>
+<th>site_name</th>
+<th>site_lat</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Atomic values (1NF)</td>
-<td>Each variable is a column</td>
+<td>BARR</td>
+<td>Barrow</td>
+<td>71.3</td>
 </tr>
 <tr class="even">
-<td>No repeating groups (1NF)</td>
-<td>No wide-format count columns</td>
+<td>BURN</td>
+<td>Burnside</td>
+<td>65.9</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:55%;">
+<p><strong>observations</strong></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>obs_id</th>
+<th>site_code</th>
+<th>species</th>
+<th>count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>BARR</td>
+<td>DUNL</td>
+<td>15</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>BARR</td>
+<td>SNPL</td>
+<td>3</td>
 </tr>
 <tr class="odd">
-<td>No partial deps (2NF)</td>
-<td>Separate tables per unit type</td>
-</tr>
-<tr class="even">
-<td>No transitive deps (3NF)</td>
-<td>Separate tables per unit type</td>
+<td>3</td>
+<td>BURN</td>
+<td>DUNL</td>
+<td>8</td>
 </tr>
 </tbody>
 </table>
 </div></div>
-<p><br></p>
-<div class="fragment">
-<p>Normalized databases and tidy data frames follow the same underlying logic. Data that is tidy in R is very close to being normalized for a database.</p>
 </div>
 </section>
-<section id="practical-advice" class="slide level2" data-menu-title="Practical advice">
+<section id="rule3" class="slide level2" data-menu-title="Rule 3: Columns depend on the key">
 <h2></h2>
-<p><span class="slide-title">Practical advice on normalization</span></p>
+<p><span class="slide-title">Rule 3: Columns depend on the key</span></p>
 <hr>
-<p><strong>Start at 3NF.</strong> For most environmental databases, 3NF eliminates the most harmful anomalies while keeping queries manageable.</p>
+<p>Every column should describe the subject of its table directly, not through another column.</p>
+<p><strong>Problem:</strong> <code>region_name</code> depends on <code>region_code</code>, not on <code>site_code</code></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><strong>site_code</strong></th>
+<th>site_lat</th>
+<th>site_lon</th>
+<th>region_code</th>
+<th>region_name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AB00</td>
+<td>34.40</td>
+<td>-119.74</td>
+<td>SB</td>
+<td>Santa Barbara</td>
+</tr>
+<tr class="even">
+<td>MC00</td>
+<td>34.42</td>
+<td>-119.70</td>
+<td>SB</td>
+<td>Santa Barbara</td>
+</tr>
+<tr class="odd">
+<td>RG01</td>
+<td>34.46</td>
+<td>-120.07</td>
+<td>SB</td>
+<td>Santa Barbara</td>
+</tr>
+</tbody>
+</table>
+<p><code>region_name</code> is repeated in every row. Rename the region → update every site row.</p>
+<div class="fragment">
+<p><strong>Fix:</strong> pull <code>region_name</code> into its own table</p>
+<div class="columns">
+<div class="column" style="width:40%;">
+<p><strong>regions</strong></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>region_code</th>
+<th>region_name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SB</td>
+<td>Santa Barbara</td>
+</tr>
+<tr class="even">
+<td>VEN</td>
+<td>Ventura</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:60%;">
+<p><strong>sites</strong></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>site_code</th>
+<th>site_lat</th>
+<th>site_lon</th>
+<th>region_code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AB00</td>
+<td>34.40</td>
+<td>-119.74</td>
+<td>SB</td>
+</tr>
+<tr class="even">
+<td>MC00</td>
+<td>34.42</td>
+<td>-119.70</td>
+<td>SB</td>
+</tr>
+<tr class="odd">
+<td>RG01</td>
+<td>34.46</td>
+<td>-120.07</td>
+<td>SB</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<p>Now <code>region_name</code> lives in one row. Every column in <code>sites</code> describes the site directly.</p>
+</div>
+</section>
+<section id="common-issues" class="slide level2" data-menu-title="Common data quality issues">
+<h2></h2>
+<p><span class="slide-title">Common data quality issues</span></p>
+<hr>
+<p>Real environmental data is messy. Here are the six issues you’ll encounter most often:</p>
+<p><br></p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>1. Inconsistent date formats</strong> <code>6/1/2019</code>, <code>2019-06-01</code>, <code>June 1 2019</code></p>
+<p><strong>2. Wrong data types</strong> Numeric columns stored as text (<code>"15%"</code>, <code>"N/A"</code>)</p>
+<p><strong>3. Inconsistent NULL representations</strong> <code>NA</code>, <code>N/A</code>, blank, <code>999</code>, <code>9999</code>, <code>-99</code>, <code>"none"</code></p>
+</div><div class="column" style="width:50%;">
+<p><strong>4. Units embedded in numeric fields</strong> <code>"15%"</code>, <code>"71.3N"</code>, <code>"5 m"</code></p>
+<p><strong>5. Wide vs.&nbsp;long format</strong> Columns like <code>jan_cover</code>, <code>feb_cover</code>, <code>mar_cover</code></p>
+<p><strong>6. Temporal resolution mismatches</strong> Mixing daily and weekly records in the same column</p>
+</div></div>
+<p><br></p>
+<div class="fragment">
+<p>Every one of these will either prevent your data from loading into a database at all or load incorrectly without any error.</p>
+</div>
+</section>
+<section id="date-formats" class="slide level2" data-menu-title="Date formats">
+<h2></h2>
+<p><span class="slide-title">Date formats and ISO 8601</span></p>
+<hr>
+<p><strong>ISO 8601</strong> is the international standard: <code>YYYY-MM-DD</code></p>
+<p><br></p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Format</th>
+<th>Example</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ISO 8601</td>
+<td><code>2024-06-01</code></td>
+<td><strong>Use this</strong></td>
+</tr>
+<tr class="even">
+<td>US short</td>
+<td><code>6/1/2024</code></td>
+<td>Ambiguous</td>
+</tr>
+<tr class="odd">
+<td>European</td>
+<td><code>01/06/2024</code></td>
+<td>Ambiguous</td>
+</tr>
+<tr class="even">
+<td>Written out</td>
+<td><code>June 1, 2024</code></td>
+<td>Cannot parse</td>
+</tr>
+<tr class="odd">
+<td>Excel serial</td>
+<td><code>45444</code></td>
+<td>Dangerous</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:50%;">
+<p><strong>Fix in R:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb1-2"><a aria-label="2"></a>df<span class="sc">$</span>date <span class="ot">&lt;-</span> <span class="fu">mdy</span>(df<span class="sc">$</span>date)</span>
+<span id="cb1-3"><a aria-label="3"></a>df<span class="sc">$</span>date <span class="ot">&lt;-</span> <span class="fu">format</span>(df<span class="sc">$</span>date, <span class="st">"%Y-%m-%d"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Fix in Python:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-label="1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-2"><a aria-label="2"></a>df[<span class="st">'date'</span>] <span class="op">=</span> pd.to_datetime(df[<span class="st">'date'</span>]).dt.strftime(<span class="st">'%Y-%m-</span><span class="sc">%d</span><span class="st">'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section id="missing-values" class="slide level2" data-menu-title="Missing values">
+<h2></h2>
+<p><span class="slide-title">Missing values: standardize to NULL</span></p>
+<hr>
+<p>A single dataset can represent “missing” in a dozen ways. You should standardize them all to SQL <code>NULL</code> before ingest.</p>
 <p><br></p>
 <div class="columns">
 <div class="column" style="width:55%;">
-<p><strong>Signs you need to normalize more:</strong></p>
-<ul>
-<li>You’re updating the same value in dozens of rows</li>
-<li>You can’t add a record without also adding an unrelated record</li>
-<li>Deleting a record destroys information you wanted to keep</li>
-</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>In raw data</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(blank cell)</td>
+<td>→ NULL</td>
+</tr>
+<tr class="even">
+<td><code>NA</code> / <code>N/A</code></td>
+<td>→ NULL</td>
+</tr>
+<tr class="odd">
+<td><code>999</code> / <code>-99</code> / <code>9999</code></td>
+<td>→ NULL</td>
+</tr>
+<tr class="even">
+<td><code>none</code> / <code>None</code></td>
+<td>→ NULL</td>
+</tr>
+</tbody>
+</table>
 <p><br></p>
-<p><strong>When to denormalize:</strong></p>
-<ul>
-<li>Analytical queries that join 8+ tables get slow</li>
-<li>You’re building a read-only reporting layer (data warehouse)</li>
-<li>The business rule genuinely requires redundancy</li>
-</ul>
+<p><strong>Warning:</strong> <code>0</code> ≠ <code>NULL</code>. Zero means “measured zero”. NULL means “unknown”. Never replace <code>0</code> with <code>NULL</code>.</p>
 </div><div class="column" style="width:45%;">
-<p><strong>Rule of thumb:</strong></p>
-<blockquote>
-<p><em>“Normalize until it hurts, then denormalize until it works.”</em></p>
-</blockquote>
-<p><br></p>
-<p>For this course: <strong>always start normalized</strong>. Only denormalize if you can demonstrate a performance need and document the tradeoff explicitly.</p>
+<p><strong>R:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-label="1"></a><span class="fu">read_csv</span>(<span class="st">"data.csv"</span>,</span>
+<span id="cb3-2"><a aria-label="2"></a>  <span class="at">na =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"NA"</span>, <span class="st">"N/A"</span>,</span>
+<span id="cb3-3"><a aria-label="3"></a>         <span class="st">"999"</span>, <span class="st">"-99"</span>, <span class="st">"9999"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Python:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a aria-label="1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"data.csv"</span>,</span>
+<span id="cb4-2"><a aria-label="2"></a>  na_values<span class="op">=</span>[<span class="st">""</span>, <span class="st">"NA"</span>, <span class="st">"N/A"</span>,</span>
+<span id="cb4-3"><a aria-label="3"></a>             <span class="st">"999"</span>, <span class="st">"-99"</span>, <span class="st">"9999"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
+</section>
+<section id="wide-vs-long" class="slide level2" data-menu-title="Wide vs. long format" style="font-size: 0.85em">
+<h2></h2>
+<p><span class="slide-title">Wide vs.&nbsp;long format</span></p>
+<hr>
+<p>Environmental data can often come in “wide format”. This breaks Rule 1: Each row should represent one observation.</p>
+<p><br></p>
+<p><strong>Wide format:</strong></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>site</th>
+<th>year</th>
+<th>dunl_count</th>
+<th>snpl_count</th>
+<th>rutu_count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BARR</td>
+<td>2022</td>
+<td>15</td>
+<td>3</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<p><br></p>
+<div class="fragment">
+<p><strong>Long format (ready for a database):</strong></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>site</th>
+<th>year</th>
+<th>species</th>
+<th>count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BARR</td>
+<td>2022</td>
+<td>DUNL</td>
+<td>15</td>
+</tr>
+<tr class="even">
+<td>BARR</td>
+<td>2022</td>
+<td>SNPL</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>R:</strong> <code>pivot_longer(cols = ends_with("_count"), names_to = "species", values_to = "count")</code></p>
+<p><strong>Python:</strong> <code>df.melt(id_vars=["site", "year"], var_name="species", value_name="count")</code></p>
+</div>
+</section>
+<section id="cleaning-pipeline" class="slide level2" data-menu-title="The cleaning pipeline" style="font-size: 1.45em">
+<h2></h2>
+<p><span class="slide-title">The cleaning pipeline</span></p>
+<hr>
+<p><strong>Step 1: Inspect:</strong> Profile the raw data. <code>summary()</code> / <code>.describe()</code>. Look for unexpected ranges, formats, NULLs.</p>
+<p><strong>Step 2: Document issues:</strong> Write down every problem <em>before</em> touching the data.</p>
+<p><strong>Step 3: Clean:</strong> Write a script that cleans the raw data</p>
+<p><strong>Step 4: Validate:</strong> Verify row counts, ranges, no unexpected NULLs, dates parse correctly.</p>
+<p><strong>Step 5: Document again:</strong> Comment your script explaining <em>why</em> you made each decision.</p>
+<p><br></p>
+</section>
+<section id="live-coding-intro" class="slide level2" data-menu-title="Live coding: the dataset">
+<h2></h2>
+<p><span class="slide-title">Live coding: SBC LTER stream chemistry</span></p>
+<hr>
+<p>Data: Stream chemistry from the Santa Barbara Coastal LTER . 6 different watersheds with weekly samples of nutrient concentrations since 2000.</p>
+<p><strong>Source:</strong> <a href="https://portal.edirepository.org/nis/mapbrowse?packageid=knb-lter-sbc.6">EDI knb-lter-sbc.6</a> | <strong>File:</strong> <code>stream_chemistry_dirty.csv</code></p>
+<p><br></p>
+<div style="font-size: 0.65em; overflow-x: auto;">
+<table class="caption-top">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>site_code</th>
+<th>site_name</th>
+<th>timestamp_local</th>
+<th>nh4_uM</th>
+<th>no3_uM</th>
+<th>po4_uM</th>
+<th>tdn_uM</th>
+<th>spec_cond_uSpercm</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AB00</td>
+<td>Arroyo Burro</td>
+<td>2000-10-23T00:00:00</td>
+<td>0.3</td>
+<td>92.4</td>
+<td>-999.0</td>
+<td>-999.0</td>
+<td>-999</td>
+</tr>
+<tr class="even">
+<td>AB00</td>
+<td>Arroyo Burro</td>
+<td>10/26/2000</td>
+<td>11.9</td>
+<td>66.2</td>
+<td>-999.0</td>
+<td>103.6</td>
+<td>-999</td>
+</tr>
+<tr class="odd">
+<td>AB00</td>
+<td>Arroyo Burro</td>
+<td>October 30 2000</td>
+<td>2.1</td>
+<td>56.6</td>
+<td>19.6</td>
+<td>127.9</td>
+<td>-999</td>
+</tr>
+<tr class="even">
+<td>AB00</td>
+<td>arroyo burro</td>
+<td>2001-01-10T00:00:00</td>
+<td>4.8</td>
+<td>112.3</td>
+<td>8.4</td>
+<td>164.5</td>
+<td>345</td>
+</tr>
+<tr class="odd">
+<td>MC00</td>
+<td>Mission Creek</td>
+<td>11/28/2000</td>
+<td>0.8</td>
+<td>98.3</td>
+<td>4.2</td>
+<td>N/A</td>
+<td>387</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><br></p>
+<div class="fragment">
+<p>How many issues can you spot before we start?</p>
+</div>
+</section>
+<section id="live-coding-inspect" class="slide level2" data-menu-title="Live coding: inspect">
+<h2></h2>
+<p><span class="slide-title">Step 1: Inspect</span></p>
+<hr>
+<div class="panel-tabset">
+<ul id="tabset-1" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-1-1">R</a></li><li><a href="#tabset-1-2">Python</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb5-2"><a aria-label="2"></a></span>
+<span id="cb5-3"><a aria-label="3"></a>chem <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/stream_chemistry_dirty.csv"</span>)</span>
+<span id="cb5-4"><a aria-label="4"></a></span>
+<span id="cb5-5"><a aria-label="5"></a><span class="fu">glimpse</span>(chem)</span>
+<span id="cb5-6"><a aria-label="6"></a></span>
+<span id="cb5-7"><a aria-label="7"></a><span class="co"># Spot inconsistent site names</span></span>
+<span id="cb5-8"><a aria-label="8"></a>chem <span class="sc">|&gt;</span> <span class="fu">count</span>(site_code, site_name) <span class="sc">|&gt;</span> <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">20</span>)</span>
+<span id="cb5-9"><a aria-label="9"></a></span>
+<span id="cb5-10"><a aria-label="10"></a><span class="co"># Spot mixed date formats</span></span>
+<span id="cb5-11"><a aria-label="11"></a>chem <span class="sc">|&gt;</span> <span class="fu">count</span>(timestamp_local) <span class="sc">|&gt;</span> <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">10</span>)</span>
+<span id="cb5-12"><a aria-label="12"></a></span>
+<span id="cb5-13"><a aria-label="13"></a><span class="co"># Spot sentinel values</span></span>
+<span id="cb5-14"><a aria-label="14"></a><span class="fu">summary</span>(chem <span class="sc">|&gt;</span> <span class="fu">select</span>(nh4_uM<span class="sc">:</span>spec_cond_uSpercm))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a aria-label="1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb6-2"><a aria-label="2"></a></span>
+<span id="cb6-3"><a aria-label="3"></a>chem <span class="op">=</span> pd.read_csv(<span class="st">"data/stream_chemistry_dirty.csv"</span>)</span>
+<span id="cb6-4"><a aria-label="4"></a></span>
+<span id="cb6-5"><a aria-label="5"></a>chem.dtypes</span>
+<span id="cb6-6"><a aria-label="6"></a>chem[<span class="st">'site_name'</span>].value_counts()</span>
+<span id="cb6-7"><a aria-label="7"></a>chem[<span class="st">'timestamp_local'</span>].value_counts().head(<span class="dv">10</span>)</span>
+<span id="cb6-8"><a aria-label="8"></a>chem.describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="live-coding-dates" class="slide level2" data-menu-title="Live coding: fix dates">
+<h2></h2>
+<p><span class="slide-title">Step 2: Fix dates</span></p>
+<hr>
+<p>Three formats in one column: <code>2000-10-23T00:00:00</code>, <code>10/26/2000</code>, <code>October 30 2000</code></p>
+<div class="panel-tabset">
+<ul id="tabset-2" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-2-1">R</a></li><li><a href="#tabset-2-2">Python</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-label="1"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb7-2"><a aria-label="2"></a></span>
+<span id="cb7-3"><a aria-label="3"></a>chem <span class="ot">&lt;-</span> chem <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a aria-label="4"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb7-5"><a aria-label="5"></a>    <span class="at">date =</span> <span class="fu">parse_date_time</span>(</span>
+<span id="cb7-6"><a aria-label="6"></a>      timestamp_local,</span>
+<span id="cb7-7"><a aria-label="7"></a>      <span class="at">orders =</span> <span class="fu">c</span>(<span class="st">"YmdT"</span>, <span class="st">"mdy"</span>, <span class="st">"B d Y"</span>)</span>
+<span id="cb7-8"><a aria-label="8"></a>    ),</span>
+<span id="cb7-9"><a aria-label="9"></a>    <span class="at">date =</span> <span class="fu">as.Date</span>(date)</span>
+<span id="cb7-10"><a aria-label="10"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb7-11"><a aria-label="11"></a>  <span class="fu">select</span>(<span class="sc">-</span>timestamp_local)</span>
+<span id="cb7-12"><a aria-label="12"></a></span>
+<span id="cb7-13"><a aria-label="13"></a><span class="fu">range</span>(chem<span class="sc">$</span>date, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-2-2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a aria-label="1"></a>chem[<span class="st">'date'</span>] <span class="op">=</span> pd.to_datetime(</span>
+<span id="cb8-2"><a aria-label="2"></a>    chem[<span class="st">'timestamp_local'</span>], <span class="bu">format</span><span class="op">=</span><span class="st">'mixed'</span></span>
+<span id="cb8-3"><a aria-label="3"></a>).dt.date</span>
+<span id="cb8-4"><a aria-label="4"></a></span>
+<span id="cb8-5"><a aria-label="5"></a>chem.drop(columns<span class="op">=</span>[<span class="st">'timestamp_local'</span>], inplace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-6"><a aria-label="6"></a>chem[<span class="st">'date'</span>].describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="live-coding-nulls" class="slide level2" data-menu-title="Live coding: missing values">
+<h2></h2>
+<p><span class="slide-title">Step 3: Standardize missing values</span></p>
+<hr>
+<p>Three missing codes in one file: <code>-999</code>, <code>N/A</code>, <code>nd</code></p>
+<div class="panel-tabset">
+<ul id="tabset-3" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-3-1">R</a></li><li><a href="#tabset-3-2">Python</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-label="1"></a>numeric_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"nh4_uM"</span>,<span class="st">"no3_uM"</span>,<span class="st">"po4_uM"</span>,</span>
+<span id="cb9-2"><a aria-label="2"></a>                  <span class="st">"tdn_uM"</span>,<span class="st">"tdp_uM"</span>,<span class="st">"tpc_uM"</span>,</span>
+<span id="cb9-3"><a aria-label="3"></a>                  <span class="st">"tpn_uM"</span>,<span class="st">"spec_cond_uSpercm"</span>)</span>
+<span id="cb9-4"><a aria-label="4"></a></span>
+<span id="cb9-5"><a aria-label="5"></a>chem <span class="ot">&lt;-</span> chem <span class="sc">|&gt;</span></span>
+<span id="cb9-6"><a aria-label="6"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">all_of</span>(numeric_cols),</span>
+<span id="cb9-7"><a aria-label="7"></a>    <span class="sc">~</span> <span class="fu">na_if</span>(<span class="fu">as.character</span>(.), <span class="st">"-999"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-8"><a aria-label="8"></a>      <span class="fu">na_if</span>(<span class="st">"-999.0"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-9"><a aria-label="9"></a>      <span class="fu">na_if</span>(<span class="st">"N/A"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-10"><a aria-label="10"></a>      <span class="fu">na_if</span>(<span class="st">"nd"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-11"><a aria-label="11"></a>      <span class="fu">as.numeric</span>()</span>
+<span id="cb9-12"><a aria-label="12"></a>  ))</span>
+<span id="cb9-13"><a aria-label="13"></a></span>
+<span id="cb9-14"><a aria-label="14"></a>chem <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span><span class="fu">sum</span>(<span class="fu">is.na</span>(.))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-3-2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a aria-label="1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb10-2"><a aria-label="2"></a></span>
+<span id="cb10-3"><a aria-label="3"></a>na_vals <span class="op">=</span> [<span class="st">"-999"</span>, <span class="st">"-999.0"</span>, <span class="st">"N/A"</span>, <span class="st">"nd"</span>]</span>
+<span id="cb10-4"><a aria-label="4"></a></span>
+<span id="cb10-5"><a aria-label="5"></a><span class="cf">for</span> col <span class="kw">in</span> chem.select_dtypes(include<span class="op">=</span><span class="st">'object'</span>).columns[<span class="dv">2</span>:]:</span>
+<span id="cb10-6"><a aria-label="6"></a>    chem[col] <span class="op">=</span> pd.to_numeric(</span>
+<span id="cb10-7"><a aria-label="7"></a>        chem[col].replace(na_vals, np.nan), errors<span class="op">=</span><span class="st">'coerce'</span></span>
+<span id="cb10-8"><a aria-label="8"></a>    )</span>
+<span id="cb10-9"><a aria-label="9"></a></span>
+<span id="cb10-10"><a aria-label="10"></a>chem.replace(<span class="op">-</span><span class="fl">999.0</span>, np.nan, inplace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-11"><a aria-label="11"></a>chem.isnull().<span class="bu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="live-coding-names" class="slide level2" data-menu-title="Live coding: standardize names">
+<h2></h2>
+<p><span class="slide-title">Step 4: Standardize site names</span></p>
+<hr>
+<p><code>"arroyo burro"</code> ≠ <code>"Arroyo Burro"</code> — DuckDB will treat these as different sites.</p>
+<div class="panel-tabset">
+<ul id="tabset-4" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-4-1">R</a></li><li><a href="#tabset-4-2">Python</a></li></ul>
+<div class="tab-content">
+<div id="tabset-4-1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-label="1"></a>chem <span class="ot">&lt;-</span> chem <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a aria-label="2"></a>  <span class="fu">mutate</span>(<span class="at">site_name =</span> <span class="fu">str_to_title</span>(site_name))</span>
+<span id="cb11-3"><a aria-label="3"></a></span>
+<span id="cb11-4"><a aria-label="4"></a><span class="co"># Verify — each site_code should map to exactly one site_name</span></span>
+<span id="cb11-5"><a aria-label="5"></a>chem <span class="sc">|&gt;</span> <span class="fu">count</span>(site_code, site_name)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-4-2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a aria-label="1"></a>chem[<span class="st">'site_name'</span>] <span class="op">=</span> chem[<span class="st">'site_name'</span>].<span class="bu">str</span>.title()</span>
+<span id="cb12-2"><a aria-label="2"></a></span>
+<span id="cb12-3"><a aria-label="3"></a>chem.groupby(<span class="st">'site_code'</span>)[<span class="st">'site_name'</span>].nunique()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="live-coding-write" class="slide level2" data-menu-title="Live coding: write clean CSV">
+<h2></h2>
+<p><span class="slide-title">Step 5: Write the clean file</span></p>
+<hr>
+<div class="panel-tabset">
+<ul id="tabset-5" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-5-1">R</a></li><li><a href="#tabset-5-2">Python</a></li></ul>
+<div class="tab-content">
+<div id="tabset-5-1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a aria-label="1"></a><span class="fu">glimpse</span>(chem)</span>
+<span id="cb13-2"><a aria-label="2"></a></span>
+<span id="cb13-3"><a aria-label="3"></a><span class="fu">write_csv</span>(chem, <span class="st">"data/stream_chemistry_clean.csv"</span>, <span class="at">na =</span> <span class="st">""</span>)</span>
+<span id="cb13-4"><a aria-label="4"></a></span>
+<span id="cb13-5"><a aria-label="5"></a><span class="co"># Verify row counts match</span></span>
+<span id="cb13-6"><a aria-label="6"></a><span class="fu">nrow</span>(<span class="fu">read_csv</span>(<span class="st">"data/stream_chemistry_dirty.csv"</span>))</span>
+<span id="cb13-7"><a aria-label="7"></a><span class="fu">nrow</span>(<span class="fu">read_csv</span>(<span class="st">"data/stream_chemistry_clean.csv"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-5-2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a aria-label="1"></a>chem.dtypes</span>
+<span id="cb14-2"><a aria-label="2"></a>chem.shape</span>
+<span id="cb14-3"><a aria-label="3"></a></span>
+<span id="cb14-4"><a aria-label="4"></a>chem.to_csv(<span class="st">"data/stream_chemistry_clean.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb14-5"><a aria-label="5"></a></span>
+<span id="cb14-6"><a aria-label="6"></a>dirty <span class="op">=</span> pd.read_csv(<span class="st">"data/stream_chemistry_dirty.csv"</span>)</span>
+<span id="cb14-7"><a aria-label="7"></a><span class="bu">print</span>(<span class="ss">f"Before: </span><span class="sc">{</span>dirty<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, After: </span><span class="sc">{</span>chem<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
 </section>
 <section id="summary" class="slide level2" data-menu-title="Summary">
 <h2></h2>
 <p><span class="slide-title">Summary</span></p>
 <hr>
-<p><strong>Key takeaways:</strong></p>
 <ol type="1">
-<li class="fragment"><p><strong>Anomalies</strong> (update, insertion, deletion) arise from redundancy. Normalization systematically eliminates redundancy by decomposing tables.</p></li>
-<li class="fragment"><p><strong>1NF</strong>: atomic values, no repeating groups. <strong>2NF</strong>: no partial dependencies on composite PK. <strong>3NF</strong>: no transitive dependencies (non-key columns depend directly on the PK, not on other non-key columns).</p></li>
-<li class="fragment"><p><strong>Tidy data</strong> (Wickham 2014) is essentially normalization applied to data frames: each variable a column, each observation a row, each unit of observation a separate table.</p></li>
+<li class="fragment"><p><strong>Normalization</strong> reduces redundancy by ensuring each piece of information is stored in exactly one place. Tidy data applies the same logic to data frames.</p></li>
+<li class="fragment"><p><strong>Six cleaning issues</strong> will cause database errors or silent data corruption:</p>
+<ul>
+<li class="fragment">Inconsistent date formats</li>
+<li class="fragment">Wrong data types</li>
+<li class="fragment">Inconsistent NULL representations</li>
+<li class="fragment">Units embedded in numeric fields</li>
+<li class="fragment">Wide vs.&nbsp;long format</li>
+<li class="fragment">Temporal resolution mismatches</li>
+</ul></li>
 </ol>
 <p><br></p>
-<div class="fragment">
-<p><strong>Thursday:</strong> We’ll cover data cleaning and data types — the practical steps to get real-world messy data ready for database ingest.</p>
-</div>
 </section>
 <section class="slide level2">
 

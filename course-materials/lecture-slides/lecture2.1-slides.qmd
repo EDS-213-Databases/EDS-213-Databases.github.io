@@ -12,7 +12,7 @@ format:
 
 [EDS 213: Lecture 2.1]{.custom-title}
 
-[*Normalization (1NF–3NF) and tidy data*]{.custom-subtitle}
+[*Normalization, data cleaning, and preparing data for ingest*]{.custom-subtitle}
 
 <hr class="hr-teal">
 
@@ -30,55 +30,53 @@ By the end of this lecture, you will be able to:
 
 <br>
 
-- Define **database normalization** and explain why it matters
-- Identify **update, insertion, and deletion anomalies** in unnormalized data
-- Determine whether a table is in **1NF, 2NF, or 3NF**
-- **Decompose** an unnormalized table into 3NF by identifying functional dependencies
-- Connect normalization principles to Hadley Wickham's **tidy data** framework
+- Explain why storing redundant data causes problems
+- Apply three structural rules for organizing tables well
+- Identify at least six **common data quality issues** in raw environmental datasets
+- Apply **ISO 8601** date formatting and choose appropriate **SQL data types**
+- Develop a reproducible **data cleaning pipeline** from raw to ingest-ready
 
 ---
 
-## {#what-is-normalization data-menu-title="What is normalization?"}
+## {#normalization-goal data-menu-title="What is normalization?"}
 
 [What is normalization?]{.slide-title}
 
 <hr>
 
-**Database normalization** is the systematic process of organizing the columns and tables of a relational database to:
+**Normalization** is the process of structuring a database to reduce redundancy and keep data consistent.
 
 <br>
 
 :::: {.columns}
 
 ::: {.column width="50%"}
-- Reduce **data redundancy** (the same fact stored in multiple places)
-- Improve **data integrity** (constraints that keep data consistent)
-- Eliminate **data anomalies** (problems caused by redundancy)
+
+**The problem with redundancy:**
+
+- More copies of the same value means more chances for inconsistency
+- Adding or deleting one record can unintentionally affect unrelated information
+- Updating a single value requires finding and changing every row that contains it
+
 :::
 
 ::: {.column width="50%"}
-Normalization proceeds through a series of **Normal Forms** (NF), each building on the last:
 
-1NF → 2NF → 3NF → BCNF → 4NF → 5NF
+**The guiding principle:**
 
-**In practice, 3NF is almost always sufficient.**
+> *Each piece of information should live in exactly one place.*
+
+A `site_name` column belongs in a `sites` table instead of being repeated in every row of an `observations` table.
+
 :::
 
 ::::
 
-<br>
-
-::: {.fragment}
-Normalization is based on the concept of **functional dependency**: column B is *functionally dependent* on column A if knowing A's value uniquely determines B's value.
-
-`site_code → site_name` (knowing the site code tells you the site name)
-:::
-
 ---
 
-## {#why-normalize data-menu-title="Why normalize?"}
+## {#anomalies data-menu-title="What goes wrong"}
 
-[Why normalize? Anomalies]{.slide-title}
+[What goes wrong without it]{.slide-title}
 
 <hr>
 
@@ -95,224 +93,212 @@ Consider a single table mixing observations, site info, and observer info:
 :::: {.columns}
 
 ::: {.column width="33%"}
-**Update anomaly**
+**Update problem**
 
-Smith changes email. You must update *every* row where Smith appears. Miss one → inconsistent data.
+Smith changes email. Every row with Smith must change. Missing one row leads to inconsistent data.
 :::
 
 ::: {.column width="33%"}
-**Insertion anomaly**
+**Insertion problem**
 
-You can't add a new observer to the system until they have made an observation. Observer data is trapped inside observation rows.
+Can't add an observer until they've made an observation. Their data is trapped inside observation rows.
 :::
 
 ::: {.column width="33%"}
-**Deletion anomaly**
+**Deletion problem**
 
-If you delete Rivera's observation (the only one), you lose all information about Rivera and Burnside.
+Deleting Rivera's only observation also destroys all information about Rivera and Burnside.
 :::
 
 ::::
 
 ---
 
-## {#1nf data-menu-title="First Normal Form (1NF)"}
+## {#rule1 data-menu-title="Rule 1: One value per cell"}
 
-[First Normal Form (1NF)]{.slide-title}
-
-<hr>
-
-A table is in **1NF** if and only if:
-
-<br>
-
-1. Every column contains **atomic values** — no lists, no comma-separated values, no arrays in a cell
-2. There are **no repeating groups** — no "species_1", "species_2", "species_3" columns
-3. Every row is **unique** — there is a primary key (or candidate key)
-
-<br>
-
-::: {.fragment}
-
-**The key intuition:** Each cell holds exactly one value. Each row holds exactly one "fact".
-
-<br>
-
-If you find yourself writing "DUNL, SNPL, RUTU" in a single cell, that's a 1NF violation.
-If you find yourself making columns like `count_jan`, `count_feb`, `count_mar`, that's also a 1NF violation (repeating groups).
-
-:::
-
----
-
-## {#1nf-example data-menu-title="1NF example"}
-
-[1NF example]{.slide-title}
+[Rule 1: One value per cell]{.slide-title}
 
 <hr>
 
-**Before (violates 1NF):**
+Each cell should hold exactly one value. Each row should represent exactly one fact.
+
+<br>
+
+**Problem: multiple values in one cell:**
 
 | site_code | obs_date | species_observed |
 |---|---|---|
 | BARR | 2024-06-01 | DUNL, SNPL, RUTU |
-| BURN | 2024-06-02 | DUNL |
-
-The `species_observed` column holds multiple values — not atomic.
-
-<br>
 
 ::: {.fragment}
 
-**After (1NF):**
+**Fix: one row per fact:**
 
 | site_code | obs_date | species_code |
 |---|---|---|
 | BARR | 2024-06-01 | DUNL |
 | BARR | 2024-06-01 | SNPL |
 | BARR | 2024-06-01 | RUTU |
-| BURN | 2024-06-02 | DUNL |
 
-Each row now represents one observation of one species. The primary key becomes `(site_code, obs_date, species_code)`.
+Does this format look familiar? 
 
-This is the **long format** preferred by both databases and tidy data.
-
+:::{.fragment}
+This is the **tidy data** format and also what databases expect.
 :::
-
----
-
-## {#2nf data-menu-title="Second Normal Form (2NF)"}
-
-[Second Normal Form (2NF)]{.slide-title}
-
-<hr>
-
-A table is in **2NF** if it is in 1NF **and** every non-key column is **fully functionally dependent** on the *entire* primary key (no partial dependencies).
-
-<br>
-
-**Partial dependency:** A non-key column depends on only *part* of a composite primary key.
-
-<br>
-
-This only matters when the primary key is **composite** (made of two or more columns).
-
-<br>
+:::
 
 ::: {.fragment}
 
-**Example:**
-
-PK = `(obs_id, species_code)` — but `species_name` only depends on `species_code`, not on `obs_id`.
-
-`species_name` is partially dependent on the PK → **2NF violation**.
-
-**Fix:** Move `species_name` to a separate `species` table with PK `species_code`.
+**Also applies to repeating columns:** `count_jan`, `count_feb`, `count_mar` → three columns encoding the same variable. Put it in rows instead.
 
 :::
 
 ---
 
-## {#2nf-example data-menu-title="2NF example"}
+## {#rule2 data-menu-title="Rule 2: One entity per table"}
 
-[2NF example]{.slide-title}
+[Rule 2: One entity per table]{.slide-title}
 
 <hr>
 
-**Before (1NF, but violates 2NF):**
+Each table should describe one kind of thing. Columns that describe something else belong in their own table.
 
-PK = `(site_code, species_code)`
+**Problem:** `site_name` and `site_lat` describe the *site*, not the *observation*
 
-| **site_code** | **species_code** | site_name | site_lat | species_name | count |
+| obs_id | site_code | site_name | site_lat | species | count |
 |---|---|---|---|---|---|
-| BARR | DUNL | Barrow | 71.3 | Dunlin | 15 |
-| BARR | SNPL | Barrow | 71.3 | Snowy Plover | 3 |
-
-`site_name` and `site_lat` depend only on `site_code`, not on `(site_code, species_code)`.
-
-<br>
-
-**After (2NF):**
-
-**sites:** `site_code (PK)`, `site_name`, `site_lat`
-
-**species:** `species_code (PK)`, `species_name`
-
-**observations:** `site_code (FK)`, `species_code (FK)`, `count` — with PK `(site_code, species_code)`
-
----
-
-## {#3nf data-menu-title="Third Normal Form (3NF)"}
-
-[Third Normal Form (3NF)]{.slide-title}
-
-<hr>
-
-A table is in **3NF** if it is in 2NF **and** every non-key column is **directly** dependent on the primary key (no transitive dependencies).
-
-<br>
-
-**Transitive dependency:** Column C depends on column B, which depends on the PK A.
-`A → B → C` (C depends on A only *through* B)
-
-<br>
+| 1 | BARR | Barrow | 71.3 | DUNL | 15 |
+| 2 | BARR | Barrow | 71.3 | SNPL | 3 |
+| 3 | BURN | Burnside | 65.9 | DUNL | 8 |
 
 ::: {.fragment}
 
-**Example:**
+**Fix:** move site columns into their own table
 
-PK = `observer_id`
+:::: {.columns}
+::: {.column width="45%"}
+**sites**
 
-`observer_id → observer_name → observer_email`
+| site_code | site_name | site_lat |
+|---|---|---|
+| BARR | Barrow | 71.3 |
+| BURN | Burnside | 65.9 |
+:::
+::: {.column width="55%"}
+**observations**
 
-The email depends on the name, which depends on the ID. If two observers have the same name, their emails collide.
-
-**Fix:** Move `observer_name → observer_email` to a separate `observers` table.
+| obs_id | site_code | species | count |
+|---|---|---|---|
+| 1 | BARR | DUNL | 15 |
+| 2 | BARR | SNPL | 3 |
+| 3 | BURN | DUNL | 8 |
+:::
+::::
 
 :::
 
 ---
 
-## {#3nf-example data-menu-title="3NF example"}
+## {#rule3 data-menu-title="Rule 3: Columns depend on the key"}
 
-[3NF example]{.slide-title}
+[Rule 3: Columns depend on the key]{.slide-title}
 
 <hr>
 
-**Before (2NF, but violates 3NF):**
+Every column should describe the subject of its table directly, not through another column.
 
-PK = `obs_id`
+**Problem:** `region_name` depends on `region_code`, not on `site_code`
 
-| obs_id | site_code | observer_id | observer_name | observer_email | count |
-|---|---|---|---|---|---|
-| 1 | BARR | 42 | M. Smith | m@ucsb.edu | 15 |
-| 2 | BARR | 42 | M. Smith | m@ucsb.edu | 3 |
+| **site_code** | site_lat | site_lon | region_code | region_name |
+|---|---|---|---|---|
+| AB00 | 34.40 | -119.74 | SB | Santa Barbara |
+| MC00 | 34.42 | -119.70 | SB | Santa Barbara |
+| RG01 | 34.46 | -120.07 | SB | Santa Barbara |
 
-`observer_email` depends on `observer_name`, not directly on `obs_id` → transitive dependency.
-
-<br>
+`region_name` is repeated in every row. Rename the region → update every site row.
 
 ::: {.fragment}
 
-**After (3NF):**
+**Fix:** pull `region_name` into its own table
 
-**observers:** `observer_id (PK)`, `observer_name`, `observer_email`
+:::: {.columns}
+::: {.column width="40%"}
+**regions**
 
-**observations:** `obs_id (PK)`, `site_code (FK)`, `observer_id (FK)`, `count`
+| region_code | region_name |
+|---|---|
+| SB | Santa Barbara |
+| VEN | Ventura |
+:::
+::: {.column width="60%"}
+**sites**
 
-Now updating Smith's email requires changing exactly one row in `observers`.
+| site_code | site_lat | site_lon | region_code |
+|---|---|---|---|
+| AB00 | 34.40 | -119.74 | SB |
+| MC00 | 34.42 | -119.70 | SB |
+| RG01 | 34.46 | -120.07 | SB |
+:::
+::::
+
+Now `region_name` lives in one row. Every column in `sites` describes the site directly.
 
 :::
 
 ---
 
-## {#tidy-data data-menu-title="Connection to tidy data"}
 
-[Connection to tidy data]{.slide-title}
+## {#common-issues data-menu-title="Common data quality issues"}
+
+[Common data quality issues]{.slide-title}
 
 <hr>
 
-Hadley Wickham's **tidy data** (2014) defines the same principles from a data analysis perspective:
+Real environmental data is messy. Here are the six issues you'll encounter most often:
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+**1. Inconsistent date formats**
+`6/1/2019`, `2019-06-01`, `June 1 2019`
+
+**2. Wrong data types**
+Numeric columns stored as text (`"15%"`, `"N/A"`)
+
+**3. Inconsistent NULL representations**
+`NA`, `N/A`, blank, `999`, `9999`, `-99`, `"none"`
+:::
+
+::: {.column width="50%"}
+**4. Units embedded in numeric fields**
+`"15%"`, `"71.3N"`, `"5 m"`
+
+**5. Wide vs. long format**
+Columns like `jan_cover`, `feb_cover`, `mar_cover` 
+
+**6. Temporal resolution mismatches**
+Mixing daily and weekly records in the same column
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+Every one of these will either prevent your data from loading into a database at all or load incorrectly without any error.
+:::
+
+---
+
+## {#date-formats data-menu-title="Date formats"}
+
+[Date formats and ISO 8601]{.slide-title}
+
+<hr>
+
+**ISO 8601** is the international standard: `YYYY-MM-DD`
 
 <br>
 
@@ -320,46 +306,44 @@ Hadley Wickham's **tidy data** (2014) defines the same principles from a data an
 
 ::: {.column width="50%"}
 
-**Tidy data rules:**
-
-1. Each **variable** is a column
-2. Each **observation** is a row
-3. Each **type of observational unit** forms a table
-
-<br>
-
-Rule 3 is essentially 2NF/3NF: don't mix site attributes with species attributes in the same table.
+| Format | Example | Status |
+|---|---|---|
+| ISO 8601 | `2024-06-01` | **Use this** |
+| US short | `6/1/2024` | Ambiguous |
+| European | `01/06/2024` | Ambiguous |
+| Written out | `June 1, 2024` | Cannot parse |
+| Excel serial | `45444` | Dangerous |
 
 :::
 
 ::: {.column width="50%"}
 
-| Normalization | Tidy data equivalent |
-|---|---|
-| Atomic values (1NF) | Each variable is a column |
-| No repeating groups (1NF) | No wide-format count columns |
-| No partial deps (2NF) | Separate tables per unit type |
-| No transitive deps (3NF) | Separate tables per unit type |
+**Fix in R:**
+```r
+library(lubridate)
+df$date <- mdy(df$date)
+df$date <- format(df$date, "%Y-%m-%d")
+```
+
+**Fix in Python:**
+```python
+import pandas as pd
+df['date'] = pd.to_datetime(df['date']).dt.strftime('%Y-%m-%d')
+```
 
 :::
 
 ::::
 
-<br>
-
-::: {.fragment}
-Normalized databases and tidy data frames follow the same underlying logic. Data that is tidy in R is very close to being normalized for a database.
-:::
-
 ---
 
-## {#practical-advice data-menu-title="Practical advice"}
+## {#missing-values data-menu-title="Missing values"}
 
-[Practical advice on normalization]{.slide-title}
+[Missing values: standardize to NULL]{.slide-title}
 
 <hr>
 
-**Start at 3NF.** For most environmental databases, 3NF eliminates the most harmful anomalies while keeping queries manageable.
+A single dataset can represent "missing" in a dozen ways. You should standardize them all to SQL `NULL` before ingest.
 
 <br>
 
@@ -367,35 +351,329 @@ Normalized databases and tidy data frames follow the same underlying logic. Data
 
 ::: {.column width="55%"}
 
-**Signs you need to normalize more:**
-
-- You're updating the same value in dozens of rows
-- You can't add a record without also adding an unrelated record
-- Deleting a record destroys information you wanted to keep
+| In raw data | Fix |
+|---|---|
+| (blank cell) | → NULL |
+| `NA` / `N/A` | → NULL |
+| `999` / `-99` / `9999` | → NULL |
+| `none` / `None` | → NULL |
 
 <br>
 
-**When to denormalize:**
-
-- Analytical queries that join 8+ tables get slow
-- You're building a read-only reporting layer (data warehouse)
-- The business rule genuinely requires redundancy
+**Warning:** `0` ≠ `NULL`. Zero means "measured zero". NULL means "unknown". Never replace `0` with `NULL`.
 
 :::
 
 ::: {.column width="45%"}
 
-**Rule of thumb:**
+**R:**
+```r
+read_csv("data.csv",
+  na = c("", "NA", "N/A",
+         "999", "-99", "9999"))
+```
 
-> *"Normalize until it hurts, then denormalize until it works."*
-
-<br>
-
-For this course: **always start normalized**. Only denormalize if you can demonstrate a performance need and document the tradeoff explicitly.
+**Python:**
+```python
+df = pd.read_csv("data.csv",
+  na_values=["", "NA", "N/A",
+             "999", "-99", "9999"])
+```
 
 :::
 
 ::::
+
+---
+
+## {#wide-vs-long data-menu-title="Wide vs. long format" style="font-size: 0.85em"}
+
+[Wide vs. long format]{.slide-title}
+
+<hr>
+
+Environmental data can often come in "wide format". This breaks Rule 1: Each row should represent one observation.
+
+<br>
+
+**Wide format:**
+
+| site | year | dunl_count | snpl_count | rutu_count |
+|---|---|---|---|---|
+| BARR | 2022 | 15 | 3 | 7 |
+
+<br>
+
+::: {.fragment}
+
+**Long format (ready for a database):**
+
+| site | year | species | count |
+|---|---|---|---|
+| BARR | 2022 | DUNL | 15 |
+| BARR | 2022 | SNPL | 3 |
+
+**R:** `pivot_longer(cols = ends_with("_count"), names_to = "species", values_to = "count")`
+
+**Python:** `df.melt(id_vars=["site", "year"], var_name="species", value_name="count")`
+
+:::
+
+---
+
+## {#cleaning-pipeline data-menu-title="The cleaning pipeline" style="font-size: 1.45em"}
+
+[The cleaning pipeline]{.slide-title}
+
+<hr>
+
+**Step 1: Inspect:** Profile the raw data. `summary()` / `.describe()`. Look for unexpected ranges, formats, NULLs.
+
+**Step 2: Document issues:** Write down every problem *before* touching the data.
+
+**Step 3: Clean:** Write a script that cleans the raw data
+
+**Step 4: Validate:** Verify row counts, ranges, no unexpected NULLs, dates parse correctly.
+
+**Step 5: Document again:** Comment your script explaining *why* you made each decision.
+
+<br>
+
+
+
+---
+
+## {#live-coding-intro data-menu-title="Live coding: the dataset"}
+
+[Live coding: SBC LTER stream chemistry]{.slide-title}
+
+<hr>
+
+Data: Stream chemistry from the Santa Barbara Coastal LTER . 6 different watersheds with weekly samples of nutrient concentrations since 2000.
+
+**Source:** [EDI knb-lter-sbc.6](https://portal.edirepository.org/nis/mapbrowse?packageid=knb-lter-sbc.6) | **File:** `stream_chemistry_dirty.csv`
+
+<br>
+
+::: {style="font-size: 0.65em; overflow-x: auto;"}
+| site_code | site_name | timestamp_local | nh4_uM | no3_uM | po4_uM | tdn_uM | spec_cond_uSpercm |
+|---|---|---|---|---|---|---|---|
+| AB00 | Arroyo Burro | 2000-10-23T00:00:00 | 0.3 | 92.4 | -999.0 | -999.0 | -999 |
+| AB00 | Arroyo Burro | 10/26/2000 | 11.9 | 66.2 | -999.0 | 103.6 | -999 |
+| AB00 | Arroyo Burro | October 30 2000 | 2.1 | 56.6 | 19.6 | 127.9 | -999 |
+| AB00 | arroyo burro | 2001-01-10T00:00:00 | 4.8 | 112.3 | 8.4 | 164.5 | 345 |
+| MC00 | Mission Creek | 11/28/2000 | 0.8 | 98.3 | 4.2 | N/A | 387 |
+:::
+
+<br>
+
+::: {.fragment}
+How many issues can you spot before we start?
+:::
+
+---
+
+## {#live-coding-inspect data-menu-title="Live coding: inspect"}
+
+[Step 1: Inspect]{.slide-title}
+
+<hr>
+
+::: {.panel-tabset}
+
+### R
+
+```r
+library(tidyverse)
+
+chem <- read_csv("data/stream_chemistry_dirty.csv")
+
+glimpse(chem)
+
+# Spot inconsistent site names
+chem |> count(site_code, site_name) |> print(n = 20)
+
+# Spot mixed date formats
+chem |> count(timestamp_local) |> print(n = 10)
+
+# Spot sentinel values
+summary(chem |> select(nh4_uM:spec_cond_uSpercm))
+```
+
+### Python
+
+```python
+import pandas as pd
+
+chem = pd.read_csv("data/stream_chemistry_dirty.csv")
+
+chem.dtypes
+chem['site_name'].value_counts()
+chem['timestamp_local'].value_counts().head(10)
+chem.describe()
+```
+
+:::
+
+---
+
+## {#live-coding-dates data-menu-title="Live coding: fix dates"}
+
+[Step 2: Fix dates]{.slide-title}
+
+<hr>
+
+Three formats in one column: `2000-10-23T00:00:00`, `10/26/2000`, `October 30 2000`
+
+::: {.panel-tabset}
+
+### R
+
+```r
+library(lubridate)
+
+chem <- chem |>
+  mutate(
+    date = parse_date_time(
+      timestamp_local,
+      orders = c("YmdT", "mdy", "B d Y")
+    ),
+    date = as.Date(date)
+  ) |>
+  select(-timestamp_local)
+
+range(chem$date, na.rm = TRUE)
+```
+
+### Python
+
+```python
+chem['date'] = pd.to_datetime(
+    chem['timestamp_local'], format='mixed'
+).dt.date
+
+chem.drop(columns=['timestamp_local'], inplace=True)
+chem['date'].describe()
+```
+
+:::
+
+---
+
+## {#live-coding-nulls data-menu-title="Live coding: missing values"}
+
+[Step 3: Standardize missing values]{.slide-title}
+
+<hr>
+
+Three missing codes in one file: `-999`, `N/A`, `nd`
+
+::: {.panel-tabset}
+
+### R
+
+```r
+numeric_cols <- c("nh4_uM","no3_uM","po4_uM",
+                  "tdn_uM","tdp_uM","tpc_uM",
+                  "tpn_uM","spec_cond_uSpercm")
+
+chem <- chem |>
+  mutate(across(all_of(numeric_cols),
+    ~ na_if(as.character(.), "-999") |>
+      na_if("-999.0") |>
+      na_if("N/A") |>
+      na_if("nd") |>
+      as.numeric()
+  ))
+
+chem |> summarise(across(everything(), ~sum(is.na(.))))
+```
+
+### Python
+
+```python
+import numpy as np
+
+na_vals = ["-999", "-999.0", "N/A", "nd"]
+
+for col in chem.select_dtypes(include='object').columns[2:]:
+    chem[col] = pd.to_numeric(
+        chem[col].replace(na_vals, np.nan), errors='coerce'
+    )
+
+chem.replace(-999.0, np.nan, inplace=True)
+chem.isnull().sum()
+```
+
+:::
+
+---
+
+## {#live-coding-names data-menu-title="Live coding: standardize names"}
+
+[Step 4: Standardize site names]{.slide-title}
+
+<hr>
+
+`"arroyo burro"` ≠ `"Arroyo Burro"` — DuckDB will treat these as different sites.
+
+::: {.panel-tabset}
+
+### R
+
+```r
+chem <- chem |>
+  mutate(site_name = str_to_title(site_name))
+
+# Verify — each site_code should map to exactly one site_name
+chem |> count(site_code, site_name)
+```
+
+### Python
+
+```python
+chem['site_name'] = chem['site_name'].str.title()
+
+chem.groupby('site_code')['site_name'].nunique()
+```
+
+:::
+
+---
+
+## {#live-coding-write data-menu-title="Live coding: write clean CSV"}
+
+[Step 5: Write the clean file]{.slide-title}
+
+<hr>
+
+::: {.panel-tabset}
+
+### R
+
+```r
+glimpse(chem)
+
+write_csv(chem, "data/stream_chemistry_clean.csv", na = "")
+
+# Verify row counts match
+nrow(read_csv("data/stream_chemistry_dirty.csv"))
+nrow(read_csv("data/stream_chemistry_clean.csv"))
+```
+
+### Python
+
+```python
+chem.dtypes
+chem.shape
+
+chem.to_csv("data/stream_chemistry_clean.csv", index=False)
+
+dirty = pd.read_csv("data/stream_chemistry_dirty.csv")
+print(f"Before: {dirty.shape}, After: {chem.shape}")
+```
+
+:::
 
 ---
 
@@ -405,20 +683,19 @@ For this course: **always start normalized**. Only denormalize if you can demons
 
 <hr>
 
-**Key takeaways:**
-
 ::: {.incremental}
-1. **Anomalies** (update, insertion, deletion) arise from redundancy. Normalization systematically eliminates redundancy by decomposing tables.
+1. **Normalization** reduces redundancy by ensuring each piece of information is stored in exactly one place. Tidy data applies the same logic to data frames.
 
-2. **1NF**: atomic values, no repeating groups. **2NF**: no partial dependencies on composite PK. **3NF**: no transitive dependencies (non-key columns depend directly on the PK, not on other non-key columns).
-
-3. **Tidy data** (Wickham 2014) is essentially normalization applied to data frames: each variable a column, each observation a row, each unit of observation a separate table.
+2. **Six cleaning issues** will cause database errors or silent data corruption:
+   - Inconsistent date formats
+   - Wrong data types
+   - Inconsistent NULL representations
+   - Units embedded in numeric fields
+   - Wide vs. long format
+   - Temporal resolution mismatches
 :::
 
 <br>
 
-::: {.fragment}
-**Thursday:** We'll cover data cleaning and data types — the practical steps to get real-world messy data ready for database ingest.
-:::
 
 ---

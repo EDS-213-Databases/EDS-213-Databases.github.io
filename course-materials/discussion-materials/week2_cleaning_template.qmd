@@ -1,0 +1,210 @@
+---
+title: "Week 2: Cleaning stream chemistry data"
+subtitle: "EDS 213 | Thursday, January 14, 2027"
+format: html
+---
+
+## Overview
+
+In this activity you will clean a teaching version of the [SBC LTER stream chemistry dataset](https://portal.edirepository.org/nis/mapbrowse?packageid=knb-lter-sbc.6) — weekly nutrient samples from six Santa Barbara watersheds — and load the result into a DuckDB database.
+
+The raw file has four data quality problems introduced for teaching purposes. Your job is to find and fix all of them.
+
+---
+
+## Setup
+
+```{r}
+#| message: false
+library(tidyverse)
+library(lubridate)
+library(DBI)
+library(duckdb)
+```
+
+Download the data file:
+
+```{r}
+download.file(
+  "https://raw.githubusercontent.com/EDS-213-Databases/EDS-213-Databases.github.io/main/course-materials/data/stream_chemistry_dirty.csv",
+  "stream_chemistry_dirty.csv"
+)
+```
+
+---
+
+## Part 1: Inspect
+
+Load the data and get a first look.
+
+```{r}
+# Load the data
+chem <- ___
+
+# Inspect column names and types
+___
+
+# How many rows and columns?
+___
+```
+
+**Question:** What data type did R assign to `timestamp_local`? Why is that a problem for database ingest?
+
+```{r}
+# Check for inconsistent site names
+# Hint: use count() on site_code and site_name together
+___
+```
+
+**Question:** How many unique values of `site_name` are there per `site_code`? What does that tell you?
+
+```{r}
+# Check the range of numeric chemistry columns
+___
+```
+
+**Question:** Do any values look suspicious? What are they and why do they cause problems?
+
+---
+
+## Part 2: Fix dates
+
+The `timestamp_local` column contains three different formats. Use `parse_date_time()` to handle all of them, then drop the original column.
+
+```{r}
+chem <- chem |>
+  mutate(
+    date = parse_date_time(
+      ___,          # column to parse
+      orders = ___  # vector of format codes
+    ),
+    date = as.Date(date)
+  ) |>
+  select(___)       # remove timestamp_local
+
+# Verify: class should be "Date", range should be year 2000-2001
+class(chem$date)
+range(chem$date, na.rm = TRUE)
+```
+
+---
+
+## Part 3: Standardize missing values
+
+The dataset uses three different codes for missing data: `-999`, `N/A`, and `nd`.
+Replace all of them with `NA`, then cast all chemistry columns to numeric.
+
+```{r}
+numeric_cols <- c("nh4_uM", "no3_uM", "po4_uM",
+                  "tdn_uM", "tdp_uM", "tpc_uM",
+                  "tpn_uM", "spec_cond_uSpercm")
+
+chem <- chem |>
+  mutate(across(
+    all_of(numeric_cols),
+    ~ ___
+  ))
+
+# How many NAs are in each column now?
+chem |> summarise(across(everything(), ~ sum(is.na(.))))
+```
+
+**Question:** One `tdn_uM` value contains a comma (`"1,023.4"`). What does `as.numeric()` do with it? Is that acceptable, or should you fix the comma first?
+
+---
+
+## Part 4: Standardize site names
+
+Some `site_name` values are lowercase. Standardize them to title case.
+
+```{r}
+chem <- chem |>
+  mutate(site_name = ___)
+
+# Verify: each site_code should map to exactly one site_name
+chem |> count(___, ___)
+```
+
+---
+
+## Part 5: Write the clean CSV
+
+```{r}
+# Write to a new file — na = "" so DuckDB reads blanks as NULL
+write_csv(chem, "stream_chemistry_clean.csv", na = "")
+
+# Confirm row counts match — no rows should be dropped
+nrow(read_csv("stream_chemistry_dirty.csv"))
+nrow(read_csv("stream_chemistry_clean.csv"))
+```
+
+---
+
+## Part 6: Load into DuckDB
+
+Now load your clean CSV into a DuckDB database.
+
+```{r}
+# Create a file-backed DuckDB connection
+con <- dbConnect(duckdb(), dbdir = "stream_chemistry.db")
+```
+
+```{r}
+# Create the table with explicit column types
+dbExecute(con, "
+  CREATE TABLE stream_chemistry (
+    site_code         VARCHAR,
+    site_name         VARCHAR,
+    date              DATE,
+    nh4_uM            DOUBLE,
+    no3_uM            DOUBLE,
+    po4_uM            DOUBLE,
+    tdn_uM            DOUBLE,
+    tdp_uM            DOUBLE,
+    tpc_uM            DOUBLE,
+    tpn_uM            DOUBLE,
+    spec_cond_uSpercm DOUBLE
+  )
+")
+
+# Load the clean CSV
+dbExecute(con,
+  "COPY stream_chemistry
+   FROM 'stream_chemistry_clean.csv'
+   (HEADER TRUE, NULLSTR '')"
+)
+```
+
+```{r}
+# Verify the table loaded correctly
+dbListTables(con)
+dbGetQuery(con, "DESCRIBE stream_chemistry")
+dbGetQuery(con, "SELECT * FROM stream_chemistry LIMIT 5")
+```
+
+```{r}
+# How many rows loaded?
+dbGetQuery(con, "SELECT COUNT(*) AS n FROM stream_chemistry")
+```
+
+```{r}
+# Try a query: average nitrate by site, sorted highest to lowest
+dbGetQuery(con, "
+  ___
+")
+```
+
+```{r}
+# Close the connection
+dbDisconnect(con, shutdown = TRUE)
+```
+
+**Question:** Where is `stream_chemistry.db` stored? What would you need to share with a collaborator so they could open the same database?
+
+---
+
+## Reflection
+
+1. Which of the six data quality issues from lecture did this dataset demonstrate?
+2. Which issue did it **not** demonstrate? What would that look like in practice?
+3. We used `NULLSTR ''` in the COPY statement. What would happen if we forgot it?

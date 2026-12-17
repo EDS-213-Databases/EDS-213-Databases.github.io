@@ -12,7 +12,7 @@ format:
 
 [EDS 213: Lecture 2.2]{.custom-title}
 
-[*Data cleaning and data types for ingest*]{.custom-subtitle}
+[*A tour of DuckDB*]{.custom-subtitle}
 
 <hr class="hr-teal">
 
@@ -20,76 +20,13 @@ format:
 
 ---
 
-## {#learning-objectives data-menu-title="Learning Objectives"}
+## {#what-is-duckdb data-menu-title="What is DuckDB?"}
 
-[Learning Objectives]{.slide-title}
-
-<hr>
-
-By the end of this lecture, you will be able to:
-
-<br>
-
-- Identify at least six **common data quality issues** in raw environmental datasets
-- Apply **ISO 8601** date formatting and explain why it matters for database ingest
-- Choose appropriate **SQL data types** for numeric, text, date, and boolean columns
-- Develop a strategy for standardizing **missing value representations** to NULL
-- Use `pivot_longer` (R) or `melt` (Python) to convert wide data to long format
-- Describe a reproducible **data cleaning pipeline** from raw to ingest-ready
-
----
-
-## {#common-issues data-menu-title="Common data quality issues"}
-
-[Common data quality issues]{.slide-title}
+[What is DuckDB?]{.slide-title}
 
 <hr>
 
-Real environmental data is messy. Here are the six issues you'll encounter most often:
-
-<br>
-
-:::: {.columns}
-
-::: {.column width="50%"}
-**1. Inconsistent date formats**
-`6/1/2019`, `2019-06-01`, `June 1 2019`, `01-06-2019` — all represent the same day
-
-**2. Wrong data types**
-Numeric columns stored as text (`"15%"`, `"N/A"`)
-
-**3. Inconsistent NULL representations**
-`NA`, `N/A`, blank, `999`, `9999`, `-99`, `"none"`
-:::
-
-::: {.column width="50%"}
-**4. Units embedded in numeric fields**
-`"15%"`, `"71.3N"`, `"5 m"` — cannot be cast to a number as-is
-
-**5. Wide vs. long format**
-Columns like `jan_cover`, `feb_cover`, `mar_cover` violate 1NF
-
-**6. Temporal resolution mismatches**
-Mixing daily and weekly records in the same column
-:::
-
-::::
-
-<br>
-
-::: {.fragment}
-Every one of these issues will cause a COPY or INSERT to fail — or silently load wrong data.
-:::
-
----
-
-## {#date-formats data-menu-title="Date formats"}
-
-[Date formats and ISO 8601]{.slide-title}
-
-<hr>
-
-**ISO 8601** is the international standard for date and time representation:
+DuckDB is an **in-process analytical database** — it runs inside your R or Python session, with no separate server to install or start.
 
 <br>
 
@@ -97,125 +34,22 @@ Every one of these issues will cause a COPY or INSERT to fail — or silently lo
 
 ::: {.column width="50%"}
 
-| Format | Example | Status |
-|---|---|---|
-| ISO 8601 date | `2024-06-01` | **Use this** |
-| US short | `6/1/2024` | Ambiguous |
-| European | `01/06/2024` | Ambiguous |
-| Written out | `June 1, 2024` | Cannot parse |
-| Excel serial | `45444` | Dangerous |
+**What makes it different:**
 
-<br>
-
-`6/1/2024` — is this June 1 or January 6?
-It depends on locale. DuckDB can't know.
+- Runs entirely inside your process
+- Stores everything in a **single portable `.db` file**
+- Optimized for **analytical queries** (column-oriented storage)
+- Full SQL — joins, aggregations, window functions, CTEs
 
 :::
 
 ::: {.column width="50%"}
 
-**Why it matters for ingest:**
+**What it is NOT:**
 
-DuckDB's `DATE` type expects `YYYY-MM-DD`. If your column has mixed formats, the COPY will fail on the first non-ISO row.
-
-<br>
-
-**Fix in R:**
-```r
-library(lubridate)
-df$date <- mdy(df$date)   # or ymd(), dmy()
-df$date <- format(df$date, "%Y-%m-%d")
-```
-
-**Fix in Python:**
-```python
-import pandas as pd
-df['date'] = pd.to_datetime(df['date']).dt.strftime('%Y-%m-%d')
-```
-
-:::
-
-::::
-
----
-
-## {#sql-data-types data-menu-title="SQL data types"}
-
-[SQL data types]{.slide-title}
-
-<hr>
-
-Choosing the right data type prevents silent data corruption and improves query performance.
-
-<br>
-
-| SQL Type | DuckDB alias | Use for |
-|---|---|---|
-| `INTEGER` | `INT` | Counts, IDs, years — no decimals |
-| `BIGINT` | | Very large integers (> 2 billion) |
-| `DOUBLE` | `FLOAT8`, `REAL` | Coordinates, measurements, percentages |
-| `DECIMAL(p,s)` | `NUMERIC` | Financial data, exact decimal precision |
-| `VARCHAR` | `TEXT` | Species codes, names, notes |
-| `DATE` | | Calendar dates: `2024-06-01` |
-| `TIMESTAMP` | | Date + time: `2024-06-01 09:30:00` |
-| `BOOLEAN` | `BOOL` | True/false flags |
-| `NULL` | | Missing/unknown — not a type, but a marker |
-
-<br>
-
-::: {.fragment}
-**Golden rule:** Use the most specific type that correctly represents the data. Don't store coordinates as VARCHAR. Don't store counts as DOUBLE.
-:::
-
----
-
-## {#missing-values data-menu-title="Missing values"}
-
-[Missing values: standardize to NULL]{.slide-title}
-
-<hr>
-
-A single dataset can represent "missing" in a dozen ways. You must standardize them all to SQL `NULL` before ingest.
-
-<br>
-
-:::: {.columns}
-
-::: {.column width="55%"}
-
-**Common missing value codes:**
-
-| In raw data | Meaning | Fix |
-|---|---|---|
-| (blank cell) | Missing | → NULL |
-| `NA` | R missing | → NULL |
-| `N/A` | Excel missing | → NULL |
-| `999` | Sensor error code | → NULL |
-| `-99` | Historical code | → NULL |
-| `9999` | Out-of-range sentinel | → NULL |
-| `none` / `None` | Python None as string | → NULL |
-
-:::
-
-::: {.column width="45%"}
-
-**In R (readr):**
-```r
-read_csv("data.csv",
-  na = c("", "NA", "N/A",
-         "999", "-99", "9999",
-         "none"))
-```
-
-**In Python (pandas):**
-```python
-import pandas as pd
-na_vals = ["", "NA", "N/A",
-           "999", "-99", "9999",
-           "none"]
-df = pd.read_csv("data.csv",
-                 na_values=na_vals)
-```
+- Not a server (no host, port, credentials)
+- Not SQLite (DuckDB is column-oriented and far faster for analytics)
+- Not a streaming database
 
 :::
 
@@ -224,143 +58,56 @@ df = pd.read_csv("data.csv",
 <br>
 
 ::: {.fragment}
-**Warning:** `0` and `NULL` are fundamentally different. Zero means "measured and found to be zero". NULL means "unknown or not measured". Never replace `0` with `NULL`.
+Think of it as: *a full SQL engine that fits in a file and boots in milliseconds.*
 :::
 
 ---
 
-## {#wide-vs-long data-menu-title="Wide vs. long format"}
+## {#why-duckdb data-menu-title="Why DuckDB for this course?"}
 
-[Wide vs. long format]{.slide-title}
-
-<hr>
-
-Environmental cover data often comes in "wide" format — one column per species or time period. This violates 1NF and must be converted to long format for database ingest.
-
-<br>
-
-**Wide format (violates 1NF):**
-
-| site | year | dunl_cover | snpl_cover | rutu_cover |
-|---|---|---|---|---|
-| BARR | 2022 | 15 | 3 | 7 |
-| BARR | 2023 | 12 | 5 | 9 |
-
-<br>
-
-::: {.fragment}
-
-**Long format (1NF — ready for ingest):**
-
-| site | year | species | cover |
-|---|---|---|---|
-| BARR | 2022 | DUNL | 15 |
-| BARR | 2022 | SNPL | 3 |
-| BARR | 2022 | RUTU | 7 |
-
-**R:** `pivot_longer(cols = ends_with("_cover"), names_to = "species", values_to = "cover")`
-
-**Python:** `df.melt(id_vars=["site", "year"], var_name="species", value_name="cover")`
-
-:::
-
----
-
-## {#type-coercion data-menu-title="Data type coercion"}
-
-[Data type coercion in DuckDB]{.slide-title}
+[Why DuckDB for this course?]{.slide-title}
 
 <hr>
-
-When loading data, DuckDB must convert text values to the declared column type. This is **casting**.
 
 <br>
 
 :::: {.columns}
 
-::: {.column width="55%"}
+::: {.column width="50%"}
 
-**Implicit cast** (DuckDB tries automatically):
+**Portability**
 
-```sql
--- DuckDB will try to cast '71.3' to DOUBLE
-CREATE TABLE sites (
-  site_code VARCHAR,
-  latitude DOUBLE
-);
-COPY sites FROM 'sites.csv' (HEADER TRUE);
-```
+Your entire database is one `.db` file. You can email it, put it on GitHub, or bundle it in an R package for others to install.
 
-If a value like `'71.3N'` can't be cast → error or NULL depending on settings.
+<br>
+
+**Works everywhere**
+
+Native R and Python clients. Use `DBI` in R or `duckdb` in Python. Query results come back as data frames.
 
 :::
 
-::: {.column width="45%"}
+::: {.column width="50%"}
 
-**Explicit cast** (you control it):
+**Can query CSVs directly**
 
-```sql
--- CAST() function
-SELECT CAST('2024-06-01' AS DATE);
+No `CREATE TABLE` required — DuckDB can read a CSV file on disk with SQL and infer the schema automatically.
 
--- :: shorthand (DuckDB/PostgreSQL)
-SELECT '2024-06-01'::DATE;
-SELECT '15.3'::DOUBLE;
-SELECT '42'::INTEGER;
+<br>
 
--- TRY_CAST: returns NULL instead of error
-SELECT TRY_CAST('N/A' AS INTEGER);
--- returns NULL, not an error
-```
+**Scales**
+
+Handles datasets larger than RAM. We'll start small, but the same workflow scales to millions of rows.
 
 :::
 
 ::::
 
-<br>
-
-::: {.fragment}
-Use `TRY_CAST` when you're not sure if all values are castable — it's safer than letting a COPY fail on row 50,000.
-:::
-
 ---
 
-## {#cleaning-pipeline data-menu-title="The cleaning pipeline"}
+## {#install data-menu-title="Install and connect"}
 
-[The cleaning pipeline]{.slide-title}
-
-<hr>
-
-A reproducible cleaning pipeline is not optional — it's what separates science from guesswork.
-
-<br>
-
-**Step 1 — Inspect:**
-Profile the raw data. `summary()` in R, `.describe()` in pandas. Look for unexpected ranges, formats, NULLs.
-
-**Step 2 — Document issues:**
-Write down every problem you find. Create a "data quality log" before touching the data.
-
-**Step 3 — Clean:**
-Write a script that transforms raw → cleaned. The script should be runnable top-to-bottom with no manual steps.
-
-**Step 4 — Validate:**
-After cleaning, verify: row counts match expectations, ranges are plausible, no unexpected NULLs, dates parse correctly.
-
-**Step 5 — Document again:**
-Add comments to your script explaining *why* you made each decision (not just *what* you did).
-
-<br>
-
-::: {.fragment}
-Your script lives in version control. Future you (and your collaborators) will thank you.
-:::
-
----
-
-## {#tools-for-cleaning data-menu-title="Tools for cleaning"}
-
-[Tools for cleaning]{.slide-title}
+[Install and connect]{.slide-title}
 
 <hr>
 
@@ -368,61 +115,242 @@ Your script lives in version control. Future you (and your collaborators) will t
 
 ::: {.column width="50%"}
 
-**R — tidyverse toolkit:**
+**Install once:**
 
 ```r
-library(readr)    # read_csv with NA handling
-library(dplyr)    # filter, mutate, rename
-library(tidyr)    # pivot_longer, pivot_wider
-library(lubridate)# date parsing
-library(janitor)  # clean_names(), tabyl()
+install.packages("duckdb")
+install.packages("DBI")
+```
 
-# Profile column types
-glimpse(df)
-# Check for unexpected values
-df |> count(habitat_type)
-# Standardize a column
-df |> mutate(
-  date = ymd(date),
-  cover = as.numeric(
-    str_remove(cover, "%")
+<br>
+
+**In-memory connection** (temporary — gone when R closes):
+
+```r
+library(DBI)
+library(duckdb)
+
+con <- dbConnect(duckdb())
+```
+
+:::
+
+::: {.column width="50%"}
+
+**File-backed connection** (persistent `.db` file):
+
+```r
+con <- dbConnect(
+  duckdb(),
+  dbdir = "my_database.db"
+)
+```
+
+<br>
+
+The `.db` file is created if it doesn't exist, or opened if it does.
+
+Always close your connection when done:
+
+```r
+dbDisconnect(con, shutdown = TRUE)
+```
+
+:::
+
+::::
+
+---
+
+## {#load-data data-menu-title="Load data from CSV"}
+
+[Load data from a CSV]{.slide-title}
+
+<hr>
+
+Two approaches — both work:
+
+<br>
+
+**Option 1: `COPY` (explicit schema)**
+
+```r
+dbExecute(con, "
+  CREATE TABLE stream_chemistry (
+    site_code VARCHAR,
+    site_name VARCHAR,
+    date      DATE,
+    nh4_uM    DOUBLE,
+    no3_uM    DOUBLE,
+    po4_uM    DOUBLE,
+    tdn_uM    DOUBLE,
+    spec_cond_uSpercm DOUBLE
   )
+")
+
+dbExecute(con,
+  "COPY stream_chemistry FROM 'stream_chemistry_clean.csv'
+   (HEADER TRUE, NULLSTR '')"
+)
+```
+
+<br>
+
+::: {.fragment}
+
+**Option 2: `read_csv_auto` (schema inferred)**
+
+```r
+dbExecute(con,
+  "CREATE TABLE stream_chemistry AS
+   SELECT * FROM read_csv_auto('stream_chemistry_clean.csv')"
 )
 ```
 
 :::
 
-::: {.column width="50%"}
+---
 
-**Python — pandas toolkit:**
+## {#explore data-menu-title="Explore your database"}
 
-```python
-import pandas as pd
-import numpy as np
+[Explore your database]{.slide-title}
 
-# Profile
-df.dtypes
-df.describe()
-df.isnull().sum()
+<hr>
 
-# Standardize
-df['date'] = pd.to_datetime(df['date'])
-df['cover'] = (
-  df['cover']
-  .str.replace('%', '')
-  .astype(float)
-)
+```r
+# What tables exist?
+dbListTables(con)
 
-# Replace missing value codes
-df.replace({'999': np.nan,
-            '-99': np.nan}, inplace=True)
+# What are the column names and types?
+dbGetQuery(con, "DESCRIBE stream_chemistry")
+
+# Preview the data
+dbGetQuery(con, "SELECT * FROM stream_chemistry LIMIT 10")
+
+# How many rows?
+dbGetQuery(con, "SELECT COUNT(*) FROM stream_chemistry")
+
+# How many unique sites?
+dbGetQuery(con, "SELECT DISTINCT site_code, site_name
+                 FROM stream_chemistry
+                 ORDER BY site_code")
 ```
 
-Both tools output clean CSVs that DuckDB can COPY in directly.
+---
+
+## {#first-queries data-menu-title="First queries"}
+
+[First queries]{.slide-title}
+
+<hr>
+
+```r
+# Average nitrate by site
+dbGetQuery(con, "
+  SELECT site_code,
+         site_name,
+         ROUND(AVG(no3_uM), 2) AS mean_no3_uM,
+         COUNT(*)              AS n_samples
+  FROM stream_chemistry
+  WHERE no3_uM IS NOT NULL
+  GROUP BY site_code, site_name
+  ORDER BY mean_no3_uM DESC
+")
+```
+
+<br>
+
+::: {.fragment}
+
+```r
+# Results come back as a data frame — pipe straight into ggplot
+library(ggplot2)
+
+dbGetQuery(con, "
+  SELECT date, site_code, no3_uM
+  FROM stream_chemistry
+  WHERE no3_uM IS NOT NULL
+") |>
+  ggplot(aes(x = date, y = no3_uM, color = site_code)) +
+  geom_line()
+```
+
+:::
+
+---
+
+## {#one-file data-menu-title="One file, one database"}
+
+[One file, one database]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+```r
+# Close the connection — the .db file persists on disk
+dbDisconnect(con, shutdown = TRUE)
+
+# Later — reopen and pick up where you left off
+con <- dbConnect(duckdb(), dbdir = "my_database.db")
+dbListTables(con)
+# [1] "stream_chemistry"
+```
+
+<br>
+
+Your `.db` file is your database. You can:
+
+- Share it via GitHub
+- Archive it with your data package
+- Bundle it in an R package (Lab 7!)
+
+:::
+
+::: {.column width="45%"}
+
+**What lives in your project folder:**
+
+```
+my_project/
+├── data/
+│   ├── stream_chemistry_dirty.csv
+│   └── stream_chemistry_clean.csv
+├── my_database.db        ← entire database
+├── clean.qmd             ← cleaning script
+└── analysis.qmd          ← queries + figures
+```
 
 :::
 
 ::::
+
+---
+
+## {#duckdb-vs-csv data-menu-title="DuckDB vs CSV"}
+
+[Why not just use CSVs?]{.slide-title}
+
+<hr>
+
+<br>
+
+| | CSV | DuckDB |
+|---|---|---|
+| Relationships | Manual joins in R/Python | Foreign keys enforced by the database |
+| Data types | Guessed on every read | Declared once, always correct |
+| Missing values | Inconsistent (`NA`, `-999`, blank) | Always `NULL` |
+| Performance | Loads entire file into memory | Column-oriented; reads only what it needs |
+| Queries | `dplyr` or `pandas` | Full SQL |
+| Portability | One file per table | One file for everything |
+
+<br>
+
+::: {.fragment}
+CSVs are for **input and output**. Databases are for **storage and analysis**.
+:::
 
 ---
 
@@ -432,20 +360,18 @@ Both tools output clean CSVs that DuckDB can COPY in directly.
 
 <hr>
 
-**Key takeaways:**
-
 ::: {.incremental}
-1. **Inspect before you ingest.** The six most common issues — inconsistent dates, wrong types, inconsistent NULLs, units in numeric fields, wide format, temporal mismatches — will all cause database errors or silent data corruption.
+1. **DuckDB** is an in-process analytical database — no server, one `.db` file, full SQL.
 
-2. **ISO 8601 (YYYY-MM-DD)** is the only unambiguous date format. Standardize to it before writing a single CREATE TABLE statement.
+2. **Connect** with `dbConnect(duckdb(), dbdir = "path.db")`. Load data with `COPY` (explicit schema) or `read_csv_auto` (inferred). Query with `dbGetQuery()`.
 
-3. **A cleaning script is a scientific artifact.** It should be fully reproducible, documented, and version-controlled — not a series of manual Excel edits.
+3. **Results are data frames** — the full tidyverse and ggplot2 ecosystem works directly on query output.
 :::
 
 <br>
 
 ::: {.fragment}
-**Friday lab:** You'll audit your project dataset for data quality issues and begin writing your cleaning script.
+**Friday lab:** You'll ingest your own project data into DuckDB for the first time.
 :::
 
 ---

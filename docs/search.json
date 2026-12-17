@@ -956,14 +956,14 @@
     "href": "course-materials/week2.html",
     "title": "Normalization and data cleaning",
     "section": "",
-    "text": "Lecture slides\nLecture 2.1: Normalization (1NF–3NF) and tidy data\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: Data cleaning and data types for ingest\n\n\nWorksheet\nWorksheet 2.2"
+    "text": "Lecture slides\nLecture 2.1: Normalization, data cleaning, and preparing data for ingest\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: A tour of DuckDB\n\n\nCoding activity\nWeek 2 cleaning activity — download and open in RStudio\n\n\nWorksheet\nWorksheet 2.2"
   },
   {
     "objectID": "course-materials/week2.html#lecture-materials",
     "href": "course-materials/week2.html#lecture-materials",
     "title": "Normalization and data cleaning",
     "section": "",
-    "text": "Lecture slides\nLecture 2.1: Normalization (1NF–3NF) and tidy data\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: Data cleaning and data types for ingest\n\n\nWorksheet\nWorksheet 2.2"
+    "text": "Lecture slides\nLecture 2.1: Normalization, data cleaning, and preparing data for ingest\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: A tour of DuckDB\n\n\nCoding activity\nWeek 2 cleaning activity — download and open in RStudio\n\n\nWorksheet\nWorksheet 2.2"
   },
   {
     "objectID": "course-materials/week2.html#lab",
@@ -2006,7 +2006,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#title-slide",
     "title": "EDS 213",
     "section": "",
-    "text": "EDS 213: Lecture 2.2\nData cleaning and data types for ingest\n\nWeek 2 | Thursday, January 14th, 2027"
+    "text": "EDS 213: Lecture 2.2\nA tour of DuckDB\n\nWeek 2 | Thursday, January 14th, 2027"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#learning-objectives",
@@ -2076,7 +2076,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary\n\nKey takeaways:\n\nInspect before you ingest. The six most common issues — inconsistent dates, wrong types, inconsistent NULLs, units in numeric fields, wide format, temporal mismatches — will all cause database errors or silent data corruption.\nISO 8601 (YYYY-MM-DD) is the only unambiguous date format. Standardize to it before writing a single CREATE TABLE statement.\nA cleaning script is a scientific artifact. It should be fully reproducible, documented, and version-controlled — not a series of manual Excel edits.\n\n\n\nFriday lab: You’ll audit your project dataset for data quality issues and begin writing your cleaning script."
+    "text": "Summary\n\n\n\nDuckDB is an in-process analytical database — no server, one .db file, full SQL.\nConnect with dbConnect(duckdb(), dbdir = \"path.db\"). Load data with COPY (explicit schema) or read_csv_auto (inferred). Query with dbGetQuery().\nResults are data frames — the full tidyverse and ggplot2 ecosystem works directly on query output.\n\n\n\n\nFriday lab: You’ll ingest your own project data into DuckDB for the first time."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.1-slides.html#title-slide",
@@ -2832,14 +2832,14 @@
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#title-slide",
     "title": "EDS 213",
     "section": "",
-    "text": "EDS 213: Lecture 2.1\nNormalization (1NF–3NF) and tidy data\n\nWeek 2 | Tuesday, January 12th, 2027"
+    "text": "EDS 213: Lecture 2.1\nNormalization, data cleaning, and preparing data for ingest\n\nWeek 2 | Tuesday, January 12th, 2027"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#learning-objectives",
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#learning-objectives",
     "title": "EDS 213",
     "section": "",
-    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nDefine database normalization and explain why it matters\nIdentify update, insertion, and deletion anomalies in unnormalized data\nDetermine whether a table is in 1NF, 2NF, or 3NF\nDecompose an unnormalized table into 3NF by identifying functional dependencies\nConnect normalization principles to Hadley Wickham’s tidy data framework"
+    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nExplain why storing redundant data causes problems\nApply three structural rules for organizing tables well\nIdentify at least six common data quality issues in raw environmental datasets\nApply ISO 8601 date formatting and choose appropriate SQL data types\nDevelop a reproducible data cleaning pipeline from raw to ingest-ready"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#what-is-normalization",
@@ -2867,14 +2867,14 @@
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#1nf-example",
     "title": "EDS 213",
     "section": "",
-    "text": "1NF example\n\nBefore (violates 1NF):\n\n\n\nsite_code\nobs_date\nspecies_observed\n\n\n\n\nBARR\n2024-06-01\nDUNL, SNPL, RUTU\n\n\nBURN\n2024-06-02\nDUNL\n\n\n\nThe species_observed column holds multiple values — not atomic.\n\n\nAfter (1NF):\n\n\n\nsite_code\nobs_date\nspecies_code\n\n\n\n\nBARR\n2024-06-01\nDUNL\n\n\nBARR\n2024-06-01\nSNPL\n\n\nBARR\n2024-06-01\nRUTU\n\n\nBURN\n2024-06-02\nDUNL\n\n\n\nEach row now represents one observation of one species. The primary key becomes (site_code, obs_date, species_code).\nThis is the long format preferred by both databases and tidy data."
+    "text": "1NF example\n\nBefore (violates 1NF):\n\n\n\nsite_code\nobs_date\nspecies_observed\n\n\n\n\nBARR\n2024-06-01\nDUNL, SNPL, RUTU\n\n\nBURN\n2024-06-02\nDUNL\n\n\n\nThe species_observed column holds multiple values — not atomic.\n\n\nAfter (1NF):\n\n\n\nsite_code\nobs_date\nspecies_code\n\n\n\n\nBARR\n2024-06-01\nDUNL\n\n\nBARR\n2024-06-01\nSNPL\n\n\nBARR\n2024-06-01\nRUTU\n\n\nBURN\n2024-06-02\nDUNL\n\n\n\nEach row now represents one observation of one species. This is the long format preferred by both databases and tidy data."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#2nf",
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#2nf",
     "title": "EDS 213",
     "section": "",
-    "text": "Second Normal Form (2NF)\n\nA table is in 2NF if it is in 1NF and every non-key column is fully functionally dependent on the entire primary key (no partial dependencies).\n\nPartial dependency: A non-key column depends on only part of a composite primary key.\n\nThis only matters when the primary key is composite (made of two or more columns).\n\n\nExample:\nPK = (obs_id, species_code) — but species_name only depends on species_code, not on obs_id.\nspecies_name is partially dependent on the PK → 2NF violation.\nFix: Move species_name to a separate species table with PK species_code."
+    "text": "Second Normal Form (2NF)\n\nA table is in 2NF if it is in 1NF and every non-key column is fully functionally dependent on the entire primary key (no partial dependencies).\n\nPartial dependency: A non-key column depends on only part of a composite primary key.\n\n\nExample:\nPK = (obs_id, species_code) — but species_name only depends on species_code, not on obs_id.\nspecies_name is partially dependent on the PK → 2NF violation.\nFix: Move species_name to a separate species table with PK species_code."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#2nf-example",
@@ -2888,7 +2888,7 @@
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#3nf",
     "title": "EDS 213",
     "section": "",
-    "text": "Third Normal Form (3NF)\n\nA table is in 3NF if it is in 2NF and every non-key column is directly dependent on the primary key (no transitive dependencies).\n\nTransitive dependency: Column C depends on column B, which depends on the PK A. A → B → C (C depends on A only through B)\n\n\nExample:\nPK = observer_id\nobserver_id → observer_name → observer_email\nThe email depends on the name, which depends on the ID. If two observers have the same name, their emails collide.\nFix: Move observer_name → observer_email to a separate observers table."
+    "text": "Third Normal Form (3NF)\n\nA table is in 3NF if it is in 2NF and every non-key column is directly dependent on the primary key (no transitive dependencies).\nTransitive dependency: A → B → C (C depends on A only through B)\n\n\nExample:\nobserver_id → observer_name → observer_email\nThe email depends on the name, which depends on the ID.\nFix: Move observer_name → observer_email to a separate observers table.\n\n\n\nAfter (3NF):\nobservers: observer_id (PK), observer_name, observer_email\nobservations: obs_id (PK), site_code (FK), observer_id (FK), count\nNow updating Smith’s email requires changing exactly one row in observers."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#3nf-example",
@@ -2902,7 +2902,7 @@
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#tidy-data",
     "title": "EDS 213",
     "section": "",
-    "text": "Connection to tidy data\n\nHadley Wickham’s tidy data (2014) defines the same principles from a data analysis perspective:\n\n\n\nTidy data rules:\n\nEach variable is a column\nEach observation is a row\nEach type of observational unit forms a table\n\n\nRule 3 is essentially 2NF/3NF: don’t mix site attributes with species attributes in the same table.\n\n\n\n\nNormalization\nTidy data equivalent\n\n\n\n\nAtomic values (1NF)\nEach variable is a column\n\n\nNo repeating groups (1NF)\nNo wide-format count columns\n\n\nNo partial deps (2NF)\nSeparate tables per unit type\n\n\nNo transitive deps (3NF)\nSeparate tables per unit type\n\n\n\n\n\n\nNormalized databases and tidy data frames follow the same underlying logic. Data that is tidy in R is very close to being normalized for a database."
+    "text": "Same ideas, different name\n\nHadley Wickham’s tidy data (2014) describes the same principles for data frames:\n\n\n\nTidy data:\n\nEach variable is a column\nEach observation is a row\nEach type of observational unit forms its own table\n\n\nDatabase design:\n\nOne value per cell\nOne fact per row\nOne entity per table — columns describe only what the table is about\n\n\n\n\nData that is tidy in R is very close to being well-structured for a database. The vocabulary differs; the logic is identical."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#practical-advice",
@@ -2916,7 +2916,7 @@
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary\n\nKey takeaways:\n\nAnomalies (update, insertion, deletion) arise from redundancy. Normalization systematically eliminates redundancy by decomposing tables.\n1NF: atomic values, no repeating groups. 2NF: no partial dependencies on composite PK. 3NF: no transitive dependencies (non-key columns depend directly on the PK, not on other non-key columns).\nTidy data (Wickham 2014) is essentially normalization applied to data frames: each variable a column, each observation a row, each unit of observation a separate table.\n\n\n\nThursday: We’ll cover data cleaning and data types — the practical steps to get real-world messy data ready for database ingest."
+    "text": "Summary\n\n\nNormalization reduces redundancy by ensuring each piece of information is stored in exactly one place. Tidy data applies the same logic to data frames.\nSix cleaning issues will cause database errors or silent data corruption:\n\nInconsistent date formats\nWrong data types\nInconsistent NULL representations\nUnits embedded in numeric fields\nWide vs. long format\nTemporal resolution mismatches"
   },
   {
     "objectID": "course-materials/week10.html",
@@ -3638,5 +3638,194 @@
     "title": "Lab 8: Presentations",
     "section": "",
     "text": "This week’s lab is your database showcase. Each student will give a 3-minute presentation of their project database to the class.\n\n\nYour 3 minute presentation should cover:\n\nYour question — What environmental question motivated your database? Why does it matter?\nYour schema — Walk through your ER diagram. What design decisions did you make, and why?\nA key query + visualization — Share one SQL query you’re proud of and at least one visualization produced from it. What does it reveal?\n\nYou must include at least one visualization (plot, map, or chart) generated from a query against your database.\n\n\n\nBefore lab, add one slide to the class slide deck. Your slide should include:\n\nBackground — brief description of your dataset and where it came from\nYour question — the analytical question your query addresses\nScreenshot of your query — the SQL you ran to produce your result\nVisualization — the plot, map, or chart generated from that query\nAnswer — what the result tells you about your question"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#common-issues",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#common-issues",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Common data quality issues\n\nReal environmental data is messy. Here are the six issues you’ll encounter most often:\n\n\n\n1. Inconsistent date formats 6/1/2019, 2019-06-01, June 1 2019\n2. Wrong data types Numeric columns stored as text (\"15%\", \"N/A\")\n3. Inconsistent NULL representations NA, N/A, blank, 999, 9999, -99, \"none\"\n\n4. Units embedded in numeric fields \"15%\", \"71.3N\", \"5 m\"\n5. Wide vs. long format Columns like jan_cover, feb_cover, mar_cover\n6. Temporal resolution mismatches Mixing daily and weekly records in the same column\n\n\n\nEvery one of these will either prevent your data from loading into a database at all or load incorrectly without any error."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#date-formats",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#date-formats",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Date formats and ISO 8601\n\nISO 8601 is the international standard: YYYY-MM-DD\n\n\n\n\n\n\nFormat\nExample\nStatus\n\n\n\n\nISO 8601\n2024-06-01\nUse this\n\n\nUS short\n6/1/2024\nAmbiguous\n\n\nEuropean\n01/06/2024\nAmbiguous\n\n\nWritten out\nJune 1, 2024\nCannot parse\n\n\nExcel serial\n45444\nDangerous\n\n\n\n\nFix in R:\nlibrary(lubridate)\ndf$date &lt;- mdy(df$date)\ndf$date &lt;- format(df$date, \"%Y-%m-%d\")\nFix in Python:\nimport pandas as pd\ndf['date'] = pd.to_datetime(df['date']).dt.strftime('%Y-%m-%d')"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#missing-values",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#missing-values",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Missing values: standardize to NULL\n\nA single dataset can represent “missing” in a dozen ways. You should standardize them all to SQL NULL before ingest.\n\n\n\n\n\n\nIn raw data\nFix\n\n\n\n\n(blank cell)\n→ NULL\n\n\nNA / N/A\n→ NULL\n\n\n999 / -99 / 9999\n→ NULL\n\n\nnone / None\n→ NULL\n\n\n\n\nWarning: 0 ≠ NULL. Zero means “measured zero”. NULL means “unknown”. Never replace 0 with NULL.\n\nR:\nread_csv(\"data.csv\",\n  na = c(\"\", \"NA\", \"N/A\",\n         \"999\", \"-99\", \"9999\"))\nPython:\ndf = pd.read_csv(\"data.csv\",\n  na_values=[\"\", \"NA\", \"N/A\",\n             \"999\", \"-99\", \"9999\"])"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#wide-vs-long",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#wide-vs-long",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Wide vs. long format\n\nEnvironmental data can often come in “wide format”. This breaks Rule 1: Each row should represent one observation.\n\nWide format:\n\n\n\nsite\nyear\ndunl_count\nsnpl_count\nrutu_count\n\n\n\n\nBARR\n2022\n15\n3\n7\n\n\n\n\n\nLong format (ready for a database):\n\n\n\nsite\nyear\nspecies\ncount\n\n\n\n\nBARR\n2022\nDUNL\n15\n\n\nBARR\n2022\nSNPL\n3\n\n\n\nR: pivot_longer(cols = ends_with(\"_count\"), names_to = \"species\", values_to = \"count\")\nPython: df.melt(id_vars=[\"site\", \"year\"], var_name=\"species\", value_name=\"count\")"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#cleaning-pipeline",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#cleaning-pipeline",
+    "title": "EDS 213",
+    "section": "",
+    "text": "The cleaning pipeline\n\nStep 1: Inspect: Profile the raw data. summary() / .describe(). Look for unexpected ranges, formats, NULLs.\nStep 2: Document issues: Write down every problem before touching the data.\nStep 3: Clean: Write a script that cleans the raw data\nStep 4: Validate: Verify row counts, ranges, no unexpected NULLs, dates parse correctly.\nStep 5: Document again: Comment your script explaining why you made each decision."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-intro",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-intro",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Live coding: SBC LTER stream chemistry\n\nData: Stream chemistry from the Santa Barbara Coastal LTER . 6 different watersheds with weekly samples of nutrient concentrations since 2000.\nSource: EDI knb-lter-sbc.6 | File: stream_chemistry_dirty.csv\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nsite_code\nsite_name\ntimestamp_local\nnh4_uM\nno3_uM\npo4_uM\ntdn_uM\nspec_cond_uSpercm\n\n\n\n\nAB00\nArroyo Burro\n2000-10-23T00:00:00\n0.3\n92.4\n-999.0\n-999.0\n-999\n\n\nAB00\nArroyo Burro\n10/26/2000\n11.9\n66.2\n-999.0\n103.6\n-999\n\n\nAB00\nArroyo Burro\nOctober 30 2000\n2.1\n56.6\n19.6\n127.9\n-999\n\n\nAB00\narroyo burro\n2001-01-10T00:00:00\n4.8\n112.3\n8.4\n164.5\n345\n\n\nMC00\nMission Creek\n11/28/2000\n0.8\n98.3\n4.2\nN/A\n387\n\n\n\n\n\n\nHow many issues can you spot before we start?"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-inspect",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-inspect",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 1: Inspect\n\n\nRPython\n\n\nlibrary(tidyverse)\n\nchem &lt;- read_csv(\"data/stream_chemistry_dirty.csv\")\n\nglimpse(chem)\n\n# Spot inconsistent site names\nchem |&gt; count(site_code, site_name) |&gt; print(n = 20)\n\n# Spot mixed date formats\nchem |&gt; count(timestamp_local) |&gt; print(n = 10)\n\n# Spot sentinel values\nsummary(chem |&gt; select(nh4_uM:spec_cond_uSpercm))\n\n\nimport pandas as pd\n\nchem = pd.read_csv(\"data/stream_chemistry_dirty.csv\")\n\nchem.dtypes\nchem['site_name'].value_counts()\nchem['timestamp_local'].value_counts().head(10)\nchem.describe()"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-dates",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-dates",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 2: Fix dates\n\nThree formats in one column: 2000-10-23T00:00:00, 10/26/2000, October 30 2000\n\nRPython\n\n\nlibrary(lubridate)\n\nchem &lt;- chem |&gt;\n  mutate(\n    date = parse_date_time(\n      timestamp_local,\n      orders = c(\"YmdT\", \"mdy\", \"B d Y\")\n    ),\n    date = as.Date(date)\n  ) |&gt;\n  select(-timestamp_local)\n\nrange(chem$date, na.rm = TRUE)\n\n\nchem['date'] = pd.to_datetime(\n    chem['timestamp_local'], format='mixed'\n).dt.date\n\nchem.drop(columns=['timestamp_local'], inplace=True)\nchem['date'].describe()"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-nulls",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-nulls",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 3: Standardize missing values\n\nThree missing codes in one file: -999, N/A, nd\n\nRPython\n\n\nnumeric_cols &lt;- c(\"nh4_uM\",\"no3_uM\",\"po4_uM\",\n                  \"tdn_uM\",\"tdp_uM\",\"tpc_uM\",\n                  \"tpn_uM\",\"spec_cond_uSpercm\")\n\nchem &lt;- chem |&gt;\n  mutate(across(all_of(numeric_cols),\n    ~ na_if(as.character(.), \"-999\") |&gt;\n      na_if(\"-999.0\") |&gt;\n      na_if(\"N/A\") |&gt;\n      na_if(\"nd\") |&gt;\n      as.numeric()\n  ))\n\nchem |&gt; summarise(across(everything(), ~sum(is.na(.))))\n\n\nimport numpy as np\n\nna_vals = [\"-999\", \"-999.0\", \"N/A\", \"nd\"]\n\nfor col in chem.select_dtypes(include='object').columns[2:]:\n    chem[col] = pd.to_numeric(\n        chem[col].replace(na_vals, np.nan), errors='coerce'\n    )\n\nchem.replace(-999.0, np.nan, inplace=True)\nchem.isnull().sum()"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-write",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-write",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 5: Write the clean file\n\n\nRPython\n\n\nglimpse(chem)\n\nwrite_csv(chem, \"data/stream_chemistry_clean.csv\", na = \"\")\n\n# Verify row counts match\nnrow(read_csv(\"data/stream_chemistry_dirty.csv\"))\nnrow(read_csv(\"data/stream_chemistry_clean.csv\"))\n\n\nchem.dtypes\nchem.shape\n\nchem.to_csv(\"data/stream_chemistry_clean.csv\", index=False)\n\ndirty = pd.read_csv(\"data/stream_chemistry_dirty.csv\")\nprint(f\"Before: {dirty.shape}, After: {chem.shape}\")"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 2.1\nNormalization, data cleaning, and preparing data for ingest\n\nWeek 2 | Tuesday, January 12th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-names",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-names",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 4: Standardize site names\n\n\"arroyo burro\" ≠ \"Arroyo Burro\" — DuckDB will treat these as different sites.\n\nRPython\n\n\nchem &lt;- chem |&gt;\n  mutate(site_name = str_to_title(site_name))\n\n# Verify — each site_code should map to exactly one site_name\nchem |&gt; count(site_code, site_name)\n\n\nchem['site_name'] = chem['site_name'].str.title()\n\nchem.groupby('site_code')['site_name'].nunique()"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 2.2\nA tour of DuckDB\n\nWeek 2 | Thursday, January 14th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#what-is-duckdb",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#what-is-duckdb",
+    "title": "EDS 213",
+    "section": "",
+    "text": "What is DuckDB?\n\nDuckDB is an in-process analytical database — it runs inside your R or Python session, with no separate server to install or start.\n\n\n\nWhat makes it different:\n\nRuns entirely inside your process\nStores everything in a single portable .db file\nOptimized for analytical queries (column-oriented storage)\nFull SQL — joins, aggregations, window functions, CTEs\n\n\nWhat it is NOT:\n\nNot a server (no host, port, credentials)\nNot SQLite (DuckDB is column-oriented and far faster for analytics)\nNot a streaming database\n\n\n\n\n\nThink of it as: a full SQL engine that fits in a file and boots in milliseconds."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#why-duckdb",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#why-duckdb",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Why DuckDB for this course?\n\n\n\n\nPortability\nYour entire database is one .db file. You can email it, put it on GitHub, or bundle it in an R package for others to install.\n\nWorks everywhere\nNative R and Python clients. Use DBI in R or duckdb in Python. Query results come back as data frames.\n\nCan query CSVs directly\nNo CREATE TABLE required — DuckDB can read a CSV file on disk with SQL and infer the schema automatically.\n\nScales\nHandles datasets larger than RAM. We’ll start small, but the same workflow scales to millions of rows."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#install",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#install",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Install and connect\n\n\n\nInstall once:\ninstall.packages(\"duckdb\")\ninstall.packages(\"DBI\")\n\nIn-memory connection (temporary — gone when R closes):\nlibrary(DBI)\nlibrary(duckdb)\n\ncon &lt;- dbConnect(duckdb())\n\nFile-backed connection (persistent .db file):\ncon &lt;- dbConnect(\n  duckdb(),\n  dbdir = \"my_database.db\"\n)\n\nThe .db file is created if it doesn’t exist, or opened if it does.\nAlways close your connection when done:\ndbDisconnect(con, shutdown = TRUE)"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#load-data",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#load-data",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Load data from a CSV\n\nTwo approaches — both work:\n\nOption 1: COPY (explicit schema)\ndbExecute(con, \"\n  CREATE TABLE stream_chemistry (\n    site_code VARCHAR,\n    site_name VARCHAR,\n    date      DATE,\n    nh4_uM    DOUBLE,\n    no3_uM    DOUBLE,\n    po4_uM    DOUBLE,\n    tdn_uM    DOUBLE,\n    spec_cond_uSpercm DOUBLE\n  )\n\")\n\ndbExecute(con,\n  \"COPY stream_chemistry FROM 'stream_chemistry_clean.csv'\n   (HEADER TRUE, NULLSTR '')\"\n)\n\n\nOption 2: read_csv_auto (schema inferred)\ndbExecute(con,\n  \"CREATE TABLE stream_chemistry AS\n   SELECT * FROM read_csv_auto('stream_chemistry_clean.csv')\"\n)"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#explore",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#explore",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Explore your database\n\n# What tables exist?\ndbListTables(con)\n\n# What are the column names and types?\ndbGetQuery(con, \"DESCRIBE stream_chemistry\")\n\n# Preview the data\ndbGetQuery(con, \"SELECT * FROM stream_chemistry LIMIT 10\")\n\n# How many rows?\ndbGetQuery(con, \"SELECT COUNT(*) FROM stream_chemistry\")\n\n# How many unique sites?\ndbGetQuery(con, \"SELECT DISTINCT site_code, site_name\n                 FROM stream_chemistry\n                 ORDER BY site_code\")"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#first-queries",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#first-queries",
+    "title": "EDS 213",
+    "section": "",
+    "text": "First queries\n\n# Average nitrate by site\ndbGetQuery(con, \"\n  SELECT site_code,\n         site_name,\n         ROUND(AVG(no3_uM), 2) AS mean_no3_uM,\n         COUNT(*)              AS n_samples\n  FROM stream_chemistry\n  WHERE no3_uM IS NOT NULL\n  GROUP BY site_code, site_name\n  ORDER BY mean_no3_uM DESC\n\")\n\n\n# Results come back as a data frame — pipe straight into ggplot\nlibrary(ggplot2)\n\ndbGetQuery(con, \"\n  SELECT date, site_code, no3_uM\n  FROM stream_chemistry\n  WHERE no3_uM IS NOT NULL\n\") |&gt;\n  ggplot(aes(x = date, y = no3_uM, color = site_code)) +\n  geom_line()"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#one-file",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#one-file",
+    "title": "EDS 213",
+    "section": "",
+    "text": "One file, one database\n\n\n\n# Close the connection — the .db file persists on disk\ndbDisconnect(con, shutdown = TRUE)\n\n# Later — reopen and pick up where you left off\ncon &lt;- dbConnect(duckdb(), dbdir = \"my_database.db\")\ndbListTables(con)\n# [1] \"stream_chemistry\"\n\nYour .db file is your database. You can:\n\nShare it via GitHub\nArchive it with your data package\nBundle it in an R package (Lab 7!)\n\n\nWhat lives in your project folder:\nmy_project/\n├── data/\n│   ├── stream_chemistry_dirty.csv\n│   └── stream_chemistry_clean.csv\n├── my_database.db        ← entire database\n├── clean.qmd             ← cleaning script\n└── analysis.qmd          ← queries + figures"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#duckdb-vs-csv",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#duckdb-vs-csv",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Why not just use CSVs?\n\n\n\n\n\n\n\n\n\n\n\nCSV\nDuckDB\n\n\n\n\nRelationships\nManual joins in R/Python\nForeign keys enforced by the database\n\n\nData types\nGuessed on every read\nDeclared once, always correct\n\n\nMissing values\nInconsistent (NA, -999, blank)\nAlways NULL\n\n\nPerformance\nLoads entire file into memory\nColumn-oriented; reads only what it needs\n\n\nQueries\ndplyr or pandas\nFull SQL\n\n\nPortability\nOne file per table\nOne file for everything\n\n\n\n\n\nCSVs are for input and output. Databases are for storage and analysis."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#normalization-goal",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#normalization-goal",
+    "title": "EDS 213",
+    "section": "",
+    "text": "What is normalization?\n\nNormalization is the process of structuring a database to reduce redundancy and keep data consistent.\n\n\n\nThe problem with redundancy:\n\nMore copies of the same value means more chances for inconsistency\nAdding or deleting one record can unintentionally affect unrelated information\nUpdating a single value requires finding and changing every row that contains it\n\n\nThe guiding principle:\n\nEach piece of information should live in exactly one place.\n\nA site_name column belongs in a sites table instead of being repeated in every row of an observations table."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#anomalies",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#anomalies",
+    "title": "EDS 213",
+    "section": "",
+    "text": "What goes wrong without it\n\nConsider a single table mixing observations, site info, and observer info:\n\n\n\n\n\n\n\n\n\n\n\n\nobs_id\nsite_code\nsite_name\nobserver_name\nobserver_email\nspecies\ncount\n\n\n\n\n1\nBARR\nBarrow\nM. Smith\nm@ucsb.edu\nDUNL\n15\n\n\n2\nBARR\nBarrow\nM. Smith\nm@ucsb.edu\nSNPL\n3\n\n\n3\nBURN\nBurnside\nJ. Rivera\nj@ucsb.edu\nDUNL\n8\n\n\n\n\n\n\nUpdate problem\nSmith changes email. Every row with Smith must change. Missing one row leads to inconsistent data.\n\nInsertion problem\nCan’t add an observer until they’ve made an observation. Their data is trapped inside observation rows.\n\nDeletion problem\nDeleting Rivera’s only observation also destroys all information about Rivera and Burnside."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#rule1",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#rule1",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Rule 1: One value per cell\n\nEach cell should hold exactly one value. Each row should represent exactly one fact.\n\nProblem: multiple values in one cell:\n\n\n\nsite_code\nobs_date\nspecies_observed\n\n\n\n\nBARR\n2024-06-01\nDUNL, SNPL, RUTU\n\n\n\n\nFix: one row per fact:\n\n\n\nsite_code\nobs_date\nspecies_code\n\n\n\n\nBARR\n2024-06-01\nDUNL\n\n\nBARR\n2024-06-01\nSNPL\n\n\nBARR\n2024-06-01\nRUTU\n\n\n\nDoes this format look familiar?\n\nThis is the tidy data format and also what databases expect.\n\n\n\nAlso applies to repeating columns: count_jan, count_feb, count_mar → three columns encoding the same variable. Put it in rows instead."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#rule2",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#rule2",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Rule 2: One entity per table\n\nEach table should describe one kind of thing. Columns that describe something else belong in their own table.\nProblem: site_name and site_lat describe the site, not the observation\n\n\n\nobs_id\nsite_code\nsite_name\nsite_lat\nspecies\ncount\n\n\n\n\n1\nBARR\nBarrow\n71.3\nDUNL\n15\n\n\n2\nBARR\nBarrow\n71.3\nSNPL\n3\n\n\n3\nBURN\nBurnside\n65.9\nDUNL\n8\n\n\n\n\nFix: move site columns into their own table\n\n\nsites\n\n\n\nsite_code\nsite_name\nsite_lat\n\n\n\n\nBARR\nBarrow\n71.3\n\n\nBURN\nBurnside\n65.9\n\n\n\n\nobservations\n\n\n\nobs_id\nsite_code\nspecies\ncount\n\n\n\n\n1\nBARR\nDUNL\n15\n\n\n2\nBARR\nSNPL\n3\n\n\n3\nBURN\nDUNL\n8"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#rule3",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#rule3",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Rule 3: Columns depend on the key\n\nEvery column should describe the subject of its table directly, not through another column.\nProblem: region_name depends on region_code, not on site_code\n\n\n\nsite_code\nsite_lat\nsite_lon\nregion_code\nregion_name\n\n\n\n\nAB00\n34.40\n-119.74\nSB\nSanta Barbara\n\n\nMC00\n34.42\n-119.70\nSB\nSanta Barbara\n\n\nRG01\n34.46\n-120.07\nSB\nSanta Barbara\n\n\n\nregion_name is repeated in every row. Rename the region → update every site row.\n\nFix: pull region_name into its own table\n\n\nregions\n\n\n\nregion_code\nregion_name\n\n\n\n\nSB\nSanta Barbara\n\n\nVEN\nVentura\n\n\n\n\nsites\n\n\n\nsite_code\nsite_lat\nsite_lon\nregion_code\n\n\n\n\nAB00\n34.40\n-119.74\nSB\n\n\nMC00\n34.42\n-119.70\nSB\n\n\nRG01\n34.46\n-120.07\nSB\n\n\n\n\nNow region_name lives in one row. Every column in sites describes the site directly."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#cleaning-pipeline-data-menu-titlethe-cleaning-pipeline-stylefont-size-0.85em",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#cleaning-pipeline-data-menu-titlethe-cleaning-pipeline-stylefont-size-0.85em",
+    "title": "EDS 213",
+    "section": "{#cleaning-pipeline data-menu-title=“The cleaning pipeline” style=“font-size: 0.85em}",
+    "text": "{#cleaning-pipeline data-menu-title=“The cleaning pipeline” style=“font-size: 0.85em}\nThe cleaning pipeline\n\nStep 1: Inspect: Profile the raw data. summary() / .describe(). Look for unexpected ranges, formats, NULLs.\nStep 2: Document issues: Write down every problem before touching the data.\nStep 3: Clean: Write a script that cleans the raw data\nStep 4: Validate: Verify row counts, ranges, no unexpected NULLs, dates parse correctly.\nStep 5: Document again: Comment your script explaining why you made each decision."
   }
 ]
