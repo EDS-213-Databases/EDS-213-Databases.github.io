@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Week 2: Loading clean data into DuckDB – EDS 213</title>
+<title>Week 2: Building the ASDN database – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -281,7 +281,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-page-left">
-      <h1 class="title">Week 2: Loading clean data into DuckDB</h1>
+      <h1 class="title">Week 2: Building the ASDN database</h1>
             <p class="subtitle lead">EDS 213 | Thursday, January 14, 2027</p>
                       </div>
   </div>
@@ -304,7 +304,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
-  <li><a href="#part-1-load-into-duckdb" id="toc-part-1-load-into-duckdb" class="nav-link" data-scroll-target="#part-1-load-into-duckdb">Part 1: Load into DuckDB</a></li>
+  <li><a href="#setup" id="toc-setup" class="nav-link" data-scroll-target="#setup">Setup</a></li>
+  <li><a href="#part-1-load-the-lookup-tables" id="toc-part-1-load-the-lookup-tables" class="nav-link" data-scroll-target="#part-1-load-the-lookup-tables">Part 1: Load the lookup tables</a></li>
+  <li><a href="#part-2-load-the-observation-tables" id="toc-part-2-load-the-observation-tables" class="nav-link" data-scroll-target="#part-2-load-the-observation-tables">Part 2: Load the observation tables</a></li>
+  <li><a href="#part-3-load-the-cleaned-survey-data" id="toc-part-3-load-the-cleaned-survey-data" class="nav-link" data-scroll-target="#part-3-load-the-cleaned-survey-data">Part 3: Load the cleaned survey data</a></li>
+  <li><a href="#part-4-verify-the-full-database" id="toc-part-4-verify-the-full-database" class="nav-link" data-scroll-target="#part-4-verify-the-full-database">Part 4: Verify the full database</a></li>
   <li><a href="#reflection" id="toc-reflection" class="nav-link" data-scroll-target="#reflection">Reflection</a></li>
   </ul>
 </nav>
@@ -318,38 +322,132 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>In this activity you will load the clean CSV you produced on Tuesday into a DuckDB database and run your first queries.</p>
+<p>In this activity you will build the full ASDN (Arctic Shorebird Demographics Network) database by loading six CSV files into DuckDB. The database you create today is the one you will query next week.</p>
+<p>The six tables, in the order you will load them:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Table</th>
+<th>File</th>
+<th>Rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Species</code></td>
+<td><code>species.csv</code></td>
+<td>99</td>
+</tr>
+<tr class="even">
+<td><code>Site</code></td>
+<td><code>site.csv</code></td>
+<td>16</td>
+</tr>
+<tr class="odd">
+<td><code>Bird_nests</code></td>
+<td><code>nests_big.csv</code></td>
+<td>~1,547</td>
+</tr>
+<tr class="even">
+<td><code>Bird_eggs</code></td>
+<td><code>eggs_big.csv</code></td>
+<td>~406</td>
+</tr>
+<tr class="odd">
+<td><code>snow_survey</code></td>
+<td><code>snow_survey.csv</code> (from Tuesday)</td>
+<td>~4,000</td>
+</tr>
+<tr class="even">
+<td><code>species_presence</code></td>
+<td><code>species_presence.csv</code> (from Tuesday)</td>
+<td>~8,000</td>
+</tr>
+</tbody>
+</table>
 <hr>
 </section>
-<section id="part-1-load-into-duckdb" class="level2">
-<h2 class="anchored" data-anchor-id="part-1-load-into-duckdb">Part 1: Load into DuckDB</h2>
-<p>Create a new file called <code>load_stream_chemistry.sql</code>. Add the SQL below, filling in the blanks, then run it from your terminal:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">duckdb</span> stream_chemistry.db</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.read</span> load_stream_chemistry.sql</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Create the table and load from CSV in one step</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> stream_chemistry <span class="kw">AS</span></span>
+<section id="setup" class="level2">
+<h2 class="anchored" data-anchor-id="setup">Setup</h2>
+<p>Download the four data files linked on the course website (<code>species.csv</code>, <code>site.csv</code>, <code>nests_big.csv</code>, <code>eggs_big.csv</code>) and place them in your working directory alongside <code>snow_survey.csv</code> and <code>species_presence.csv</code> from Tuesday.</p>
+<p>Create a new file called <code>load_asdn.sql</code>. You will write your SQL there and run it all at once:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">duckdb</span> ASDN.duckdb</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.read</span> load_asdn.sql</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+<section id="part-1-load-the-lookup-tables" class="level2">
+<h2 class="anchored" data-anchor-id="part-1-load-the-lookup-tables">Part 1: Load the lookup tables</h2>
+<p>These two tables have no foreign keys, so they can be loaded first.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Species: one row per species code</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Species <span class="kw">AS</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(___, nullstr <span class="op">=</span> <span class="st">''</span>);</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- Verify: check column names and types</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>DESCRIBE stream_chemistry;</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co">-- Preview the first few rows</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> stream_chemistry <span class="kw">LIMIT</span> <span class="dv">5</span>;</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co">-- How many rows loaded?</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> n <span class="kw">FROM</span> stream_chemistry;</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co">-- Try a query: average nitrate by site, sorted highest to lowest</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>___</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Question:</strong> Where is <code>stream_chemistry.db</code> stored? What would you need to share with a collaborator so they could open the same database?</p>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- Site: one row per field site</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co">-- The CSV has column names with spaces, so we rename them here</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Site <span class="kw">AS</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> Code,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>       ___ <span class="kw">AS</span> Site_name,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>       Location,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>       Latitude,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>       Longitude,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>       ___ <span class="kw">AS</span> Area</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> read_csv_auto(<span class="st">'site.csv'</span>, nullstr <span class="op">=</span> <span class="st">''</span>);</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co">-- Verify</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>DESCRIBE Species;</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>DESCRIBE Site;</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Site <span class="kw">LIMIT</span> <span class="dv">5</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Question:</strong> Open <code>site.csv</code> in a text editor. What are the exact column names for site name and area? Why do we need to rename them?</p>
+<hr>
+</section>
+<section id="part-2-load-the-observation-tables" class="level2">
+<h2 class="anchored" data-anchor-id="part-2-load-the-observation-tables">Part 2: Load the observation tables</h2>
+<p>These tables reference <code>Site</code> and <code>Species</code>, so those must already be loaded.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Bird_nests: each nest belongs to a site and a species</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Bird_nests <span class="kw">AS</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(___, nullstr <span class="op">=</span> <span class="st">''</span>);</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- Bird_eggs: each egg measurement belongs to a nest</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Bird_eggs <span class="kw">AS</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(___, nullstr <span class="op">=</span> <span class="st">''</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Question:</strong> What would happen if you tried to load <code>Bird_nests</code> before loading <code>Site</code>?</p>
+<hr>
+</section>
+<section id="part-3-load-the-cleaned-survey-data" class="level2">
+<h2 class="anchored" data-anchor-id="part-3-load-the-cleaned-survey-data">Part 3: Load the cleaned survey data</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Snow survey: the data you cleaned on Tuesday</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> snow_survey <span class="kw">AS</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(___, nullstr <span class="op">=</span> <span class="st">''</span>);</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- Species presence: the long-format table you created on Tuesday</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> species_presence <span class="kw">AS</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(___, nullstr <span class="op">=</span> <span class="st">''</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+<section id="part-4-verify-the-full-database" class="level2">
+<h2 class="anchored" data-anchor-id="part-4-verify-the-full-database">Part 4: Verify the full database</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Check row counts for all six tables</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'Species'</span>          <span class="kw">AS</span> tbl, <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> n <span class="kw">FROM</span> Species</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'Site'</span>,                     <span class="fu">COUNT</span>(<span class="op">*</span>)     <span class="kw">FROM</span> Site</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'Bird_nests'</span>,               <span class="fu">COUNT</span>(<span class="op">*</span>)     <span class="kw">FROM</span> Bird_nests</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'Bird_eggs'</span>,                <span class="fu">COUNT</span>(<span class="op">*</span>)     <span class="kw">FROM</span> Bird_eggs</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'snow_survey'</span>,              <span class="fu">COUNT</span>(<span class="op">*</span>)     <span class="kw">FROM</span> snow_survey</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'species_presence'</span>,         <span class="fu">COUNT</span>(<span class="op">*</span>)     <span class="kw">FROM</span> species_presence;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Question:</strong> Do all six tables have the row counts you expected? If any count is 0 or unexpected, what would you check first?</p>
 <hr>
 </section>
 <section id="reflection" class="level2">
 <h2 class="anchored" data-anchor-id="reflection">Reflection</h2>
 <ol type="1">
-<li>Which of the six data quality issues from lecture did this dataset demonstrate?</li>
-<li>Which issue did it <strong>not</strong> demonstrate? What would that look like in practice?</li>
-<li>We used <code>NULLSTR ''</code> in the COPY statement. What would happen if we forgot it?</li>
+<li>Which of the six data quality issues from Tuesday’s lecture did the snow survey data demonstrate?</li>
+<li>What would have happened if you loaded the <strong>raw</strong> (uncleaned) <code>ASDN_Snow_survey.csv</code> directly instead of your cleaned version?</li>
+<li>We used <code>nullstr = ''</code> in <code>read_csv_auto</code>. What would happen if we forgot it?</li>
+<li>Why did we have to load <code>Species</code> and <code>Site</code> before <code>Bird_nests</code>?</li>
 </ol>
 
 

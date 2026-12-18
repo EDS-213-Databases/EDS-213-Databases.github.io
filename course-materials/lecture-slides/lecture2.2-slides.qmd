@@ -147,10 +147,7 @@ DuckDB is an **in-process analytical database**. It runs directly on your machin
 
 ::::
 
-
-
 ---
-
 
 ## {#sql-notes data-menu-title="SQL: things to know"}
 
@@ -204,7 +201,6 @@ A query can be one line or twenty. SQL doesn't care about line breaks or indenta
 
 ---
 
-
 ## {#install data-menu-title="Install and launch"}
 
 [Install and launch]{.slide-title}
@@ -239,10 +235,10 @@ duckdb
 **Launch with a persistent file:**
 
 ```bash
-duckdb stream_chemistry.db
+duckdb ASDN.duckdb
 ```
 
-The `.db` file is created if it doesn't exist, or opened if it does.
+The `.duckdb` file is created if it doesn't exist, or opened if it does.
 
 <br>
 
@@ -258,28 +254,107 @@ The `.db` file is created if it doesn't exist, or opened if it does.
 
 ---
 
-## {#load-data data-menu-title="Load data from CSV"}
+## {#what-we-build data-menu-title="What we're building today"}
 
-[Load data from a CSV]{.slide-title}
+[What we're building today]{.slide-title}
 
 <hr>
 
-DuckDB can create a table and load a CSV in one statement:
+We'll load six CSV files into a single DuckDB database. By the end of today you'll have `ASDN.duckdb` ready to query next week.
+
+<br>
+
+::: {style="font-size: 0.75em;"}
+
+```
+Species ──────────────┐
+ Code (PK)            │
+ Common_name          │
+ Scientific_name      ▼
+                 Bird_nests ──────────────┐
+Site ──────────► Site (FK)               │
+ Code (PK)       Nest_ID (PK)            ▼
+ Site_name       Species (FK)       Bird_eggs
+ Location                           Nest_ID (FK, PK)
+ Latitude                           Egg_num (PK)
+ Longitude                          Length
+ Area                               Width
+
+snow_survey          species_presence
+ (from Tuesday)       (from Tuesday)
+```
+
+:::
+
+---
+
+## {#creation-order data-menu-title="Creation order: FKs matter"}
+
+[Creation order: foreign keys matter]{.slide-title}
+
+<hr>
+
+A foreign key says *"this value must exist in another table."* That table must exist — and have its data — **before** you can load the table that references it.
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Load order today:**
+
+1. `Species` — no dependencies
+2. `Site` — no dependencies
+3. `Bird_nests` — needs Site and Species
+4. `Bird_eggs` — needs Bird_nests
+5. `snow_survey` — no dependencies
+6. `species_presence` — no dependencies
+
+:::
+
+::: {.column width="50%"}
+
+**What happens if you get the order wrong:**
 
 ```sql
-CREATE TABLE stream_chemistry AS
-SELECT * FROM read_csv_auto('stream_chemistry_clean.csv', nullstr = '');
+-- Load Bird_nests before Species exists
+Error: Foreign key constraint failed:
+  'barr' not found in Site(Code)
+```
+
+The database rejects the row to protect referential integrity.
+
+:::
+
+::::
+
+---
+
+## {#read-csv-auto data-menu-title="read_csv_auto"}
+
+[Loading from CSV: `read_csv_auto`]{.slide-title}
+
+<hr>
+
+DuckDB can create a table and populate it from a CSV in one statement:
+
+```sql
+CREATE TABLE Species AS
+SELECT * FROM read_csv_auto('species.csv', nullstr = '');
 ```
 
 <br>
 
 ::: {.fragment}
 
-**What `read_csv_auto` does:**
+**What this does:**
 
-- Infers column names from the header row
-- Infers data types from the values
-- `nullstr = ''` tells DuckDB to read blank cells as `NULL`
+- Reads `species.csv` and infers column names from the header
+- Infers the data type of each column from the values
+- `nullstr = ''` treats blank cells as `NULL` (not empty string)
+- Creates the table with those inferred types
+- Inserts all rows
 
 :::
 
@@ -287,65 +362,124 @@ SELECT * FROM read_csv_auto('stream_chemistry_clean.csv', nullstr = '');
 
 <br>
 
-**Take a first look:**
+**When you need more control**, define the table first, then load:
 
 ```sql
-SELECT * FROM stream_chemistry LIMIT 5;
+CREATE TABLE Site (
+    Code     VARCHAR PRIMARY KEY,
+    Latitude FLOAT CHECK (Latitude BETWEEN -90 AND 90)
+);
+INSERT INTO Site SELECT * FROM read_csv_auto('site.csv', nullstr = '');
 ```
 
 :::
 
 ---
 
-## {#explore-structure data-menu-title="Explore: structure"}
+## {#load-lookup data-menu-title="Load lookup tables"}
 
-[SQL Exploration]{.slide-title}
+[Step 1: Load the lookup tables]{.slide-title}
 
 <hr>
 
-Start by understanding what tables exist and what their structure looks like.
+Start with the two tables that nothing else depends on.
 
 ```sql
--- What tables are in this database?
-.tables
+-- Species: 99 rows, one per species code
+CREATE TABLE Species AS
+SELECT * FROM read_csv_auto('species.csv', nullstr = '');
 
--- What does the CREATE TABLE statement look like?
-.schema stream_chemistry
-
--- What are the column names and types?
-DESCRIBE stream_chemistry;
+-- Site: 16 rows, one per field site
+CREATE TABLE Site AS
+SELECT Code,
+       "Site name"                   AS Site_name,
+       Location,
+       Latitude,
+       Longitude,
+       "Total_Study_Plot_Area_(ha)"  AS Area
+FROM read_csv_auto('site.csv', nullstr = '');
 ```
 
 ::: {.fragment}
 
-`DESCRIBE` is your most useful first command. It tells you column names, data types, whether nulls are allowed, and default values all at once.
+The `Site` load uses column aliasing because the CSV headers have spaces and special characters. DuckDB lets you quote them with `"double quotes"`.
 
 :::
 
 ---
 
-## {#explore-data data-menu-title="Explore: data"}
+## {#load-observations data-menu-title="Load observation tables"}
 
-[What does the data look like?]{.slide-title}
+[Step 2: Load the observation tables]{.slide-title}
 
 <hr>
 
+Now load the tables with foreign keys — `Site` and `Species` are already in place.
+
 ```sql
--- Preview a few rows
-SELECT * FROM stream_chemistry LIMIT 10;
+-- Bird_nests: 1,547 nests; each references a Site and a Species
+CREATE TABLE Bird_nests AS
+SELECT * FROM read_csv_auto('nests_big.csv', nullstr = '');
 
--- What sites are in this dataset?
-SELECT DISTINCT site_code, site_name
-FROM stream_chemistry
-ORDER BY site_code;
-
--- What date range does the data cover?
-SELECT MIN(date), MAX(date)
-FROM stream_chemistry;
+-- Bird_eggs: 406 measurements; each references a Nest_ID
+CREATE TABLE Bird_eggs AS
+SELECT * FROM read_csv_auto('eggs_big.csv', nullstr = '');
 ```
+
+::: {.fragment}
+
+<br>
+
+Then add the two tables you cleaned on Tuesday:
+
+```sql
+CREATE TABLE snow_survey AS
+SELECT * FROM read_csv_auto('snow_survey.csv', nullstr = '');
+
+CREATE TABLE species_presence AS
+SELECT * FROM read_csv_auto('species_presence.csv', nullstr = '');
+```
+
+:::
 
 ---
 
+## {#verify data-menu-title="Verify the database"}
+
+[Step 3: Verify what loaded]{.slide-title}
+
+<hr>
+
+Always confirm row counts after loading. A silent truncation is worse than an error.
+
+```sql
+SELECT 'Species'          AS tbl, COUNT(*) AS n FROM Species
+UNION ALL
+SELECT 'Site',                     COUNT(*)     FROM Site
+UNION ALL
+SELECT 'Bird_nests',               COUNT(*)     FROM Bird_nests
+UNION ALL
+SELECT 'Bird_eggs',                COUNT(*)     FROM Bird_eggs
+UNION ALL
+SELECT 'snow_survey',              COUNT(*)     FROM snow_survey
+UNION ALL
+SELECT 'species_presence',         COUNT(*)     FROM species_presence;
+```
+
+::: {.fragment}
+
+**Expected counts:**
+
+| Table | Rows |
+|---|---|
+| Species | 99 |
+| Site | 16 |
+| Bird_nests | 1,547 |
+| Bird_eggs | 406 |
+
+:::
+
+---
 
 ## {#cli-commands data-menu-title="Useful CLI commands"}
 
@@ -358,7 +492,7 @@ FROM stream_chemistry;
 | Command | What it does |
 |---|---|
 | `.tables` | List all tables |
-| `.schema stream_chemistry` | Show the CREATE TABLE statement |
+| `.schema Bird_nests` | Show the CREATE TABLE statement |
 | `.quit` | Exit DuckDB |
 | `.read load.sql` | Run all SQL from a file |
 | `.output results.csv` | Write query output to a CSV |
@@ -393,8 +527,8 @@ duckdb         # no file
 Tables and data are written to disk automatically as you work. No explicit save step needed.
 
 ```bash
-duckdb stream_chemistry.db
-.quit          # .db file stays on disk
+duckdb ASDN.duckdb
+.quit          # .duckdb file stays on disk
 ```
 
 :::
@@ -420,7 +554,7 @@ To save query output to a file, use `.output` before running your query:
 
 ```sql
 .output results.csv
-SELECT * FROM stream_chemistry LIMIT 10;
+SELECT * FROM snow_survey LIMIT 10;
 .output         -- stop writing to file
 ```
 :::

@@ -12,7 +12,7 @@ format:
 
 [EDS 213: Lecture 3.1]{.custom-title}
 
-[*CREATE TABLE, constraints, loading CSV, SELECT*]{.custom-subtitle}
+[*Exploring a database: SELECT, WHERE, ORDER BY*]{.custom-subtitle}
 
 <hr class="hr-teal">
 
@@ -30,92 +30,97 @@ By the end of this lecture, you will be able to:
 
 <br>
 
+- Open an existing DuckDB database and explore its structure
 - Navigate the **DuckDB shell** and use basic meta-commands
-- Write `CREATE TABLE` statements with appropriate **data types** and **constraints**
-- Load CSV data into DuckDB using `COPY` and `read_csv_auto`
-- Write `SELECT` queries with `WHERE`, `ORDER BY`, and column expressions
-- Filter rows using comparison operators, `LIKE`, `IN`, `BETWEEN`, and `IS NULL`
+- Write `SELECT` queries to retrieve specific columns and rows
+- Filter rows using `WHERE` with comparison operators, `LIKE`, `IN`, `BETWEEN`, and `IS NULL`
+- Sort results with `ORDER BY`, including NULL handling
 
 ---
 
-## {#sql-history data-menu-title="SQL: a brief history"}
+## {#what-is-sql data-menu-title="What is SQL?"}
 
-[SQL: a brief history]{.slide-title}
+[What is SQL?]{.slide-title}
 
 <hr>
 
-:::: {.columns}
-
-::: {.column width="55%"}
-
-**SQL** (Structured Query Language) was developed at IBM in the early 1970s, based on Codd's relational algebra.
+**SQL** (Structured Query Language) is the standard language for interacting with relational databases.
 
 <br>
 
-**Timeline:**
-- **1974**: SEQUEL (precursor to SQL) at IBM
-- **1979**: First commercial implementation (Oracle)
-- **1986**: SQL becomes an ANSI standard
-- **1992**: SQL-92 — the foundational standard
-- **1999**: SQL:1999 — recursive queries, triggers
-- **2003**: SQL:2003 — window functions, XML
-- **2016**: SQL:2016 — JSON support
-- **2023**: SQL:2023 — property graph queries
+**Four things you'll do with SQL:**
 
-:::
-
-::: {.column width="45%"}
-
-**Why this matters:**
-
-SQL is a **declarative language** — you describe *what* you want, not *how* to get it. The DBMS figures out the execution plan.
+| | Command(s) |
+|---|---|
+| Define structure | `CREATE`, `ALTER`, `DROP` |
+| Load & modify data | `INSERT`, `UPDATE`, `DELETE` |
+| Query data | `SELECT` |
+| Manage transactions | `BEGIN`, `COMMIT` |
 
 <br>
 
-```sql
--- Declarative: "give me
--- species with > 10 observations"
-SELECT species_code, COUNT(*)
-FROM observations
-GROUP BY species_code
-HAVING COUNT(*) > 10;
+This course focuses on **defining structure** and **querying**. We'll cover modifying data and transactions in Week 5.
+
+---
+
+## {#meet-the-database data-menu-title="Meet the database"}
+
+[Meet the database]{.slide-title}
+
+<hr>
+
+We'll use `ASDN.duckdb` throughout the course. This database has data from the **Arctic Shorebird Demographics Network**, a multi-institution field research program.
+
+<br>
+
+It contains annual nest monitoring surveys at **16 field camps** across Alaska, Canada, and Russia from **1993–2014**.
+
+<br>
+
+| Table | Description | Rows |
+|---|---|---|
+| `Site` | Field camp locations with coordinates and plot area | 16 |
+| `Species` | Reference list of birds, mammals, and predators | 99 |
+| `Personnel` | Field observers and researchers | 269 |
+| `Camp_assignment` | Who was deployed to which site and when | 441 |
+| `Bird_nests` | Nest monitoring records | 1,547 |
+| `Bird_eggs` | Egg measurements from monitored nests | 406 |
+
+---
+
+## {#schema data-menu-title="The schema"}
+
+[The schema]{.slide-title}
+
+<hr>
+
 ```
+Site                    Species                    Personnel
+────────────────        ───────────────────        ──────────────────
+Code        PK          Code        PK             Abbreviation  PK
+Site_name               Common_name                Name
+Location                Scientific_name
+Latitude                Relevance
+Longitude
+Area
 
-No loops. No iteration. Just intent.
 
-<br>
-
-Skills learned in DuckDB transfer directly to PostgreSQL, BigQuery, Snowflake, and others.
-
-:::
-
-::::
-
----
-
-## {#sql-sublanguages data-menu-title="SQL sublanguages"}
-
-[SQL sublanguages]{.slide-title}
-
-<hr>
-
-SQL is divided into sublanguages based on purpose:
-
-<br>
-
-| Sublanguage | Stands for | Commands | Purpose |
-|---|---|---|---|
-| **DDL** | Data Definition Language | `CREATE`, `ALTER`, `DROP` | Define and modify schema |
-| **DML** | Data Manipulation Language | `INSERT`, `UPDATE`, `DELETE` | Modify data |
-| **DQL** | Data Query Language | `SELECT` | Retrieve data |
-| **DCL** | Data Control Language | `GRANT`, `REVOKE` | Manage permissions |
-| **TCL** | Transaction Control Language | `BEGIN`, `COMMIT`, `ROLLBACK` | Manage transactions |
-
-<br>
-
-::: {.fragment}
-In this course, we'll spend most time on **DDL** (building schema) and **DQL** (querying). We'll cover **DML** (modifying data) and **TCL** (transactions) in Week 5.
-:::
+Bird_nests                              Camp_assignment
+──────────────────────────────          ──────────────────────────
+Nest_ID      PK                         Year
+Book_page                               Site          FK → Site
+Year                                    Observer      FK → Personnel
+Site         FK → Site                  Start
+Species      FK → Species               End
+Observer     FK → Personnel
+Date_found
+how_found                               Bird_eggs
+Clutch_max                              ─────────────────────────
+floatAge                                Nest_ID  FK → Bird_nests ┐ PK
+ageMethod                               Egg_num                  ┘
+                                        Length
+                                        Width
+```
 
 ---
 
@@ -129,24 +134,20 @@ In this course, we'll spend most time on **DDL** (building schema) and **DQL** (
 
 ::: {.column width="55%"}
 
-**Starting DuckDB:**
+**Opening an existing database:**
 
 ```bash
-# In-memory database (temporary)
-duckdb
-
-# Persistent database file
-duckdb my_project.duckdb
+# Open the course database
+duckdb ASDN.duckdb
 ```
 
 **Meta-commands (dot-commands):**
 
 ```sql
 .help          -- list all commands
-.open file.db  -- open/create a database
 .tables        -- list all tables
 .schema        -- show all CREATE TABLE stmts
-.schema sites  -- show one table's schema
+.schema Site   -- show one table's schema
 .exit          -- quit DuckDB
 .mode table    -- pretty table output
 .mode csv      -- CSV output
@@ -184,154 +185,36 @@ D> SELECT current_date;
 
 ---
 
-## {#create-table data-menu-title="CREATE TABLE syntax"}
+## {#exploring-schema data-menu-title="Exploring an unfamiliar database"}
 
-[CREATE TABLE syntax]{.slide-title}
+[Exploring an unfamiliar database]{.slide-title}
 
 <hr>
 
-```sql
-CREATE TABLE sites (
-  site_code    VARCHAR    PRIMARY KEY,
-  site_name    VARCHAR    NOT NULL,
-  latitude     DOUBLE     CHECK (latitude BETWEEN -90 AND 90),
-  longitude    DOUBLE     CHECK (longitude BETWEEN -180 AND 180),
-  habitat_type VARCHAR,
-  established  DATE
-);
-
-CREATE TABLE observations (
-  obs_id       INTEGER    PRIMARY KEY,
-  site_code    VARCHAR    NOT NULL REFERENCES sites(site_code),
-  species_code VARCHAR    NOT NULL,
-  obs_date     DATE       NOT NULL,
-  count        INTEGER    CHECK (count >= 0),
-  observer     VARCHAR
-);
-```
+When you open a database you didn't build, start with these four moves:
 
 <br>
 
-**Syntax rules:**
-- Column definitions: `column_name   data_type   [constraints]`
-- Table-level constraints go after all column definitions
-- End with `;` — always
+```sql
+-- 1. What tables exist?
+.tables
 
----
+-- 2. How were they built?
+.schema
 
-## {#data-type-choices data-menu-title="Data type choices"}
+-- 3. What does the data actually look like?
+SELECT * FROM Site;
+SELECT * FROM Bird_nests LIMIT 5;
 
-[Data type choices]{.slide-title}
-
-<hr>
-
-| Situation | Use | Don't use |
-|---|---|---|
-| Whole numbers, counts, years | `INTEGER` | `DOUBLE` (imprecise) |
-| Very large integers (> 2B) | `BIGINT` | `INTEGER` (overflow) |
-| Coordinates, percentages, measurements | `DOUBLE` | `VARCHAR` |
-| Exact decimal money or ratios | `DECIMAL(10,4)` | `DOUBLE` (floating point error) |
-| Short codes, names, free text | `VARCHAR` | `CHAR(n)` (wastes space) |
-| Calendar dates | `DATE` | `VARCHAR` (can't sort/compare) |
-| Date + time | `TIMESTAMP` | `VARCHAR` |
-| Yes/no flags | `BOOLEAN` | `INTEGER` (0/1 is ambiguous) |
+-- 4. How much data is there?
+SELECT COUNT(*) FROM Bird_nests;
+```
 
 <br>
 
 ::: {.fragment}
-**Common mistake:** Using `VARCHAR` for latitude/longitude because the CSV column "looks like text". Always `DOUBLE` for coordinates.
-
-**Common mistake:** Using `DOUBLE` for year (2024.0 instead of 2024). Use `INTEGER`.
+You'll do this every time you start working with someone else's database — or your own after a few months away from it.
 :::
-
----
-
-## {#constraints data-menu-title="Constraints"}
-
-[Constraints]{.slide-title}
-
-<hr>
-
-Constraints are rules that the database enforces on every INSERT and UPDATE. If a row violates a constraint, the operation fails.
-
-<br>
-
-| Constraint | Purpose | Example |
-|---|---|---|
-| `PRIMARY KEY` | Unique + NOT NULL; identifies each row | `site_code VARCHAR PRIMARY KEY` |
-| `NOT NULL` | Column must have a value | `site_name VARCHAR NOT NULL` |
-| `UNIQUE` | No two rows can have the same value | `email VARCHAR UNIQUE` |
-| `CHECK` | Value must satisfy an expression | `CHECK (latitude BETWEEN -90 AND 90)` |
-| `FOREIGN KEY` / `REFERENCES` | Value must exist in another table | `REFERENCES sites(site_code)` |
-
-<br>
-
-::: {.fragment}
-**Philosophy:** Let the database enforce what it can. Don't rely on application code to prevent bad data — a constraint runs on every write, from every source, forever.
-:::
-
----
-
-## {#loading-csv data-menu-title="Loading CSV data"}
-
-[Loading CSV data]{.slide-title}
-
-<hr>
-
-**Two approaches in DuckDB:**
-
-<br>
-
-:::: {.columns}
-
-::: {.column width="50%"}
-
-**Approach 1: COPY**
-
-Requires the table to exist first.
-
-```sql
--- Create table with explicit types
-CREATE TABLE sites (
-  site_code VARCHAR PRIMARY KEY,
-  site_name  VARCHAR NOT NULL,
-  latitude   DOUBLE,
-  longitude  DOUBLE
-);
-
--- Then load from CSV
-COPY sites FROM 'sites_clean.csv'
-  (HEADER TRUE, NULLSTR 'NA');
-```
-
-Best when you've already written your schema (which you should have from your cleaning work).
-
-:::
-
-::: {.column width="50%"}
-
-**Approach 2: read_csv_auto**
-
-Creates the table automatically by inferring types.
-
-```sql
--- Creates table AND loads in one step
-CREATE TABLE sites AS
-  SELECT * FROM read_csv_auto(
-    'sites_clean.csv'
-  );
-
--- Or query CSV without creating a table
-SELECT site_code, COUNT(*)
-FROM read_csv_auto('obs.csv')
-GROUP BY site_code;
-```
-
-Good for quick exploration, but DuckDB's type inference can be wrong.
-
-:::
-
-::::
 
 ---
 
@@ -349,20 +232,22 @@ WHERE  condition
 ORDER BY column1 ASC, column2 DESC;
 
 -- Select all columns
-SELECT * FROM sites;
+SELECT * FROM Site;
 
--- Select specific columns with alias
-SELECT site_code,
-       site_name AS name,
-       ROUND(latitude, 2) AS lat
-FROM sites;
+-- Select specific columns
+SELECT Code, Site_name, Location, Area
+FROM Site;
 
--- Computed column
-SELECT site_code,
-       latitude,
-       longitude,
-       ABS(latitude) AS abs_lat
-FROM sites;
+-- Column alias and computed column
+SELECT Code,
+       Site_name           AS name,
+       ROUND(Latitude, 1)  AS lat
+FROM Site;
+
+-- From Bird_nests
+SELECT Nest_ID, Site, Species, Date_found, Clutch_max
+FROM Bird_nests
+LIMIT 10;
 ```
 
 <br>
@@ -379,30 +264,29 @@ FROM sites;
 
 ```sql
 -- Comparison operators
-WHERE count > 10
-WHERE obs_date >= '2024-01-01'
-WHERE habitat_type = 'tundra'      -- text: use single quotes
-WHERE habitat_type <> 'forest'     -- not equal
+WHERE Area > 500                       -- large study plots (> 500 ha)
+WHERE Year = 2010
+WHERE Site = 'barr'                    -- text: use single quotes
+WHERE Clutch_max <> 4                  -- not equal
 
 -- Pattern matching (% = any chars, _ = one char)
-WHERE site_name LIKE 'Bar%'        -- starts with Bar
-WHERE species_code LIKE '_UNL'     -- 4-char code ending in UNL
+WHERE Location LIKE 'Alaska%'          -- sites in Alaska
+WHERE Common_name LIKE '%Sandpiper'    -- sandpiper species
 
 -- Set membership
-WHERE habitat_type IN ('tundra', 'wetland', 'shrub')
+WHERE how_found IN ('searcher', 'rope')
 
 -- Range (inclusive on both ends)
-WHERE count BETWEEN 5 AND 50
-WHERE obs_date BETWEEN '2024-06-01' AND '2024-08-31'
+WHERE Clutch_max BETWEEN 3 AND 5
+WHERE Date_found BETWEEN '2010-06-01' AND '2010-07-31'
 
 -- NULL testing (NEVER use = NULL)
-WHERE observer IS NULL             -- missing observer
-WHERE observer IS NOT NULL         -- has an observer
+WHERE ageMethod IS NULL                -- age method not recorded
+WHERE Observer IS NOT NULL             -- has an assigned observer
 
 -- Combining conditions
-WHERE habitat_type = 'tundra' AND count > 10
-WHERE habitat_type = 'tundra' OR count > 100
-WHERE NOT (count IS NULL)
+WHERE Location LIKE 'Alaska%' AND Area > 200
+WHERE Relevance = 'Study species' OR Relevance LIKE '%predator%'
 ```
 
 ---
@@ -415,21 +299,21 @@ WHERE NOT (count IS NULL)
 
 ```sql
 -- Single column, ascending (default)
-SELECT * FROM observations
-ORDER BY obs_date;
+SELECT * FROM Site
+ORDER BY Area;
 
--- Descending
-SELECT * FROM observations
-ORDER BY count DESC;
+-- Descending — largest study plots first
+SELECT * FROM Site
+ORDER BY Area DESC;
 
 -- Multiple columns: primary then secondary sort
-SELECT site_code, obs_date, count
-FROM observations
-ORDER BY site_code ASC, obs_date DESC;
+SELECT Site, Species, Date_found, Clutch_max
+FROM Bird_nests
+ORDER BY Site ASC, Date_found DESC;
 
 -- Sorting with NULLs: control placement
-ORDER BY count DESC NULLS LAST;   -- NULLs go at the bottom
-ORDER BY count ASC NULLS FIRST;   -- NULLs go at the top
+ORDER BY Clutch_max DESC NULLS LAST;   -- NULLs go at the bottom
+ORDER BY floatAge ASC NULLS FIRST;     -- NULLs go at the top
 ```
 
 <br>
@@ -453,20 +337,19 @@ ORDER BY count ASC NULLS FIRST;   -- NULLs go at the top
 **Today's key concepts:**
 
 ::: {.incremental}
-1. SQL is a **declarative language** — describe the result you want, let DuckDB find it
-2. `CREATE TABLE` with explicit types and constraints is always better than letting DuckDB infer types from CSV
-3. `WHERE` filters rows; use `IS NULL` / `IS NOT NULL` (never `= NULL`); `IN`, `BETWEEN`, `LIKE` cover common patterns
+1. Use `.tables` and `.schema` to orient yourself in any database before writing queries
+2. `SELECT` controls *which columns* you see; `WHERE` controls *which rows*; `ORDER BY` controls the sort
+3. Use `IS NULL` / `IS NOT NULL` — never `= NULL`; `IN`, `BETWEEN`, `LIKE` cover the most common filter patterns
 :::
 
 <br>
 
 **Live demo checklist** — before Thursday, make sure you can:
 
-- [ ] Open a persistent DuckDB file from the shell
-- [ ] Create a table with at least one FK constraint
-- [ ] COPY a CSV into it
-- [ ] Run a SELECT with WHERE and ORDER BY
-- [ ] Run `.schema` to verify your table definition
+- [ ] Open `ASDN.duckdb` from the shell
+- [ ] Run `.tables` and `.schema` to explore the structure
+- [ ] Write a `SELECT` with specific columns and a `WHERE` clause
+- [ ] Sort results with `ORDER BY` and control NULL placement
 
 ---
 

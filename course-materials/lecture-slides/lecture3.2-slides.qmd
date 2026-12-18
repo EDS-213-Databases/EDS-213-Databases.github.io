@@ -12,7 +12,7 @@ format:
 
 [EDS 213: Lecture 3.2]{.custom-title}
 
-[*Aggregation, GROUP BY, HAVING, and NULL logic*]{.custom-subtitle}
+[*Building a database: CREATE TABLE, constraints, and loading CSV*]{.custom-subtitle}
 
 <hr class="hr-teal">
 
@@ -30,448 +30,337 @@ By the end of this lecture, you will be able to:
 
 <br>
 
-- Use `COUNT`, `SUM`, `AVG`, `MIN`, and `MAX` correctly, understanding how NULLs are handled
-- Distinguish `COUNT(*)` from `COUNT(column)` and explain the difference
-- Write `GROUP BY` queries that aggregate data by one or more columns
-- Apply `HAVING` to filter groups (not rows) after aggregation
-- Explain SQL's **three-valued logic** (TRUE, FALSE, NULL) and its consequences for `WHERE` clauses
-- Predict the result of NULL arithmetic and NULL comparisons
+- Write `CREATE TABLE` statements with appropriate **data types**
+- Apply **constraints** (`PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK`) to enforce data quality
+- Define **foreign keys** and explain what referential integrity means in practice
+- Explain the correct **order of table creation** when relationships exist
+- Load CSV data into DuckDB using `COPY`
 
 ---
 
-## {#aggregate-functions data-menu-title="Aggregate functions"}
+## {#schema-first data-menu-title="Start with the schema"}
 
-[Aggregate functions]{.slide-title}
+[Start with the schema]{.slide-title}
 
 <hr>
 
-Aggregate functions collapse many rows into a single summary value.
+The database you queried on Tuesday didn't build itself. Someone had to design and create it.
 
 <br>
 
-```sql
--- Count of all rows
-SELECT COUNT(*) FROM observations;
+Today we build it. We'll recreate the **ASDN database** table by table.
 
--- Count of non-NULL values in a specific column
-SELECT COUNT(count) FROM observations;
+<br>
 
--- Sum of a column
-SELECT SUM(count) AS total_birds FROM observations;
+**The creation order matters** — referenced tables must exist before referencing tables:
 
--- Average
-SELECT AVG(count) AS avg_count FROM observations;
-
--- Min and max
-SELECT MIN(obs_date) AS earliest,
-       MAX(obs_date) AS latest
-FROM observations;
-
--- Multiple aggregations in one query
-SELECT COUNT(*) AS n_obs,
-       SUM(count) AS total,
-       ROUND(AVG(count), 2) AS mean,
-       MIN(count) AS minimum,
-       MAX(count) AS maximum
-FROM observations;
+```
+1. Species    (no dependencies)
+2. Site       (no dependencies)
+3. Personnel  (no dependencies)
+4. Bird_nests (references Site, Species, Personnel)
+5. Bird_eggs  (references Site, Bird_nests)
+6. Camp_assignment (references Site, Personnel)
 ```
 
 ---
 
-## {#count-star-vs-col data-menu-title="COUNT(*) vs COUNT(col)"}
+## {#create-table data-menu-title="CREATE TABLE syntax"}
 
-[COUNT(*) vs COUNT(col)]{.slide-title}
+[CREATE TABLE syntax]{.slide-title}
 
 <hr>
 
-This is one of the most important distinctions in SQL — and one of the most common sources of bugs.
+```sql
+CREATE TABLE Species (
+    Code            VARCHAR  PRIMARY KEY,
+    Common_name     VARCHAR  NOT NULL,
+    Scientific_name VARCHAR,
+    Relevance       VARCHAR
+);
+
+CREATE TABLE Site (
+    Code      VARCHAR  PRIMARY KEY,
+    Site_name VARCHAR  NOT NULL UNIQUE,
+    Location  VARCHAR  NOT NULL,
+    Latitude  FLOAT    NOT NULL CHECK (Latitude  BETWEEN -90  AND 90),
+    Longitude FLOAT    NOT NULL CHECK (Longitude BETWEEN -180 AND 180),
+    Area      FLOAT    NOT NULL CHECK (Area > 0)
+);
+```
 
 <br>
 
-:::: {.columns}
-
-::: {.column width="50%"}
-
-**COUNT(\*)** counts **every row** regardless of NULL values.
-
-```sql
--- Returns 1000 if the table has 1000 rows,
--- even if every row has count = NULL
-SELECT COUNT(*) FROM nests;
-```
-
-:::
-
-::: {.column width="50%"}
-
-**COUNT(column)** counts only rows where that column is **NOT NULL**.
-
-```sql
--- Returns fewer than 1000 if some
--- rows have num_eggs = NULL
-SELECT COUNT(num_eggs) FROM nests;
-```
-
-:::
-
-::::
-
-<br>
-
-::: {.fragment}
-
-**Example:**
-
-| nest_id | num_eggs |
-|---|---|
-| 1 | 4 |
-| 2 | NULL |
-| 3 | 3 |
-
-`COUNT(*) = 3`, `COUNT(num_eggs) = 2`
-
-If you want "how many nests were observed", use `COUNT(*)`.
-If you want "how many nests had their eggs counted", use `COUNT(num_eggs)`.
-
-:::
+**Syntax rules:**
+- Column definitions: `column_name   data_type   [constraints]`
+- Table-level constraints (like `UNIQUE` across multiple columns) go after all column definitions
+- End every statement with `;`
 
 ---
 
-## {#group-by data-menu-title="GROUP BY"}
+## {#data-types data-menu-title="Data type choices"}
 
-[GROUP BY]{.slide-title}
-
-<hr>
-
-`GROUP BY` splits the rows into groups and applies aggregate functions to each group separately.
-
-<br>
-
-```sql
--- Count observations per site
-SELECT site_code,
-       COUNT(*) AS n_observations
-FROM observations
-GROUP BY site_code
-ORDER BY n_observations DESC;
-```
-
-<br>
-
-**Rule:** Every column in `SELECT` must be either:
-- In the `GROUP BY` clause, **or**
-- Wrapped in an aggregate function
-
-```sql
--- This FAILS: obs_date is not aggregated or grouped
-SELECT site_code, obs_date, COUNT(*)
-FROM observations
-GROUP BY site_code;  -- obs_date is missing from GROUP BY
-
--- This WORKS
-SELECT site_code, COUNT(*), MAX(obs_date) AS last_obs
-FROM observations
-GROUP BY site_code;
-```
-
----
-
-## {#group-by-multiple data-menu-title="GROUP BY multiple columns"}
-
-[GROUP BY with multiple columns]{.slide-title}
+[Data type choices]{.slide-title}
 
 <hr>
 
-You can group by multiple columns to create finer-grained summaries.
-
-<br>
-
-```sql
--- Count observations per site per year
-SELECT site_code,
-       YEAR(obs_date) AS obs_year,
-       COUNT(*) AS n_obs,
-       SUM(count) AS total_birds
-FROM observations
-GROUP BY site_code, YEAR(obs_date)
-ORDER BY site_code, obs_year;
-```
-
-<br>
-
-**Result:**
-
-| site_code | obs_year | n_obs | total_birds |
-|---|---|---|---|
-| BARR | 2022 | 45 | 892 |
-| BARR | 2023 | 51 | 1043 |
-| BURN | 2022 | 38 | 611 |
-| BURN | 2023 | 42 | 729 |
-
-Each combination of `(site_code, obs_year)` becomes its own group.
-
----
-
-## {#having-vs-where data-menu-title="HAVING vs. WHERE"}
-
-[HAVING vs. WHERE]{.slide-title}
-
-<hr>
-
-:::: {.columns}
-
-::: {.column width="50%"}
-
-**WHERE** filters **rows** before aggregation.
-
-```sql
--- Only include observations from 2024
--- BEFORE grouping
-SELECT site_code, COUNT(*) AS n_obs
-FROM observations
-WHERE YEAR(obs_date) = 2024
-GROUP BY site_code;
-```
-
-:::
-
-::: {.column width="50%"}
-
-**HAVING** filters **groups** after aggregation.
-
-```sql
--- Only include sites that have
--- more than 10 observations
-SELECT site_code, COUNT(*) AS n_obs
-FROM observations
-GROUP BY site_code
-HAVING COUNT(*) > 10;
-```
-
-:::
-
-::::
-
-<br>
-
-**Using both together:**
-
-```sql
--- From 2024 observations, show sites with > 5 obs
-SELECT site_code,
-       COUNT(*) AS n_obs,
-       AVG(count) AS avg_count
-FROM observations
-WHERE YEAR(obs_date) = 2024
-GROUP BY site_code
-HAVING COUNT(*) > 5
-ORDER BY avg_count DESC;
-```
-
----
-
-## {#three-valued-logic data-menu-title="Three-valued logic"}
-
-[Three-valued logic: TRUE, FALSE, NULL]{.slide-title}
-
-<hr>
-
-SQL uses **three-valued logic** — the result of a comparison can be TRUE, FALSE, or **NULL (unknown)**.
-
-<br>
-
-This surprises every new SQL user. NULL doesn't mean false. It means *unknown*.
-
-<br>
-
-| Expression | Result | Why |
+| Situation | Use | Don't use |
 |---|---|---|
-| `5 > 3` | TRUE | Known fact |
-| `5 > 10` | FALSE | Known fact |
-| `NULL > 3` | NULL | We don't know the value |
-| `NULL = NULL` | NULL | We don't know if two unknowns are equal |
-| `NULL IS NULL` | TRUE | We know the absence is absent |
-| `NULL IS NOT NULL` | FALSE | The absence is not present |
+| Whole numbers, counts, years | `INTEGER` | `DOUBLE` (imprecise) |
+| Very large integers (> 2B) | `BIGINT` | `INTEGER` (overflow) |
+| Coordinates, percentages, measurements | `FLOAT` / `DOUBLE` | `VARCHAR` |
+| Exact decimal money or ratios | `DECIMAL(10,4)` | `DOUBLE` (floating point error) |
+| Short codes, names, free text | `VARCHAR` | `CHAR(n)` (wastes space) |
+| Calendar dates | `DATE` | `VARCHAR` (can't sort/compare) |
+| Date + time | `TIMESTAMP` | `VARCHAR` |
+| Yes/no flags | `BOOLEAN` | `INTEGER` (0/1 is ambiguous) |
 
 <br>
 
 ::: {.fragment}
-**Critical rule for WHERE clauses:** A row is returned only if the WHERE condition evaluates to **TRUE**. Rows where the condition is NULL (unknown) are filtered out — just like FALSE.
+**In the ASDN schema:** `Latitude` and `Longitude` are `FLOAT` — never `VARCHAR`. `Year` is `INTEGER`. `Date_found` is `DATE` so we can filter by date ranges.
 :::
 
 ---
 
-## {#null-arithmetic data-menu-title="NULL arithmetic"}
+## {#constraints data-menu-title="Constraints"}
 
-[NULL arithmetic]{.slide-title}
+[Constraints]{.slide-title}
 
 <hr>
 
-Any arithmetic operation involving NULL produces NULL.
+Constraints are rules the database enforces on every `INSERT` and `UPDATE`. If a row violates one, the operation fails.
 
 <br>
 
-```sql
-SELECT NULL + 5;      -- returns NULL
-SELECT NULL * 100;    -- returns NULL
-SELECT NULL + NULL;   -- returns NULL
-SELECT 100 - NULL;    -- returns NULL
-SELECT NULL / 2;      -- returns NULL
-```
-
-<br>
-
-**Why this matters:**
-
-```sql
--- If water_cover or snow_cover is NULL,
--- total will be NULL even if land_cover = 100
-SELECT site_code,
-       water_cover + snow_cover + land_cover AS total
-FROM cover_data;
-```
+| Constraint | Purpose | ASDN example |
+|---|---|---|
+| `PRIMARY KEY` | Unique + NOT NULL; identifies each row | `Code VARCHAR PRIMARY KEY` |
+| `NOT NULL` | Column must have a value | `Location VARCHAR NOT NULL` |
+| `UNIQUE` | No two rows can share the same value | `Site_name VARCHAR UNIQUE` |
+| `CHECK` | Value must satisfy an expression | `CHECK (Area > 0)` |
+| `REFERENCES` | Value must exist in another table | `REFERENCES Site(Code)` |
 
 <br>
 
 ::: {.fragment}
-**Fix:** Use `COALESCE(value, 0)` to substitute a default for NULL before arithmetic.
-
-```sql
-COALESCE(water_cover, 0) + COALESCE(snow_cover, 0) + COALESCE(land_cover, 0)
-```
-
+**Philosophy:** Let the database enforce what it can. A constraint runs on every write, from every source, forever — unlike application code that only runs when it's called.
 :::
 
 ---
 
-## {#null-where data-menu-title="NULL in WHERE clauses"}
+## {#foreign-keys data-menu-title="Foreign keys and referential integrity"}
 
-[NULL in WHERE clauses]{.slide-title}
+[Foreign keys and referential integrity]{.slide-title}
 
 <hr>
 
-The most common NULL-related bug in SQL: using `= NULL` to find missing values.
-
-<br>
+A **foreign key** says: *the value in this column must exist as a primary key in another table.*
 
 ```sql
--- WRONG: returns 0 rows — = NULL is always NULL, never TRUE
-SELECT * FROM observations WHERE observer = NULL;
-
--- CORRECT: use IS NULL
-SELECT * FROM observations WHERE observer IS NULL;
-
--- CORRECT: find rows that DO have an observer
-SELECT * FROM observations WHERE observer IS NOT NULL;
+CREATE TABLE Bird_nests (
+    Nest_ID  VARCHAR  PRIMARY KEY,
+    Year     INTEGER  NOT NULL,
+    Site     VARCHAR  NOT NULL  REFERENCES Site(Code),     -- FK
+    Species  VARCHAR  NOT NULL  REFERENCES Species(Code),  -- FK
+    Observer VARCHAR            REFERENCES Personnel(Abbreviation), -- FK
+    Date_found DATE  NOT NULL,
+    how_found  VARCHAR,
+    Clutch_max INTEGER,
+    floatAge   FLOAT,
+    ageMethod  VARCHAR
+);
 ```
 
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**This INSERT works:**
+```sql
+-- 'barr' exists in Site
+INSERT INTO Bird_nests
+VALUES ('27barrsesa101', 2010,
+        'barr', 'sesa', 'jsmith',
+        '2010-06-15', 'searcher',
+        4, NULL, NULL);
+```
+
+:::
+
+::: {.column width="50%"}
+
+**This INSERT fails:**
+```sql
+-- 'moon' does NOT exist in Site
+INSERT INTO Bird_nests
+VALUES ('27moonsesa101', 2010,
+        'moon', 'sesa', 'jsmith',
+        '2010-06-15', 'searcher',
+        4, NULL, NULL);
+-- Error: Foreign key violation
+```
+
+:::
+
+::::
+
+---
+
+## {#check-constraints data-menu-title="CHECK constraints"}
+
+[CHECK constraints]{.slide-title}
+
+<hr>
+
+`CHECK` lets you embed domain knowledge directly into the schema.
+
 <br>
 
-**NULL in boolean logic:**
-
 ```sql
--- If habitat_type is NULL, this returns NULL (not TRUE, not FALSE)
-WHERE habitat_type = 'tundra' OR habitat_type = 'wetland'
--- To include NULLs explicitly:
-WHERE habitat_type IN ('tundra', 'wetland') OR habitat_type IS NULL
+CREATE TABLE Bird_nests (
+    ...
+    Year       INTEGER NOT NULL CHECK (Year BETWEEN 1950 AND 2015),
+
+    -- Date must fall within the survey year
+    Date_found DATE    NOT NULL
+        CHECK (Date_found BETWEEN (Year || '-01-01')::DATE
+                               AND (Year || '-12-31')::DATE),
+
+    how_found  VARCHAR CHECK (how_found IN ('searcher', 'rope', 'bander')),
+    Clutch_max INTEGER CHECK (Clutch_max BETWEEN 0 AND 20),
+    floatAge   FLOAT   CHECK (floatAge   BETWEEN 0 AND 30),
+    ageMethod  VARCHAR CHECK (ageMethod  IN ('float', 'lay', 'hatch'))
+);
 ```
 
 <br>
 
 ::: {.fragment}
-**Useful function:** `COALESCE(a, b, c)` returns the first non-NULL value. `COALESCE(observer, 'unknown')` replaces NULL with a default.
+The date CHECK — `Date_found BETWEEN (Year||'-01-01')::DATE AND (Year||'-12-31')::DATE` — prevents a nest found in 2010 from being assigned to a 2009 record. The database catches the error automatically.
 :::
 
 ---
 
-## {#null-aggregations data-menu-title="NULL in aggregations"}
+## {#composite-pk data-menu-title="Composite primary keys"}
 
-[NULL in aggregations]{.slide-title}
+[Composite primary keys]{.slide-title}
 
 <hr>
 
-**All aggregate functions ignore NULLs — except `COUNT(*)`.**
+Sometimes no single column uniquely identifies a row — but a *combination* of columns does.
 
 <br>
 
 ```sql
--- Table has 5 rows:
--- num_eggs: 4, 3, NULL, 5, NULL
-
-SELECT COUNT(*) FROM nests;          -- 5 (counts all rows)
-SELECT COUNT(num_eggs) FROM nests;   -- 3 (ignores NULLs)
-SELECT SUM(num_eggs) FROM nests;     -- 12 (ignores NULLs: 4+3+5)
-SELECT AVG(num_eggs) FROM nests;     -- 4.0 (12 / 3, not 12 / 5!)
-SELECT MIN(num_eggs) FROM nests;     -- 3 (ignores NULLs)
-SELECT MAX(num_eggs) FROM nests;     -- 5 (ignores NULLs)
+CREATE TABLE Bird_eggs (
+    Nest_ID  VARCHAR  NOT NULL REFERENCES Bird_nests(Nest_ID),
+    Egg_num  INTEGER  NOT NULL CHECK (Egg_num BETWEEN 1 AND 20),
+    Length   FLOAT    NOT NULL CHECK (Length > 0 AND Length < 100),
+    Width    FLOAT    NOT NULL CHECK (Width  > 0 AND Width  < 100),
+    PRIMARY KEY (Nest_ID, Egg_num)   -- composite key
+);
 ```
 
 <br>
 
+**Why?** A nest can have multiple eggs. Egg #1 from nest `11eabaagc01` and Egg #1 from nest `11eabaagv01` are different rows — but neither `Nest_ID` alone nor `Egg_num` alone is unique. Together they are.
+
+<br>
+
 ::: {.fragment}
-Notice: `AVG` divides by the **count of non-NULL values** (3), not by the total rows (5). This is usually what you want — but it means AVG and `SUM/COUNT(*)` will give different answers.
+**Rule:** Use a composite PK when the natural identifier is a combination of foreign keys — common in junction/detail tables like this one.
 :::
 
 ---
 
-## {#common-pitfall data-menu-title="Common pitfall"}
+## {#creation-order data-menu-title="Order of table creation"}
 
-[Common pitfall: AVG vs. manual average]{.slide-title}
+[Order of table creation matters]{.slide-title}
 
 <hr>
 
+You must create **referenced tables before referencing tables**.
+
+<br>
+
 ```sql
--- Table: num_eggs values are 4, 3, NULL, 5, NULL (5 rows)
-
--- These are DIFFERENT:
-SELECT AVG(num_eggs)                        -- 4.0 (12 / 3)
-FROM nests;
-
-SELECT SUM(num_eggs) / COUNT(*)            -- 2.4 (12 / 5)
-FROM nests;
-
-SELECT SUM(num_eggs) / COUNT(num_eggs)     -- 4.0 (12 / 3) — same as AVG
-FROM nests;
+-- CORRECT: parents before children
+CREATE TABLE Species (...);           -- no FKs
+CREATE TABLE Site (...);              -- no FKs
+CREATE TABLE Personnel (...);         -- no FKs
+CREATE TABLE Bird_nests (             -- references all three above
+    REFERENCES Site(Code),
+    REFERENCES Species(Code),
+    REFERENCES Personnel(Abbreviation)
+);
+CREATE TABLE Bird_eggs (              -- references Bird_nests
+    REFERENCES Bird_nests(Nest_ID)
+);
 ```
 
 <br>
 
-**When does this matter?**
+::: {.fragment}
+Similarly, to drop tables you must drop child tables **before** parent tables — or drop the FK constraint first.
+:::
 
-- `AVG(num_eggs)` = average over *observed* nests only
-- `SUM / COUNT(*)` = average treating unobserved nests as contributing 0 eggs
+---
 
-Which is correct depends on your scientific question. The database doesn't know — **you** have to choose.
+## {#loading-csv data-menu-title="Loading CSV data"}
+
+[Loading CSV data]{.slide-title}
+
+<hr>
+
+Once your table exists, use `COPY` to load data from a CSV:
+
+```sql
+-- Load Species (simple — column names match exactly)
+COPY Species FROM 'species.csv' (HEADER TRUE);
+
+-- Load Site (column names in CSV have spaces — rename on the way in)
+INSERT INTO Site
+    SELECT Code,
+           "Site name"                  AS Site_name,
+           Location, Latitude, Longitude,
+           "Total_Study_Plot_Area_(ha)" AS Area
+    FROM read_csv_auto('site.csv');
+
+-- Load Bird_nests — DuckDB will check every FK on insert
+COPY Bird_nests FROM 'ASDN_Bird_nests.csv' (HEADER TRUE);
+```
 
 <br>
 
 ::: {.fragment}
-Document your choice in a comment. Future you will thank you.
+**Tip:** Always run `SELECT COUNT(*) FROM table` after loading to confirm row counts match the source CSV. If a FK violation occurs during `COPY`, the entire load is rolled back — fix the data, then re-run.
 :::
 
 ---
 
 ## {#summary data-menu-title="Summary"}
 
-[Summary]{.slide-title}
+[Summary & live demo checklist]{.slide-title}
 
 <hr>
 
-**Key takeaways:**
+**Today's key concepts:**
 
 ::: {.incremental}
-1. `COUNT(*)` counts all rows; `COUNT(col)` counts non-NULL values. Aggregate functions (SUM, AVG, MIN, MAX) silently ignore NULLs — which can produce surprising results.
-
-2. `WHERE` filters rows *before* grouping; `HAVING` filters groups *after* aggregation. Use both together for precise control.
-
-3. SQL uses **three-valued logic**: TRUE, FALSE, and NULL (unknown). A row is returned only when the WHERE condition is TRUE. Use `IS NULL` / `IS NOT NULL` — never `= NULL`.
+1. `CREATE TABLE` defines structure — name every column, choose its type, and add constraints to enforce what the database should guarantee
+2. **Foreign keys** enforce referential integrity: a nest can't reference a site that doesn't exist in `Site`
+3. **Order matters**: create parent tables first, load parent data first, then create and load child tables
 :::
 
 <br>
 
-::: {.fragment}
-**Friday lab:** You'll write your first schema, load data, and run SELECT + GROUP BY queries against your project dataset.
-:::
+**Live demo checklist** — by end of lab, make sure you can:
+
+- [ ] Create `Species` and `Site` tables and load them from CSV
+- [ ] Create `Bird_nests` with FK constraints pointing to both
+- [ ] Verify with `.schema` and `SELECT COUNT(*)`
+- [ ] Intentionally trigger a FK violation and read the error message
 
 ---
 

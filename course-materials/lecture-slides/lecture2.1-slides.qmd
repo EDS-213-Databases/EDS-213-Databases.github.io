@@ -356,7 +356,7 @@ Every one of these will either prevent your data from loading into a database at
 | ISO 8601 | `2024-06-01` | **Use this** |
 | US short | `6/1/2024` | Ambiguous |
 | European | `01/06/2024` | Ambiguous |
-| Written out | `June 1, 2024` | Cannot parse |
+| Abbreviated | `29-May-11` | Cannot parse (ASDN raw data) |
 | Excel serial | `45444` | Dangerous |
 
 :::
@@ -439,13 +439,13 @@ df = pd.read_csv("data.csv",
 
 Environmental data can often come in "wide format". This breaks Rule 1: Each row should represent one observation.
 
-<br>
+The ASDN `Daily_species` file records each species as its own column:
 
 **Wide format:**
 
-| site | year | dunl_count | snpl_count | rutu_count |
-|---|---|---|---|---|
-| BARR | 2022 | 15 | 3 | 7 |
+| Year | Site | Date | Dunlin | Western_Sandpiper | Semipalmated_Plover | ... |
+|---|---|---|---|---|---|---|
+| 2003 | barr | 1-Jun-03 | 0 | X | 4 | ... |
 
 <br>
 
@@ -453,14 +453,16 @@ Environmental data can often come in "wide format". This breaks Rule 1: Each row
 
 **Long format (ready for a database):**
 
-| site | year | species | count |
-|---|---|---|---|
-| BARR | 2022 | DUNL | 15 |
-| BARR | 2022 | SNPL | 3 |
+| Year | Site | Date | Species | Obs |
+|---|---|---|---|---|
+| 2003 | barr | 2003-06-01 | Western_Sandpiper | 1 |
+| 2003 | barr | 2003-06-01 | Semipalmated_Plover | 1 |
 
-**R:** `pivot_longer(cols = ends_with("_count"), names_to = "species", values_to = "count")`
+`X` = present but not counted → convert to `1`. Zero-count rows drop out entirely.
 
-**Python:** `df.melt(id_vars=["site", "year"], var_name="species", value_name="count")`
+**R:** `pivot_longer(cols = -(Year:Observer_hours), names_to = "species", values_to = "obs")`
+
+**Python:** `df.melt(id_vars=[...], var_name="species", value_name="obs")`
 
 :::
 
@@ -490,31 +492,32 @@ Environmental data can often come in "wide format". This breaks Rule 1: Each row
 
 ## {#live-coding-intro data-menu-title="Live coding: the dataset"}
 
-[Live coding: SBC LTER stream chemistry]{.slide-title}
+[Live coding: ASDN snow survey]{.slide-title}
 
 <hr>
 
-Data: Stream chemistry from the Santa Barbara Coastal LTER . 6 different watersheds with weekly samples of nutrient concentrations since 2000.
+Data: Periodic snow cover measurements at 16 Arctic field sites, recorded as percentage of snow, water, and exposed land at fixed plots.
 
-**Source:** [EDI knb-lter-sbc.6](https://portal.edirepository.org/nis/mapbrowse?packageid=knb-lter-sbc.6) | **File:** `stream_chemistry_dirty.csv`
+**Source:** Arctic Shorebird Demographics Network | **File:** `ASDN_Snow_survey.csv`
 
 <br>
 
 ::: {style="font-size: 0.65em; overflow-x: auto;"}
-| site_code | site_name | timestamp_local | nh4_uM | no3_uM | po4_uM | tdn_uM | spec_cond_uSpercm |
-|---|---|---|---|---|---|---|---|
-| AB00 | Arroyo Burro | 2000-10-23T00:00:00 | 0.3 | 92.4 | -999.0 | -999.0 | -999 |
-| AB00 | Arroyo Burro | 10/26/2000 | 11.9 | 66.2 | -999.0 | 103.6 | -999 |
-| AB00 | Arroyo Burro | October 30 2000 | 2.1 | 56.6 | 19.6 | 127.9 | -999 |
-| AB00 | arroyo burro | 2001-01-10T00:00:00 | 4.8 | 112.3 | 8.4 | 164.5 | 345 |
-| MC00 | Mission Creek | 11/28/2000 | 0.8 | 98.3 | 4.2 | N/A | 387 |
+| Site | Year | Date | Plot | Location | Snow_cover | Water_cover | Land_cover | Total_cover |
+|---|---|---|---|---|---|---|---|---|
+| barr | 2011 | 29-May-11 | brw1 | b10 | 90 | 0 | 10 | 100 |
+| barr | 2012 | 2-Jun-12 | brw1 | b4 | . | 0 | . | . |
+| coat | 2010 | 15-Jun-10 | coa1 | p3 | n/a | n/a | n/a | n/a |
+| eaba | 2013 | 20-Jun-13 | eba1 | q7 | unk | 0 | unk | unk |
+| nome | 2009 | 8-Jun-09 | nom1 | r2 | <1 | 0 | 99 | 100 |
+| prba | 2014 | 11-Jun-14 | prb1 | s5 | 470 | 0 | 0 | 470 |
 :::
 
 <br>
 
 ::: {.callout-note icon=false}
 ## 💬 Discussion
-What steps do you need to take to clean this dataset to meet Rule #1,2, and 3, as well as address the data quality issues?
+What problems do you see? What needs to happen before this is loaded into a database?
 :::
 
 ---

@@ -288,16 +288,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#title-slide" id="toc-title-slide" class="nav-link active" data-scroll-target="#title-slide"></a></li>
   <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link" data-scroll-target="#learning-objectives"></a></li>
-  <li><a href="#aggregate-functions" id="toc-aggregate-functions" class="nav-link" data-scroll-target="#aggregate-functions"></a></li>
-  <li><a href="#count-star-vs-col" id="toc-count-star-vs-col" class="nav-link" data-scroll-target="#count-star-vs-col"></a></li>
-  <li><a href="#group-by" id="toc-group-by" class="nav-link" data-scroll-target="#group-by"></a></li>
-  <li><a href="#group-by-multiple" id="toc-group-by-multiple" class="nav-link" data-scroll-target="#group-by-multiple"></a></li>
-  <li><a href="#having-vs-where" id="toc-having-vs-where" class="nav-link" data-scroll-target="#having-vs-where"></a></li>
-  <li><a href="#three-valued-logic" id="toc-three-valued-logic" class="nav-link" data-scroll-target="#three-valued-logic"></a></li>
-  <li><a href="#null-arithmetic" id="toc-null-arithmetic" class="nav-link" data-scroll-target="#null-arithmetic"></a></li>
-  <li><a href="#null-where" id="toc-null-where" class="nav-link" data-scroll-target="#null-where"></a></li>
-  <li><a href="#null-aggregations" id="toc-null-aggregations" class="nav-link" data-scroll-target="#null-aggregations"></a></li>
-  <li><a href="#common-pitfall" id="toc-common-pitfall" class="nav-link" data-scroll-target="#common-pitfall"></a></li>
+  <li><a href="#schema-first" id="toc-schema-first" class="nav-link" data-scroll-target="#schema-first"></a></li>
+  <li><a href="#create-table" id="toc-create-table" class="nav-link" data-scroll-target="#create-table"></a></li>
+  <li><a href="#data-types" id="toc-data-types" class="nav-link" data-scroll-target="#data-types"></a></li>
+  <li><a href="#constraints" id="toc-constraints" class="nav-link" data-scroll-target="#constraints"></a></li>
+  <li><a href="#foreign-keys" id="toc-foreign-keys" class="nav-link" data-scroll-target="#foreign-keys"></a></li>
+  <li><a href="#check-constraints" id="toc-check-constraints" class="nav-link" data-scroll-target="#check-constraints"></a></li>
+  <li><a href="#composite-pk" id="toc-composite-pk" class="nav-link" data-scroll-target="#composite-pk"></a></li>
+  <li><a href="#creation-order" id="toc-creation-order" class="nav-link" data-scroll-target="#creation-order"></a></li>
+  <li><a href="#loading-csv" id="toc-loading-csv" class="nav-link" data-scroll-target="#loading-csv"></a></li>
   <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"></a></li>
   <li><a href="#end-slide" id="toc-end-slide" class="nav-link" data-scroll-target="#end-slide"></a></li>
   </ul>
@@ -312,7 +311,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="title-slide" class="level2" data-menu-title="Title Slide" data-background="#053660">
 <h2 data-menu-title="Title Slide" data-background="#053660" class="anchored" data-anchor-id="title-slide"></h2>
 <p><span class="custom-title">EDS 213: Lecture 3.2</span></p>
-<p><span class="custom-subtitle"><em>Aggregation, GROUP BY, HAVING, and NULL logic</em></span></p>
+<p><span class="custom-subtitle"><em>Building a database: CREATE TABLE, constraints, and loading CSV</em></span></p>
 <hr class="hr-teal">
 <p><span class="custom-subtitle3">Week 3 | Thursday, January 21<sup>st</sup>, 2027</span></p>
 <hr>
@@ -324,383 +323,327 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>By the end of this lecture, you will be able to:</p>
 <p><br></p>
 <ul>
-<li>Use <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, and <code>MAX</code> correctly, understanding how NULLs are handled</li>
-<li>Distinguish <code>COUNT(*)</code> from <code>COUNT(column)</code> and explain the difference</li>
-<li>Write <code>GROUP BY</code> queries that aggregate data by one or more columns</li>
-<li>Apply <code>HAVING</code> to filter groups (not rows) after aggregation</li>
-<li>Explain SQL’s <strong>three-valued logic</strong> (TRUE, FALSE, NULL) and its consequences for <code>WHERE</code> clauses</li>
-<li>Predict the result of NULL arithmetic and NULL comparisons</li>
+<li>Write <code>CREATE TABLE</code> statements with appropriate <strong>data types</strong></li>
+<li>Apply <strong>constraints</strong> (<code>PRIMARY KEY</code>, <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code>) to enforce data quality</li>
+<li>Define <strong>foreign keys</strong> and explain what referential integrity means in practice</li>
+<li>Explain the correct <strong>order of table creation</strong> when relationships exist</li>
+<li>Load CSV data into DuckDB using <code>COPY</code></li>
 </ul>
 <hr>
 </section>
-<section id="aggregate-functions" class="level2" data-menu-title="Aggregate functions">
-<h2 data-menu-title="Aggregate functions" class="anchored" data-anchor-id="aggregate-functions"></h2>
-<p><span class="slide-title">Aggregate functions</span></p>
+<section id="schema-first" class="level2" data-menu-title="Start with the schema">
+<h2 data-menu-title="Start with the schema" class="anchored" data-anchor-id="schema-first"></h2>
+<p><span class="slide-title">Start with the schema</span></p>
 <hr>
-<p>Aggregate functions collapse many rows into a single summary value.</p>
+<p>The database you queried on Tuesday didn’t build itself. Someone had to design and create it.</p>
 <p><br></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Count of all rows</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">FROM</span> observations;</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">-- Count of non-NULL values in a specific column</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="fu">count</span>) <span class="kw">FROM</span> observations;</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">-- Sum of a column</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">SUM</span>(<span class="fu">count</span>) <span class="kw">AS</span> total_birds <span class="kw">FROM</span> observations;</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">-- Average</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">AVG</span>(<span class="fu">count</span>) <span class="kw">AS</span> avg_count <span class="kw">FROM</span> observations;</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">-- Min and max</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">MIN</span>(obs_date) <span class="kw">AS</span> earliest,</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>       <span class="fu">MAX</span>(obs_date) <span class="kw">AS</span> latest</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> observations;</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co">-- Multiple aggregations in one query</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> n_obs,</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>       <span class="fu">SUM</span>(<span class="fu">count</span>) <span class="kw">AS</span> total,</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>       <span class="fu">ROUND</span>(<span class="fu">AVG</span>(<span class="fu">count</span>), <span class="dv">2</span>) <span class="kw">AS</span> mean,</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>       <span class="fu">MIN</span>(<span class="fu">count</span>) <span class="kw">AS</span> <span class="kw">minimum</span>,</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>       <span class="fu">MAX</span>(<span class="fu">count</span>) <span class="kw">AS</span> maximum</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> observations;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Today we build it. We’ll recreate the <strong>ASDN database</strong> table by table.</p>
+<p><br></p>
+<p><strong>The creation order matters</strong> — referenced tables must exist before referencing tables:</p>
+<pre><code>1. Species    (no dependencies)
+2. Site       (no dependencies)
+3. Personnel  (no dependencies)
+4. Bird_nests (references Site, Species, Personnel)
+5. Bird_eggs  (references Site, Bird_nests)
+6. Camp_assignment (references Site, Personnel)</code></pre>
 <hr>
 </section>
-<section id="count-star-vs-col" class="level2" data-menu-title="COUNT(*) vs COUNT(col)">
-<h2 data-menu-title="COUNT(*) vs COUNT(col)" class="anchored" data-anchor-id="count-star-vs-col"></h2>
-<p><span class="slide-title">COUNT(*) vs COUNT(col)</span></p>
+<section id="create-table" class="level2" data-menu-title="CREATE TABLE syntax">
+<h2 data-menu-title="CREATE TABLE syntax" class="anchored" data-anchor-id="create-table"></h2>
+<p><span class="slide-title">CREATE TABLE syntax</span></p>
 <hr>
-<p>This is one of the most important distinctions in SQL — and one of the most common sources of bugs.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Species (</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    Code            <span class="dt">VARCHAR</span>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    Common_name     <span class="dt">VARCHAR</span>  <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    Scientific_name <span class="dt">VARCHAR</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    Relevance       <span class="dt">VARCHAR</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Site (</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    Code      <span class="dt">VARCHAR</span>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    Site_name <span class="dt">VARCHAR</span>  <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">UNIQUE</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    Location  <span class="dt">VARCHAR</span>  <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    Latitude  <span class="dt">FLOAT</span>    <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (Latitude  <span class="kw">BETWEEN</span> <span class="op">-</span><span class="dv">90</span>  <span class="kw">AND</span> <span class="dv">90</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    Longitude <span class="dt">FLOAT</span>    <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (Longitude <span class="kw">BETWEEN</span> <span class="op">-</span><span class="dv">180</span> <span class="kw">AND</span> <span class="dv">180</span>),</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    Area      <span class="dt">FLOAT</span>    <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (Area <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><br></p>
+<p><strong>Syntax rules:</strong> - Column definitions: <code>column_name   data_type   [constraints]</code> - Table-level constraints (like <code>UNIQUE</code> across multiple columns) go after all column definitions - End every statement with <code>;</code></p>
+<hr>
+</section>
+<section id="data-types" class="level2" data-menu-title="Data type choices">
+<h2 data-menu-title="Data type choices" class="anchored" data-anchor-id="data-types"></h2>
+<p><span class="slide-title">Data type choices</span></p>
+<hr>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Use</th>
+<th>Don’t use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Whole numbers, counts, years</td>
+<td><code>INTEGER</code></td>
+<td><code>DOUBLE</code> (imprecise)</td>
+</tr>
+<tr class="even">
+<td>Very large integers (&gt; 2B)</td>
+<td><code>BIGINT</code></td>
+<td><code>INTEGER</code> (overflow)</td>
+</tr>
+<tr class="odd">
+<td>Coordinates, percentages, measurements</td>
+<td><code>FLOAT</code> / <code>DOUBLE</code></td>
+<td><code>VARCHAR</code></td>
+</tr>
+<tr class="even">
+<td>Exact decimal money or ratios</td>
+<td><code>DECIMAL(10,4)</code></td>
+<td><code>DOUBLE</code> (floating point error)</td>
+</tr>
+<tr class="odd">
+<td>Short codes, names, free text</td>
+<td><code>VARCHAR</code></td>
+<td><code>CHAR(n)</code> (wastes space)</td>
+</tr>
+<tr class="even">
+<td>Calendar dates</td>
+<td><code>DATE</code></td>
+<td><code>VARCHAR</code> (can’t sort/compare)</td>
+</tr>
+<tr class="odd">
+<td>Date + time</td>
+<td><code>TIMESTAMP</code></td>
+<td><code>VARCHAR</code></td>
+</tr>
+<tr class="even">
+<td>Yes/no flags</td>
+<td><code>BOOLEAN</code></td>
+<td><code>INTEGER</code> (0/1 is ambiguous)</td>
+</tr>
+</tbody>
+</table>
+<p><br></p>
+<div class="fragment">
+<p><strong>In the ASDN schema:</strong> <code>Latitude</code> and <code>Longitude</code> are <code>FLOAT</code> — never <code>VARCHAR</code>. <code>Year</code> is <code>INTEGER</code>. <code>Date_found</code> is <code>DATE</code> so we can filter by date ranges.</p>
+</div>
+<hr>
+</section>
+<section id="constraints" class="level2" data-menu-title="Constraints">
+<h2 data-menu-title="Constraints" class="anchored" data-anchor-id="constraints"></h2>
+<p><span class="slide-title">Constraints</span></p>
+<hr>
+<p>Constraints are rules the database enforces on every <code>INSERT</code> and <code>UPDATE</code>. If a row violates one, the operation fails.</p>
+<p><br></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Constraint</th>
+<th>Purpose</th>
+<th>ASDN example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PRIMARY KEY</code></td>
+<td>Unique + NOT NULL; identifies each row</td>
+<td><code>Code VARCHAR PRIMARY KEY</code></td>
+</tr>
+<tr class="even">
+<td><code>NOT NULL</code></td>
+<td>Column must have a value</td>
+<td><code>Location VARCHAR NOT NULL</code></td>
+</tr>
+<tr class="odd">
+<td><code>UNIQUE</code></td>
+<td>No two rows can share the same value</td>
+<td><code>Site_name VARCHAR UNIQUE</code></td>
+</tr>
+<tr class="even">
+<td><code>CHECK</code></td>
+<td>Value must satisfy an expression</td>
+<td><code>CHECK (Area &gt; 0)</code></td>
+</tr>
+<tr class="odd">
+<td><code>REFERENCES</code></td>
+<td>Value must exist in another table</td>
+<td><code>REFERENCES Site(Code)</code></td>
+</tr>
+</tbody>
+</table>
+<p><br></p>
+<div class="fragment">
+<p><strong>Philosophy:</strong> Let the database enforce what it can. A constraint runs on every write, from every source, forever — unlike application code that only runs when it’s called.</p>
+</div>
+<hr>
+</section>
+<section id="foreign-keys" class="level2" data-menu-title="Foreign keys and referential integrity">
+<h2 data-menu-title="Foreign keys and referential integrity" class="anchored" data-anchor-id="foreign-keys"></h2>
+<p><span class="slide-title">Foreign keys and referential integrity</span></p>
+<hr>
+<p>A <strong>foreign key</strong> says: <em>the value in this column must exist as a primary key in another table.</em></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Bird_nests (</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    Nest_ID  <span class="dt">VARCHAR</span>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">Year</span>     <span class="dt">INTEGER</span>  <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    Site     <span class="dt">VARCHAR</span>  <span class="kw">NOT</span> <span class="kw">NULL</span>  <span class="kw">REFERENCES</span> Site(Code),     <span class="co">-- FK</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    Species  <span class="dt">VARCHAR</span>  <span class="kw">NOT</span> <span class="kw">NULL</span>  <span class="kw">REFERENCES</span> Species(Code),  <span class="co">-- FK</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    Observer <span class="dt">VARCHAR</span>            <span class="kw">REFERENCES</span> Personnel(Abbreviation), <span class="co">-- FK</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    Date_found <span class="dt">DATE</span>  <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    how_found  <span class="dt">VARCHAR</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    Clutch_max <span class="dt">INTEGER</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    floatAge   <span class="dt">FLOAT</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    ageMethod  <span class="dt">VARCHAR</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="columns">
 <div class="column" style="width:50%;">
-<p><strong>COUNT(*)</strong> counts <strong>every row</strong> regardless of NULL values.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Returns 1000 if the table has 1000 rows,</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- even if every row has count = NULL</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">FROM</span> nests;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>This INSERT works:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- 'barr' exists in Site</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Bird_nests</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="st">'27barrsesa101'</span>, <span class="dv">2010</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">'barr'</span>, <span class="st">'sesa'</span>, <span class="st">'jsmith'</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">'2010-06-15'</span>, <span class="st">'searcher'</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="dv">4</span>, <span class="kw">NULL</span>, <span class="kw">NULL</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column" style="width:50%;">
-<p><strong>COUNT(column)</strong> counts only rows where that column is <strong>NOT NULL</strong>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Returns fewer than 1000 if some</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- rows have num_eggs = NULL</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(num_eggs) <span class="kw">FROM</span> nests;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>This INSERT fails:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- 'moon' does NOT exist in Site</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Bird_nests</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="st">'27moonsesa101'</span>, <span class="dv">2010</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">'moon'</span>, <span class="st">'sesa'</span>, <span class="st">'jsmith'</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">'2010-06-15'</span>, <span class="st">'searcher'</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="dv">4</span>, <span class="kw">NULL</span>, <span class="kw">NULL</span>);</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">-- Error: Foreign key violation</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
+<hr>
+</section>
+<section id="check-constraints" class="level2" data-menu-title="CHECK constraints">
+<h2 data-menu-title="CHECK constraints" class="anchored" data-anchor-id="check-constraints"></h2>
+<p><span class="slide-title">CHECK constraints</span></p>
+<hr>
+<p><code>CHECK</code> lets you embed domain knowledge directly into the schema.</p>
+<p><br></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Bird_nests (</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">..</span>.</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">Year</span>       <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (<span class="dt">Year</span> <span class="kw">BETWEEN</span> <span class="dv">1950</span> <span class="kw">AND</span> <span class="dv">2015</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">-- Date must fall within the survey year</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    Date_found <span class="dt">DATE</span>    <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        <span class="kw">CHECK</span> (Date_found <span class="kw">BETWEEN</span> (<span class="dt">Year</span> <span class="op">||</span> <span class="st">'-01-01'</span>):<span class="ch">:DATE</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>                               <span class="kw">AND</span> (<span class="dt">Year</span> <span class="op">||</span> <span class="st">'-12-31'</span>):<span class="ch">:DATE</span>),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    how_found  <span class="dt">VARCHAR</span> <span class="kw">CHECK</span> (how_found <span class="kw">IN</span> (<span class="st">'searcher'</span>, <span class="st">'rope'</span>, <span class="st">'bander'</span>)),</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    Clutch_max <span class="dt">INTEGER</span> <span class="kw">CHECK</span> (Clutch_max <span class="kw">BETWEEN</span> <span class="dv">0</span> <span class="kw">AND</span> <span class="dv">20</span>),</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    floatAge   <span class="dt">FLOAT</span>   <span class="kw">CHECK</span> (floatAge   <span class="kw">BETWEEN</span> <span class="dv">0</span> <span class="kw">AND</span> <span class="dv">30</span>),</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    ageMethod  <span class="dt">VARCHAR</span> <span class="kw">CHECK</span> (ageMethod  <span class="kw">IN</span> (<span class="st">'float'</span>, <span class="st">'lay'</span>, <span class="st">'hatch'</span>))</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><br></p>
 <div class="fragment">
-<p><strong>Example:</strong></p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>nest_id</th>
-<th>num_eggs</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1</td>
-<td>4</td>
-</tr>
-<tr class="even">
-<td>2</td>
-<td>NULL</td>
-</tr>
-<tr class="odd">
-<td>3</td>
-<td>3</td>
-</tr>
-</tbody>
-</table>
-<p><code>COUNT(*) = 3</code>, <code>COUNT(num_eggs) = 2</code></p>
-<p>If you want “how many nests were observed”, use <code>COUNT(*)</code>. If you want “how many nests had their eggs counted”, use <code>COUNT(num_eggs)</code>.</p>
+<p>The date CHECK — <code>Date_found BETWEEN (Year||'-01-01')::DATE AND (Year||'-12-31')::DATE</code> — prevents a nest found in 2010 from being assigned to a 2009 record. The database catches the error automatically.</p>
 </div>
 <hr>
 </section>
-<section id="group-by" class="level2" data-menu-title="GROUP BY">
-<h2 data-menu-title="GROUP BY" class="anchored" data-anchor-id="group-by"></h2>
-<p><span class="slide-title">GROUP BY</span></p>
+<section id="composite-pk" class="level2" data-menu-title="Composite primary keys">
+<h2 data-menu-title="Composite primary keys" class="anchored" data-anchor-id="composite-pk"></h2>
+<p><span class="slide-title">Composite primary keys</span></p>
 <hr>
-<p><code>GROUP BY</code> splits the rows into groups and applies aggregate functions to each group separately.</p>
+<p>Sometimes no single column uniquely identifies a row — but a <em>combination</em> of columns does.</p>
 <p><br></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Count observations per site</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> site_code,</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> n_observations</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> observations</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> site_code</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> n_observations <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Bird_eggs (</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    Nest_ID  <span class="dt">VARCHAR</span>  <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> Bird_nests(Nest_ID),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    Egg_num  <span class="dt">INTEGER</span>  <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (Egg_num <span class="kw">BETWEEN</span> <span class="dv">1</span> <span class="kw">AND</span> <span class="dv">20</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">Length</span>   <span class="dt">FLOAT</span>    <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (<span class="fu">Length</span> <span class="op">&gt;</span> <span class="dv">0</span> <span class="kw">AND</span> <span class="fu">Length</span> <span class="op">&lt;</span> <span class="dv">100</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    Width    <span class="dt">FLOAT</span>    <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (Width  <span class="op">&gt;</span> <span class="dv">0</span> <span class="kw">AND</span> Width  <span class="op">&lt;</span> <span class="dv">100</span>),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (Nest_ID, Egg_num)   <span class="co">-- composite key</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><br></p>
-<p><strong>Rule:</strong> Every column in <code>SELECT</code> must be either: - In the <code>GROUP BY</code> clause, <strong>or</strong> - Wrapped in an aggregate function</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- This FAILS: obs_date is not aggregated or grouped</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> site_code, obs_date, <span class="fu">COUNT</span>(<span class="op">*</span>)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> observations</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> site_code;  <span class="co">-- obs_date is missing from GROUP BY</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">-- This WORKS</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> site_code, <span class="fu">COUNT</span>(<span class="op">*</span>), <span class="fu">MAX</span>(obs_date) <span class="kw">AS</span> last_obs</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> observations</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> site_code;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<hr>
-</section>
-<section id="group-by-multiple" class="level2" data-menu-title="GROUP BY multiple columns">
-<h2 data-menu-title="GROUP BY multiple columns" class="anchored" data-anchor-id="group-by-multiple"></h2>
-<p><span class="slide-title">GROUP BY with multiple columns</span></p>
-<hr>
-<p>You can group by multiple columns to create finer-grained summaries.</p>
-<p><br></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Count observations per site per year</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> site_code,</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>       <span class="dt">YEAR</span>(obs_date) <span class="kw">AS</span> obs_year,</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> n_obs,</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>       <span class="fu">SUM</span>(<span class="fu">count</span>) <span class="kw">AS</span> total_birds</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> observations</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> site_code, <span class="dt">YEAR</span>(obs_date)</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> site_code, obs_year;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><br></p>
-<p><strong>Result:</strong></p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>site_code</th>
-<th>obs_year</th>
-<th>n_obs</th>
-<th>total_birds</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>BARR</td>
-<td>2022</td>
-<td>45</td>
-<td>892</td>
-</tr>
-<tr class="even">
-<td>BARR</td>
-<td>2023</td>
-<td>51</td>
-<td>1043</td>
-</tr>
-<tr class="odd">
-<td>BURN</td>
-<td>2022</td>
-<td>38</td>
-<td>611</td>
-</tr>
-<tr class="even">
-<td>BURN</td>
-<td>2023</td>
-<td>42</td>
-<td>729</td>
-</tr>
-</tbody>
-</table>
-<p>Each combination of <code>(site_code, obs_year)</code> becomes its own group.</p>
-<hr>
-</section>
-<section id="having-vs-where" class="level2" data-menu-title="HAVING vs. WHERE">
-<h2 data-menu-title="HAVING vs. WHERE" class="anchored" data-anchor-id="having-vs-where"></h2>
-<p><span class="slide-title">HAVING vs.&nbsp;WHERE</span></p>
-<hr>
-<div class="columns">
-<div class="column" style="width:50%;">
-<p><strong>WHERE</strong> filters <strong>rows</strong> before aggregation.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Only include observations from 2024</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- BEFORE grouping</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> site_code, <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> n_obs</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> observations</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="dt">YEAR</span>(obs_date) <span class="op">=</span> <span class="dv">2024</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> site_code;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div><div class="column" style="width:50%;">
-<p><strong>HAVING</strong> filters <strong>groups</strong> after aggregation.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Only include sites that have</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- more than 10 observations</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> site_code, <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> n_obs</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> observations</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> site_code</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="kw">HAVING</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="op">&gt;</span> <span class="dv">10</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div>
-<p><br></p>
-<p><strong>Using both together:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- From 2024 observations, show sites with &gt; 5 obs</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> site_code,</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> n_obs,</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>       <span class="fu">AVG</span>(<span class="fu">count</span>) <span class="kw">AS</span> avg_count</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> observations</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="dt">YEAR</span>(obs_date) <span class="op">=</span> <span class="dv">2024</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> site_code</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="kw">HAVING</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="op">&gt;</span> <span class="dv">5</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> avg_count <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<hr>
-</section>
-<section id="three-valued-logic" class="level2" data-menu-title="Three-valued logic">
-<h2 data-menu-title="Three-valued logic" class="anchored" data-anchor-id="three-valued-logic"></h2>
-<p><span class="slide-title">Three-valued logic: TRUE, FALSE, NULL</span></p>
-<hr>
-<p>SQL uses <strong>three-valued logic</strong> — the result of a comparison can be TRUE, FALSE, or <strong>NULL (unknown)</strong>.</p>
-<p><br></p>
-<p>This surprises every new SQL user. NULL doesn’t mean false. It means <em>unknown</em>.</p>
-<p><br></p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Expression</th>
-<th>Result</th>
-<th>Why</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>5 &gt; 3</code></td>
-<td>TRUE</td>
-<td>Known fact</td>
-</tr>
-<tr class="even">
-<td><code>5 &gt; 10</code></td>
-<td>FALSE</td>
-<td>Known fact</td>
-</tr>
-<tr class="odd">
-<td><code>NULL &gt; 3</code></td>
-<td>NULL</td>
-<td>We don’t know the value</td>
-</tr>
-<tr class="even">
-<td><code>NULL = NULL</code></td>
-<td>NULL</td>
-<td>We don’t know if two unknowns are equal</td>
-</tr>
-<tr class="odd">
-<td><code>NULL IS NULL</code></td>
-<td>TRUE</td>
-<td>We know the absence is absent</td>
-</tr>
-<tr class="even">
-<td><code>NULL IS NOT NULL</code></td>
-<td>FALSE</td>
-<td>The absence is not present</td>
-</tr>
-</tbody>
-</table>
+<p><strong>Why?</strong> A nest can have multiple eggs. Egg #1 from nest <code>11eabaagc01</code> and Egg #1 from nest <code>11eabaagv01</code> are different rows — but neither <code>Nest_ID</code> alone nor <code>Egg_num</code> alone is unique. Together they are.</p>
 <p><br></p>
 <div class="fragment">
-<p><strong>Critical rule for WHERE clauses:</strong> A row is returned only if the WHERE condition evaluates to <strong>TRUE</strong>. Rows where the condition is NULL (unknown) are filtered out — just like FALSE.</p>
+<p><strong>Rule:</strong> Use a composite PK when the natural identifier is a combination of foreign keys — common in junction/detail tables like this one.</p>
 </div>
 <hr>
 </section>
-<section id="null-arithmetic" class="level2" data-menu-title="NULL arithmetic">
-<h2 data-menu-title="NULL arithmetic" class="anchored" data-anchor-id="null-arithmetic"></h2>
-<p><span class="slide-title">NULL arithmetic</span></p>
+<section id="creation-order" class="level2" data-menu-title="Order of table creation">
+<h2 data-menu-title="Order of table creation" class="anchored" data-anchor-id="creation-order"></h2>
+<p><span class="slide-title">Order of table creation matters</span></p>
 <hr>
-<p>Any arithmetic operation involving NULL produces NULL.</p>
+<p>You must create <strong>referenced tables before referencing tables</strong>.</p>
 <p><br></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="kw">NULL</span> <span class="op">+</span> <span class="dv">5</span>;      <span class="co">-- returns NULL</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="kw">NULL</span> <span class="op">*</span> <span class="dv">100</span>;    <span class="co">-- returns NULL</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="kw">NULL</span> <span class="op">+</span> <span class="kw">NULL</span>;   <span class="co">-- returns NULL</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="dv">100</span> <span class="op">-</span> <span class="kw">NULL</span>;    <span class="co">-- returns NULL</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="kw">NULL</span> <span class="op">/</span> <span class="dv">2</span>;      <span class="co">-- returns NULL</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><br></p>
-<p><strong>Why this matters:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- If water_cover or snow_cover is NULL,</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- total will be NULL even if land_cover = 100</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> site_code,</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>       water_cover <span class="op">+</span> snow_cover <span class="op">+</span> land_cover <span class="kw">AS</span> total</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> cover_data;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- CORRECT: parents before children</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Species (<span class="op">..</span>.);           <span class="co">-- no FKs</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Site (<span class="op">..</span>.);              <span class="co">-- no FKs</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Personnel (<span class="op">..</span>.);         <span class="co">-- no FKs</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Bird_nests (             <span class="co">-- references all three above</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">REFERENCES</span> Site(Code),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">REFERENCES</span> Species(Code),</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">REFERENCES</span> Personnel(Abbreviation)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Bird_eggs (              <span class="co">-- references Bird_nests</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">REFERENCES</span> Bird_nests(Nest_ID)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><br></p>
 <div class="fragment">
-<p><strong>Fix:</strong> Use <code>COALESCE(value, 0)</code> to substitute a default for NULL before arithmetic.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">COALESCE</span>(water_cover, <span class="dv">0</span>) <span class="op">+</span> <span class="fu">COALESCE</span>(snow_cover, <span class="dv">0</span>) <span class="op">+</span> <span class="fu">COALESCE</span>(land_cover, <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Similarly, to drop tables you must drop child tables <strong>before</strong> parent tables — or drop the FK constraint first.</p>
 </div>
 <hr>
 </section>
-<section id="null-where" class="level2" data-menu-title="NULL in WHERE clauses">
-<h2 data-menu-title="NULL in WHERE clauses" class="anchored" data-anchor-id="null-where"></h2>
-<p><span class="slide-title">NULL in WHERE clauses</span></p>
+<section id="loading-csv" class="level2" data-menu-title="Loading CSV data">
+<h2 data-menu-title="Loading CSV data" class="anchored" data-anchor-id="loading-csv"></h2>
+<p><span class="slide-title">Loading CSV data</span></p>
 <hr>
-<p>The most common NULL-related bug in SQL: using <code>= NULL</code> to find missing values.</p>
-<p><br></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- WRONG: returns 0 rows — = NULL is always NULL, never TRUE</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> observations <span class="kw">WHERE</span> observer <span class="op">=</span> <span class="kw">NULL</span>;</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">-- CORRECT: use IS NULL</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> observations <span class="kw">WHERE</span> observer <span class="kw">IS</span> <span class="kw">NULL</span>;</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co">-- CORRECT: find rows that DO have an observer</span></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> observations <span class="kw">WHERE</span> observer <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><br></p>
-<p><strong>NULL in boolean logic:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- If habitat_type is NULL, this returns NULL (not TRUE, not FALSE)</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> habitat_type <span class="op">=</span> <span class="st">'tundra'</span> <span class="kw">OR</span> habitat_type <span class="op">=</span> <span class="st">'wetland'</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co">-- To include NULLs explicitly:</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> habitat_type <span class="kw">IN</span> (<span class="st">'tundra'</span>, <span class="st">'wetland'</span>) <span class="kw">OR</span> habitat_type <span class="kw">IS</span> <span class="kw">NULL</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Once your table exists, use <code>COPY</code> to load data from a CSV:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Load Species (simple — column names match exactly)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> Species <span class="kw">FROM</span> <span class="st">'species.csv'</span> (<span class="kw">HEADER</span> <span class="kw">TRUE</span>);</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">-- Load Site (column names in CSV have spaces — rename on the way in)</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Site</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> Code,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>           <span class="ot">"Site name"</span>                  <span class="kw">AS</span> Site_name,</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>           Location, Latitude, Longitude,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>           <span class="ot">"Total_Study_Plot_Area_(ha)"</span> <span class="kw">AS</span> Area</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> read_csv_auto(<span class="st">'site.csv'</span>);</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="co">-- Load Bird_nests — DuckDB will check every FK on insert</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> Bird_nests <span class="kw">FROM</span> <span class="st">'ASDN_Bird_nests.csv'</span> (<span class="kw">HEADER</span> <span class="kw">TRUE</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><br></p>
 <div class="fragment">
-<p><strong>Useful function:</strong> <code>COALESCE(a, b, c)</code> returns the first non-NULL value. <code>COALESCE(observer, 'unknown')</code> replaces NULL with a default.</p>
-</div>
-<hr>
-</section>
-<section id="null-aggregations" class="level2" data-menu-title="NULL in aggregations">
-<h2 data-menu-title="NULL in aggregations" class="anchored" data-anchor-id="null-aggregations"></h2>
-<p><span class="slide-title">NULL in aggregations</span></p>
-<hr>
-<p><strong>All aggregate functions ignore NULLs — except <code>COUNT(*)</code>.</strong></p>
-<p><br></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Table has 5 rows:</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- num_eggs: 4, 3, NULL, 5, NULL</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">FROM</span> nests;          <span class="co">-- 5 (counts all rows)</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(num_eggs) <span class="kw">FROM</span> nests;   <span class="co">-- 3 (ignores NULLs)</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">SUM</span>(num_eggs) <span class="kw">FROM</span> nests;     <span class="co">-- 12 (ignores NULLs: 4+3+5)</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">AVG</span>(num_eggs) <span class="kw">FROM</span> nests;     <span class="co">-- 4.0 (12 / 3, not 12 / 5!)</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">MIN</span>(num_eggs) <span class="kw">FROM</span> nests;     <span class="co">-- 3 (ignores NULLs)</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">MAX</span>(num_eggs) <span class="kw">FROM</span> nests;     <span class="co">-- 5 (ignores NULLs)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><br></p>
-<div class="fragment">
-<p>Notice: <code>AVG</code> divides by the <strong>count of non-NULL values</strong> (3), not by the total rows (5). This is usually what you want — but it means AVG and <code>SUM/COUNT(*)</code> will give different answers.</p>
-</div>
-<hr>
-</section>
-<section id="common-pitfall" class="level2" data-menu-title="Common pitfall">
-<h2 data-menu-title="Common pitfall" class="anchored" data-anchor-id="common-pitfall"></h2>
-<p><span class="slide-title">Common pitfall: AVG vs.&nbsp;manual average</span></p>
-<hr>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Table: num_eggs values are 4, 3, NULL, 5, NULL (5 rows)</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">-- These are DIFFERENT:</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">AVG</span>(num_eggs)                        <span class="co">-- 4.0 (12 / 3)</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> nests;</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">SUM</span>(num_eggs) <span class="op">/</span> <span class="fu">COUNT</span>(<span class="op">*</span>)            <span class="co">-- 2.4 (12 / 5)</span></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> nests;</span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">SUM</span>(num_eggs) <span class="op">/</span> <span class="fu">COUNT</span>(num_eggs)     <span class="co">-- 4.0 (12 / 3) — same as AVG</span></span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> nests;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><br></p>
-<p><strong>When does this matter?</strong></p>
-<ul>
-<li><code>AVG(num_eggs)</code> = average over <em>observed</em> nests only</li>
-<li><code>SUM / COUNT(*)</code> = average treating unobserved nests as contributing 0 eggs</li>
-</ul>
-<p>Which is correct depends on your scientific question. The database doesn’t know — <strong>you</strong> have to choose.</p>
-<p><br></p>
-<div class="fragment">
-<p>Document your choice in a comment. Future you will thank you.</p>
+<p><strong>Tip:</strong> Always run <code>SELECT COUNT(*) FROM table</code> after loading to confirm row counts match the source CSV. If a FK violation occurs during <code>COPY</code>, the entire load is rolled back — fix the data, then re-run.</p>
 </div>
 <hr>
 </section>
 <section id="summary" class="level2" data-menu-title="Summary">
 <h2 data-menu-title="Summary" class="anchored" data-anchor-id="summary"></h2>
-<p><span class="slide-title">Summary</span></p>
+<p><span class="slide-title">Summary &amp; live demo checklist</span></p>
 <hr>
-<p><strong>Key takeaways:</strong></p>
+<p><strong>Today’s key concepts:</strong></p>
 <div class="incremental">
 <ol class="incremental" type="1">
-<li><p><code>COUNT(*)</code> counts all rows; <code>COUNT(col)</code> counts non-NULL values. Aggregate functions (SUM, AVG, MIN, MAX) silently ignore NULLs — which can produce surprising results.</p></li>
-<li><p><code>WHERE</code> filters rows <em>before</em> grouping; <code>HAVING</code> filters groups <em>after</em> aggregation. Use both together for precise control.</p></li>
-<li><p>SQL uses <strong>three-valued logic</strong>: TRUE, FALSE, and NULL (unknown). A row is returned only when the WHERE condition is TRUE. Use <code>IS NULL</code> / <code>IS NOT NULL</code> — never <code>= NULL</code>.</p></li>
+<li><code>CREATE TABLE</code> defines structure — name every column, choose its type, and add constraints to enforce what the database should guarantee</li>
+<li><strong>Foreign keys</strong> enforce referential integrity: a nest can’t reference a site that doesn’t exist in <code>Site</code></li>
+<li><strong>Order matters</strong>: create parent tables first, load parent data first, then create and load child tables</li>
 </ol>
 </div>
 <p><br></p>
-<div class="fragment">
-<p><strong>Friday lab:</strong> You’ll write your first schema, load data, and run SELECT + GROUP BY queries against your project dataset.</p>
-</div>
+<p><strong>Live demo checklist</strong> — by end of lab, make sure you can:</p>
+<ul class="task-list">
+<li><label><input type="checkbox">Create <code>Species</code> and <code>Site</code> tables and load them from CSV</label></li>
+<li><label><input type="checkbox">Create <code>Bird_nests</code> with FK constraints pointing to both</label></li>
+<li><label><input type="checkbox">Verify with <code>.schema</code> and <code>SELECT COUNT(*)</code></label></li>
+<li><label><input type="checkbox">Intentionally trigger a FK violation and read the error message</label></li>
+</ul>
 <hr>
 </section>
 <section id="end-slide" class="level2 center" data-menu-title="End Slide" data-background="#053660">

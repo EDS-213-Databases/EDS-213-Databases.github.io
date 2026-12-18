@@ -655,9 +655,9 @@
 <td>Ambiguous</td>
 </tr>
 <tr class="even">
-<td>Written out</td>
-<td><code>June 1, 2024</code></td>
-<td>Cannot parse</td>
+<td>Abbreviated</td>
+<td><code>29-May-11</code></td>
+<td>Cannot parse (ASDN raw data)</td>
 </tr>
 <tr class="odd">
 <td>Excel serial</td>
@@ -728,25 +728,38 @@
 <p><span class="slide-title">Wide vs.&nbsp;long format</span></p>
 <hr>
 <p>Environmental data can often come in “wide format”. This breaks Rule 1: Each row should represent one observation.</p>
-<p><br></p>
+<p>The ASDN <code>Daily_species</code> file records each species as its own column:</p>
 <p><strong>Wide format:</strong></p>
-<table class="caption-top">
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>site</th>
-<th>year</th>
-<th>dunl_count</th>
-<th>snpl_count</th>
-<th>rutu_count</th>
+<th>Year</th>
+<th>Site</th>
+<th>Date</th>
+<th>Dunlin</th>
+<th>Western_Sandpiper</th>
+<th>Semipalmated_Plover</th>
+<th>…</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>BARR</td>
-<td>2022</td>
-<td>15</td>
-<td>3</td>
-<td>7</td>
+<td>2003</td>
+<td>barr</td>
+<td>1-Jun-03</td>
+<td>0</td>
+<td>X</td>
+<td>4</td>
+<td>…</td>
 </tr>
 </tbody>
 </table>
@@ -756,29 +769,33 @@
 <table class="caption-top">
 <thead>
 <tr class="header">
-<th>site</th>
-<th>year</th>
-<th>species</th>
-<th>count</th>
+<th>Year</th>
+<th>Site</th>
+<th>Date</th>
+<th>Species</th>
+<th>Obs</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>BARR</td>
-<td>2022</td>
-<td>DUNL</td>
-<td>15</td>
+<td>2003</td>
+<td>barr</td>
+<td>2003-06-01</td>
+<td>Western_Sandpiper</td>
+<td>1</td>
 </tr>
 <tr class="even">
-<td>BARR</td>
-<td>2022</td>
-<td>SNPL</td>
-<td>3</td>
+<td>2003</td>
+<td>barr</td>
+<td>2003-06-01</td>
+<td>Semipalmated_Plover</td>
+<td>1</td>
 </tr>
 </tbody>
 </table>
-<p><strong>R:</strong> <code>pivot_longer(cols = ends_with("_count"), names_to = "species", values_to = "count")</code></p>
-<p><strong>Python:</strong> <code>df.melt(id_vars=["site", "year"], var_name="species", value_name="count")</code></p>
+<p><code>X</code> = present but not counted → convert to <code>1</code>. Zero-count rows drop out entirely.</p>
+<p><strong>R:</strong> <code>pivot_longer(cols = -(Year:Observer_hours), names_to = "species", values_to = "obs")</code></p>
+<p><strong>Python:</strong> <code>df.melt(id_vars=[...], var_name="species", value_name="obs")</code></p>
 </div>
 </section>
 <section id="cleaning-pipeline" class="slide level2" data-menu-title="The cleaning pipeline" style="font-size: 1.45em">
@@ -794,85 +811,103 @@
 </section>
 <section id="live-coding-intro" class="slide level2" data-menu-title="Live coding: the dataset">
 <h2></h2>
-<p><span class="slide-title">Live coding: SBC LTER stream chemistry</span></p>
+<p><span class="slide-title">Live coding: ASDN snow survey</span></p>
 <hr>
-<p>Data: Stream chemistry from the Santa Barbara Coastal LTER . 6 different watersheds with weekly samples of nutrient concentrations since 2000.</p>
-<p><strong>Source:</strong> <a href="https://portal.edirepository.org/nis/mapbrowse?packageid=knb-lter-sbc.6">EDI knb-lter-sbc.6</a> | <strong>File:</strong> <code>stream_chemistry_dirty.csv</code></p>
+<p>Data: Periodic snow cover measurements at 16 Arctic field sites, recorded as percentage of snow, water, and exposed land at fixed plots.</p>
+<p><strong>Source:</strong> Arctic Shorebird Demographics Network | <strong>File:</strong> <code>ASDN_Snow_survey.csv</code></p>
 <p><br></p>
 <div style="font-size: 0.65em; overflow-x: auto;">
-<table class="caption-top">
+<table class="caption-top" style="width:100%;">
 <colgroup>
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>site_code</th>
-<th>site_name</th>
-<th>timestamp_local</th>
-<th>nh4_uM</th>
-<th>no3_uM</th>
-<th>po4_uM</th>
-<th>tdn_uM</th>
-<th>spec_cond_uSpercm</th>
+<th>Site</th>
+<th>Year</th>
+<th>Date</th>
+<th>Plot</th>
+<th>Location</th>
+<th>Snow_cover</th>
+<th>Water_cover</th>
+<th>Land_cover</th>
+<th>Total_cover</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>AB00</td>
-<td>Arroyo Burro</td>
-<td>2000-10-23T00:00:00</td>
-<td>0.3</td>
-<td>92.4</td>
-<td>-999.0</td>
-<td>-999.0</td>
-<td>-999</td>
+<td>barr</td>
+<td>2011</td>
+<td>29-May-11</td>
+<td>brw1</td>
+<td>b10</td>
+<td>90</td>
+<td>0</td>
+<td>10</td>
+<td>100</td>
 </tr>
 <tr class="even">
-<td>AB00</td>
-<td>Arroyo Burro</td>
-<td>10/26/2000</td>
-<td>11.9</td>
-<td>66.2</td>
-<td>-999.0</td>
-<td>103.6</td>
-<td>-999</td>
+<td>barr</td>
+<td>2012</td>
+<td>2-Jun-12</td>
+<td>brw1</td>
+<td>b4</td>
+<td>.</td>
+<td>0</td>
+<td>.</td>
+<td>.</td>
 </tr>
 <tr class="odd">
-<td>AB00</td>
-<td>Arroyo Burro</td>
-<td>October 30 2000</td>
-<td>2.1</td>
-<td>56.6</td>
-<td>19.6</td>
-<td>127.9</td>
-<td>-999</td>
+<td>coat</td>
+<td>2010</td>
+<td>15-Jun-10</td>
+<td>coa1</td>
+<td>p3</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
 </tr>
 <tr class="even">
-<td>AB00</td>
-<td>arroyo burro</td>
-<td>2001-01-10T00:00:00</td>
-<td>4.8</td>
-<td>112.3</td>
-<td>8.4</td>
-<td>164.5</td>
-<td>345</td>
+<td>eaba</td>
+<td>2013</td>
+<td>20-Jun-13</td>
+<td>eba1</td>
+<td>q7</td>
+<td>unk</td>
+<td>0</td>
+<td>unk</td>
+<td>unk</td>
 </tr>
 <tr class="odd">
-<td>MC00</td>
-<td>Mission Creek</td>
-<td>11/28/2000</td>
-<td>0.8</td>
-<td>98.3</td>
-<td>4.2</td>
-<td>N/A</td>
-<td>387</td>
+<td>nome</td>
+<td>2009</td>
+<td>8-Jun-09</td>
+<td>nom1</td>
+<td>r2</td>
+<td>&lt;1</td>
+<td>0</td>
+<td>99</td>
+<td>100</td>
+</tr>
+<tr class="even">
+<td>prba</td>
+<td>2014</td>
+<td>11-Jun-14</td>
+<td>prb1</td>
+<td>s5</td>
+<td>470</td>
+<td>0</td>
+<td>0</td>
+<td>470</td>
 </tr>
 </tbody>
 </table>
@@ -884,7 +919,7 @@
 <p><strong>💬 Discussion</strong></p>
 </div>
 <div class="callout-content">
-<p>What steps do you need to take to clean this dataset to meet Rule #1,2, and 3, as well as address the data quality issues?</p>
+<p>What problems do you see? What needs to happen before this is loaded into a database?</p>
 </div>
 </div>
 </div>

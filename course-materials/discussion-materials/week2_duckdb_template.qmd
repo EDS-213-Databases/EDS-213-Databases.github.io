@@ -1,48 +1,125 @@
 ---
-title: "Week 2: Loading clean data into DuckDB"
+title: "Week 2: Building the ASDN database"
 subtitle: "EDS 213 | Thursday, January 14, 2027"
 format: html
 ---
 
 ## Overview
 
-In this activity you will load the clean CSV you produced on Tuesday into a DuckDB database and run your first queries.
+In this activity you will build the full ASDN (Arctic Shorebird Demographics Network) database by loading six CSV files into DuckDB. The database you create today is the one you will query next week.
+
+The six tables, in the order you will load them:
+
+| Table | File | Rows |
+|---|---|---|
+| `Species` | `species.csv` | 99 |
+| `Site` | `site.csv` | 16 |
+| `Bird_nests` | `nests_big.csv` | ~1,547 |
+| `Bird_eggs` | `eggs_big.csv` | ~406 |
+| `snow_survey` | `snow_survey.csv` (from Tuesday) | ~4,000 |
+| `species_presence` | `species_presence.csv` (from Tuesday) | ~8,000 |
 
 ---
 
-## Part 1: Load into DuckDB
+## Setup
 
-Create a new file called `load_stream_chemistry.sql`. Add the SQL below, filling in the blanks, then run it from your terminal:
+Download the four data files linked on the course website (`species.csv`, `site.csv`, `nests_big.csv`, `eggs_big.csv`) and place them in your working directory alongside `snow_survey.csv` and `species_presence.csv` from Tuesday.
+
+Create a new file called `load_asdn.sql`. You will write your SQL there and run it all at once:
 
 ```bash
-duckdb stream_chemistry.db
-.read load_stream_chemistry.sql
+duckdb ASDN.duckdb
+.read load_asdn.sql
 ```
+
+---
+
+## Part 1: Load the lookup tables
+
+These two tables have no foreign keys, so they can be loaded first.
 
 ```sql
--- Create the table and load from CSV in one step
-CREATE TABLE stream_chemistry AS
+-- Species: one row per species code
+CREATE TABLE Species AS
 SELECT * FROM read_csv_auto(___, nullstr = '');
 
--- Verify: check column names and types
-DESCRIBE stream_chemistry;
+-- Site: one row per field site
+-- The CSV has column names with spaces, so we rename them here
+CREATE TABLE Site AS
+SELECT Code,
+       ___ AS Site_name,
+       Location,
+       Latitude,
+       Longitude,
+       ___ AS Area
+FROM read_csv_auto('site.csv', nullstr = '');
 
--- Preview the first few rows
-SELECT * FROM stream_chemistry LIMIT 5;
-
--- How many rows loaded?
-SELECT COUNT(*) AS n FROM stream_chemistry;
-
--- Try a query: average nitrate by site, sorted highest to lowest
-___
+-- Verify
+DESCRIBE Species;
+DESCRIBE Site;
+SELECT * FROM Site LIMIT 5;
 ```
 
-**Question:** Where is `stream_chemistry.db` stored? What would you need to share with a collaborator so they could open the same database?
+**Question:** Open `site.csv` in a text editor. What are the exact column names for site name and area? Why do we need to rename them?
+
+---
+
+## Part 2: Load the observation tables
+
+These tables reference `Site` and `Species`, so those must already be loaded.
+
+```sql
+-- Bird_nests: each nest belongs to a site and a species
+CREATE TABLE Bird_nests AS
+SELECT * FROM read_csv_auto(___, nullstr = '');
+
+-- Bird_eggs: each egg measurement belongs to a nest
+CREATE TABLE Bird_eggs AS
+SELECT * FROM read_csv_auto(___, nullstr = '');
+```
+
+**Question:** What would happen if you tried to load `Bird_nests` before loading `Site`?
+
+---
+
+## Part 3: Load the cleaned survey data
+
+```sql
+-- Snow survey: the data you cleaned on Tuesday
+CREATE TABLE snow_survey AS
+SELECT * FROM read_csv_auto(___, nullstr = '');
+
+-- Species presence: the long-format table you created on Tuesday
+CREATE TABLE species_presence AS
+SELECT * FROM read_csv_auto(___, nullstr = '');
+```
+
+---
+
+## Part 4: Verify the full database
+
+```sql
+-- Check row counts for all six tables
+SELECT 'Species'          AS tbl, COUNT(*) AS n FROM Species
+UNION ALL
+SELECT 'Site',                     COUNT(*)     FROM Site
+UNION ALL
+SELECT 'Bird_nests',               COUNT(*)     FROM Bird_nests
+UNION ALL
+SELECT 'Bird_eggs',                COUNT(*)     FROM Bird_eggs
+UNION ALL
+SELECT 'snow_survey',              COUNT(*)     FROM snow_survey
+UNION ALL
+SELECT 'species_presence',         COUNT(*)     FROM species_presence;
+```
+
+**Question:** Do all six tables have the row counts you expected? If any count is 0 or unexpected, what would you check first?
 
 ---
 
 ## Reflection
 
-1. Which of the six data quality issues from lecture did this dataset demonstrate?
-2. Which issue did it **not** demonstrate? What would that look like in practice?
-3. We used `NULLSTR ''` in the COPY statement. What would happen if we forgot it?
+1. Which of the six data quality issues from Tuesday's lecture did the snow survey data demonstrate?
+2. What would have happened if you loaded the **raw** (uncleaned) `ASDN_Snow_survey.csv` directly instead of your cleaned version?
+3. We used `nullstr = ''` in `read_csv_auto`. What would happen if we forgot it?
+4. Why did we have to load `Species` and `Site` before `Bird_nests`?

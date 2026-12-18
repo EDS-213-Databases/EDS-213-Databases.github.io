@@ -284,14 +284,14 @@
     "href": "course-materials/lecture-slides/lecture3.1-slides.html#title-slide",
     "title": "EDS 213",
     "section": "",
-    "text": "EDS 213: Lecture 3.1\nCREATE TABLE, constraints, loading CSV, SELECT\n\nWeek 3 | Tuesday, January 19th, 2027"
+    "text": "EDS 213: Lecture 3.1\nExploring a database: SELECT, WHERE, ORDER BY\n\nWeek 3 | Tuesday, January 19th, 2027"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#learning-objectives",
     "href": "course-materials/lecture-slides/lecture3.1-slides.html#learning-objectives",
     "title": "EDS 213",
     "section": "",
-    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nNavigate the DuckDB shell and use basic meta-commands\nWrite CREATE TABLE statements with appropriate data types and constraints\nLoad CSV data into DuckDB using COPY and read_csv_auto\nWrite SELECT queries with WHERE, ORDER BY, and column expressions\nFilter rows using comparison operators, LIKE, IN, BETWEEN, and IS NULL"
+    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nOpen an existing DuckDB database and explore its structure\nNavigate the DuckDB shell and use basic meta-commands\nWrite SELECT queries to retrieve specific columns and rows\nFilter rows using WHERE with comparison operators, LIKE, IN, BETWEEN, and IS NULL\nSort results with ORDER BY, including NULL handling"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#sql-history",
@@ -312,7 +312,7 @@
     "href": "course-materials/lecture-slides/lecture3.1-slides.html#duckdb-shell",
     "title": "EDS 213",
     "section": "",
-    "text": "DuckDB in the shell\n\n\n\nStarting DuckDB:\n# In-memory database (temporary)\nduckdb\n\n# Persistent database file\nduckdb my_project.duckdb\nMeta-commands (dot-commands):\n.help          -- list all commands\n.open file.db  -- open/create a database\n.tables        -- list all tables\n.schema        -- show all CREATE TABLE stmts\n.schema sites  -- show one table's schema\n.exit          -- quit DuckDB\n.mode table    -- pretty table output\n.mode csv      -- CSV output\n\nRunning SQL:\nJust type SQL at the D&gt; prompt. End with ;.\nD&gt; SELECT 42 AS answer;\n┌────────┐\n│ answer │\n│ int32  │\n├────────┤\n│     42 │\n└────────┘\n\nD&gt; SELECT current_date;\n┌──────────────┐\n│ current_date │\n│    date      │\n├──────────────┤\n│ 2027-01-19   │\n└──────────────┘"
+    "text": "DuckDB in the shell\n\n\n\nOpening an existing database:\n# Open the course database\nduckdb ASDN.duckdb\nMeta-commands (dot-commands):\n.help          -- list all commands\n.tables        -- list all tables\n.schema        -- show all CREATE TABLE stmts\n.schema Site   -- show one table's schema\n.exit          -- quit DuckDB\n.mode table    -- pretty table output\n.mode csv      -- CSV output\n\nRunning SQL:\nJust type SQL at the D&gt; prompt. End with ;.\nD&gt; SELECT 42 AS answer;\n┌────────┐\n│ answer │\n│ int32  │\n├────────┤\n│     42 │\n└────────┘\n\nD&gt; SELECT current_date;\n┌──────────────┐\n│ current_date │\n│    date      │\n├──────────────┤\n│ 2027-01-19   │\n└──────────────┘"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#create-table",
@@ -347,28 +347,28 @@
     "href": "course-materials/lecture-slides/lecture3.1-slides.html#select-basics",
     "title": "EDS 213",
     "section": "",
-    "text": "SELECT basics\n\n-- General form\nSELECT column1, column2, expression AS alias\nFROM   table_name\nWHERE  condition\nORDER BY column1 ASC, column2 DESC;\n\n-- Select all columns\nSELECT * FROM sites;\n\n-- Select specific columns with alias\nSELECT site_code,\n       site_name AS name,\n       ROUND(latitude, 2) AS lat\nFROM sites;\n\n-- Computed column\nSELECT site_code,\n       latitude,\n       longitude,\n       ABS(latitude) AS abs_lat\nFROM sites;\n\nExecution order (conceptual): FROM → WHERE → SELECT → ORDER BY"
+    "text": "SELECT basics\n\n-- General form\nSELECT column1, column2, expression AS alias\nFROM   table_name\nWHERE  condition\nORDER BY column1 ASC, column2 DESC;\n\n-- Select all columns\nSELECT * FROM Site;\n\n-- Select specific columns\nSELECT Code, Site_name, Location, Area\nFROM Site;\n\n-- Column alias and computed column\nSELECT Code,\n       Site_name           AS name,\n       ROUND(Latitude, 1)  AS lat\nFROM Site;\n\n-- From Bird_nests\nSELECT Nest_ID, Site, Species, Date_found, Clutch_max\nFROM Bird_nests\nLIMIT 10;\n\nExecution order (conceptual): FROM → WHERE → SELECT → ORDER BY"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#filtering-where",
     "href": "course-materials/lecture-slides/lecture3.1-slides.html#filtering-where",
     "title": "EDS 213",
     "section": "",
-    "text": "Filtering with WHERE\n\n-- Comparison operators\nWHERE count &gt; 10\nWHERE obs_date &gt;= '2024-01-01'\nWHERE habitat_type = 'tundra'      -- text: use single quotes\nWHERE habitat_type &lt;&gt; 'forest'     -- not equal\n\n-- Pattern matching (% = any chars, _ = one char)\nWHERE site_name LIKE 'Bar%'        -- starts with Bar\nWHERE species_code LIKE '_UNL'     -- 4-char code ending in UNL\n\n-- Set membership\nWHERE habitat_type IN ('tundra', 'wetland', 'shrub')\n\n-- Range (inclusive on both ends)\nWHERE count BETWEEN 5 AND 50\nWHERE obs_date BETWEEN '2024-06-01' AND '2024-08-31'\n\n-- NULL testing (NEVER use = NULL)\nWHERE observer IS NULL             -- missing observer\nWHERE observer IS NOT NULL         -- has an observer\n\n-- Combining conditions\nWHERE habitat_type = 'tundra' AND count &gt; 10\nWHERE habitat_type = 'tundra' OR count &gt; 100\nWHERE NOT (count IS NULL)"
+    "text": "Filtering with WHERE\n\n-- Comparison operators\nWHERE Area &gt; 500                       -- large study plots (&gt; 500 ha)\nWHERE Year = 2010\nWHERE Site = 'barr'                    -- text: use single quotes\nWHERE Clutch_max &lt;&gt; 4                  -- not equal\n\n-- Pattern matching (% = any chars, _ = one char)\nWHERE Location LIKE 'Alaska%'          -- sites in Alaska\nWHERE Common_name LIKE '%Sandpiper'    -- sandpiper species\n\n-- Set membership\nWHERE how_found IN ('searcher', 'rope')\n\n-- Range (inclusive on both ends)\nWHERE Clutch_max BETWEEN 3 AND 5\nWHERE Date_found BETWEEN '2010-06-01' AND '2010-07-31'\n\n-- NULL testing (NEVER use = NULL)\nWHERE ageMethod IS NULL                -- age method not recorded\nWHERE Observer IS NOT NULL             -- has an assigned observer\n\n-- Combining conditions\nWHERE Location LIKE 'Alaska%' AND Area &gt; 200\nWHERE Relevance = 'Study species' OR Relevance LIKE '%predator%'"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#sorting",
     "href": "course-materials/lecture-slides/lecture3.1-slides.html#sorting",
     "title": "EDS 213",
     "section": "",
-    "text": "Sorting with ORDER BY\n\n-- Single column, ascending (default)\nSELECT * FROM observations\nORDER BY obs_date;\n\n-- Descending\nSELECT * FROM observations\nORDER BY count DESC;\n\n-- Multiple columns: primary then secondary sort\nSELECT site_code, obs_date, count\nFROM observations\nORDER BY site_code ASC, obs_date DESC;\n\n-- Sorting with NULLs: control placement\nORDER BY count DESC NULLS LAST;   -- NULLs go at the bottom\nORDER BY count ASC NULLS FIRST;   -- NULLs go at the top\n\nDefault NULL behavior: In DuckDB (following SQL standard), NULLs sort as if they are larger than all other values.\n\n\nTip: Use NULLS LAST on a descending sort to avoid NULL rows appearing at the top of your results."
+    "text": "Sorting with ORDER BY\n\n-- Single column, ascending (default)\nSELECT * FROM Site\nORDER BY Area;\n\n-- Descending — largest study plots first\nSELECT * FROM Site\nORDER BY Area DESC;\n\n-- Multiple columns: primary then secondary sort\nSELECT Site, Species, Date_found, Clutch_max\nFROM Bird_nests\nORDER BY Site ASC, Date_found DESC;\n\n-- Sorting with NULLs: control placement\nORDER BY Clutch_max DESC NULLS LAST;   -- NULLs go at the bottom\nORDER BY floatAge ASC NULLS FIRST;     -- NULLs go at the top\n\nDefault NULL behavior: In DuckDB (following SQL standard), NULLs sort as if they are larger than all other values.\n\n\nTip: Use NULLS LAST on a descending sort to avoid NULL rows appearing at the top of your results."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#summary",
     "href": "course-materials/lecture-slides/lecture3.1-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary & live demo checklist\n\nToday’s key concepts:\n\n\nSQL is a declarative language — describe the result you want, let DuckDB find it\nCREATE TABLE with explicit types and constraints is always better than letting DuckDB infer types from CSV\nWHERE filters rows; use IS NULL / IS NOT NULL (never = NULL); IN, BETWEEN, LIKE cover common patterns\n\n\n\nLive demo checklist — before Thursday, make sure you can:\n\nOpen a persistent DuckDB file from the shell\nCreate a table with at least one FK constraint\nCOPY a CSV into it\nRun a SELECT with WHERE and ORDER BY\nRun .schema to verify your table definition"
+    "text": "Summary & live demo checklist\n\nToday’s key concepts:\n\nUse .tables and .schema to orient yourself in any database before writing queries\nSELECT controls which columns you see; WHERE controls which rows; ORDER BY controls the sort\nUse IS NULL / IS NOT NULL — never = NULL; IN, BETWEEN, LIKE cover the most common filter patterns\n\n\nLive demo checklist — before Thursday, make sure you can:\n\nOpen ASDN.duckdb from the shell\nRun .tables and .schema to explore the structure\nWrite a SELECT with specific columns and a WHERE clause\nSort results with ORDER BY and control NULL placement"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.1-slides.html#title-slide",
@@ -2272,14 +2272,14 @@
     "href": "course-materials/lecture-slides/lecture3.2-slides.html#title-slide",
     "title": "EDS 213",
     "section": "",
-    "text": "EDS 213: Lecture 3.2\nAggregation, GROUP BY, HAVING, and NULL logic\n\nWeek 3 | Thursday, January 21st, 2027"
+    "text": "EDS 213: Lecture 3.2\nBuilding a database: CREATE TABLE, constraints, and loading CSV\n\nWeek 3 | Thursday, January 21st, 2027"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#learning-objectives",
     "href": "course-materials/lecture-slides/lecture3.2-slides.html#learning-objectives",
     "title": "EDS 213",
     "section": "",
-    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nUse COUNT, SUM, AVG, MIN, and MAX correctly, understanding how NULLs are handled\nDistinguish COUNT(*) from COUNT(column) and explain the difference\nWrite GROUP BY queries that aggregate data by one or more columns\nApply HAVING to filter groups (not rows) after aggregation\nExplain SQL’s three-valued logic (TRUE, FALSE, NULL) and its consequences for WHERE clauses\nPredict the result of NULL arithmetic and NULL comparisons"
+    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nWrite CREATE TABLE statements with appropriate data types\nApply constraints (PRIMARY KEY, NOT NULL, UNIQUE, CHECK) to enforce data quality\nDefine foreign keys and explain what referential integrity means in practice\nExplain the correct order of table creation when relationships exist\nLoad CSV data into DuckDB using COPY"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#aggregate-functions",
@@ -2293,7 +2293,7 @@
     "href": "course-materials/lecture-slides/lecture3.2-slides.html#count-star-vs-col",
     "title": "EDS 213",
     "section": "",
-    "text": "COUNT(*) vs COUNT(col)\n\nThis is one of the most important distinctions in SQL — and one of the most common sources of bugs.\n\n\n\nCOUNT(*) counts every row regardless of NULL values.\n-- Returns 1000 if the table has 1000 rows,\n-- even if every row has count = NULL\nSELECT COUNT(*) FROM nests;\n\nCOUNT(column) counts only rows where that column is NOT NULL.\n-- Returns fewer than 1000 if some\n-- rows have num_eggs = NULL\nSELECT COUNT(num_eggs) FROM nests;\n\n\n\n\nExample:\n\n\n\nnest_id\nnum_eggs\n\n\n\n\n1\n4\n\n\n2\nNULL\n\n\n3\n3\n\n\n\nCOUNT(*) = 3, COUNT(num_eggs) = 2\nIf you want “how many nests were observed”, use COUNT(*). If you want “how many nests had their eggs counted”, use COUNT(num_eggs)."
+    "text": "COUNT(*) vs COUNT(col)\n\nThis is one of the most important distinctions in SQL — and one of the most common sources of bugs.\n\n\n\nCOUNT(*) counts every row regardless of NULL values.\n-- Returns 1000 if the table has 1000 rows,\n-- even if every row has count = NULL\nSELECT COUNT(*) FROM nests;\n\nCOUNT(column) counts only rows where that column is NOT NULL.\n-- Returns fewer than 1000 if some\n-- rows have num_eggs = NULL\nSELECT COUNT(num_eggs) FROM nests;\n\n\n\nExample:\n\n\n\nnest_id\nnum_eggs\n\n\n\n\n1\n4\n\n\n2\nNULL\n\n\n3\n3\n\n\n\nCOUNT(*) = 3, COUNT(num_eggs) = 2\nIf you want “how many nests were observed”, use COUNT(*). If you want “how many nests had their eggs counted”, use COUNT(num_eggs)."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#group-by",
@@ -2314,7 +2314,7 @@
     "href": "course-materials/lecture-slides/lecture3.2-slides.html#having-vs-where",
     "title": "EDS 213",
     "section": "",
-    "text": "HAVING vs. WHERE\n\n\n\nWHERE filters rows before aggregation.\n-- Only include observations from 2024\n-- BEFORE grouping\nSELECT site_code, COUNT(*) AS n_obs\nFROM observations\nWHERE YEAR(obs_date) = 2024\nGROUP BY site_code;\n\nHAVING filters groups after aggregation.\n-- Only include sites that have\n-- more than 10 observations\nSELECT site_code, COUNT(*) AS n_obs\nFROM observations\nGROUP BY site_code\nHAVING COUNT(*) &gt; 10;\n\n\n\nUsing both together:\n-- From 2024 observations, show sites with &gt; 5 obs\nSELECT site_code,\n       COUNT(*) AS n_obs,\n       AVG(count) AS avg_count\nFROM observations\nWHERE YEAR(obs_date) = 2024\nGROUP BY site_code\nHAVING COUNT(*) &gt; 5\nORDER BY avg_count DESC;"
+    "text": "HAVING vs. WHERE\n\n\n\nWHERE filters rows before aggregation.\n-- Only include observations from 2024\n-- BEFORE grouping\nSELECT site_code, COUNT(*) AS n_obs\nFROM observations\nWHERE YEAR(obs_date) = 2024\nGROUP BY site_code;\n\nHAVING filters groups after aggregation.\n-- Only include sites that have\n-- more than 10 observations\nSELECT site_code, COUNT(*) AS n_obs\nFROM observations\nGROUP BY site_code\nHAVING COUNT(*) &gt; 10;\n\n\nUsing both together:\n-- From 2024 observations, show sites with &gt; 5 obs\nSELECT site_code,\n       COUNT(*) AS n_obs,\n       AVG(count) AS avg_count\nFROM observations\nWHERE YEAR(obs_date) = 2024\nGROUP BY site_code\nHAVING COUNT(*) &gt; 5\nORDER BY avg_count DESC;"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#three-valued-logic",
@@ -2356,7 +2356,7 @@
     "href": "course-materials/lecture-slides/lecture3.2-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary\n\nKey takeaways:\n\n\nCOUNT(*) counts all rows; COUNT(col) counts non-NULL values. Aggregate functions (SUM, AVG, MIN, MAX) silently ignore NULLs — which can produce surprising results.\nWHERE filters rows before grouping; HAVING filters groups after aggregation. Use both together for precise control.\nSQL uses three-valued logic: TRUE, FALSE, and NULL (unknown). A row is returned only when the WHERE condition is TRUE. Use IS NULL / IS NOT NULL — never = NULL.\n\n\n\n\nFriday lab: You’ll write your first schema, load data, and run SELECT + GROUP BY queries against your project dataset."
+    "text": "Summary & live demo checklist\n\nToday’s key concepts:\n\n\nCREATE TABLE defines structure — name every column, choose its type, and add constraints to enforce what the database should guarantee\nForeign keys enforce referential integrity: a nest can’t reference a site that doesn’t exist in Site\nOrder matters: create parent tables first, load parent data first, then create and load child tables\n\n\n\nLive demo checklist — by end of lab, make sure you can:\n\nCreate Species and Site tables and load them from CSV\nCreate Bird_nests with FK constraints pointing to both\nVerify with .schema and SELECT COUNT(*)\nIntentionally trigger a FK violation and read the error message"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.2-slides.html#title-slide",
@@ -3651,7 +3651,7 @@
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#date-formats",
     "title": "EDS 213",
     "section": "",
-    "text": "Date formats and ISO 8601\n\nISO 8601 is the international standard: YYYY-MM-DD\n\n\n\n\n\n\nFormat\nExample\nStatus\n\n\n\n\nISO 8601\n2024-06-01\nUse this\n\n\nUS short\n6/1/2024\nAmbiguous\n\n\nEuropean\n01/06/2024\nAmbiguous\n\n\nWritten out\nJune 1, 2024\nCannot parse\n\n\nExcel serial\n45444\nDangerous\n\n\n\n\nFix in R:\nlibrary(lubridate)\ndf$date &lt;- mdy(df$date)\ndf$date &lt;- format(df$date, \"%Y-%m-%d\")\nFix in Python:\nimport pandas as pd\ndf['date'] = pd.to_datetime(df['date']).dt.strftime('%Y-%m-%d')"
+    "text": "Date formats and ISO 8601\n\nISO 8601 is the international standard: YYYY-MM-DD\n\n\n\n\n\n\nFormat\nExample\nStatus\n\n\n\n\nISO 8601\n2024-06-01\nUse this\n\n\nUS short\n6/1/2024\nAmbiguous\n\n\nEuropean\n01/06/2024\nAmbiguous\n\n\nAbbreviated\n29-May-11\nCannot parse (ASDN raw data)\n\n\nExcel serial\n45444\nDangerous\n\n\n\n\nFix in R:\nlibrary(lubridate)\ndf$date &lt;- mdy(df$date)\ndf$date &lt;- format(df$date, \"%Y-%m-%d\")\nFix in Python:\nimport pandas as pd\ndf['date'] = pd.to_datetime(df['date']).dt.strftime('%Y-%m-%d')"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#missing-values",
@@ -3665,7 +3665,7 @@
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#wide-vs-long",
     "title": "EDS 213",
     "section": "",
-    "text": "Wide vs. long format\n\nEnvironmental data can often come in “wide format”. This breaks Rule 1: Each row should represent one observation.\n\nWide format:\n\n\n\nsite\nyear\ndunl_count\nsnpl_count\nrutu_count\n\n\n\n\nBARR\n2022\n15\n3\n7\n\n\n\n\n\nLong format (ready for a database):\n\n\n\nsite\nyear\nspecies\ncount\n\n\n\n\nBARR\n2022\nDUNL\n15\n\n\nBARR\n2022\nSNPL\n3\n\n\n\nR: pivot_longer(cols = ends_with(\"_count\"), names_to = \"species\", values_to = \"count\")\nPython: df.melt(id_vars=[\"site\", \"year\"], var_name=\"species\", value_name=\"count\")"
+    "text": "Wide vs. long format\n\nEnvironmental data can often come in “wide format”. This breaks Rule 1: Each row should represent one observation.\nThe ASDN Daily_species file records each species as its own column:\nWide format:\n\n\n\n\n\n\n\n\n\n\n\n\nYear\nSite\nDate\nDunlin\nWestern_Sandpiper\nSemipalmated_Plover\n…\n\n\n\n\n2003\nbarr\n1-Jun-03\n0\nX\n4\n…\n\n\n\n\n\nLong format (ready for a database):\n\n\n\nYear\nSite\nDate\nSpecies\nObs\n\n\n\n\n2003\nbarr\n2003-06-01\nWestern_Sandpiper\n1\n\n\n2003\nbarr\n2003-06-01\nSemipalmated_Plover\n1\n\n\n\nX = present but not counted → convert to 1. Zero-count rows drop out entirely.\nR: pivot_longer(cols = -(Year:Observer_hours), names_to = \"species\", values_to = \"obs\")\nPython: df.melt(id_vars=[...], var_name=\"species\", value_name=\"obs\")"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#cleaning-pipeline",
@@ -3679,7 +3679,7 @@
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-intro",
     "title": "EDS 213",
     "section": "",
-    "text": "Live coding: SBC LTER stream chemistry\n\nData: Stream chemistry from the Santa Barbara Coastal LTER . 6 different watersheds with weekly samples of nutrient concentrations since 2000.\nSource: EDI knb-lter-sbc.6 | File: stream_chemistry_dirty.csv\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nsite_code\nsite_name\ntimestamp_local\nnh4_uM\nno3_uM\npo4_uM\ntdn_uM\nspec_cond_uSpercm\n\n\n\n\nAB00\nArroyo Burro\n2000-10-23T00:00:00\n0.3\n92.4\n-999.0\n-999.0\n-999\n\n\nAB00\nArroyo Burro\n10/26/2000\n11.9\n66.2\n-999.0\n103.6\n-999\n\n\nAB00\nArroyo Burro\nOctober 30 2000\n2.1\n56.6\n19.6\n127.9\n-999\n\n\nAB00\narroyo burro\n2001-01-10T00:00:00\n4.8\n112.3\n8.4\n164.5\n345\n\n\nMC00\nMission Creek\n11/28/2000\n0.8\n98.3\n4.2\nN/A\n387\n\n\n\n\n\n\n\n\n💬 Discussion\n\n\nWhat steps do you need to take to clean this dataset to meet Rule #1,2, and 3, as well as address the data quality issues?"
+    "text": "Live coding: ASDN snow survey\n\nData: Periodic snow cover measurements at 16 Arctic field sites, recorded as percentage of snow, water, and exposed land at fixed plots.\nSource: Arctic Shorebird Demographics Network | File: ASDN_Snow_survey.csv\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSite\nYear\nDate\nPlot\nLocation\nSnow_cover\nWater_cover\nLand_cover\nTotal_cover\n\n\n\n\nbarr\n2011\n29-May-11\nbrw1\nb10\n90\n0\n10\n100\n\n\nbarr\n2012\n2-Jun-12\nbrw1\nb4\n.\n0\n.\n.\n\n\ncoat\n2010\n15-Jun-10\ncoa1\np3\nn/a\nn/a\nn/a\nn/a\n\n\neaba\n2013\n20-Jun-13\neba1\nq7\nunk\n0\nunk\nunk\n\n\nnome\n2009\n8-Jun-09\nnom1\nr2\n&lt;1\n0\n99\n100\n\n\nprba\n2014\n11-Jun-14\nprb1\ns5\n470\n0\n0\n470\n\n\n\n\n\n\n\n\n💬 Discussion\n\n\nWhat problems do you see? What needs to happen before this is loaded into a database?"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-inspect",
@@ -3742,21 +3742,21 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#why-duckdb",
     "title": "EDS 213",
     "section": "",
-    "text": "Why are we using DuckDB instead of PostgreSQL for this course?\n\n\nPostgreSQL is the industry standard for shared, production databases. But it requires a running server, user accounts, and network access.\n\n\nZero setup — no server to install, start, or connect to\nPortable — your database is one .db file you can share on GitHub\nAnalytically capable — column-oriented storage makes the queries we care about fast\nSQL is transferable — the SQL you write in DuckDB works in PostgreSQL too!"
+    "text": "Why are we using DuckDB instead of PostgreSQL for this course?\n\n\nPostgreSQL is the industry standard for shared, production databases. But it requires a running server, user accounts, and network access.\n\n\n\nZero setup — no server to install, start, or connect to\nPortable — your database is one .db file you can share on GitHub\nAnalytically capable — column-oriented storage makes the queries we care about fast\nSQL is transferable — the SQL you write in DuckDB works in PostgreSQL too!"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#install",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#install",
     "title": "EDS 213",
     "section": "",
-    "text": "Install and launch\n\n\n\nInstall the CLI:\n# macOS\nbrew install duckdb\n\n# or download from duckdb.org\n\nLaunch in-memory (temporary — gone when you quit):\nduckdb\n\nLaunch with a persistent file:\nduckdb stream_chemistry.db\nThe .db file is created if it doesn’t exist, or opened if it does.\n\nQuit:\n.quit"
+    "text": "Install and launch\n\n\n\nInstall the CLI:\n# macOS\nbrew install duckdb\n\n# or download from duckdb.org\n\nLaunch in-memory (temporary — gone when you quit):\nduckdb\n\nLaunch with a persistent file:\nduckdb ASDN.duckdb\nThe .duckdb file is created if it doesn’t exist, or opened if it does.\n\nQuit:\n.quit"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#load-data",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#load-data",
     "title": "EDS 213",
     "section": "",
-    "text": "Load data from a CSV\n\nDuckDB can create a table and load a CSV in one statement:\nCREATE TABLE stream_chemistry AS\nSELECT * FROM read_csv_auto('stream_chemistry_clean.csv', nullstr = '');\n\n\nWhat read_csv_auto does:\n\nInfers column names from the header row\nInfers data types from the values\nnullstr = '' tells DuckDB to read blank cells as NULL\n\n\n\n\nTake a first look:\nSELECT * FROM stream_chemistry LIMIT 5;"
+    "text": "Load data from a CSV\n\nDuckDB can create a table and load a CSV in one statement:\nCREATE TABLE snow_survey AS\nSELECT * FROM read_csv_auto('ASDN_Snow_survey.csv', nullstr = '');\n\n\nWhat read_csv_auto does:\n\nInfers column names from the header row\nInfers data types from the values\nnullstr = '' tells DuckDB to read blank cells as NULL\n\n\n\n\nTake a first look:\nSELECT * FROM snow_survey LIMIT 5;"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#explore",
@@ -3894,23 +3894,23 @@
   {
     "objectID": "course-materials/discussion-materials/week2_cleaning_template.html",
     "href": "course-materials/discussion-materials/week2_cleaning_template.html",
-    "title": "Week 2: Cleaning stream chemistry data",
+    "title": "Week 2: Cleaning ASDN data",
     "section": "",
-    "text": "In this activity you will clean a teaching version of the SBC LTER stream chemistry dataset — weekly nutrient samples from six Santa Barbara watersheds — and load the result into a DuckDB database.\nThe raw file has four data quality problems introduced for teaching purposes. Your job is to find and fix all of them."
+    "text": "In this activity you will clean two files from the Arctic Shorebird Demographics Network (ASDN) dataset and prepare them for database ingest.\n\nPart 1–4: Clean the Snow_cover column of the snow survey data\nPart 5–6: Reformat the daily species data from wide to long format"
   },
   {
     "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#overview",
     "href": "course-materials/discussion-materials/week2_cleaning_template.html#overview",
-    "title": "Week 2: Cleaning stream chemistry data",
+    "title": "Week 2: Cleaning ASDN data",
     "section": "",
-    "text": "In this activity you will clean a teaching version of the SBC LTER stream chemistry dataset — weekly nutrient samples from six Santa Barbara watersheds — and load the result into a DuckDB database.\nThe raw file has four data quality problems introduced for teaching purposes. Your job is to find and fix all of them."
+    "text": "In this activity you will clean two files from the Arctic Shorebird Demographics Network (ASDN) dataset and prepare them for database ingest.\n\nPart 1–4: Clean the Snow_cover column of the snow survey data\nPart 5–6: Reformat the daily species data from wide to long format"
   },
   {
     "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#setup",
     "href": "course-materials/discussion-materials/week2_cleaning_template.html#setup",
-    "title": "Week 2: Cleaning stream chemistry data",
+    "title": "Week 2: Cleaning ASDN data",
     "section": "Setup",
-    "text": "Setup\n\nlibrary(tidyverse)\n\nWarning: package 'ggplot2' was built under R version 4.5.2\n\n\nWarning: package 'tibble' was built under R version 4.5.2\n\n\nWarning: package 'tidyr' was built under R version 4.5.2\n\n\nWarning: package 'readr' was built under R version 4.5.2\n\n\nWarning: package 'purrr' was built under R version 4.5.2\n\n\nWarning: package 'dplyr' was built under R version 4.5.2\n\n\nWarning: package 'lubridate' was built under R version 4.5.2\n\nlibrary(lubridate)\n\nDownload the data file:\n\ndownload.file(\n  \"https://raw.githubusercontent.com/EDS-213-Databases/EDS-213-Databases.github.io/main/course-materials/data/stream_chemistry_dirty.csv\",\n  \"stream_chemistry_dirty.csv\"\n)"
+    "text": "Setup\n\nlibrary(tidyverse)\n\nWarning: package 'ggplot2' was built under R version 4.5.2\n\n\nWarning: package 'tibble' was built under R version 4.5.2\n\n\nWarning: package 'tidyr' was built under R version 4.5.2\n\n\nWarning: package 'readr' was built under R version 4.5.2\n\n\nWarning: package 'purrr' was built under R version 4.5.2\n\n\nWarning: package 'dplyr' was built under R version 4.5.2\n\n\nWarning: package 'lubridate' was built under R version 4.5.2\n\nlibrary(lubridate)\n\nDownload the raw data files:\n\ndownload.file(\n  \"https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Snow_survey.csv\",\n  \"ASDN_Snow_survey.csv\"\n)\n\ndownload.file(\n  \"https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Daily_species.csv\",\n  \"ASDN_Daily_species.csv\"\n)"
   },
   {
     "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-1-inspect",
@@ -3922,9 +3922,9 @@
   {
     "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-2-fix-dates",
     "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-2-fix-dates",
-    "title": "Week 2: Cleaning stream chemistry data",
+    "title": "Week 2: Cleaning ASDN data",
     "section": "Part 2: Fix dates",
-    "text": "Part 2: Fix dates\nThe timestamp_local column contains three different formats. Use parse_date_time() to handle all of them, then drop the original column.\n\nchem &lt;- chem |&gt;\n  mutate(\n    date = parse_date_time(\n      ___,          # column to parse\n      orders = ___  # vector of format codes\n    ),\n    date = as.Date(date)\n  ) |&gt;\n  select(___)       # remove timestamp_local\n\n# Verify: class should be \"Date\", range should be year 2000-2001\nclass(chem$date)\nrange(chem$date, na.rm = TRUE)"
+    "text": "Part 2: Fix dates\nThe Date column uses an abbreviated format (29-May-11) instead of ISO 8601. Parse it with dmy() from lubridate.\n\nsnow &lt;- snow |&gt;\n  mutate(Date = ___)\n\n# Verify: class should be \"Date\"\nclass(snow$Date)\n\n# Verify: range should be within the ASDN study period\nrange(snow$Date, na.rm = TRUE)"
   },
   {
     "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-3-standardize-missing-values",
@@ -3994,7 +3994,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#cli-commands",
     "title": "EDS 213",
     "section": "",
-    "text": "Useful CLI commands\n\n\n\n\n\nCommand\nWhat it does\n\n\n\n\n.tables\nList all tables\n\n\n.schema stream_chemistry\nShow the CREATE TABLE statement\n\n\n.quit\nExit DuckDB\n\n\n.read load.sql\nRun all SQL from a file\n\n\n.output results.csv\nWrite query output to a CSV\n\n\n.timer on\nShow query execution time"
+    "text": "Useful CLI commands\n\n\n\n\n\nCommand\nWhat it does\n\n\n\n\n.tables\nList all tables\n\n\n.schema Bird_nests\nShow the CREATE TABLE statement\n\n\n.quit\nExit DuckDB\n\n\n.read load.sql\nRun all SQL from a file\n\n\n.output results.csv\nWrite query output to a CSV\n\n\n.timer on\nShow query execution time"
   },
   {
     "objectID": "course-materials/discussion-materials/week2_cleaning_download.html",
@@ -4006,37 +4006,37 @@
   {
     "objectID": "course-materials/discussion-materials/week2_duckdb_template.html",
     "href": "course-materials/discussion-materials/week2_duckdb_template.html",
-    "title": "Week 2: Loading clean data into DuckDB",
+    "title": "Week 2: Building the ASDN database",
     "section": "",
-    "text": "In this activity you will load the clean CSV you produced on Tuesday into a DuckDB database and run your first queries."
+    "text": "In this activity you will build the full ASDN (Arctic Shorebird Demographics Network) database by loading six CSV files into DuckDB. The database you create today is the one you will query next week.\nThe six tables, in the order you will load them:\n\n\n\nTable\nFile\nRows\n\n\n\n\nSpecies\nspecies.csv\n99\n\n\nSite\nsite.csv\n16\n\n\nBird_nests\nnests_big.csv\n~1,547\n\n\nBird_eggs\neggs_big.csv\n~406\n\n\nsnow_survey\nsnow_survey.csv (from Tuesday)\n~4,000\n\n\nspecies_presence\nspecies_presence.csv (from Tuesday)\n~8,000"
   },
   {
     "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#overview",
     "href": "course-materials/discussion-materials/week2_duckdb_template.html#overview",
-    "title": "Week 2: Loading clean data into DuckDB",
+    "title": "Week 2: Building the ASDN database",
     "section": "",
-    "text": "In this activity you will load the clean CSV you produced on Tuesday into a DuckDB database and run your first queries."
+    "text": "In this activity you will build the full ASDN (Arctic Shorebird Demographics Network) database by loading six CSV files into DuckDB. The database you create today is the one you will query next week.\nThe six tables, in the order you will load them:\n\n\n\nTable\nFile\nRows\n\n\n\n\nSpecies\nspecies.csv\n99\n\n\nSite\nsite.csv\n16\n\n\nBird_nests\nnests_big.csv\n~1,547\n\n\nBird_eggs\neggs_big.csv\n~406\n\n\nsnow_survey\nsnow_survey.csv (from Tuesday)\n~4,000\n\n\nspecies_presence\nspecies_presence.csv (from Tuesday)\n~8,000"
   },
   {
     "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#part-1-load-into-duckdb",
     "href": "course-materials/discussion-materials/week2_duckdb_template.html#part-1-load-into-duckdb",
     "title": "Week 2: Loading clean data into DuckDB",
     "section": "Part 1: Load into DuckDB",
-    "text": "Part 1: Load into DuckDB\nCreate a new file called load_stream_chemistry.sql. Add the SQL below, filling in the blanks, then run it from your terminal:\nduckdb stream_chemistry.db\n.read load_stream_chemistry.sql\n-- Create the table and load from CSV in one step\nCREATE TABLE stream_chemistry AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Verify: check column names and types\nDESCRIBE stream_chemistry;\n\n-- Preview the first few rows\nSELECT * FROM stream_chemistry LIMIT 5;\n\n-- How many rows loaded?\nSELECT COUNT(*) AS n FROM stream_chemistry;\n\n-- Try a query: average nitrate by site, sorted highest to lowest\n___\nQuestion: Where is stream_chemistry.db stored? What would you need to share with a collaborator so they could open the same database?"
+    "text": "Part 1: Load into DuckDB\nCreate a new file called load_snow_survey.sql. Add the SQL below, filling in the blanks, then run it from your terminal:\nduckdb ASDN.duckdb\n.read load_snow_survey.sql\n-- Create the table and load from CSV in one step\nCREATE TABLE snow_survey AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Verify: check column names and types\nDESCRIBE snow_survey;\n\n-- Preview the first few rows\nSELECT * FROM snow_survey LIMIT 5;\n\n-- How many rows loaded?\nSELECT COUNT(*) AS n FROM snow_survey;\n\n-- Try a query: which sites have the highest average snow cover?\n___\nQuestion: Where is ASDN.duckdb stored? What would you need to share with a collaborator so they could open the same database?"
   },
   {
     "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#reflection",
     "href": "course-materials/discussion-materials/week2_duckdb_template.html#reflection",
-    "title": "Week 2: Loading clean data into DuckDB",
+    "title": "Week 2: Building the ASDN database",
     "section": "Reflection",
-    "text": "Reflection\n\nWhich of the six data quality issues from lecture did this dataset demonstrate?\nWhich issue did it not demonstrate? What would that look like in practice?\nWe used NULLSTR '' in the COPY statement. What would happen if we forgot it?"
+    "text": "Reflection\n\nWhich of the six data quality issues from Tuesday’s lecture did the snow survey data demonstrate?\nWhat would have happened if you loaded the raw (uncleaned) ASDN_Snow_survey.csv directly instead of your cleaned version?\nWe used nullstr = '' in read_csv_auto. What would happen if we forgot it?\nWhy did we have to load Species and Site before Bird_nests?"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#db-landscape",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#db-landscape",
     "title": "EDS 213",
     "section": "",
-    "text": "The database landscape\n\nNot all databases are built for the same job. The main categories you’ll encounter:\n\n\n\nFlat files\nCSV, Excel, TSV. No query engine, no relationships, no types. Universal but fragile.\n\nLocal databases\nRun on your machine, no server. SQLite (row-oriented, great for apps), DuckDB (column-oriented, great for analysis).\n\nClient/server databases\nA separate database server you connect to. PostgreSQL/ MySQL are used in production systems, web apps, and shared research infrastructure.\n\n\n\nCloud analytical databases like BigQuery, Snowflake, and Redshift are client/server databases hosted in the cloud, optimized for massive-scale analytics."
+    "text": "The database landscape\n\nNot all databases are built for the same job. The main categories you’ll encounter:\n\n\n\nFlat files\nCSV, Excel, TSV. No query engine, no relationships, no types. Universal but fragile.\n\nLocal databases\nRun on your machine, no server. SQLite (row-oriented, great for apps), DuckDB (column-oriented, great for analysis).\n\nClient/server databases\nA separate database server you connect to. PostgreSQL/ MySQL are used in production systems, web apps, and shared research infrastructure.\n\n\n\n\nCloud analytical databases like BigQuery, Snowflake, and Redshift are client/server databases hosted in the cloud, optimized for massive-scale analytics."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#db-comparison",
@@ -4050,14 +4050,14 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#explore-structure",
     "title": "EDS 213",
     "section": "",
-    "text": "SQL Exploration\n\nStart by understanding what tables exist and what their structure looks like.\n-- What tables are in this database?\n.tables\n\n-- What does the CREATE TABLE statement look like?\n.schema stream_chemistry\n\n-- What are the column names and types?\nDESCRIBE stream_chemistry;\n\nDESCRIBE is your most useful first command. It tells you column names, data types, whether nulls are allowed, and default values all at once."
+    "text": "SQL Exploration\n\nStart by understanding what tables exist and what their structure looks like.\n-- What tables are in this database?\n.tables\n\n-- What does the CREATE TABLE statement look like?\n.schema snow_survey\n\n-- What are the column names and types?\nDESCRIBE snow_survey;\n\nDESCRIBE is your most useful first command. It tells you column names, data types, whether nulls are allowed, and default values all at once."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#explore-data",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#explore-data",
     "title": "EDS 213",
     "section": "",
-    "text": "What does the data look like?\n\n-- Preview a few rows\nSELECT * FROM stream_chemistry LIMIT 10;\n\n-- What sites are in this dataset?\nSELECT DISTINCT site_code, site_name\nFROM stream_chemistry\nORDER BY site_code;\n\n-- What date range does the data cover?\nSELECT MIN(date), MAX(date)\nFROM stream_chemistry;"
+    "text": "What does the data look like?\n\n-- Preview a few rows\nSELECT * FROM snow_survey LIMIT 10;\n\n-- What sites are in this dataset?\nSELECT DISTINCT Site\nFROM snow_survey\nORDER BY Site;\n\n-- What years does the data cover?\nSELECT MIN(Year), MAX(Year)\nFROM snow_survey;\n\n-- How many rows have non-numeric Snow_cover values?\nSELECT Snow_cover, COUNT(*) AS n\nFROM snow_survey\nWHERE TRY_CAST(Snow_cover AS FLOAT) IS NULL\nGROUP BY Snow_cover;"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#sql-notes",
@@ -4071,7 +4071,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#close-duckdb",
     "title": "EDS 213",
     "section": "",
-    "text": "Closing out DuckDB\n\n\n\nIn-memory session (duckdb with no file)\nEverything is gone when you quit. Good for quick experiments, nothing persists.\nduckdb         # no file\n.quit          # all tables, data: gone\n\nPersistent session (duckdb myfile.db)\nTables and data are written to disk automatically as you work. No explicit save step needed.\nduckdb stream_chemistry.db\n.quit          # .db file stays on disk\n\nWhat persists in a .db file:\n\nAll tables and their data\nColumn names and types\nAny indexes or constraints\n\nWhat does NOT persist:\n\nQuery results printed to the terminal\nVariables or settings from your session (like .timer on)\n\n\nTo save query output to a file, use .output before running your query:\n.output results.csv\nSELECT * FROM stream_chemistry LIMIT 10;\n.output         -- stop writing to file"
+    "text": "Closing out DuckDB\n\n\n\nIn-memory session (duckdb with no file)\nEverything is gone when you quit. Good for quick experiments, nothing persists.\nduckdb         # no file\n.quit          # all tables, data: gone\n\nPersistent session (duckdb myfile.db)\nTables and data are written to disk automatically as you work. No explicit save step needed.\nduckdb ASDN.duckdb\n.quit          # .duckdb file stays on disk\n\nWhat persists in a .db file:\n\nAll tables and their data\nColumn names and types\nAny indexes or constraints\n\nWhat does NOT persist:\n\nQuery results printed to the terminal\nVariables or settings from your session (like .timer on)\n\n\nTo save query output to a file, use .output before running your query:\n.output results.csv\nSELECT * FROM snow_survey LIMIT 10;\n.output         -- stop writing to file"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#end-slide",
@@ -4260,7 +4260,7 @@
     "href": "course-materials/lecture-slides/lecture3.2-slides.html",
     "title": "EDS 213",
     "section": "",
-    "text": "EDS 213: Lecture 3.2\nAggregation, GROUP BY, HAVING, and NULL logic\n\nWeek 3 | Thursday, January 21st, 2027"
+    "text": "EDS 213: Lecture 3.2\nBuilding a database: CREATE TABLE, constraints, and loading CSV\n\nWeek 3 | Thursday, January 21st, 2027"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#end-slide",
@@ -4352,5 +4352,215 @@
     "title": "EDS 213",
     "section": "",
     "text": "First: set up your coding repo\n\nBefore we start, get your in-class repo ready. You’ll save all coding work here this week.\n\n\n\n1. Create a GitHub repo\nGo to github.com → New repository\n\nName: eds213-inclass\nVisibility: Public\nCheck Add a README\n\n\n2. Clone it to your machine\ngit clone https://github.com/&lt;your-username&gt;/eds213-inclass.git\n3. Open in Positron\nFile → Open Folder → select eds213-inclass\n4. Download the cleaning template\nUse the link on week 2 of course website and save it into this folder."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#what-is-sql",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#what-is-sql",
+    "title": "EDS 213",
+    "section": "",
+    "text": "What is SQL?\n\nSQL (Structured Query Language) is the standard language for interacting with relational databases.\n\nFour things you’ll do with SQL:\n\n\n\n\nCommand(s)\n\n\n\n\nDefine structure\nCREATE, ALTER, DROP\n\n\nLoad & modify data\nINSERT, UPDATE, DELETE\n\n\nQuery data\nSELECT\n\n\nManage transactions\nBEGIN, COMMIT\n\n\n\n\nThis course focuses on defining structure and querying. We’ll cover modifying data and transactions in Week 5."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#meet-the-database",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#meet-the-database",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Meet the database\n\nWe’ll use ASDN.duckdb throughout the course. This database has data from the Arctic Shorebird Demographics Network, a multi-institution field research program.\n\nIt contains annual nest monitoring surveys at 16 field camps across Alaska, Canada, and Russia from 1993–2014.\n\n\n\n\nTable\nDescription\nRows\n\n\n\n\nSite\nField camp locations with coordinates and plot area\n16\n\n\nSpecies\nReference list of birds, mammals, and predators\n99\n\n\nPersonnel\nField observers and researchers\n269\n\n\nCamp_assignment\nWho was deployed to which site and when\n441\n\n\nBird_nests\nNest monitoring records\n1,547\n\n\nBird_eggs\nEgg measurements from monitored nests\n406"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#schema",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#schema",
+    "title": "EDS 213",
+    "section": "",
+    "text": "The schema\n\nSite                    Species                    Personnel\n────────────────        ───────────────────        ──────────────────\nCode        PK          Code        PK             Abbreviation  PK\nSite_name               Common_name                Name\nLocation                Scientific_name\nLatitude                Relevance\nLongitude\nArea\n\n\nBird_nests                              Camp_assignment\n──────────────────────────────          ──────────────────────────\nNest_ID      PK                         Year\nBook_page                               Site          FK → Site\nYear                                    Observer      FK → Personnel\nSite         FK → Site                  Start\nSpecies      FK → Species               End\nObserver     FK → Personnel\nDate_found\nhow_found                               Bird_eggs\nClutch_max                              ─────────────────────────\nfloatAge                                Nest_ID  FK → Bird_nests ┐ PK\nageMethod                               Egg_num                  ┘\n                                        Length\n                                        Width"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#exploring-schema",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#exploring-schema",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Exploring an unfamiliar database\n\nWhen you open a database you didn’t build, start with these four moves:\n\n-- 1. What tables exist?\n.tables\n\n-- 2. How were they built?\n.schema\n\n-- 3. What does the data actually look like?\nSELECT * FROM Site;\nSELECT * FROM Bird_nests LIMIT 5;\n\n-- 4. How much data is there?\nSELECT COUNT(*) FROM Bird_nests;\n\n\nYou’ll do this every time you start working with someone else’s database — or your own after a few months away from it."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#schema-first",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#schema-first",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Start with the schema\n\nThe database you queried on Tuesday didn’t build itself. Someone had to design and create it.\n\nToday we build it. We’ll recreate the ASDN database table by table.\n\nThe creation order matters — referenced tables must exist before referencing tables:\n1. Species    (no dependencies)\n2. Site       (no dependencies)\n3. Personnel  (no dependencies)\n4. Bird_nests (references Site, Species, Personnel)\n5. Bird_eggs  (references Site, Bird_nests)\n6. Camp_assignment (references Site, Personnel)"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#create-table",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#create-table",
+    "title": "EDS 213",
+    "section": "",
+    "text": "CREATE TABLE syntax\n\nCREATE TABLE Species (\n    Code            VARCHAR  PRIMARY KEY,\n    Common_name     VARCHAR  NOT NULL,\n    Scientific_name VARCHAR,\n    Relevance       VARCHAR\n);\n\nCREATE TABLE Site (\n    Code      VARCHAR  PRIMARY KEY,\n    Site_name VARCHAR  NOT NULL UNIQUE,\n    Location  VARCHAR  NOT NULL,\n    Latitude  FLOAT    NOT NULL CHECK (Latitude  BETWEEN -90  AND 90),\n    Longitude FLOAT    NOT NULL CHECK (Longitude BETWEEN -180 AND 180),\n    Area      FLOAT    NOT NULL CHECK (Area &gt; 0)\n);\n\nSyntax rules: - Column definitions: column_name   data_type   [constraints] - Table-level constraints (like UNIQUE across multiple columns) go after all column definitions - End every statement with ;"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#data-types",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#data-types",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Data type choices\n\n\n\n\n\n\n\n\n\nSituation\nUse\nDon’t use\n\n\n\n\nWhole numbers, counts, years\nINTEGER\nDOUBLE (imprecise)\n\n\nVery large integers (&gt; 2B)\nBIGINT\nINTEGER (overflow)\n\n\nCoordinates, percentages, measurements\nFLOAT / DOUBLE\nVARCHAR\n\n\nExact decimal money or ratios\nDECIMAL(10,4)\nDOUBLE (floating point error)\n\n\nShort codes, names, free text\nVARCHAR\nCHAR(n) (wastes space)\n\n\nCalendar dates\nDATE\nVARCHAR (can’t sort/compare)\n\n\nDate + time\nTIMESTAMP\nVARCHAR\n\n\nYes/no flags\nBOOLEAN\nINTEGER (0/1 is ambiguous)\n\n\n\n\n\nIn the ASDN schema: Latitude and Longitude are FLOAT — never VARCHAR. Year is INTEGER. Date_found is DATE so we can filter by date ranges."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#constraints",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#constraints",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Constraints\n\nConstraints are rules the database enforces on every INSERT and UPDATE. If a row violates one, the operation fails.\n\n\n\n\n\n\n\n\n\nConstraint\nPurpose\nASDN example\n\n\n\n\nPRIMARY KEY\nUnique + NOT NULL; identifies each row\nCode VARCHAR PRIMARY KEY\n\n\nNOT NULL\nColumn must have a value\nLocation VARCHAR NOT NULL\n\n\nUNIQUE\nNo two rows can share the same value\nSite_name VARCHAR UNIQUE\n\n\nCHECK\nValue must satisfy an expression\nCHECK (Area &gt; 0)\n\n\nREFERENCES\nValue must exist in another table\nREFERENCES Site(Code)\n\n\n\n\n\nPhilosophy: Let the database enforce what it can. A constraint runs on every write, from every source, forever — unlike application code that only runs when it’s called."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#foreign-keys",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#foreign-keys",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Foreign keys and referential integrity\n\nA foreign key says: the value in this column must exist as a primary key in another table.\nCREATE TABLE Bird_nests (\n    Nest_ID  VARCHAR  PRIMARY KEY,\n    Year     INTEGER  NOT NULL,\n    Site     VARCHAR  NOT NULL  REFERENCES Site(Code),     -- FK\n    Species  VARCHAR  NOT NULL  REFERENCES Species(Code),  -- FK\n    Observer VARCHAR            REFERENCES Personnel(Abbreviation), -- FK\n    Date_found DATE  NOT NULL,\n    how_found  VARCHAR,\n    Clutch_max INTEGER,\n    floatAge   FLOAT,\n    ageMethod  VARCHAR\n);\n\n\nThis INSERT works:\n-- 'barr' exists in Site\nINSERT INTO Bird_nests\nVALUES ('27barrsesa101', 2010,\n        'barr', 'sesa', 'jsmith',\n        '2010-06-15', 'searcher',\n        4, NULL, NULL);\n\nThis INSERT fails:\n-- 'moon' does NOT exist in Site\nINSERT INTO Bird_nests\nVALUES ('27moonsesa101', 2010,\n        'moon', 'sesa', 'jsmith',\n        '2010-06-15', 'searcher',\n        4, NULL, NULL);\n-- Error: Foreign key violation"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#check-constraints",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#check-constraints",
+    "title": "EDS 213",
+    "section": "",
+    "text": "CHECK constraints\n\nCHECK lets you embed domain knowledge directly into the schema.\n\nCREATE TABLE Bird_nests (\n    ...\n    Year       INTEGER NOT NULL CHECK (Year BETWEEN 1950 AND 2015),\n\n    -- Date must fall within the survey year\n    Date_found DATE    NOT NULL\n        CHECK (Date_found BETWEEN (Year || '-01-01')::DATE\n                               AND (Year || '-12-31')::DATE),\n\n    how_found  VARCHAR CHECK (how_found IN ('searcher', 'rope', 'bander')),\n    Clutch_max INTEGER CHECK (Clutch_max BETWEEN 0 AND 20),\n    floatAge   FLOAT   CHECK (floatAge   BETWEEN 0 AND 30),\n    ageMethod  VARCHAR CHECK (ageMethod  IN ('float', 'lay', 'hatch'))\n);\n\n\nThe date CHECK — Date_found BETWEEN (Year||'-01-01')::DATE AND (Year||'-12-31')::DATE — prevents a nest found in 2010 from being assigned to a 2009 record. The database catches the error automatically."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#composite-pk",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#composite-pk",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Composite primary keys\n\nSometimes no single column uniquely identifies a row — but a combination of columns does.\n\nCREATE TABLE Bird_eggs (\n    Nest_ID  VARCHAR  NOT NULL REFERENCES Bird_nests(Nest_ID),\n    Egg_num  INTEGER  NOT NULL CHECK (Egg_num BETWEEN 1 AND 20),\n    Length   FLOAT    NOT NULL CHECK (Length &gt; 0 AND Length &lt; 100),\n    Width    FLOAT    NOT NULL CHECK (Width  &gt; 0 AND Width  &lt; 100),\n    PRIMARY KEY (Nest_ID, Egg_num)   -- composite key\n);\n\nWhy? A nest can have multiple eggs. Egg #1 from nest 11eabaagc01 and Egg #1 from nest 11eabaagv01 are different rows — but neither Nest_ID alone nor Egg_num alone is unique. Together they are.\n\n\nRule: Use a composite PK when the natural identifier is a combination of foreign keys — common in junction/detail tables like this one."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#creation-order",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#creation-order",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Order of table creation matters\n\nYou must create referenced tables before referencing tables.\n\n-- CORRECT: parents before children\nCREATE TABLE Species (...);           -- no FKs\nCREATE TABLE Site (...);              -- no FKs\nCREATE TABLE Personnel (...);         -- no FKs\nCREATE TABLE Bird_nests (             -- references all three above\n    REFERENCES Site(Code),\n    REFERENCES Species(Code),\n    REFERENCES Personnel(Abbreviation)\n);\nCREATE TABLE Bird_eggs (              -- references Bird_nests\n    REFERENCES Bird_nests(Nest_ID)\n);\n\n\nSimilarly, to drop tables you must drop child tables before parent tables — or drop the FK constraint first."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#loading-csv",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#loading-csv",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Loading CSV data\n\nOnce your table exists, use COPY to load data from a CSV:\n-- Load Species (simple — column names match exactly)\nCOPY Species FROM 'species.csv' (HEADER TRUE);\n\n-- Load Site (column names in CSV have spaces — rename on the way in)\nINSERT INTO Site\n    SELECT Code,\n           \"Site name\"                  AS Site_name,\n           Location, Latitude, Longitude,\n           \"Total_Study_Plot_Area_(ha)\" AS Area\n    FROM read_csv_auto('site.csv');\n\n-- Load Bird_nests — DuckDB will check every FK on insert\nCOPY Bird_nests FROM 'ASDN_Bird_nests.csv' (HEADER TRUE);\n\n\nTip: Always run SELECT COUNT(*) FROM table after loading to confirm row counts match the source CSV. If a FK violation occurs during COPY, the entire load is rolled back — fix the data, then re-run."
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#part-2-load-the-species-presence-data",
+    "href": "course-materials/discussion-materials/week2_duckdb_template.html#part-2-load-the-species-presence-data",
+    "title": "Week 2: Loading clean data into DuckDB",
+    "section": "Part 2: Load the species presence data",
+    "text": "Part 2: Load the species presence data\n-- Load the long-format species table\nCREATE TABLE species_presence AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- How many unique species were observed?\n___\n\n-- Which site had the most species observations?\n___"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-1-inspect-the-snow-survey",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-1-inspect-the-snow-survey",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "Part 1: Inspect the snow survey",
+    "text": "Part 1: Inspect the snow survey\nLoad the snow survey and explore its structure.\n\n# Load the data\nsnow &lt;- ___\n\n# Inspect column names and types\n___\n\n# How many rows and columns?\n___\n\nQuestion: What data type did R assign to Snow_cover? What data type did it assign to Date? Why are both a problem for database ingest?\n\n# Find all unique values in Snow_cover\n# Hint: use count() or distinct()\n___\n\nQuestion: Which values are clearly not numeric percentages? List them."
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-3-clean-snow_cover",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-3-clean-snow_cover",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "Part 3: Clean Snow_cover",
+    "text": "Part 3: Clean Snow_cover\nReplace all non-numeric indicators with NA, then cast to numeric.\n\n# Step 1: Replace known non-numeric strings with NA\nsnow &lt;- snow |&gt;\n  mutate(Snow_cover = case_when(\n    Snow_cover %in% c(___, ___, ___, ___, ___) ~ NA_character_,\n    TRUE ~ Snow_cover\n  ))\n\n# Step 2: Cast to numeric\nsnow &lt;- snow |&gt;\n  mutate(Snow_cover = ___)\n\n# How many NAs are there now?\nsum(is.na(snow$Snow_cover))\n\nQuestion: What happens to \"&lt;1\" when you cast it with as.numeric()? Is that acceptable?\n\n# Step 3: Check for out-of-range values (percentages must be 0–100)\nsnow |&gt;\n  filter(___)\n\nQuestion: What values are out of range? What should you do with them?\n\n# Step 4: Replace out-of-range values with NA\nsnow &lt;- snow |&gt;\n  mutate(Snow_cover = ___)"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-4-write-the-clean-snow-survey-csv",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-4-write-the-clean-snow-survey-csv",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "Part 4: Write the clean snow survey CSV",
+    "text": "Part 4: Write the clean snow survey CSV\n\n# Write to a new file — na = \"\" so DuckDB reads blanks as NULL\nwrite_csv(snow, \"snow_survey.csv\", na = \"\")\n\n# Confirm row counts match — no rows should be dropped\nnrow(read_csv(\"ASDN_Snow_survey.csv\"))\nnrow(read_csv(\"snow_survey.csv\"))"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-5-reformat-daily-species-data",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-5-reformat-daily-species-data",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "Part 5: Reformat daily species data",
+    "text": "Part 5: Reformat daily species data\nThe ASDN_Daily_species.csv file is in wide format: each species is its own column, with values representing counts (or \"X\" for present-but-uncounted).\n\n# Load the data\ndaily &lt;- read_csv(\"ASDN_Daily_species.csv\")\n\n# How many columns? How many are species columns?\nncol(daily)\n\nQuestion: Why is this wide format a problem for a relational database? What would happen if a new species was discovered during a future field season?\n\n# Pivot to long format\n# Keep Year, Site, Date as identifier columns\n# Species names → \"Species\" column\n# Counts → \"Obs\" column\nspecies_long &lt;- daily |&gt;\n  select(-c(Jdate, Num_observers, All_obs_reported, Observer_hours)) |&gt;\n  pivot_longer(\n    cols     = ___,          # which columns to pivot\n    names_to = ___,          # name for the new species column\n    values_to = ___          # name for the new count column\n  )\n\nnrow(species_long)\n\n\n# Remove zero-count rows and convert \"X\" to 1\nspecies_long &lt;- species_long |&gt;\n  filter(___) |&gt;                              # drop Obs == \"0\"\n  mutate(\n    Obs = if_else(Obs == \"X\", \"1\", Obs),      # X → 1\n    Obs = as.integer(Obs)\n  ) |&gt;\n  filter(!is.na(Obs))\n\n# Fix the date format\nspecies_long &lt;- species_long |&gt;\n  mutate(Date = ___)\n\nnrow(species_long)\n\nQuestion: How many rows does the long-format table have? How does this compare to the wide-format table?"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-6-write-the-clean-species-csv",
+    "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-6-write-the-clean-species-csv",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "Part 6: Write the clean species CSV",
+    "text": "Part 6: Write the clean species CSV\n\nwrite_csv(species_long, \"species_presence.csv\", na = \"\")"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#what-we-build",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#what-we-build",
+    "title": "EDS 213",
+    "section": "",
+    "text": "What we’re building today\n\nWe’ll load six CSV files into a single DuckDB database. By the end of today you’ll have ASDN.duckdb ready to query next week.\n\n\nSpecies ──────────────┐\n Code (PK)            │\n Common_name          │\n Scientific_name      ▼\n                 Bird_nests ──────────────┐\nSite ──────────► Site (FK)               │\n Code (PK)       Nest_ID (PK)            ▼\n Site_name       Species (FK)       Bird_eggs\n Location                           Nest_ID (FK, PK)\n Latitude                           Egg_num (PK)\n Longitude                          Length\n Area                               Width\n\nsnow_survey          species_presence\n (from Tuesday)       (from Tuesday)"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#creation-order",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#creation-order",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Creation order: foreign keys matter\n\nA foreign key says “this value must exist in another table.” That table must exist — and have its data — before you can load the table that references it.\n\n\n\nLoad order today:\n\nSpecies — no dependencies\nSite — no dependencies\nBird_nests — needs Site and Species\nBird_eggs — needs Bird_nests\nsnow_survey — no dependencies\nspecies_presence — no dependencies\n\n\nWhat happens if you get the order wrong:\n-- Load Bird_nests before Species exists\nError: Foreign key constraint failed:\n  'barr' not found in Site(Code)\nThe database rejects the row to protect referential integrity."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#read-csv-auto",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#read-csv-auto",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Loading from CSV: read_csv_auto\n\nDuckDB can create a table and populate it from a CSV in one statement:\nCREATE TABLE Species AS\nSELECT * FROM read_csv_auto('species.csv', nullstr = '');\n\n\nWhat this does:\n\nReads species.csv and infers column names from the header\nInfers the data type of each column from the values\nnullstr = '' treats blank cells as NULL (not empty string)\nCreates the table with those inferred types\nInserts all rows\n\n\n\n\nWhen you need more control, define the table first, then load:\nCREATE TABLE Site (\n    Code     VARCHAR PRIMARY KEY,\n    Latitude FLOAT CHECK (Latitude BETWEEN -90 AND 90)\n);\nINSERT INTO Site SELECT * FROM read_csv_auto('site.csv', nullstr = '');"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#load-lookup",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#load-lookup",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 1: Load the lookup tables\n\nStart with the two tables that nothing else depends on.\n-- Species: 99 rows, one per species code\nCREATE TABLE Species AS\nSELECT * FROM read_csv_auto('species.csv', nullstr = '');\n\n-- Site: 16 rows, one per field site\nCREATE TABLE Site AS\nSELECT Code,\n       \"Site name\"                   AS Site_name,\n       Location,\n       Latitude,\n       Longitude,\n       \"Total_Study_Plot_Area_(ha)\"  AS Area\nFROM read_csv_auto('site.csv', nullstr = '');\n\nThe Site load uses column aliasing because the CSV headers have spaces and special characters. DuckDB lets you quote them with \"double quotes\"."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#load-observations",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#load-observations",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 2: Load the observation tables\n\nNow load the tables with foreign keys — Site and Species are already in place.\n-- Bird_nests: 1,547 nests; each references a Site and a Species\nCREATE TABLE Bird_nests AS\nSELECT * FROM read_csv_auto('nests_big.csv', nullstr = '');\n\n-- Bird_eggs: 406 measurements; each references a Nest_ID\nCREATE TABLE Bird_eggs AS\nSELECT * FROM read_csv_auto('eggs_big.csv', nullstr = '');\n\n\nThen add the two tables you cleaned on Tuesday:\nCREATE TABLE snow_survey AS\nSELECT * FROM read_csv_auto('snow_survey.csv', nullstr = '');\n\nCREATE TABLE species_presence AS\nSELECT * FROM read_csv_auto('species_presence.csv', nullstr = '');"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#verify",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#verify",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 3: Verify what loaded\n\nAlways confirm row counts after loading. A silent truncation is worse than an error.\nSELECT 'Species'          AS tbl, COUNT(*) AS n FROM Species\nUNION ALL\nSELECT 'Site',                     COUNT(*)     FROM Site\nUNION ALL\nSELECT 'Bird_nests',               COUNT(*)     FROM Bird_nests\nUNION ALL\nSELECT 'Bird_eggs',                COUNT(*)     FROM Bird_eggs\nUNION ALL\nSELECT 'snow_survey',              COUNT(*)     FROM snow_survey\nUNION ALL\nSELECT 'species_presence',         COUNT(*)     FROM species_presence;\n\nExpected counts:\n\n\n\nTable\nRows\n\n\n\n\nSpecies\n99\n\n\nSite\n16\n\n\nBird_nests\n1,547\n\n\nBird_eggs\n406"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#setup",
+    "href": "course-materials/discussion-materials/week2_duckdb_template.html#setup",
+    "title": "Week 2: Building the ASDN database",
+    "section": "Setup",
+    "text": "Setup\nDownload the four data files linked on the course website (species.csv, site.csv, nests_big.csv, eggs_big.csv) and place them in your working directory alongside snow_survey.csv and species_presence.csv from Tuesday.\nCreate a new file called load_asdn.sql. You will write your SQL there and run it all at once:\nduckdb ASDN.duckdb\n.read load_asdn.sql"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#part-1-load-the-lookup-tables",
+    "href": "course-materials/discussion-materials/week2_duckdb_template.html#part-1-load-the-lookup-tables",
+    "title": "Week 2: Building the ASDN database",
+    "section": "Part 1: Load the lookup tables",
+    "text": "Part 1: Load the lookup tables\nThese two tables have no foreign keys, so they can be loaded first.\n-- Species: one row per species code\nCREATE TABLE Species AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Site: one row per field site\n-- The CSV has column names with spaces, so we rename them here\nCREATE TABLE Site AS\nSELECT Code,\n       ___ AS Site_name,\n       Location,\n       Latitude,\n       Longitude,\n       ___ AS Area\nFROM read_csv_auto('site.csv', nullstr = '');\n\n-- Verify\nDESCRIBE Species;\nDESCRIBE Site;\nSELECT * FROM Site LIMIT 5;\nQuestion: Open site.csv in a text editor. What are the exact column names for site name and area? Why do we need to rename them?"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#part-2-load-the-observation-tables",
+    "href": "course-materials/discussion-materials/week2_duckdb_template.html#part-2-load-the-observation-tables",
+    "title": "Week 2: Building the ASDN database",
+    "section": "Part 2: Load the observation tables",
+    "text": "Part 2: Load the observation tables\nThese tables reference Site and Species, so those must already be loaded.\n-- Bird_nests: each nest belongs to a site and a species\nCREATE TABLE Bird_nests AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Bird_eggs: each egg measurement belongs to a nest\nCREATE TABLE Bird_eggs AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\nQuestion: What would happen if you tried to load Bird_nests before loading Site?"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#part-3-load-the-cleaned-survey-data",
+    "href": "course-materials/discussion-materials/week2_duckdb_template.html#part-3-load-the-cleaned-survey-data",
+    "title": "Week 2: Building the ASDN database",
+    "section": "Part 3: Load the cleaned survey data",
+    "text": "Part 3: Load the cleaned survey data\n-- Snow survey: the data you cleaned on Tuesday\nCREATE TABLE snow_survey AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Species presence: the long-format table you created on Tuesday\nCREATE TABLE species_presence AS\nSELECT * FROM read_csv_auto(___, nullstr = '');"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#part-4-verify-the-full-database",
+    "href": "course-materials/discussion-materials/week2_duckdb_template.html#part-4-verify-the-full-database",
+    "title": "Week 2: Building the ASDN database",
+    "section": "Part 4: Verify the full database",
+    "text": "Part 4: Verify the full database\n-- Check row counts for all six tables\nSELECT 'Species'          AS tbl, COUNT(*) AS n FROM Species\nUNION ALL\nSELECT 'Site',                     COUNT(*)     FROM Site\nUNION ALL\nSELECT 'Bird_nests',               COUNT(*)     FROM Bird_nests\nUNION ALL\nSELECT 'Bird_eggs',                COUNT(*)     FROM Bird_eggs\nUNION ALL\nSELECT 'snow_survey',              COUNT(*)     FROM snow_survey\nUNION ALL\nSELECT 'species_presence',         COUNT(*)     FROM species_presence;\nQuestion: Do all six tables have the row counts you expected? If any count is 0 or unexpected, what would you check first?"
   }
 ]

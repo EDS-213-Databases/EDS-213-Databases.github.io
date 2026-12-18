@@ -1,6 +1,6 @@
 ---
-title: "Week 2: Cleaning stream chemistry data — Solution"
-subtitle: "EDS 213 | Thursday, January 14, 2027"
+title: "Week 2: Cleaning ASDN data — Solution"
+subtitle: "EDS 213 | Tuesday, January 12, 2027"
 format: html
 ---
 
@@ -14,8 +14,13 @@ library(lubridate)
 
 ```{r}
 download.file(
-  "https://raw.githubusercontent.com/EDS-213-Databases/EDS-213-Databases.github.io/main/course-materials/data/stream_chemistry_dirty.csv",
-  "stream_chemistry_dirty.csv"
+  "https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Snow_survey.csv",
+  "ASDN_Snow_survey.csv"
+)
+
+download.file(
+  "https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Daily_species.csv",
+  "ASDN_Daily_species.csv"
 )
 ```
 
@@ -24,134 +29,140 @@ download.file(
 ## Part 1: Inspect
 
 ```{r}
-chem <- read_csv("stream_chemistry_dirty.csv")
-
-glimpse(chem)
-dim(chem)
+snow <- read_csv("ASDN_Snow_survey.csv")
+glimpse(snow)
+dim(snow)
 ```
 
-> **Teaching note:** `timestamp_local` will be read as `character` because the column has mixed formats — R can't silently pick one. If it were uniform ISO 8601 it would parse automatically.
+> **Teaching note:** `Snow_cover` loads as `character` because it contains non-numeric strings. `Date` also loads as `character` because the format `"29-May-11"` is not ISO 8601 and R doesn't auto-parse it. Both need fixing before the data can be loaded into a typed database column.
 
 ```{r}
-# Inconsistent site names — lowercase entries mixed with title case
-chem |> count(site_code, site_name) |> print(n = 20)
+snow |> count(Snow_cover) |> print(n = Inf)
 ```
 
-> **Teaching note:** `"arroyo burro"` and `"Arroyo Burro"` are different strings. DuckDB will treat them as different sites — silent data quality issue.
-
-```{r}
-# Suspicious numeric values — -999 is the missing value sentinel
-summary(chem |> select(nh4_uM:spec_cond_uSpercm))
-```
-
-> **Teaching note:** Point out the min values of -999 across multiple columns, and that `tdn_uM` reads as character because of the `"N/A"` and `"nd"` strings mixed in.
+> **Teaching note:** Point out the non-numeric values: `"."`, `"-"`, `"n/a"`, `"unk"`, `"<1"`. Also highlight the out-of-range values: `200` and `470`. Ask students what each likely represents in the field — `"."` and `"-"` are probably recorder shortcuts for "no data", `"unk"` is unknown, `"<1"` means less than 1% coverage, and 200/470 are data entry errors.
 
 ---
 
 ## Part 2: Fix dates
 
-Three formats present:
-- `2000-10-23T00:00:00` (ISO 8601 with time)
-- `10/26/2000` (US short m/d/Y)
-- `October 30 2000` (written out)
-
 ```{r}
-chem <- chem |>
-  mutate(
-    date = parse_date_time(
-      timestamp_local,
-      orders = c("YmdT", "mdy", "B d Y")
-    ),
-    date = as.Date(date)
-  ) |>
-  select(-timestamp_local)
+snow <- snow |>
+  mutate(Date = dmy(Date))
 
-class(chem$date)
-range(chem$date, na.rm = TRUE)
+class(snow$Date)
+range(snow$Date, na.rm = TRUE)
 ```
 
-> **Teaching note:** `parse_date_time()` tries each format in `orders` in sequence. The `YmdT` handles the ISO timestamp, `mdy` handles `10/26/2000`, and `B d Y` handles `October 30 2000`. Demonstrate what happens if you omit one of the orders — it returns NA for unmatched rows.
+> **Teaching note:** `dmy()` from lubridate handles `"29-May-11"` correctly — day, abbreviated month, two-digit year. R interprets the two-digit year as 20xx for years 00–68. Confirm the range falls within the ASDN study period (2010–2014 for most sites).
 
 ---
 
-## Part 3: Standardize missing values
-
-Three missing value codes: `-999`, `N/A`, `nd`
+## Part 3: Clean Snow_cover
 
 ```{r}
-numeric_cols <- c("nh4_uM", "no3_uM", "po4_uM",
-                  "tdn_uM", "tdp_uM", "tpc_uM",
-                  "tpn_uM", "spec_cond_uSpercm")
-
-chem <- chem |>
-  mutate(across(
-    all_of(numeric_cols),
-    ~ as.character(.x) |>
-      na_if("-999") |>
-      na_if("-999.0") |>
-      na_if("N/A") |>
-      na_if("nd") |>
-      as.numeric()
+# Step 1: Replace non-numeric strings with NA
+snow <- snow |>
+  mutate(Snow_cover = case_when(
+    Snow_cover %in% c(".", "-", "n/a", "unk", "<1") ~ NA_character_,
+    TRUE ~ Snow_cover
   ))
 
-chem |> summarise(across(everything(), ~ sum(is.na(.))))
+# Step 2: Cast to numeric
+snow <- snow |>
+  mutate(Snow_cover = as.numeric(Snow_cover))
+
+sum(is.na(snow$Snow_cover))
 ```
 
-> **Teaching note:** We cast to `character` first so `na_if()` can match string representations of -999. The final `as.numeric()` does the type conversion — and silently returns `NA` for the `"1,023.4"` value in `tdn_uM` because of the comma. Ask students: "Is that the right behavior, or should we fix the comma first?" Show the fix:
->
-> ```r
-> na_if(str_remove_all(.x, ","), "...")
-> ```
-
----
-
-## Part 4: Standardize site names
+> **Teaching note:** `"<1"` becomes `NA` after the replacement — we could instead assign it `0.5` (the midpoint of [0, 1)), but for this exercise `NA` is safer since we don't know the true value. Ask students to discuss the tradeoff: imputing a value vs. treating it as missing.
 
 ```{r}
-chem <- chem |>
-  mutate(site_name = str_to_title(site_name))
-
-# Each site_code should now map to exactly one site_name
-chem |> count(site_code, site_name)
+# Step 3: Check for out-of-range values
+snow |>
+  filter(Snow_cover > 100)
 ```
 
-> **Teaching note:** `str_to_title()` capitalizes the first letter of each word. After this, every `site_code` maps to a single `site_name` — safe to use as a lookup in a normalized database.
-
----
-
-## Part 5: Write the clean file
+> **Teaching note:** Values of 200 and 470 are clearly data entry errors — snow cover cannot exceed 100%. Show students that these are real rows in a real dataset, not invented problems.
 
 ```{r}
-glimpse(chem)
+# Step 4: Replace out-of-range values with NA
+snow <- snow |>
+  mutate(Snow_cover = if_else(Snow_cover > 100, NA_real_, Snow_cover))
 
-write_csv(chem, "stream_chemistry_clean.csv", na = "")
-
-# Confirm row counts match — no rows dropped, no rows added
-nrow(read_csv("stream_chemistry_dirty.csv"))
-nrow(read_csv("stream_chemistry_clean.csv"))
+# Verify no values remain above 100
+max(snow$Snow_cover, na.rm = TRUE)
 ```
-
-> **Teaching note:** `na = ""` writes `NA` values as empty strings. When DuckDB COPYs this CSV, it reads empty cells as NULL — which is what we want. If you used `na = "NA"`, DuckDB would see the string `"NA"` in numeric columns and throw an error.
 
 ---
 
-## Part 6: Load into DuckDB
+## Part 4: Write the clean snow survey CSV
 
-Open a terminal in the same directory as `stream_chemistry_clean.csv`, then launch DuckDB and run the solution file:
+```{r}
+glimpse(snow)
 
-```bash
-duckdb stream_chemistry.db
-.read load_stream_chemistry.sql
+write_csv(snow, "snow_survey.csv", na = "")
+
+# Confirm row counts match — no rows dropped
+nrow(read_csv("ASDN_Snow_survey.csv"))
+nrow(read_csv("snow_survey.csv"))
 ```
 
-See `keys/load_stream_chemistry.sql` for the full SQL.
+> **Teaching note:** `na = ""` writes `NA` values as blank cells. When DuckDB reads this CSV with `nullstr = ''`, blanks become `NULL` in the database — which is exactly what we want. If you used `na = "NA"`, DuckDB would see the string `"NA"` in numeric columns and throw a type conversion error.
 
-> **Teaching note:** Show students the `stream_chemistry.db` file in their working directory. It's their entire database in one file. Ask: "What would you need to send a collaborator so they could query this data?"
+---
+
+## Part 5: Reformat daily species data
+
+```{r}
+daily <- read_csv("ASDN_Daily_species.csv")
+ncol(daily)
+```
+
+> **Teaching note:** Point out the number of columns (300+). Each one represents a species. This is the classic wide-format problem: schema changes with every new species discovered. A long-format table is stable — adding a new species means adding rows, not columns.
+
+```{r}
+species_long <- daily |>
+  select(-c(Jdate, Num_observers, All_obs_reported, Observer_hours)) |>
+  pivot_longer(
+    cols      = -c(Year, Site, Date),
+    names_to  = "Species",
+    values_to = "Obs"
+  )
+
+nrow(species_long)
+```
+
+```{r}
+# Remove zero observations, convert X to 1, fix dates
+species_long <- species_long |>
+  filter(Obs != "0") |>
+  mutate(
+    Obs  = if_else(Obs == "X", "1", Obs),
+    Obs  = as.integer(Obs),
+    Date = dmy(Date)
+  ) |>
+  filter(!is.na(Obs))
+
+nrow(species_long)
+```
+
+> **Teaching note:** After filtering zeros, the row count drops dramatically — most species are absent on most days at most sites. `"X"` means the species was present but not counted (e.g., abundant flocking species). We convert it to `1` to represent presence. Ask students: if the question is "was this species seen?", is `1` the right value? What if the question is "how many individuals?"
+
+---
+
+## Part 6: Write the clean species CSV
+
+```{r}
+write_csv(species_long, "species_presence.csv", na = "")
+```
 
 ---
 
 ## Reflection answers
 
-1. **Issues demonstrated:** mixed date formats, inconsistent NULL representations (`-999`, `N/A`, `nd`), wrong data types (numeric columns read as character), inconsistent text values (site name case)
-2. **Issue not demonstrated:** wide vs. long format. Would look like separate columns for each site: `AB00_no3_uM`, `MC00_no3_uM`, etc. instead of a `site_code` column.
-3. **Forgetting `NULLSTR ''`:** DuckDB would read blank cells as empty strings (`""`) instead of `NULL`. Numeric columns would fail to load entirely — DuckDB can't cast an empty string to `DOUBLE` and throws a conversion error. Even if the column were `VARCHAR`, the value `""` is not the same as `NULL` — it would appear in `COUNT(*)` and pass `IS NOT NULL` checks, silently corrupting any downstream aggregation.
+1. **Issues demonstrated in snow survey:** inconsistent NULL representations (`"."`, `"-"`, `"n/a"`, `"unk"`), wrong data types (`Snow_cover` read as character due to non-numeric strings), out-of-range values (200, 470), inconsistent date formats (`"29-May-11"` vs ISO 8601).
+
+2. **Loading raw data directly:** DuckDB would read `Snow_cover` as `VARCHAR` (not `FLOAT`) because of the non-numeric strings. Any query doing math on it (`AVG`, `>`, `BETWEEN`) would either error or silently produce wrong results.
+
+3. **Forgetting `nullstr = ''`:** DuckDB would read blank cells as empty strings (`""`) rather than `NULL`. Numeric columns would fail to cast, or empty strings would pass `IS NOT NULL` checks — silently corrupting aggregations.
