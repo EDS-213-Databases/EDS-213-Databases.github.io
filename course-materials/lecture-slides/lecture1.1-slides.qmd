@@ -854,3 +854,13 @@ This is the database equivalent of everything we saw go wrong in the ASDN CSVs:
 ::: {.fragment}
 **Thursday:** We'll build **Entity-Relationship (ER) diagrams**, the visual language for planning database structure *before* writing SQL.
 :::
+
+---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 1.1]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

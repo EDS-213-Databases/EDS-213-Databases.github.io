@@ -349,3 +349,13 @@ Many major environmental datasets are available as spatial data:
 - DuckDB can read shapefiles, GeoJSON, and WKB from Parquet natively
 
 **Lab 6:** Query your project database from R/Python and create visualizations for Milestone 3
+
+---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 6.2]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

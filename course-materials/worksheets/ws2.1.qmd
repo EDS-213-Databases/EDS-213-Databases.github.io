@@ -8,12 +8,19 @@ format: pdf
 
 A researcher hands you this single table of bird observations:
 
-| obs_id | site_code | site_name | site_lat | site_lon | observer_name | observer_email | species_code | species_name | count | date |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | BARR | Barrow | 71.3 | -156.8 | M. Smith | m@email.com | DUNL | Dunlin | 15 | 2024-06-01 |
-| 2 | BARR | Barrow | 71.3 | -156.8 | M. Smith | m@email.com | SNPL | Snowy Plover | 3 | 2024-06-01 |
-| 3 | BURN | Burnside | 65.9 | -144.1 | J. Rivera | j@email.com | DUNL | Dunlin | 8 | 2024-06-03 |
-| 4 | BARR | Barrow | 71.3 | -156.8 | J. Rivera | j@email.com | RUTU | Ruddy Turnstone | 12 | 2024-06-05 |
+| obs_id | site_code | site_name | site_lat | site_lon | observer_name | observer_email |
+|---|---|---|---|---|---|---|
+| 1 | BARR | Barrow | 71.3 | -156.8 | M. Smith | m@email.com |
+| 2 | BARR | Barrow | 71.3 | -156.8 | M. Smith | m@email.com |
+| 3 | BURN | Burnside | 65.9 | -144.1 | J. Rivera | j@email.com |
+| 4 | BARR | Barrow | 71.3 | -156.8 | J. Rivera | j@email.com |
+
+| obs_id | species_code | species_name | count | date |
+|---|---|---|---|---|
+| 1 | DUNL | Dunlin | 15 | 2024-06-01 |
+| 2 | SNPL | Snowy Plover | 3 | 2024-06-01 |
+| 3 | DUNL | Dunlin | 8 | 2024-06-03 |
+| 4 | RUTU | Ruddy Turnstone | 12 | 2024-06-05 |
 
 ---
 

@@ -204,15 +204,118 @@
 <section id="title-slide" class="slide level2 center" data-menu-title="Title Slide" data-background="#053660">
 <h2></h2>
 <p><span class="custom-title">EDS 213: Lecture 2.2</span></p>
-<p><span class="custom-subtitle"><em>A tour of DuckDB</em></span></p>
+<p><span class="custom-subtitle"><em>DuckDB and Database Ingestion</em></span></p>
 <hr class="hr-teal">
 <p><span class="custom-subtitle3">Week 2 | Thursday, January 14<sup>th</sup>, 2027</span></p>
+</section>
+<section id="db-landscape" class="slide level2" data-menu-title="The database landscape">
+<h2></h2>
+<p><span class="slide-title">The database landscape</span></p>
+<hr>
+<p>Not all databases are built for the same job. The main categories you’ll encounter:</p>
+<p><br></p>
+<div class="columns">
+<div class="column" style="width:33%;">
+<p><strong>Flat files</strong></p>
+<p>CSV, Excel, TSV. No query engine, no relationships, no types. Universal but fragile.</p>
+</div><div class="column" style="width:33%;">
+<p><strong>Local databases</strong></p>
+<p>Run on your machine, no server. <strong>SQLite</strong> (row-oriented, great for apps), <strong>DuckDB</strong> (column-oriented, great for analysis).</p>
+</div><div class="column" style="width:33%;">
+<p><strong>Client/server databases</strong></p>
+<p>A separate database server you connect to. <strong>PostgreSQL</strong>/ <strong>MySQL</strong> are used in production systems, web apps, and shared research infrastructure.</p>
+</div></div>
+<p><br></p>
+<div class="fragment">
+<p><strong>Cloud analytical databases</strong> like BigQuery, Snowflake, and Redshift are client/server databases hosted in the cloud, optimized for massive-scale analytics.</p>
+</div>
+</section>
+<section id="db-comparison" class="slide level2" data-menu-title="Comparison">
+<h2></h2>
+<p><span class="slide-title">How they compare</span></p>
+<hr>
+<div style="font-size: 0.8em;">
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><strong>CSV</strong></th>
+<th><strong>DuckDB</strong></th>
+<th><strong>PostgreSQL</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Storage</strong></td>
+<td>Local filesystem</td>
+<td>Local filesystem</td>
+<td>On a server</td>
+</tr>
+<tr class="even">
+<td><strong>Max data size</strong></td>
+<td>Fit in RAM</td>
+<td>Many GBs (beyond RAM)</td>
+<td>Many TBs</td>
+</tr>
+<tr class="odd">
+<td><strong>Access</strong></td>
+<td>R, Python, Excel</td>
+<td>CLI, R, Python</td>
+<td>Client tool, API</td>
+</tr>
+<tr class="even">
+<td><strong>SQL support</strong></td>
+<td>None</td>
+<td>Excellent</td>
+<td>Excellent</td>
+</tr>
+<tr class="odd">
+<td><strong>Administration</strong></td>
+<td>None</td>
+<td>None</td>
+<td>User accounts, passwords, permissions</td>
+</tr>
+<tr class="even">
+<td><strong>Data portability</strong></td>
+<td>Universal; share the file</td>
+<td>Share the <code>.db</code> file</td>
+<td>Export/import</td>
+</tr>
+<tr class="odd">
+<td><strong>Best for</strong></td>
+<td>Input/output</td>
+<td>Local analysis</td>
+<td>Shared/production systems</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="why-duckdb" class="slide level2" data-menu-title="Why DuckDB for this course?">
+<h2></h2>
+<p><span class="slide-title">Why are we using DuckDB instead of PostgreSQL for this course?</span></p>
+<hr>
+<p><br></p>
+<p><strong>PostgreSQL is the industry standard</strong> for shared, production databases. But it requires a running server, user accounts, and network access.</p>
+<p><br></p>
+<ul>
+<li class="fragment"><strong>Zero setup</strong> — no server to install, start, or connect to</li>
+<li class="fragment"><strong>Portable</strong> — your database is one <code>.db</code> file you can share on GitHub</li>
+<li class="fragment"><strong>Analytically capable</strong> — column-oriented storage makes the queries we care about fast</li>
+<li class="fragment"><strong>SQL is transferable</strong> — the SQL you write in DuckDB works in PostgreSQL too!</li>
+</ul>
 </section>
 <section id="what-is-duckdb" class="slide level2" data-menu-title="What is DuckDB?">
 <h2></h2>
 <p><span class="slide-title">What is DuckDB?</span></p>
 <hr>
-<p>DuckDB is an <strong>in-process analytical database</strong> — it runs directly on your machine with no separate server to install or start.</p>
+<p>DuckDB is an <strong>in-process analytical database</strong>. It runs directly on your machine with no separate server to install or start.</p>
 <p><br></p>
 <div class="columns">
 <div class="column" style="width:50%;">
@@ -221,7 +324,6 @@
 <li>No server, no host, no credentials</li>
 <li>Stores everything in a <strong>single portable <code>.db</code> file</strong></li>
 <li>Optimized for <strong>analytical queries</strong> (column-oriented storage)</li>
-<li>Full SQL — joins, aggregations, window functions, CTEs</li>
 </ul>
 </div><div class="column" style="width:50%;">
 <p><strong>What it is NOT:</strong></p>
@@ -231,29 +333,31 @@
 <li>Not a streaming database</li>
 </ul>
 </div></div>
-<p><br></p>
-<div class="fragment">
-<p>Think of it as: <em>a full SQL engine that fits in a file and boots in milliseconds.</em></p>
-</div>
 </section>
-<section id="why-duckdb" class="slide level2" data-menu-title="Why DuckDB for this course?">
+<section id="sql-notes" class="slide level2" data-menu-title="SQL: things to know">
 <h2></h2>
-<p><span class="slide-title">Why DuckDB for this course?</span></p>
+<p><span class="slide-title">SQL syntax</span></p>
 <hr>
-<p><br></p>
 <div class="columns">
 <div class="column" style="width:50%;">
-<p><strong>Portability</strong></p>
-<p>Your entire database is one <code>.db</code> file. You can email it, put it on GitHub, or bundle it in a data package.</p>
+<p><strong>Keywords are case-insensitive</strong></p>
+<p><code>SELECT</code>, <code>select</code>, and <code>Select</code> all work. Convention is ALL CAPS for keywords to separate them visually from your column and table names.</p>
 <p><br></p>
-<p><strong>Works everywhere</strong></p>
-<p>A CLI, R client, Python client, and browser UI. Same SQL works in all of them.</p>
+<p><strong>String values are case-sensitive</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a aria-label="1"></a><span class="kw">WHERE</span> site_code <span class="op">=</span> <span class="st">'AB00'</span>  <span class="co">-- works</span></span>
+<span id="cb1-2"><a aria-label="2"></a><span class="kw">WHERE</span> site_code <span class="op">=</span> <span class="st">'ab00'</span>  <span class="co">-- returns nothing</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column" style="width:50%;">
-<p><strong>Can query CSVs directly</strong></p>
-<p>No <code>CREATE TABLE</code> required — DuckDB can read a CSV on disk with SQL and infer the schema automatically.</p>
+<p><strong>Clause order matters</strong></p>
+<p>SQL clauses must appear in this order:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a aria-label="1"></a><span class="kw">SELECT</span>   <span class="co">-- what columns</span></span>
+<span id="cb2-2"><a aria-label="2"></a><span class="kw">FROM</span>     <span class="co">-- what table</span></span>
+<span id="cb2-3"><a aria-label="3"></a><span class="kw">WHERE</span>    <span class="co">-- filter rows</span></span>
+<span id="cb2-4"><a aria-label="4"></a><span class="kw">GROUP</span> <span class="kw">BY</span> <span class="co">-- aggregate by</span></span>
+<span id="cb2-5"><a aria-label="5"></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="co">-- sort</span></span>
+<span id="cb2-6"><a aria-label="6"></a><span class="kw">LIMIT</span>    <span class="co">-- cap results</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><br></p>
-<p><strong>Scales</strong></p>
-<p>Handles datasets larger than RAM. We’ll start small, but the same workflow scales to hundreds of millions of rows.</p>
+<p><strong>Whitespace is ignored</strong></p>
+<p>A query can be one line or twenty. SQL doesn’t care about line breaks or indentation</p>
 </div></div>
 </section>
 <section id="install" class="slide level2" data-menu-title="Install and launch">
@@ -263,20 +367,20 @@
 <div class="columns">
 <div class="column" style="width:50%;">
 <p><strong>Install the CLI:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a aria-label="1"></a><span class="co"># macOS</span></span>
-<span id="cb1-2"><a aria-label="2"></a><span class="ex">brew</span> install duckdb</span>
-<span id="cb1-3"><a aria-label="3"></a></span>
-<span id="cb1-4"><a aria-label="4"></a><span class="co"># or download from duckdb.org</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a aria-label="1"></a><span class="co"># macOS</span></span>
+<span id="cb3-2"><a aria-label="2"></a><span class="ex">brew</span> install duckdb</span>
+<span id="cb3-3"><a aria-label="3"></a></span>
+<span id="cb3-4"><a aria-label="4"></a><span class="co"># or download from duckdb.org</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><br></p>
 <p><strong>Launch in-memory</strong> (temporary — gone when you quit):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a aria-label="1"></a><span class="ex">duckdb</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a aria-label="1"></a><span class="ex">duckdb</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column" style="width:50%;">
 <p><strong>Launch with a persistent file:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a aria-label="1"></a><span class="ex">duckdb</span> stream_chemistry.db</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a aria-label="1"></a><span class="ex">duckdb</span> stream_chemistry.db</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The <code>.db</code> file is created if it doesn’t exist, or opened if it does.</p>
 <p><br></p>
 <p><strong>Quit:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a aria-label="1"></a>.quit</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a aria-label="1"></a>.quit</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 </section>
 <section id="load-data" class="slide level2" data-menu-title="Load data from CSV">
@@ -284,8 +388,8 @@
 <p><span class="slide-title">Load data from a CSV</span></p>
 <hr>
 <p>DuckDB can create a table and load a CSV in one statement:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a aria-label="1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> stream_chemistry <span class="kw">AS</span></span>
-<span id="cb5-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(<span class="st">'stream_chemistry_clean.csv'</span>, nullstr <span class="op">=</span> <span class="st">''</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a aria-label="1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> stream_chemistry <span class="kw">AS</span></span>
+<span id="cb7-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(<span class="st">'stream_chemistry_clean.csv'</span>, nullstr <span class="op">=</span> <span class="st">''</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><br></p>
 <div class="fragment">
 <p><strong>What <code>read_csv_auto</code> does:</strong></p>
@@ -297,53 +401,42 @@
 </div>
 <div class="fragment">
 <p><br></p>
-<p><strong>Verify it loaded:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a aria-label="1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">FROM</span> stream_chemistry;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Take a first look:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a aria-label="1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> stream_chemistry <span class="kw">LIMIT</span> <span class="dv">5</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="explore" class="slide level2" data-menu-title="Explore your database">
+<section id="explore-structure" class="slide level2" data-menu-title="Explore: structure">
 <h2></h2>
-<p><span class="slide-title">Explore your database</span></p>
+<p><span class="slide-title">SQL Exploration</span></p>
 <hr>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a aria-label="1"></a><span class="co">-- What tables exist?</span></span>
-<span id="cb7-2"><a aria-label="2"></a>.<span class="kw">tables</span></span>
-<span id="cb7-3"><a aria-label="3"></a></span>
-<span id="cb7-4"><a aria-label="4"></a><span class="co">-- What are the column names and types?</span></span>
-<span id="cb7-5"><a aria-label="5"></a>DESCRIBE stream_chemistry;</span>
-<span id="cb7-6"><a aria-label="6"></a></span>
-<span id="cb7-7"><a aria-label="7"></a><span class="co">-- Preview the first few rows</span></span>
-<span id="cb7-8"><a aria-label="8"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> stream_chemistry <span class="kw">LIMIT</span> <span class="dv">10</span>;</span>
-<span id="cb7-9"><a aria-label="9"></a></span>
-<span id="cb7-10"><a aria-label="10"></a><span class="co">-- How many rows?</span></span>
-<span id="cb7-11"><a aria-label="11"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">FROM</span> stream_chemistry;</span>
-<span id="cb7-12"><a aria-label="12"></a></span>
-<span id="cb7-13"><a aria-label="13"></a><span class="co">-- How many unique sites?</span></span>
-<span id="cb7-14"><a aria-label="14"></a><span class="kw">SELECT</span> <span class="kw">DISTINCT</span> site_code, site_name</span>
-<span id="cb7-15"><a aria-label="15"></a><span class="kw">FROM</span> stream_chemistry</span>
-<span id="cb7-16"><a aria-label="16"></a><span class="kw">ORDER</span> <span class="kw">BY</span> site_code;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="first-queries" class="slide level2" data-menu-title="First queries">
-<h2></h2>
-<p><span class="slide-title">First queries</span></p>
-<hr>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a aria-label="1"></a><span class="co">-- Average nitrate by site, highest to lowest</span></span>
-<span id="cb8-2"><a aria-label="2"></a><span class="kw">SELECT</span> site_code,</span>
-<span id="cb8-3"><a aria-label="3"></a>       site_name,</span>
-<span id="cb8-4"><a aria-label="4"></a>       <span class="fu">ROUND</span>(<span class="fu">AVG</span>(no3_uM), <span class="dv">2</span>) <span class="kw">AS</span> mean_no3_uM,</span>
-<span id="cb8-5"><a aria-label="5"></a>       <span class="fu">COUNT</span>(<span class="op">*</span>)               <span class="kw">AS</span> n_samples</span>
-<span id="cb8-6"><a aria-label="6"></a><span class="kw">FROM</span> stream_chemistry</span>
-<span id="cb8-7"><a aria-label="7"></a><span class="kw">WHERE</span> no3_uM <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span></span>
-<span id="cb8-8"><a aria-label="8"></a><span class="kw">GROUP</span> <span class="kw">BY</span> site_code, site_name</span>
-<span id="cb8-9"><a aria-label="9"></a><span class="kw">ORDER</span> <span class="kw">BY</span> mean_no3_uM <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Start by understanding what tables exist and what their structure looks like.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb9-1"><a aria-label="1"></a><span class="co">-- What tables are in this database?</span></span>
+<span id="cb9-2"><a aria-label="2"></a>.<span class="kw">tables</span></span>
+<span id="cb9-3"><a aria-label="3"></a></span>
+<span id="cb9-4"><a aria-label="4"></a><span class="co">-- What does the CREATE TABLE statement look like?</span></span>
+<span id="cb9-5"><a aria-label="5"></a>.<span class="kw">schema</span> stream_chemistry</span>
+<span id="cb9-6"><a aria-label="6"></a></span>
+<span id="cb9-7"><a aria-label="7"></a><span class="co">-- What are the column names and types?</span></span>
+<span id="cb9-8"><a aria-label="8"></a>DESCRIBE stream_chemistry;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb9-1"><a aria-label="1"></a><span class="co">-- Which dates had the highest nitrate at Mission Creek?</span></span>
-<span id="cb9-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="dt">date</span>, no3_uM</span>
-<span id="cb9-3"><a aria-label="3"></a><span class="kw">FROM</span> stream_chemistry</span>
-<span id="cb9-4"><a aria-label="4"></a><span class="kw">WHERE</span> site_code <span class="op">=</span> <span class="st">'MC00'</span></span>
-<span id="cb9-5"><a aria-label="5"></a>  <span class="kw">AND</span> no3_uM <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span></span>
-<span id="cb9-6"><a aria-label="6"></a><span class="kw">ORDER</span> <span class="kw">BY</span> no3_uM <span class="kw">DESC</span></span>
-<span id="cb9-7"><a aria-label="7"></a><span class="kw">LIMIT</span> <span class="dv">5</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>DESCRIBE</code> is your most useful first command. It tells you column names, data types, whether nulls are allowed, and default values all at once.</p>
 </div>
+</section>
+<section id="explore-data" class="slide level2" data-menu-title="Explore: data">
+<h2></h2>
+<p><span class="slide-title">What does the data look like?</span></p>
+<hr>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb10-1"><a aria-label="1"></a><span class="co">-- Preview a few rows</span></span>
+<span id="cb10-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> stream_chemistry <span class="kw">LIMIT</span> <span class="dv">10</span>;</span>
+<span id="cb10-3"><a aria-label="3"></a></span>
+<span id="cb10-4"><a aria-label="4"></a><span class="co">-- What sites are in this dataset?</span></span>
+<span id="cb10-5"><a aria-label="5"></a><span class="kw">SELECT</span> <span class="kw">DISTINCT</span> site_code, site_name</span>
+<span id="cb10-6"><a aria-label="6"></a><span class="kw">FROM</span> stream_chemistry</span>
+<span id="cb10-7"><a aria-label="7"></a><span class="kw">ORDER</span> <span class="kw">BY</span> site_code;</span>
+<span id="cb10-8"><a aria-label="8"></a></span>
+<span id="cb10-9"><a aria-label="9"></a><span class="co">-- What date range does the data cover?</span></span>
+<span id="cb10-10"><a aria-label="10"></a><span class="kw">SELECT</span> <span class="fu">MIN</span>(<span class="dt">date</span>), <span class="fu">MAX</span>(<span class="dt">date</span>)</span>
+<span id="cb10-11"><a aria-label="11"></a><span class="kw">FROM</span> stream_chemistry;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="cli-commands" class="slide level2" data-menu-title="Useful CLI commands">
 <h2></h2>
@@ -384,114 +477,47 @@
 </tr>
 </tbody>
 </table>
-<p><br></p>
-<div class="fragment">
-<p>Meta-commands start with <code>.</code> — everything else is standard SQL.</p>
-</div>
 </section>
-<section id="one-file" class="slide level2" data-menu-title="One file, one database">
+<section id="close-duckdb" class="slide level2" data-menu-title="Closing out DuckDB">
 <h2></h2>
-<p><span class="slide-title">One file, one database</span></p>
+<p><span class="slide-title">Closing out DuckDB</span></p>
 <hr>
 <div class="columns">
-<div class="column" style="width:55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a aria-label="1"></a><span class="co"># Close DuckDB — the .db file stays on disk</span></span>
-<span id="cb10-2"><a aria-label="2"></a><span class="ex">.quit</span></span>
-<span id="cb10-3"><a aria-label="3"></a></span>
-<span id="cb10-4"><a aria-label="4"></a><span class="co"># Reopen later and pick up where you left off</span></span>
-<span id="cb10-5"><a aria-label="5"></a><span class="ex">duckdb</span> stream_chemistry.db</span>
-<span id="cb10-6"><a aria-label="6"></a><span class="ex">.tables</span></span>
-<span id="cb10-7"><a aria-label="7"></a><span class="co"># stream_chemistry</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="column" style="width:50%;">
+<p><strong>In-memory session</strong> (<code>duckdb</code> with no file)</p>
+<p>Everything is gone when you quit. Good for quick experiments, nothing persists.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a aria-label="1"></a><span class="ex">duckdb</span>         <span class="co"># no file</span></span>
+<span id="cb11-2"><a aria-label="2"></a><span class="ex">.quit</span>          <span class="co"># all tables, data: gone</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><br></p>
-<p>Your <code>.db</code> file is your database. You can:</p>
+<p><strong>Persistent session</strong> (<code>duckdb myfile.db</code>)</p>
+<p>Tables and data are written to disk automatically as you work. No explicit save step needed.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a aria-label="1"></a><span class="ex">duckdb</span> stream_chemistry.db</span>
+<span id="cb12-2"><a aria-label="2"></a><span class="ex">.quit</span>          <span class="co"># .db file stays on disk</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:50%;">
+<p><strong>What persists in a <code>.db</code> file:</strong></p>
 <ul>
-<li>Share it via GitHub</li>
-<li>Archive it with your data package</li>
-<li>Send a collaborator one file — they get everything</li>
+<li>All tables and their data</li>
+<li>Column names and types</li>
+<li>Any indexes or constraints</li>
 </ul>
-</div><div class="column" style="width:45%;">
-<p><strong>What lives in your project folder:</strong></p>
-<pre><code>my_project/
-├── data/
-│   ├── stream_chemistry_dirty.csv
-│   └── stream_chemistry_clean.csv
-├── stream_chemistry.db   ← entire database
-├── clean.qmd             ← cleaning script
-└── load.sql              ← ingest script</code></pre>
+<p><strong>What does NOT persist:</strong></p>
+<ul>
+<li>Query results printed to the terminal</li>
+<li>Variables or settings from your session (like <code>.timer on</code>)</li>
+</ul>
+<div class="fragment">
+<p>To save query output to a file, use <code>.output</code> before running your query:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb13-1"><a aria-label="1"></a>.output results.csv</span>
+<span id="cb13-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> stream_chemistry <span class="kw">LIMIT</span> <span class="dv">10</span>;</span>
+<span id="cb13-3"><a aria-label="3"></a>.output         <span class="co">-- stop writing to file</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </div></div>
 </section>
-<section id="duckdb-vs-csv" class="slide level2" data-menu-title="DuckDB vs CSV">
+<section id="end-slide" class="slide level2 center" data-menu-title="End Slide" data-background="#053660">
 <h2></h2>
-<p><span class="slide-title">Why not just use CSVs?</span></p>
-<hr>
-<p><br></p>
-<table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th></th>
-<th>CSV</th>
-<th>DuckDB</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Relationships</td>
-<td>Manual joins in code</td>
-<td>Foreign keys enforced by the database</td>
-</tr>
-<tr class="even">
-<td>Data types</td>
-<td>Guessed on every read</td>
-<td>Declared once, always correct</td>
-</tr>
-<tr class="odd">
-<td>Missing values</td>
-<td>Inconsistent (<code>NA</code>, <code>-999</code>, blank)</td>
-<td>Always <code>NULL</code></td>
-</tr>
-<tr class="even">
-<td>Performance</td>
-<td>Loads entire file into memory</td>
-<td>Column-oriented; reads only what it needs</td>
-</tr>
-<tr class="odd">
-<td>Queries</td>
-<td><code>dplyr</code> or <code>pandas</code></td>
-<td>Full SQL</td>
-</tr>
-<tr class="even">
-<td>Portability</td>
-<td>One file per table</td>
-<td>One file for everything</td>
-</tr>
-</tbody>
-</table>
-<p><br></p>
-<div class="fragment">
-<p>CSVs are for <strong>input and output</strong>. Databases are for <strong>storage and analysis</strong>.</p>
-</div>
-</section>
-<section id="summary" class="slide level2" data-menu-title="Summary">
-<h2></h2>
-<p><span class="slide-title">Summary</span></p>
-<hr>
-<ol type="1">
-<li class="fragment"><p><strong>DuckDB</strong> is an in-process analytical database — no server, one <code>.db</code> file, full SQL.</p></li>
-<li class="fragment"><p><strong>Launch</strong> with <code>duckdb myfile.db</code>. Load data with <code>CREATE TABLE ... AS SELECT * FROM read_csv_auto(...)</code>. Explore with <code>DESCRIBE</code>, <code>SELECT</code>, <code>.tables</code>.</p></li>
-<li class="fragment"><p><strong>Store queries in <code>.sql</code> files</strong> and run them with <code>.read</code>. Your database, your cleaning steps, and your queries are all version-controllable artifacts.</p></li>
-</ol>
-<p><br></p>
-<div class="fragment">
-<p><strong>Up next:</strong> live coding — clean the stream chemistry data in R, then load and query it in DuckDB.</p>
-</div>
-</section>
-<section class="slide level2">
-
+<p><span class="custom-title">End of Lecture 2.2</span></p>
+<hr class="hr-teal">
+<p><span class="custom-subtitle3">EDS 213: Databases and Data Management</span></p>
 
 
 </section>

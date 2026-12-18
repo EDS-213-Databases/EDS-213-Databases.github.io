@@ -333,3 +333,13 @@ The stranger test — if someone who has never met you can find, download, under
 **Tomorrow (Lab 10):** Final project showcases — 3 minutes to tell us about your database, your schema decisions, a query you're proud of, and what you learned about publishing data.
 
 **Friday:** Final project due by end of lab.
+
+---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 10.1]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

@@ -363,3 +363,13 @@ Walk through these questions to choose your license:
 - Cite your data in papers; funder and journal mandates increasingly require it
 
 **Thursday:** Choosing a repository and assembling a complete data package
+
+---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 9.1]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

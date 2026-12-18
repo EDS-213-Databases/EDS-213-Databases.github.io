@@ -308,3 +308,13 @@ Before clicking "Submit" on a repository, verify:
 - After publication: cite your data, link in papers, version for corrections, track reuse
 
 **Lab 9 (Friday):** Assemble your data package and submit to EDI staging or Zenodo sandbox
+
+---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 9.2]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

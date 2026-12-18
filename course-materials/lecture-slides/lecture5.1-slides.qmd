@@ -466,3 +466,11 @@ ROLLBACK;   -- undoes everything since BEGIN
 :::
 
 ---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 5.1]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

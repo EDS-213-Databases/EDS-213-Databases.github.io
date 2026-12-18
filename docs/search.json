@@ -95,7 +95,7 @@
     "href": "course-materials/lecture-slides/lecture5.1-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary\n\nKey takeaways:\n\nWindow functions add computed columns (rankings, running totals, prior-row comparisons) without collapsing rows — unlike GROUP BY. The OVER (PARTITION BY … ORDER BY …) syntax is the key.\nViews are stored queries, not stored data. They keep complex query logic DRY and always reflect the current state of the underlying tables.\nTransactions (BEGIN / COMMIT / ROLLBACK) are your safety net for destructive operations. Always test a DELETE or UPDATE with a SELECT first, then wrap in a transaction.\n\n\n\nThursday: Querying databases from R and Python — the bridge between your SQL skills and your data science workflows."
+    "text": "Summary\n\nKey takeaways:\n\n\nWindow functions add computed columns (rankings, running totals, prior-row comparisons) without collapsing rows — unlike GROUP BY. The OVER (PARTITION BY … ORDER BY …) syntax is the key.\nViews are stored queries, not stored data. They keep complex query logic DRY and always reflect the current state of the underlying tables.\nTransactions (BEGIN / COMMIT / ROLLBACK) are your safety net for destructive operations. Always test a DELETE or UPDATE with a SELECT first, then wrap in a transaction.\n\n\n\n\nThursday: Querying databases from R and Python — the bridge between your SQL skills and your data science workflows."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.2-slides.html#title-slide",
@@ -116,21 +116,21 @@
     "href": "course-materials/lecture-slides/lecture7.2-slides.html#data-dictionary-def",
     "title": "EDS 213",
     "section": "",
-    "text": "What is a data dictionary?\n\nA data dictionary provides variable-level documentation — it answers every question a reuser would have about each column.\nRequired fields for each variable:\n\n\n\n\n\n\n\nField\nDescription\n\n\n\n\nvariable_name\nExact column name as it appears in the data file\n\n\ndescription\nPlain-language explanation of what the variable measures\n\n\ndata_type\nStorage type: INTEGER, DOUBLE, VARCHAR, DATE, BOOLEAN\n\n\nunits\nFor numeric variables: meters, degrees Celsius, count, etc.\n\n\nrange / valid_values\nMin–max for continuous; allowed codes for categorical\n\n\nmissing_value_code\nHow missing data is represented (should be NULL in a database)\n\n\n\n\n\n\n\n\n\nTip\n\n\nA good description answers: what exactly is being measured? at what point in time or space? by what method? with what instrument?"
+    "text": "What is a data dictionary?\n\nA data dictionary provides variable-level documentation — it answers every question a reuser would have about each column.\nRequired fields for each variable:\n\n\n\n\n\n\n\nField\nDescription\n\n\n\n\nvariable_name\nExact column name as it appears in the data file\n\n\ndescription\nPlain-language explanation of what the variable measures\n\n\ndata_type\nStorage type: INTEGER, DOUBLE, VARCHAR, DATE, BOOLEAN\n\n\nunits\nFor numeric variables: meters, degrees Celsius, count, etc.\n\n\nrange / valid_values\nMin–max for continuous; allowed codes for categorical\n\n\nmissing_value_code\nHow missing data is represented (should be NULL in a database)\n\n\n\n\n\n\n\n\n\nTip\n\n\n\nA good description answers: what exactly is being measured? at what point in time or space? by what method? with what instrument?"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.2-slides.html#data-dict-example",
     "href": "course-materials/lecture-slides/lecture7.2-slides.html#data-dict-example",
     "title": "EDS 213",
     "section": "",
-    "text": "Data dictionary example\n\nA data dictionary for a shorebird nest monitoring dataset:\n\n\n\n\n\n\n\n\n\n\n\nvariable_name\ndescription\ndata_type\nunits\nrange / values\nNA_code\n\n\n\n\nnest_id\nUnique identifier for each nest visit record\nINTEGER\n—\n1–99999\nNULL\n\n\nsite_code\n4-letter code for monitoring site (see site table)\nVARCHAR\n—\nBARR, BROW, CAKR, …\nNULL\n\n\nnum_eggs\nTotal number of eggs counted during this nest visit\nINTEGER\ncount\n0–8\nNULL\n\n\nair_temp_c\nAir temperature at nest, measured with Kestrel 3000\nDOUBLE\ndegrees Celsius\n-40–40\nNULL\n\n\nobs_date\nDate of nest visit (ISO 8601 format)\nDATE\n—\n2015-05-01 to 2024-08-31\nNULL\n\n\n\n\n\n\n\n\n\nNote\n\n\nNotice that site_code references a lookup table — the data dictionary should say that, not just list all possible values inline."
+    "text": "Data dictionary example\n\nA data dictionary for a shorebird nest monitoring dataset:\n\n\n\n\n\n\n\n\n\n\n\nvariable_name\ndescription\ndata_type\nunits\nrange / values\nNA_code\n\n\n\n\nnest_id\nUnique identifier for each nest visit record\nINTEGER\n—\n1–99999\nNULL\n\n\nsite_code\n4-letter code for monitoring site (see site table)\nVARCHAR\n—\nBARR, BROW, CAKR, …\nNULL\n\n\nnum_eggs\nTotal number of eggs counted during this nest visit\nINTEGER\ncount\n0–8\nNULL\n\n\nair_temp_c\nAir temperature at nest, measured with Kestrel 3000\nDOUBLE\ndegrees Celsius\n-40–40\nNULL\n\n\nobs_date\nDate of nest visit (ISO 8601 format)\nDATE\n—\n2015-05-01 to 2024-08-31\nNULL\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nNotice that site_code references a lookup table — the data dictionary should say that, not just list all possible values inline."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.2-slides.html#writing-descriptions",
     "href": "course-materials/lecture-slides/lecture7.2-slides.html#writing-descriptions",
     "title": "EDS 213",
     "section": "",
-    "text": "Writing good variable descriptions\n\nWeak description: “Temperature measurement”\nStrong description: “Air temperature in degrees Celsius measured at nest height (5–10 cm above ground) using a Kestrel 3000 handheld anemometer, recorded within 10 minutes of nest observation”\nWhat to include:\n\nWhat is being measured (not just the column name restated)\nUnits (even if there’s a separate units field — repeat for clarity)\nInstrument or method for measured values\nCodes explained: if habitat_type = 'WM', say “WM = wet meadow”\nTiming: “at time of nest visit” vs. “daily average”\nQA notes: “values &gt; 4 were flagged as suspect and set to NULL”\n\n\n\n\n\n\n\nWarning\n\n\nNever write “see field notes” as a description. Field notes are not part of the data package."
+    "text": "Writing good variable descriptions\n\nWeak description: “Temperature measurement”\nStrong description: “Air temperature in degrees Celsius measured at nest height (5–10 cm above ground) using a Kestrel 3000 handheld anemometer, recorded within 10 minutes of nest observation”\nWhat to include:\n\nWhat is being measured (not just the column name restated)\nUnits (even if there’s a separate units field — repeat for clarity)\nInstrument or method for measured values\nCodes explained: if habitat_type = 'WM', say “WM = wet meadow”\nTiming: “at time of nest visit” vs. “daily average”\nQA notes: “values &gt; 4 were flagged as suspect and set to NULL”\n\n\n\n\n\n\n\nWarning\n\n\n\nNever write “see field notes” as a description. Field notes are not part of the data package."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.2-slides.html#dd-tools",
@@ -151,7 +151,7 @@
     "href": "course-materials/lecture-slides/lecture7.2-slides.html#measurement-scales",
     "title": "EDS 213",
     "section": "",
-    "text": "Measurement scales in EML\n\nEML requires you to specify the measurement scale for each variable:\n\n\n\n\n\n\n\n\nScale\nDescription\nEnvironmental example\n\n\n\n\nNominal\nNamed categories with no order\nSpecies code, habitat type, site name\n\n\nOrdinal\nOrdered categories, but intervals not equal\nHabitat quality (Poor/Fair/Good/Excellent)\n\n\nInterval\nNumeric, equal intervals, no true zero\nTemperature in Celsius (0°C is not “no temperature”)\n\n\nRatio\nNumeric, equal intervals, true zero\nEgg count, body mass, distance, rainfall\n\n\ndateTime\nDate or time values\nObservation date, timestamp\n\n\n\n\n\n\n\n\n\nTip\n\n\nWhen in doubt: if zero means “none of the thing”, it’s ratio. If zero is arbitrary (like 0°C), it’s interval. Most ecological count and measurement variables are ratio."
+    "text": "Measurement scales in EML\n\nEML requires you to specify the measurement scale for each variable:\n\n\n\n\n\n\n\n\nScale\nDescription\nEnvironmental example\n\n\n\n\nNominal\nNamed categories with no order\nSpecies code, habitat type, site name\n\n\nOrdinal\nOrdered categories, but intervals not equal\nHabitat quality (Poor/Fair/Good/Excellent)\n\n\nInterval\nNumeric, equal intervals, no true zero\nTemperature in Celsius (0°C is not “no temperature”)\n\n\nRatio\nNumeric, equal intervals, true zero\nEgg count, body mass, distance, rainfall\n\n\ndateTime\nDate or time values\nObservation date, timestamp\n\n\n\n\n\n\n\n\n\nTip\n\n\n\nWhen in doubt: if zero means “none of the thing”, it’s ratio. If zero is arbitrary (like 0°C), it’s interval. Most ecological count and measurement variables are ratio."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.2-slides.html#eml-geographic",
@@ -242,7 +242,7 @@
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality",
     "title": "EDS 213",
     "section": "",
-    "text": "Cardinality\n\nCardinality describes how many instances of one entity relate to instances of another.\n\nThere are three types:\n\nOne-to-one (1:1) — one row in table A matches exactly one row in table B\nOne-to-many (1:N) — one row in table A matches many rows in table B\nMany-to-many (M:N) — many rows in table A match many rows in table B"
+    "text": "Cardinality\n\nCardinality describes how many instances of one entity relate to instances of another.\n\nThere are three types:\n\n\nOne-to-one (1:1) — one row in table A matches exactly one row in table B\nOne-to-many (1:N) — one row in table A matches many rows in table B\nMany-to-many (M:N) — many rows in table A match many rows in table B"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#crows-foot",
@@ -277,7 +277,7 @@
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary & Looking Ahead\n\nKey ideas from today:\n\nData modeling happens before SQL. Even a small time investment here has outsized impact on the final system (Wohner 2022).\nER diagrams (crow’s foot notation) are the visual language for communicating schema structure to domain experts and collaborators.\nCardinality (1:1, 1:N, M:N) determines how tables are linked. M:N always resolves to a junction table with its own attributes."
+    "text": "Summary & Looking Ahead\n\nKey ideas from today:\n\n\nData modeling happens before SQL. Even a small time investment here has outsized impact on the final system (Wohner 2022).\nER diagrams (crow’s foot notation) are the visual language for communicating schema structure to domain experts and collaborators.\nCardinality (1:1, 1:N, M:N) determines how tables are linked. M:N always resolves to a junction table with its own attributes."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#title-slide",
@@ -368,7 +368,7 @@
     "href": "course-materials/lecture-slides/lecture3.1-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary & live demo checklist\n\nToday’s key concepts:\n\nSQL is a declarative language — describe the result you want, let DuckDB find it\nCREATE TABLE with explicit types and constraints is always better than letting DuckDB infer types from CSV\nWHERE filters rows; use IS NULL / IS NOT NULL (never = NULL); IN, BETWEEN, LIKE cover common patterns\n\n\nLive demo checklist — before Thursday, make sure you can:\n\nOpen a persistent DuckDB file from the shell\nCreate a table with at least one FK constraint\nCOPY a CSV into it\nRun a SELECT with WHERE and ORDER BY\nRun .schema to verify your table definition"
+    "text": "Summary & live demo checklist\n\nToday’s key concepts:\n\n\nSQL is a declarative language — describe the result you want, let DuckDB find it\nCREATE TABLE with explicit types and constraints is always better than letting DuckDB infer types from CSV\nWHERE filters rows; use IS NULL / IS NOT NULL (never = NULL); IN, BETWEEN, LIKE cover common patterns\n\n\n\nLive demo checklist — before Thursday, make sure you can:\n\nOpen a persistent DuckDB file from the shell\nCreate a table with at least one FK constraint\nCOPY a CSV into it\nRun a SELECT with WHERE and ORDER BY\nRun .schema to verify your table definition"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.1-slides.html#title-slide",
@@ -396,7 +396,7 @@
     "href": "course-materials/lecture-slides/lecture9.1-slides.html#what-can-be-licensed",
     "title": "EDS 213",
     "section": "",
-    "text": "What can be licensed?\n\nUnderstanding copyright in data is surprisingly complex:\nFacts are not copyrightable in the US (Feist v. Rural Telephone, 1991)\n\nRaw observational data (a temperature reading, a GPS coordinate) is a fact — not protected by copyright\nYou cannot own a fact, even if you measured it\n\nCompilations may be protected\n\nA database that exhibits sufficient creativity in selection and arrangement may have copyright protection\nThe structure of your data package (which files, how organized) may be copyrightable even if individual records are not\n\nCreative content is protected\n\nYour README, methods descriptions, and narrative text are copyrightable\nCode is copyrightable as a creative work\n\nSoftware has different rules\n\nUse MIT, Apache 2.0, or GPL for code — not Creative Commons, which is not designed for software\n\n\n\n\n\n\n\nTip\n\n\nBest practice: apply a license regardless of copyright status. It signals your intent and prevents ambiguity for reusers."
+    "text": "What can be licensed?\n\nUnderstanding copyright in data is surprisingly complex:\nFacts are not copyrightable in the US (Feist v. Rural Telephone, 1991)\n\nRaw observational data (a temperature reading, a GPS coordinate) is a fact — not protected by copyright\nYou cannot own a fact, even if you measured it\n\nCompilations may be protected\n\nA database that exhibits sufficient creativity in selection and arrangement may have copyright protection\nThe structure of your data package (which files, how organized) may be copyrightable even if individual records are not\n\nCreative content is protected\n\nYour README, methods descriptions, and narrative text are copyrightable\nCode is copyrightable as a creative work\n\nSoftware has different rules\n\nUse MIT, Apache 2.0, or GPL for code — not Creative Commons, which is not designed for software\n\n\n\n\n\n\n\nTip\n\n\n\nBest practice: apply a license regardless of copyright status. It signals your intent and prevents ambiguity for reusers."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.1-slides.html#cc-licenses",
@@ -410,7 +410,7 @@
     "href": "course-materials/lecture-slides/lecture9.1-slides.html#cc0-vs-ccby",
     "title": "EDS 213",
     "section": "",
-    "text": "CC0 vs. CC BY\n\nCC0 (Public Domain Dedication)\n\nNo rights reserved — anyone can use, modify, redistribute, even commercially, without attribution\nNot technically a license — a waiver of all rights to the extent allowed by law\nRecommended by EDI, Dryad, and many science data repositories for scientific data\nRationale: scientific norms already require citation; a legal attribution requirement creates friction for aggregation\n\nCC BY (Attribution)\n\nAnyone can use and redistribute, but must give credit to the creator\nMost popular CC license overall\nSome repositories (Zenodo, Figshare) default to CC BY\n\nFor scientific data, consider CC0:\n\nMakes integration into large data aggregations frictionless\nScientific citation norms mean you’ll be credited anyway\nAvoids legal complexity when your data is combined with other CC0 datasets in a repository\n\n\n\n\n\n\n\nNote\n\n\nCC BY-NC or CC BY-ND significantly limit reuse — a researcher building a commercial product (e.g., an environmental consulting report) cannot use NC-licensed data. Use restrictive licenses only when you have a specific reason."
+    "text": "CC0 vs. CC BY\n\nCC0 (Public Domain Dedication)\n\nNo rights reserved — anyone can use, modify, redistribute, even commercially, without attribution\nNot technically a license — a waiver of all rights to the extent allowed by law\nRecommended by EDI, Dryad, and many science data repositories for scientific data\nRationale: scientific norms already require citation; a legal attribution requirement creates friction for aggregation\n\nCC BY (Attribution)\n\nAnyone can use and redistribute, but must give credit to the creator\nMost popular CC license overall\nSome repositories (Zenodo, Figshare) default to CC BY\n\nFor scientific data, consider CC0:\n\nMakes integration into large data aggregations frictionless\nScientific citation norms mean you’ll be credited anyway\nAvoids legal complexity when your data is combined with other CC0 datasets in a repository\n\n\n\n\n\n\n\nNote\n\n\n\nCC BY-NC or CC BY-ND significantly limit reuse — a researcher building a commercial product (e.g., an environmental consulting report) cannot use NC-licensed data. Use restrictive licenses only when you have a specific reason."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.1-slides.html#other-licenses",
@@ -424,7 +424,7 @@
     "href": "course-materials/lecture-slides/lecture9.1-slides.html#open-data-commons",
     "title": "EDS 213",
     "section": "",
-    "text": "Open Data Commons\n\nOpen Data Commons (opendatacommons.org) is maintained by the Open Knowledge Foundation.\nThe three ODC licenses form a spectrum:\nPDDL — “do anything, no conditions”\nAppropriate for factual data you want completely free from legal constraints. Used by OpenStreetMap contributors.\nODC-By — “use freely, credit me”\nAttribution required when you publicly use, distribute, or build upon the database.\nODbL — “use and share alike”\nAttribution required AND any adapted database must also be released under ODbL. Ensures derived databases remain open.\n\n\n\n\n\n\nTip\n\n\nFor most environmental science data: CC0 or CC BY for data files, MIT or Apache 2.0 for code. If you’re building a database that EU law might protect, consider ODC licenses."
+    "text": "Open Data Commons\n\nOpen Data Commons (opendatacommons.org) is maintained by the Open Knowledge Foundation.\nThe three ODC licenses form a spectrum:\nPDDL — “do anything, no conditions”\nAppropriate for factual data you want completely free from legal constraints. Used by OpenStreetMap contributors.\nODC-By — “use freely, credit me”\nAttribution required when you publicly use, distribute, or build upon the database.\nODbL — “use and share alike”\nAttribution required AND any adapted database must also be released under ODbL. Ensures derived databases remain open.\n\n\n\n\n\n\nTip\n\n\n\nFor most environmental science data: CC0 or CC BY for data files, MIT or Apache 2.0 for code. If you’re building a database that EU law might protect, consider ODC licenses."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.1-slides.html#what-is-doi",
@@ -438,7 +438,7 @@
     "href": "course-materials/lecture-slides/lecture9.1-slides.html#data-citation",
     "title": "EDS 213",
     "section": "",
-    "text": "Data citation\n\nDataCite provides the standard metadata schema for data citations. A data citation should include:\nAuthor(s). (Year). Title of dataset. Version. Repository Name. DOI.\nExample:\nAdams, A., & Vidal Meza, A. (2027). Bird nesting database, Barrow Alaska, 2015–2024. Version 2.0. Environmental Data Initiative. https://doi.org/10.6073/pasta/example123\nIn practice:\n\nAuthors: list all data creators (not just paper authors)\nYear: year of publication to the repository (not data collection)\nVersion: data version if the repository supports versioning\nRepository: full name of the repository\nDOI: always use the full resolvable URL https://doi.org/...\n\n\n\n\n\n\n\nNote\n\n\nCite your own data in your methods section: “Data are available at [doi].” This creates a bidirectional link between the paper and the dataset."
+    "text": "Data citation\n\nDataCite provides the standard metadata schema for data citations. A data citation should include:\nAuthor(s). (Year). Title of dataset. Version. Repository Name. DOI.\nExample:\nAdams, A., & Vidal Meza, A. (2027). Bird nesting database, Barrow Alaska, 2015–2024. Version 2.0. Environmental Data Initiative. https://doi.org/10.6073/pasta/example123\nIn practice:\n\nAuthors: list all data creators (not just paper authors)\nYear: year of publication to the repository (not data collection)\nVersion: data version if the repository supports versioning\nRepository: full name of the repository\nDOI: always use the full resolvable URL https://doi.org/...\n\n\n\n\n\n\n\nNote\n\n\n\nCite your own data in your methods section: “Data are available at [doi].” This creates a bidirectional link between the paper and the dataset."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.1-slides.html#why-cite-data",
@@ -480,7 +480,7 @@
     "href": "course-materials/lecture-slides/lecture8.2-slides.html#sql-injection-attack",
     "title": "EDS 213",
     "section": "",
-    "text": "SQL injection: the attack\n\nSQL injection occurs when user input is inserted directly into a SQL string, allowing an attacker to alter the query’s structure.\nThis is not a theoretical risk — it has been used to steal millions of records from hospitals, government agencies, and universities.\nThe classic illustration: XKCD #327 “Exploits of a Mom”\n\nA school’s student database receives a new enrollment: Robert’); DROP TABLE Students; –\n\nThe school’s response: “We call him Little Bobby Tables.”\nThe database’s response: lost all student records.\n\n\n\n\n\n\nWarning\n\n\nSQL injection is consistently ranked in the OWASP Top 10 most critical web application security vulnerabilities. It’s not just a theoretical concern for researchers building data portals or Shiny apps."
+    "text": "SQL injection: the attack\n\nSQL injection occurs when user input is inserted directly into a SQL string, allowing an attacker to alter the query’s structure.\nThis is not a theoretical risk — it has been used to steal millions of records from hospitals, government agencies, and universities.\nThe classic illustration: XKCD #327 “Exploits of a Mom”\n\nA school’s student database receives a new enrollment: Robert’); DROP TABLE Students; –\n\nThe school’s response: “We call him Little Bobby Tables.”\nThe database’s response: lost all student records.\n\n\n\n\n\n\nWarning\n\n\n\nSQL injection is consistently ranked in the OWASP Top 10 most critical web application security vulnerabilities. It’s not just a theoretical concern for researchers building data portals or Shiny apps."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture8.2-slides.html#injection-example",
@@ -515,7 +515,7 @@
     "href": "course-materials/lecture-slides/lecture8.2-slides.html#access-control",
     "title": "EDS 213",
     "section": "",
-    "text": "Access control in SQL\n\nStandard SQL access control uses GRANT and REVOKE:\n-- Create a read-only role\nCREATE ROLE read_only;\nGRANT SELECT ON ALL TABLES IN SCHEMA public TO read_only;\n\n-- Create a user and assign the role\nCREATE USER analyst_01 WITH PASSWORD 'secure_password';\nGRANT read_only TO analyst_01;\n\n-- Grant specific table access\nGRANT SELECT, INSERT ON nests TO data_entry_user;\n\n-- Revoke permission\nREVOKE INSERT ON nests FROM data_entry_user;\nRow-level security (PostgreSQL):\n-- Users only see their own observations\nALTER TABLE observations ENABLE ROW LEVEL SECURITY;\nCREATE POLICY user_rows ON observations\n  USING (observer_id = current_user_id());\n\n\n\n\n\n\nNote\n\n\nDuckDB does not currently support multi-user access control — it’s a single-user analytical database. Access control is relevant when you deploy to PostgreSQL, MySQL, or cloud databases."
+    "text": "Access control in SQL\n\nStandard SQL access control uses GRANT and REVOKE:\n-- Create a read-only role\nCREATE ROLE read_only;\nGRANT SELECT ON ALL TABLES IN SCHEMA public TO read_only;\n\n-- Create a user and assign the role\nCREATE USER analyst_01 WITH PASSWORD 'secure_password';\nGRANT read_only TO analyst_01;\n\n-- Grant specific table access\nGRANT SELECT, INSERT ON nests TO data_entry_user;\n\n-- Revoke permission\nREVOKE INSERT ON nests FROM data_entry_user;\nRow-level security (PostgreSQL):\n-- Users only see their own observations\nALTER TABLE observations ENABLE ROW LEVEL SECURITY;\nCREATE POLICY user_rows ON observations\n  USING (observer_id = current_user_id());\n\n\n\n\n\n\nNote\n\n\n\nDuckDB does not currently support multi-user access control — it’s a single-user analytical database. Access control is relevant when you deploy to PostgreSQL, MySQL, or cloud databases."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture8.2-slides.html#fair-review",
@@ -536,7 +536,7 @@
     "href": "course-materials/lecture-slides/lecture8.2-slides.html#fair-vs-care",
     "title": "EDS 213",
     "section": "",
-    "text": "FAIR vs. CARE\n\n\n\nFAIR\n\nDeveloped by the research infrastructure community\nFocuses on data properties\nGoal: maximize data reuse across the research community\nAssumes open access is desirable\nApplies to all scientific data\n\n\nCARE\n\nDeveloped by and for Indigenous communities\nFocuses on data governance and relationships\nGoal: ensure communities control data about themselves and benefit from its use\nRecognizes that “open” can harm vulnerable communities\nApplies especially to data about or from Indigenous peoples\n\n\nThey are complementary, not competing. A dataset can be both FAIR and CARE-aligned:\n\nFindable and accessible under appropriate access controls\nReusable with terms that require community benefit sharing\nInteroperable while respecting cultural protocols"
+    "text": "FAIR vs. CARE\n\n\n\nFAIR\n\nDeveloped by the research infrastructure community\nFocuses on data properties\nGoal: maximize data reuse across the research community\nAssumes open access is desirable\nApplies to all scientific data\n\n\nCARE\n\nDeveloped by and for Indigenous communities\nFocuses on data governance and relationships\nGoal: ensure communities control data about themselves and benefit from its use\nRecognizes that “open” can harm vulnerable communities\nApplies especially to data about or from Indigenous peoples\n\n\n\nThey are complementary, not competing. A dataset can be both FAIR and CARE-aligned:\n\nFindable and accessible under appropriate access controls\nReusable with terms that require community benefit sharing\nInteroperable while respecting cultural protocols"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture8.2-slides.html#indigenous-data-sovereignty",
@@ -592,7 +592,7 @@
     "href": "course-materials/lecture-slides/lecture10.1-slides.html#reproducibility-checklist",
     "title": "EDS 213",
     "section": "",
-    "text": "Reproducibility checklist\n\nThe test: can someone rebuild your database from scratch using only your published package?\n\nRaw data files are included (or clearly cited if from a public source)\nclean_data.R / clean_data.py runs without error on a fresh environment\nschema.sql creates all tables with correct types and constraints\nLoading the clean CSVs into DuckDB with the schema recreates the database exactly\nanalysis.qmd / analysis.ipynb runs against the recreated database and reproduces all figures\nREADME explains every step in plain English\nA person who doesn’t know you personally could do all of the above\n\n\n\n\n\n\n\nTip\n\n\nTest this yourself: clone your package to a fresh directory, follow your own README, and see if you can rebuild it. You will almost certainly find at least one missing step."
+    "text": "Reproducibility checklist\n\nThe test: can someone rebuild your database from scratch using only your published package?\n\nRaw data files are included (or clearly cited if from a public source)\nclean_data.R / clean_data.py runs without error on a fresh environment\nschema.sql creates all tables with correct types and constraints\nLoading the clean CSVs into DuckDB with the schema recreates the database exactly\nanalysis.qmd / analysis.ipynb runs against the recreated database and reproduces all figures\nREADME explains every step in plain English\nA person who doesn’t know you personally could do all of the above\n\n\n\n\n\n\n\nTip\n\n\n\nTest this yourself: clone your package to a fresh directory, follow your own README, and see if you can rebuild it. You will almost certainly find at least one missing step."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture10.1-slides.html#common-errors",
@@ -704,7 +704,7 @@
     "href": "course-materials/lecture-slides/lecture4.2-slides.html#cte-vs-subquery",
     "title": "EDS 213",
     "section": "",
-    "text": "CTE vs. subquery\n\n\n\nWhen to prefer CTE:\n\nQuery logic is complex with multiple steps\nThe same derived dataset is used more than once\nYou want to debug step-by-step (run each CTE alone)\nYou value readability over brevity\n\n\nCTE structure reads like paragraphs:\n\n“First compute site averages. Then find high-activity sites. Then join with site names.”\n\n\nWhen a subquery is fine:\n\nSimple one-step filtering\nThe derived table is used only once\nThe logic is short enough to be readable inline\n\n\nPractical tip:\nStart with CTEs while learning. When you’re comfortable, you’ll develop intuition for when a simple subquery is cleaner.\n\n\n\nIn DuckDB (and PostgreSQL), CTEs are generally not materialized by default — they’re inlined into the query. So there’s no performance penalty for using them."
+    "text": "CTE vs. subquery\n\n\n\nWhen to prefer CTE:\n\nQuery logic is complex with multiple steps\nThe same derived dataset is used more than once\nYou want to debug step-by-step (run each CTE alone)\nYou value readability over brevity\n\n\nCTE structure reads like paragraphs:\n\n“First compute site averages. Then find high-activity sites. Then join with site names.”\n\n\nWhen a subquery is fine:\n\nSimple one-step filtering\nThe derived table is used only once\nThe logic is short enough to be readable inline\n\n\nPractical tip:\nStart with CTEs while learning. When you’re comfortable, you’ll develop intuition for when a simple subquery is cleaner.\n\n\n\n\nIn DuckDB (and PostgreSQL), CTEs are generally not materialized by default — they’re inlined into the query. So there’s no performance penalty for using them."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture4.2-slides.html#recursive-cte",
@@ -746,7 +746,7 @@
     "href": "course-materials/lecture-slides/lecture4.2-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary\n\nKey takeaways:\n\nSubqueries nest SELECT inside WHERE, FROM, or SELECT. Correlated subqueries are powerful but can be slow — prefer CTEs or window functions for repeated operations.\nCTEs (WITH name AS (...)) name intermediate results, making complex queries readable and debuggable. Use them freely — they don’t add performance overhead in DuckDB.\nSet operations combine query results: UNION deduplicates, UNION ALL keeps everything (and is faster), INTERSECT finds commonalities, EXCEPT finds differences.\n\n\n\nNext week: Window functions, views, and querying from R and Python — bringing everything together for your analytical project."
+    "text": "Summary\n\nKey takeaways:\n\n\nSubqueries nest SELECT inside WHERE, FROM, or SELECT. Correlated subqueries are powerful but can be slow — prefer CTEs or window functions for repeated operations.\nCTEs (WITH name AS (...)) name intermediate results, making complex queries readable and debuggable. Use them freely — they don’t add performance overhead in DuckDB.\nSet operations combine query results: UNION deduplicates, UNION ALL keeps everything (and is faster), INTERSECT finds commonalities, EXCEPT finds differences.\n\n\n\n\nNext week: Window functions, views, and querying from R and Python — bringing everything together for your analytical project."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#title-slide",
@@ -809,7 +809,7 @@
     "href": "course-materials/lecture-slides/lecture5.2-slides.html#why-from-code",
     "title": "EDS 213",
     "section": "",
-    "text": "Why query from code?\n\nYou could do all your analysis by typing queries in the DuckDB shell. But querying from code is almost always better for research workflows.\n\n\n\nReproducibility\nYour entire analysis — from query to figure — lives in one script. Run it again in 6 months and get the same result.\n\nAutomation\nParameterize your queries to run the same analysis across different sites, years, or species without rewriting SQL.\n\nIntegration\nQuery the database, pipe results directly into ggplot2 or matplotlib. No intermediate CSV files to track.\n\nVersion control\nYour analysis script is a text file — it goes in git. Shell history does not.\n\n\n\nIn practice: use the shell for exploration, write code for analysis."
+    "text": "Why query from code?\n\nYou could do all your analysis by typing queries in the DuckDB shell. But querying from code is almost always better for research workflows.\n\n\n\nReproducibility\nYour entire analysis — from query to figure — lives in one script. Run it again in 6 months and get the same result.\n\nAutomation\nParameterize your queries to run the same analysis across different sites, years, or species without rewriting SQL.\n\nIntegration\nQuery the database, pipe results directly into ggplot2 or matplotlib. No intermediate CSV files to track.\n\nVersion control\nYour analysis script is a text file — it goes in git. Shell history does not.\n\n\n\n\nIn practice: use the shell for exploration, write code for analysis."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture5.2-slides.html#r-dbi",
@@ -872,7 +872,7 @@
     "href": "course-materials/lecture-slides/lecture5.2-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary\n\nKey takeaways:\n\nDBI (R) and duckdb (Python) provide clean, consistent interfaces for querying databases from your analysis code. dbGetQuery() / .df() return data frames ready for visualization.\nParameterized queries (? placeholders) are non-negotiable when user input touches SQL. String interpolation is a SQL injection vulnerability that can destroy your database.\nLLMs can write SQL but they hallucinate column names, ignore NULLs, and pick wrong join types. Always verify LLM SQL against your actual schema and check the results against expected row counts and spot-checked values.\n\n\n\nFriday lab: You’ll write your analytical questions and their SQL queries. Bring your database — we’ll query it from R and Python.\nMilestone 3 due 2/14: analytical question, 5+ SQL queries, and 2 figures."
+    "text": "Summary\n\nKey takeaways:\n\n\nDBI (R) and duckdb (Python) provide clean, consistent interfaces for querying databases from your analysis code. dbGetQuery() / .df() return data frames ready for visualization.\nParameterized queries (? placeholders) are non-negotiable when user input touches SQL. String interpolation is a SQL injection vulnerability that can destroy your database.\nLLMs can write SQL but they hallucinate column names, ignore NULLs, and pick wrong join types. Always verify LLM SQL against your actual schema and check the results against expected row counts and spot-checked values.\n\n\n\n\nFriday lab: You’ll write your analytical questions and their SQL queries. Bring your database — we’ll query it from R and Python.\nMilestone 3 due 2/14: analytical question, 5+ SQL queries, and 2 figures."
   },
   {
     "objectID": "course-materials/keys/key1.1.html",
@@ -956,14 +956,14 @@
     "href": "course-materials/week2.html",
     "title": "Normalization and data cleaning",
     "section": "",
-    "text": "Lecture slides\nLecture 2.1: Normalization, data cleaning, and preparing data for ingest\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: A tour of DuckDB\n\n\nCoding activity (R)\nWeek 2 cleaning template — download and open in Positron\n\n\nCoding activity (SQL)\nload_stream_chemistry.sql — run in the DuckDB CLI\n\n\nWorksheet\nWorksheet 2.2"
+    "text": "Lecture slides\nLecture 2.1: Normalization and data cleaning\n\n\nCoding activity (R)\nDownload Week 2 cleaning template here\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: DuckDB and Database Ingestion\n\n\nCoding activity\nWeek 2 DuckDB template — download and open in Positron"
   },
   {
     "objectID": "course-materials/week2.html#lecture-materials",
     "href": "course-materials/week2.html#lecture-materials",
     "title": "Normalization and data cleaning",
     "section": "",
-    "text": "Lecture slides\nLecture 2.1: Normalization, data cleaning, and preparing data for ingest\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: A tour of DuckDB\n\n\nCoding activity (R)\nWeek 2 cleaning template — download and open in Positron\n\n\nCoding activity (SQL)\nload_stream_chemistry.sql — run in the DuckDB CLI\n\n\nWorksheet\nWorksheet 2.2"
+    "text": "Lecture slides\nLecture 2.1: Normalization and data cleaning\n\n\nCoding activity (R)\nDownload Week 2 cleaning template here\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: DuckDB and Database Ingestion\n\n\nCoding activity\nWeek 2 DuckDB template — download and open in Positron"
   },
   {
     "objectID": "course-materials/week2.html#lab",
@@ -977,7 +977,7 @@
     "href": "course-materials/week2.html#assignment-reminders",
     "title": "Normalization and data cleaning",
     "section": " Assignment Reminders",
-    "text": "Assignment Reminders\n\n\n\n\n\n\n\n\n\nType\nAssignment\nAssigned\nDue\n\n\n\n\nM\nMilestone 1: Dataset proposal & first ER diagram\n1/8/2027\n1/17/2027, 11:59pm\n\n\nHW\nHomework Assignment 1\n1/14/2027\n1/20/2027, 11:59pm"
+    "text": "Assignment Reminders\n\n\n\n\n\n\n\n\n\nType\nAssignment\nAssigned\nDue\n\n\n\n\nM\nMilestone 1: Dataset proposal & first ER diagram\n1/8/2027\n1/17/2027, 11:59pm\n\n\nHW\nHomework Assignment 1\n1/14/2027\n1/23/2027"
   },
   {
     "objectID": "course-materials/discussion-materials/week1-discussion-slides.html#title-slide",
@@ -1159,7 +1159,7 @@
     "href": "course-materials/worksheets/ws2.1.html",
     "title": "Worksheet 2.1: Normalization",
     "section": "",
-    "text": "A researcher hands you this single table of bird observations:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nobs_id\nsite_code\nsite_name\nsite_lat\nsite_lon\nobserver_name\nobserver_email\nspecies_code\nspecies_name\ncount\ndate\n\n\n\n\n1\nBARR\nBarrow\n71.3\n-156.8\nM. Smith\nm@email.com\nDUNL\nDunlin\n15\n2024-06-01\n\n\n2\nBARR\nBarrow\n71.3\n-156.8\nM. Smith\nm@email.com\nSNPL\nSnowy Plover\n3\n2024-06-01\n\n\n3\nBURN\nBurnside\n65.9\n-144.1\nJ. Rivera\nj@email.com\nDUNL\nDunlin\n8\n2024-06-03\n\n\n4\nBARR\nBarrow\n71.3\n-156.8\nJ. Rivera\nj@email.com\nRUTU\nRuddy Turnstone\n12\n2024-06-05"
+    "text": "A researcher hands you this single table of bird observations:\n\n\n\n\n\n\n\n\n\n\n\n\nobs_id\nsite_code\nsite_name\nsite_lat\nsite_lon\nobserver_name\nobserver_email\n\n\n\n\n1\nBARR\nBarrow\n71.3\n-156.8\nM. Smith\nm@email.com\n\n\n2\nBARR\nBarrow\n71.3\n-156.8\nM. Smith\nm@email.com\n\n\n3\nBURN\nBurnside\n65.9\n-144.1\nJ. Rivera\nj@email.com\n\n\n4\nBARR\nBarrow\n71.3\n-156.8\nJ. Rivera\nj@email.com\n\n\n\n\n\n\nobs_id\nspecies_code\nspecies_name\ncount\ndate\n\n\n\n\n1\nDUNL\nDunlin\n15\n2024-06-01\n\n\n2\nSNPL\nSnowy Plover\n3\n2024-06-01\n\n\n3\nDUNL\nDunlin\n8\n2024-06-03\n\n\n4\nRUTU\nRuddy Turnstone\n12\n2024-06-05"
   },
   {
     "objectID": "course-materials/worksheets/ws2.1.html#consider-this-table-field_observations",
@@ -1915,7 +1915,7 @@
     "href": "course-materials/week1.html#assignment-reminders",
     "title": "Relational databases and data modeling",
     "section": " Assignment Reminders",
-    "text": "Assignment Reminders\n\n\n\n\n\n\n\n\n\nType\nAssignment\nAssigned\nDue\n\n\n\n\nFP\nFinal Project\n1/8/2027\n3/12/2027\n\n\nM\nMilestone 1: Dataset proposal & first ER diagram\n1/8/2027\n1/17/2027, 11:59pm"
+    "text": "Assignment Reminders\n\n\n\n\n\n\n\n\n\nType\nAssignment\nAssigned\nDue\n\n\n\n\nFP\nFinal Project\n1/8/2027\n3/12/2027\n\n\nM\nMilestone 1: Dataset proposal & first ER diagram\n1/8/2027\n1/19/2027"
   },
   {
     "objectID": "course-materials/week3.html",
@@ -2006,7 +2006,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#title-slide",
     "title": "EDS 213",
     "section": "",
-    "text": "EDS 213: Lecture 2.2\nA tour of DuckDB\n\nWeek 2 | Thursday, January 14th, 2027"
+    "text": "EDS 213: Lecture 2.2\nDuckDB and Database Ingestion\n\nWeek 2 | Thursday, January 14th, 2027"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#learning-objectives",
@@ -2076,7 +2076,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary\n\n\nDuckDB is an in-process analytical database — no server, one .db file, full SQL.\nLaunch with duckdb myfile.db. Load data with CREATE TABLE ... AS SELECT * FROM read_csv_auto(...). Explore with DESCRIBE, SELECT, .tables.\nStore queries in .sql files and run them with .read. Your database, your cleaning steps, and your queries are all version-controllable artifacts.\n\n\n\nUp next: live coding — clean the stream chemistry data in R, then load and query it in DuckDB."
+    "text": "Summary\n\n\nDuckDB is an in-process analytical database — no server, one .db file, full SQL.\nLaunch with duckdb myfile.db. Load data with CREATE TABLE ... AS SELECT * FROM read_csv_auto(...). Explore structure with .tables, .schema, and DESCRIBE. Peek at data with SELECT * and SELECT DISTINCT.\nStore queries in .sql files and run them with .read. Your database, your cleaning steps, and your queries are all version-controllable artifacts.\n\n\n\nUp next: live coding — clean the stream chemistry data in R, then load and query it in DuckDB."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.1-slides.html#title-slide",
@@ -2097,21 +2097,21 @@
     "href": "course-materials/lecture-slides/lecture7.1-slides.html#what-is-metadata",
     "title": "EDS 213",
     "section": "",
-    "text": "What is metadata?\n\nMetadata is data about data — it answers the questions a future user would ask:\n\n\n\nQuestion\nMetadata element\n\n\n\n\nWho created it?\nCreator, contact, organization\n\n\nWhat does it contain?\nTitle, abstract, variable descriptions\n\n\nWhen was it collected?\nTemporal coverage, publication date\n\n\nWhere was it collected?\nGeographic coverage, bounding box\n\n\nWhy was it collected?\nProject description, funding\n\n\nHow was it collected?\nMethods, instruments, QA/QC procedures\n\n\n\n\n\n\n\n\n\nNote\n\n\nWithout metadata, data is an orphan — numbers without context. Metadata transforms a file into a findable, understandable, reusable scientific resource."
+    "text": "What is metadata?\n\nMetadata is data about data — it answers the questions a future user would ask:\n\n\n\nQuestion\nMetadata element\n\n\n\n\nWho created it?\nCreator, contact, organization\n\n\nWhat does it contain?\nTitle, abstract, variable descriptions\n\n\nWhen was it collected?\nTemporal coverage, publication date\n\n\nWhere was it collected?\nGeographic coverage, bounding box\n\n\nWhy was it collected?\nProject description, funding\n\n\nHow was it collected?\nMethods, instruments, QA/QC procedures\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nWithout metadata, data is an orphan — numbers without context. Metadata transforms a file into a findable, understandable, reusable scientific resource."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.1-slides.html#why-metadata-matters",
     "href": "course-materials/lecture-slides/lecture7.1-slides.html#why-metadata-matters",
     "title": "EDS 213",
     "section": "",
-    "text": "Why metadata matters\n\nDiscoverability — Repository search engines index metadata fields, not data content. A dataset without a title and keywords cannot be found via search.\nReproducibility — Without methods documentation, another researcher cannot replicate your data collection. What instrument did you use? What was the detection limit? Were values flagged as QC failures?\nReuse — Without variable descriptions and units, a reuser cannot know if temp is in Celsius or Fahrenheit, or whether count refers to individuals or colonies.\nCompliance — Funders (NSF, NOAA, NIH) increasingly mandate data management plans and metadata submission. Many journals now require data deposit with metadata.\n\n\n\n\n\n\nWarning\n\n\nA common experience in ecology: data collected 20 years ago is uninterpretable because the collector is unavailable and no metadata was written. The data exists but cannot be used."
+    "text": "Why metadata matters\n\nDiscoverability — Repository search engines index metadata fields, not data content. A dataset without a title and keywords cannot be found via search.\nReproducibility — Without methods documentation, another researcher cannot replicate your data collection. What instrument did you use? What was the detection limit? Were values flagged as QC failures?\nReuse — Without variable descriptions and units, a reuser cannot know if temp is in Celsius or Fahrenheit, or whether count refers to individuals or colonies.\nCompliance — Funders (NSF, NOAA, NIH) increasingly mandate data management plans and metadata submission. Many journals now require data deposit with metadata.\n\n\n\n\n\n\nWarning\n\n\n\nA common experience in ecology: data collected 20 years ago is uninterpretable because the collector is unavailable and no metadata was written. The data exists but cannot be used."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.1-slides.html#metadata-levels",
     "href": "course-materials/lecture-slides/lecture7.1-slides.html#metadata-levels",
     "title": "EDS 213",
     "section": "",
-    "text": "Levels of metadata\n\nGood metadata exists at three levels:\nDataset level — describes the whole dataset\n\nTitle, abstract, creator, geographic and temporal coverage, keywords, license, methods summary\n\nTable level — describes an individual data file or database table\n\nFile name, description, number of records, encoding, delimiter, missing value codes\n\nVariable level — describes each column\n\nColumn name, plain-language definition, data type, units, valid range, measurement method, missing value code\n\n\n\n\n\n\n\nTip\n\n\nThink of it like a scientific paper: the abstract covers the whole study (dataset), the methods section covers the approach (table/collection level), and the data dictionary covers each measured variable (variable level)."
+    "text": "Levels of metadata\n\nGood metadata exists at three levels:\nDataset level — describes the whole dataset\n\nTitle, abstract, creator, geographic and temporal coverage, keywords, license, methods summary\n\nTable level — describes an individual data file or database table\n\nFile name, description, number of records, encoding, delimiter, missing value codes\n\nVariable level — describes each column\n\nColumn name, plain-language definition, data type, units, valid range, measurement method, missing value code\n\n\n\n\n\n\n\nTip\n\n\n\nThink of it like a scientific paper: the abstract covers the whole study (dataset), the methods section covers the approach (table/collection level), and the data dictionary covers each measured variable (variable level)."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.1-slides.html#why-standards",
@@ -2132,7 +2132,7 @@
     "href": "course-materials/lecture-slides/lecture7.1-slides.html#eml-structure",
     "title": "EDS 213",
     "section": "",
-    "text": "EML structure\n\nKey elements of an EML document:\n\n\n\nElement\nContains\n\n\n\n\ntitle\nDescriptive title: what, where, when\n\n\nabstract\n2–4 sentence description of the dataset\n\n\nkeywordSet\nControlled vocabulary terms (LTER CV, GCMD)\n\n\nintellectualRights\nLicense (e.g., CC0, CC BY)\n\n\ncoverage\nGeographic, temporal, and taxonomic coverage\n\n\nmethods\nSampling design, instruments, QA/QC\n\n\ndataTable\nDescription of each data file\n\n\nattributeList\nVariable-level documentation (the data dictionary)\n\n\n\n\n\n\n\n\n\nNote\n\n\nThe attributeList inside each dataTable is where most of the scientific value lives — it’s the structured data dictionary that documents every column."
+    "text": "EML structure\n\nKey elements of an EML document:\n\n\n\nElement\nContains\n\n\n\n\ntitle\nDescriptive title: what, where, when\n\n\nabstract\n2–4 sentence description of the dataset\n\n\nkeywordSet\nControlled vocabulary terms (LTER CV, GCMD)\n\n\nintellectualRights\nLicense (e.g., CC0, CC BY)\n\n\ncoverage\nGeographic, temporal, and taxonomic coverage\n\n\nmethods\nSampling design, instruments, QA/QC\n\n\ndataTable\nDescription of each data file\n\n\nattributeList\nVariable-level documentation (the data dictionary)\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nThe attributeList inside each dataTable is where most of the scientific value lives — it’s the structured data dictionary that documents every column."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.1-slides.html#iso-19115",
@@ -2160,7 +2160,7 @@
     "href": "course-materials/lecture-slides/lecture7.1-slides.html#where-metadata-lives",
     "title": "EDS 213",
     "section": "",
-    "text": "Where does metadata live?\n\nMetadata can be stored in several places:\nAlongside data in a repository - An EML .xml file submitted with your data CSVs to EDI - A datapackage.json file in a Frictionless Data package\nEmbedded in the file format - Parquet footer contains schema, column statistics, and optional key-value metadata - GeoTIFF embeds CRS, resolution, and bounding box in the file header\nAs a sidecar file - README.md — human-readable documentation next to data files - data_dictionary.csv — variable-level documentation in a spreadsheet\nIn a database - Comments on tables and columns in SQL: COMMENT ON COLUMN nests.num_eggs IS 'Count of eggs per nest visit';\n\n\n\n\n\n\nTip\n\n\nBest practice: machine-readable metadata (EML/DataCite) for the repository, plus a human-readable README for GitHub and direct reuse."
+    "text": "Where does metadata live?\n\nMetadata can be stored in several places:\nAlongside data in a repository - An EML .xml file submitted with your data CSVs to EDI - A datapackage.json file in a Frictionless Data package\nEmbedded in the file format - Parquet footer contains schema, column statistics, and optional key-value metadata - GeoTIFF embeds CRS, resolution, and bounding box in the file header\nAs a sidecar file - README.md — human-readable documentation next to data files - data_dictionary.csv — variable-level documentation in a spreadsheet\nIn a database - Comments on tables and columns in SQL: COMMENT ON COLUMN nests.num_eggs IS 'Count of eggs per nest visit';\n\n\n\n\n\n\nTip\n\n\n\nBest practice: machine-readable metadata (EML/DataCite) for the repository, plus a human-readable README for GitHub and direct reuse."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.1-slides.html#summary-7-1",
@@ -2188,7 +2188,7 @@
     "href": "course-materials/lecture-slides/lecture6.1-slides.html#query-execution",
     "title": "EDS 213",
     "section": "",
-    "text": "How DuckDB executes a query\n\nEvery SQL statement passes through a four-stage pipeline before returning results:\n\n\n\n\n\n\n\nStage\nWhat happens\n\n\n\n\nParse\nSQL text is validated and converted to an abstract syntax tree (AST)\n\n\nPlan\nThe AST becomes a logical query plan (sequence of operations)\n\n\nOptimize\nThe optimizer rewrites the plan to minimize cost (reorder joins, push predicates down)\n\n\nExecute\nThe physical plan runs against actual data using vectorized execution\n\n\n\n\n\n\n\n\n\nNote\n\n\nDuckDB’s optimizer is cost-based: it uses statistics about your data (row counts, distinct values) to choose the fastest physical plan."
+    "text": "How DuckDB executes a query\n\nEvery SQL statement passes through a four-stage pipeline before returning results:\n\n\n\n\n\n\n\nStage\nWhat happens\n\n\n\n\nParse\nSQL text is validated and converted to an abstract syntax tree (AST)\n\n\nPlan\nThe AST becomes a logical query plan (sequence of operations)\n\n\nOptimize\nThe optimizer rewrites the plan to minimize cost (reorder joins, push predicates down)\n\n\nExecute\nThe physical plan runs against actual data using vectorized execution\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nDuckDB’s optimizer is cost-based: it uses statistics about your data (row counts, distinct values) to choose the fastest physical plan."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture6.1-slides.html#explain-slide",
@@ -2202,7 +2202,7 @@
     "href": "course-materials/lecture-slides/lecture6.1-slides.html#full-table-scan",
     "title": "EDS 213",
     "section": "",
-    "text": "What is a full table scan?\n\nA full table scan reads every row in a table to find matching records.\n-- Without an index, DuckDB reads all 10 million rows:\nSELECT * FROM observations WHERE observer_id = 42;\n\nDuckDB reads the data sequentially from storage\nFor small tables: perfectly fine — overhead of an index isn’t worth it\nFor large tables with selective filters: very expensive\n\nCost grows linearly with table size — a 10x larger table takes ~10x longer to scan.\n\n\n\n\n\n\nTip\n\n\nDuckDB’s columnar storage already avoids scanning unused columns, so full table scans are less painful than in row-oriented databases. But selective indexes still help enormously on high-cardinality filtered columns."
+    "text": "What is a full table scan?\n\nA full table scan reads every row in a table to find matching records.\n-- Without an index, DuckDB reads all 10 million rows:\nSELECT * FROM observations WHERE observer_id = 42;\n\nDuckDB reads the data sequentially from storage\nFor small tables: perfectly fine — overhead of an index isn’t worth it\nFor large tables with selective filters: very expensive\n\nCost grows linearly with table size — a 10x larger table takes ~10x longer to scan.\n\n\n\n\n\n\nTip\n\n\n\nDuckDB’s columnar storage already avoids scanning unused columns, so full table scans are less painful than in row-oriented databases. But selective indexes still help enormously on high-cardinality filtered columns."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture6.1-slides.html#what-is-index",
@@ -2216,14 +2216,14 @@
     "href": "course-materials/lecture-slides/lecture6.1-slides.html#when-to-index",
     "title": "EDS 213",
     "section": "",
-    "text": "When to use an index\n\nGood candidates for indexes:\n\nHigh-cardinality columns (many distinct values): observer_id, species_code, timestamp\nFrequently filtered columns: columns that appear in WHERE clauses often\nForeign key columns: speeds up joins between tables\nColumns used in ORDER BY with LIMIT queries\n\nPoor candidates for indexes:\n\nSmall tables — a full scan is faster than the index overhead\nLow-cardinality columns — sex (M/F/U), status (active/inactive); index rarely selective enough to help\nColumns never used in filters or joins\nWrite-heavy tables — the index maintenance cost outweighs the read benefit\n\n\n\n\n\n\n\nWarning\n\n\nMore is not better. A table with 20 indexes on a 100-row table is wasted overhead."
+    "text": "When to use an index\n\nGood candidates for indexes:\n\nHigh-cardinality columns (many distinct values): observer_id, species_code, timestamp\nFrequently filtered columns: columns that appear in WHERE clauses often\nForeign key columns: speeds up joins between tables\nColumns used in ORDER BY with LIMIT queries\n\nPoor candidates for indexes:\n\nSmall tables — a full scan is faster than the index overhead\nLow-cardinality columns — sex (M/F/U), status (active/inactive); index rarely selective enough to help\nColumns never used in filters or joins\nWrite-heavy tables — the index maintenance cost outweighs the read benefit\n\n\n\n\n\n\n\nWarning\n\n\n\nMore is not better. A table with 20 indexes on a 100-row table is wasted overhead."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture6.1-slides.html#create-index",
     "href": "course-materials/lecture-slides/lecture6.1-slides.html#create-index",
     "title": "EDS 213",
     "section": "",
-    "text": "Creating and dropping indexes in DuckDB\n\nCreate an index:\n-- Basic syntax\nCREATE INDEX idx_nests_site ON nests(site_code);\n\n-- Unique index (also enforces uniqueness)\nCREATE UNIQUE INDEX idx_obs_id ON observations(obs_id);\n\n-- Multi-column index (useful when filtering on both columns together)\nCREATE INDEX idx_obs_site_year ON observations(site_code, year);\nDrop an index:\nDROP INDEX IF EXISTS idx_nests_site;\nCheck existing indexes:\n-- DuckDB: list all indexes\nSELECT * FROM duckdb_indexes();\n\n\n\n\n\n\nNote\n\n\nDuckDB does not use indexes for aggregations over entire columns (e.g., AVG(num_eggs) without a WHERE clause). Its columnar vectorized engine is already fast for those."
+    "text": "Creating and dropping indexes in DuckDB\n\nCreate an index:\n-- Basic syntax\nCREATE INDEX idx_nests_site ON nests(site_code);\n\n-- Unique index (also enforces uniqueness)\nCREATE UNIQUE INDEX idx_obs_id ON observations(obs_id);\n\n-- Multi-column index (useful when filtering on both columns together)\nCREATE INDEX idx_obs_site_year ON observations(site_code, year);\nDrop an index:\nDROP INDEX IF EXISTS idx_nests_site;\nCheck existing indexes:\n-- DuckDB: list all indexes\nSELECT * FROM duckdb_indexes();\n\n\n\n\n\n\nNote\n\n\n\nDuckDB does not use indexes for aggregations over entire columns (e.g., AVG(num_eggs) without a WHERE clause). Its columnar vectorized engine is already fast for those."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture6.1-slides.html#row-vs-columnar",
@@ -2251,7 +2251,7 @@
     "href": "course-materials/lecture-slides/lecture6.1-slides.html#querying-parquet",
     "title": "EDS 213",
     "section": "",
-    "text": "Querying Parquet with DuckDB\n\nDuckDB can query Parquet files directly — no import step needed:\n-- Query a single Parquet file\nSELECT * FROM 'observations.parquet' LIMIT 10;\n\n-- Count rows without loading into memory\nSELECT COUNT(*) FROM 'data/observations.parquet';\n\n-- Glob pattern: query all matching files as one virtual table\nSELECT site_code, COUNT(*) AS n\nFROM read_parquet('data/obs_*.parquet')\nGROUP BY site_code\nORDER BY n DESC;\n\n-- Multiple directories with ** glob\nSELECT * FROM read_parquet('data/**/*.parquet');\n\n-- Write query results back to Parquet\nCOPY (SELECT * FROM nests WHERE site_code = 'BARR')\nTO 'barr_nests.parquet' (FORMAT PARQUET);\n\n\n\n\n\n\nTip\n\n\nread_parquet() accepts a list of files or glob patterns. DuckDB uses the Parquet footer statistics to skip row groups that don’t match your WHERE clause — without reading the data."
+    "text": "Querying Parquet with DuckDB\n\nDuckDB can query Parquet files directly — no import step needed:\n-- Query a single Parquet file\nSELECT * FROM 'observations.parquet' LIMIT 10;\n\n-- Count rows without loading into memory\nSELECT COUNT(*) FROM 'data/observations.parquet';\n\n-- Glob pattern: query all matching files as one virtual table\nSELECT site_code, COUNT(*) AS n\nFROM read_parquet('data/obs_*.parquet')\nGROUP BY site_code\nORDER BY n DESC;\n\n-- Multiple directories with ** glob\nSELECT * FROM read_parquet('data/**/*.parquet');\n\n-- Write query results back to Parquet\nCOPY (SELECT * FROM nests WHERE site_code = 'BARR')\nTO 'barr_nests.parquet' (FORMAT PARQUET);\n\n\n\n\n\n\nTip\n\n\n\nread_parquet() accepts a list of files or glob patterns. DuckDB uses the Parquet footer statistics to skip row groups that don’t match your WHERE clause — without reading the data."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture6.1-slides.html#parquet-vs-csv",
@@ -2293,7 +2293,7 @@
     "href": "course-materials/lecture-slides/lecture3.2-slides.html#count-star-vs-col",
     "title": "EDS 213",
     "section": "",
-    "text": "COUNT(*) vs COUNT(col)\n\nThis is one of the most important distinctions in SQL — and one of the most common sources of bugs.\n\n\n\nCOUNT(*) counts every row regardless of NULL values.\n-- Returns 1000 if the table has 1000 rows,\n-- even if every row has count = NULL\nSELECT COUNT(*) FROM nests;\n\nCOUNT(column) counts only rows where that column is NOT NULL.\n-- Returns fewer than 1000 if some\n-- rows have num_eggs = NULL\nSELECT COUNT(num_eggs) FROM nests;\n\n\n\nExample:\n\n\n\nnest_id\nnum_eggs\n\n\n\n\n1\n4\n\n\n2\nNULL\n\n\n3\n3\n\n\n\nCOUNT(*) = 3, COUNT(num_eggs) = 2\nIf you want “how many nests were observed”, use COUNT(*). If you want “how many nests had their eggs counted”, use COUNT(num_eggs)."
+    "text": "COUNT(*) vs COUNT(col)\n\nThis is one of the most important distinctions in SQL — and one of the most common sources of bugs.\n\n\n\nCOUNT(*) counts every row regardless of NULL values.\n-- Returns 1000 if the table has 1000 rows,\n-- even if every row has count = NULL\nSELECT COUNT(*) FROM nests;\n\nCOUNT(column) counts only rows where that column is NOT NULL.\n-- Returns fewer than 1000 if some\n-- rows have num_eggs = NULL\nSELECT COUNT(num_eggs) FROM nests;\n\n\n\n\nExample:\n\n\n\nnest_id\nnum_eggs\n\n\n\n\n1\n4\n\n\n2\nNULL\n\n\n3\n3\n\n\n\nCOUNT(*) = 3, COUNT(num_eggs) = 2\nIf you want “how many nests were observed”, use COUNT(*). If you want “how many nests had their eggs counted”, use COUNT(num_eggs)."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#group-by",
@@ -2314,7 +2314,7 @@
     "href": "course-materials/lecture-slides/lecture3.2-slides.html#having-vs-where",
     "title": "EDS 213",
     "section": "",
-    "text": "HAVING vs. WHERE\n\n\n\nWHERE filters rows before aggregation.\n-- Only include observations from 2024\n-- BEFORE grouping\nSELECT site_code, COUNT(*) AS n_obs\nFROM observations\nWHERE YEAR(obs_date) = 2024\nGROUP BY site_code;\n\nHAVING filters groups after aggregation.\n-- Only include sites that have\n-- more than 10 observations\nSELECT site_code, COUNT(*) AS n_obs\nFROM observations\nGROUP BY site_code\nHAVING COUNT(*) &gt; 10;\n\n\nUsing both together:\n-- From 2024 observations, show sites with &gt; 5 obs\nSELECT site_code,\n       COUNT(*) AS n_obs,\n       AVG(count) AS avg_count\nFROM observations\nWHERE YEAR(obs_date) = 2024\nGROUP BY site_code\nHAVING COUNT(*) &gt; 5\nORDER BY avg_count DESC;"
+    "text": "HAVING vs. WHERE\n\n\n\nWHERE filters rows before aggregation.\n-- Only include observations from 2024\n-- BEFORE grouping\nSELECT site_code, COUNT(*) AS n_obs\nFROM observations\nWHERE YEAR(obs_date) = 2024\nGROUP BY site_code;\n\nHAVING filters groups after aggregation.\n-- Only include sites that have\n-- more than 10 observations\nSELECT site_code, COUNT(*) AS n_obs\nFROM observations\nGROUP BY site_code\nHAVING COUNT(*) &gt; 10;\n\n\n\nUsing both together:\n-- From 2024 observations, show sites with &gt; 5 obs\nSELECT site_code,\n       COUNT(*) AS n_obs,\n       AVG(count) AS avg_count\nFROM observations\nWHERE YEAR(obs_date) = 2024\nGROUP BY site_code\nHAVING COUNT(*) &gt; 5\nORDER BY avg_count DESC;"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#three-valued-logic",
@@ -2356,7 +2356,7 @@
     "href": "course-materials/lecture-slides/lecture3.2-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary\n\nKey takeaways:\n\nCOUNT(*) counts all rows; COUNT(col) counts non-NULL values. Aggregate functions (SUM, AVG, MIN, MAX) silently ignore NULLs — which can produce surprising results.\nWHERE filters rows before grouping; HAVING filters groups after aggregation. Use both together for precise control.\nSQL uses three-valued logic: TRUE, FALSE, and NULL (unknown). A row is returned only when the WHERE condition is TRUE. Use IS NULL / IS NOT NULL — never = NULL.\n\n\n\nFriday lab: You’ll write your first schema, load data, and run SELECT + GROUP BY queries against your project dataset."
+    "text": "Summary\n\nKey takeaways:\n\n\nCOUNT(*) counts all rows; COUNT(col) counts non-NULL values. Aggregate functions (SUM, AVG, MIN, MAX) silently ignore NULLs — which can produce surprising results.\nWHERE filters rows before grouping; HAVING filters groups after aggregation. Use both together for precise control.\nSQL uses three-valued logic: TRUE, FALSE, and NULL (unknown). A row is returned only when the WHERE condition is TRUE. Use IS NULL / IS NOT NULL — never = NULL.\n\n\n\n\nFriday lab: You’ll write your first schema, load data, and run SELECT + GROUP BY queries against your project dataset."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.2-slides.html#title-slide",
@@ -2377,7 +2377,7 @@
     "href": "course-materials/lecture-slides/lecture9.2-slides.html#data-package-def",
     "title": "EDS 213",
     "section": "",
-    "text": "What is a data package?\n\nA data package is a complete, self-contained bundle of everything needed to find, understand, and reuse a dataset.\nThe goal: someone you’ve never met should be able to download your data package and:\n\nUnderstand what it contains (metadata + README)\nTrust the data quality (methods + QA/QC documentation)\nReproduce your database from scratch (schema + cleaning script)\nUnderstand every variable (data dictionary)\nKnow their rights (license)\nCite you properly (DOI + citation info)\n\n\n\n\n\n\n\nNote\n\n\nA data package is different from just “uploading a CSV.” It’s a curated, documented, reproducible artifact."
+    "text": "What is a data package?\n\nA data package is a complete, self-contained bundle of everything needed to find, understand, and reuse a dataset.\nThe goal: someone you’ve never met should be able to download your data package and:\n\nUnderstand what it contains (metadata + README)\nTrust the data quality (methods + QA/QC documentation)\nReproduce your database from scratch (schema + cleaning script)\nUnderstand every variable (data dictionary)\nKnow their rights (license)\nCite you properly (DOI + citation info)\n\n\n\n\n\n\n\nNote\n\n\n\nA data package is different from just “uploading a CSV.” It’s a curated, documented, reproducible artifact."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.2-slides.html#package-components",
@@ -2405,14 +2405,14 @@
     "href": "course-materials/lecture-slides/lecture9.2-slides.html#zenodo-repo",
     "title": "EDS 213",
     "section": "",
-    "text": "Zenodo\n\nZenodo is a general-purpose open research repository hosted by CERN.\nKey features:\n\nFree for any file type and any research domain\n50 GB limit per record (can request more)\nAutomatic GitHub integration: publish a release and get a DOI instantly\nDOIs minted immediately; no curation delay\nAccepts datasets, code, papers, presentations, and more\nSandbox environment: https://sandbox.zenodo.org\n\nWhen to use Zenodo:\n\nYou want to quickly publish code + data together\nYour dataset doesn’t fit a domain-specific repository\nYou need a DOI for a GitHub repository release\nYou’re sharing supplementary materials for a paper\n\n\n\n\n\n\n\nNote\n\n\nZenodo does not provide curation review. You are responsible for data quality and metadata completeness."
+    "text": "Zenodo\n\nZenodo is a general-purpose open research repository hosted by CERN.\nKey features:\n\nFree for any file type and any research domain\n50 GB limit per record (can request more)\nAutomatic GitHub integration: publish a release and get a DOI instantly\nDOIs minted immediately; no curation delay\nAccepts datasets, code, papers, presentations, and more\nSandbox environment: https://sandbox.zenodo.org\n\nWhen to use Zenodo:\n\nYou want to quickly publish code + data together\nYour dataset doesn’t fit a domain-specific repository\nYou need a DOI for a GitHub repository release\nYou’re sharing supplementary materials for a paper\n\n\n\n\n\n\n\nNote\n\n\n\nZenodo does not provide curation review. You are responsible for data quality and metadata completeness."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.2-slides.html#dryad-repo",
     "href": "course-materials/lecture-slides/lecture9.2-slides.html#dryad-repo",
     "title": "EDS 213",
     "section": "",
-    "text": "Dryad\n\nDryad is a journal-independent repository focused on data underlying published research.\nKey features:\n\nStrong emphasis on data quality and peer review\nCuration team reviews every submission\nAccepts any data type associated with a research article\nDOIs minted and linked to the companion paper\nCharges a data publication charge (DPC) of ~$120 for most submissions (sometimes waived)\nPartner journals waive the DPC if you submit through their workflow\n\nWhen to use Dryad:\n\nYou’re publishing data alongside a journal article\nYour journal requires Dryad submission\nYou want curation review of your data package\n\n\n\n\n\n\n\nNote\n\n\nDryad is best for paper-linked datasets. For standalone monitoring datasets not tied to a specific paper, EDI or Zenodo are better choices."
+    "text": "Dryad\n\nDryad is a journal-independent repository focused on data underlying published research.\nKey features:\n\nStrong emphasis on data quality and peer review\nCuration team reviews every submission\nAccepts any data type associated with a research article\nDOIs minted and linked to the companion paper\nCharges a data publication charge (DPC) of ~$120 for most submissions (sometimes waived)\nPartner journals waive the DPC if you submit through their workflow\n\nWhen to use Dryad:\n\nYou’re publishing data alongside a journal article\nYour journal requires Dryad submission\nYou want curation review of your data package\n\n\n\n\n\n\n\nNote\n\n\n\nDryad is best for paper-linked datasets. For standalone monitoring datasets not tied to a specific paper, EDI or Zenodo are better choices."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.2-slides.html#how-to-choose",
@@ -2426,7 +2426,7 @@
     "href": "course-materials/lecture-slides/lecture9.2-slides.html#sandbox-repos",
     "title": "EDS 213",
     "section": "",
-    "text": "Sandbox repositories for practice\n\nAlways use a sandbox before submitting to production.\nEDI staging environment:\n\nURL: https://portal-s.edirepository.org\nIdentical interface to production EDI\nPackages are not permanently stored and do not get real DOIs\nUse for: testing EML validation, checking file uploads, practicing the full workflow\n\nZenodo sandbox:\n\nURL: https://sandbox.zenodo.org\nRequires a separate account from production Zenodo\nDeposits get test DOIs that look real but resolve to sandbox.zenodo.org\nUse for: practicing the deposit workflow, testing metadata fields\n\n\n\n\n\n\n\nWarning\n\n\nCreate separate accounts for sandbox vs. production Zenodo. The systems do not share accounts or data."
+    "text": "Sandbox repositories for practice\n\nAlways use a sandbox before submitting to production.\nEDI staging environment:\n\nURL: https://portal-s.edirepository.org\nIdentical interface to production EDI\nPackages are not permanently stored and do not get real DOIs\nUse for: testing EML validation, checking file uploads, practicing the full workflow\n\nZenodo sandbox:\n\nURL: https://sandbox.zenodo.org\nRequires a separate account from production Zenodo\nDeposits get test DOIs that look real but resolve to sandbox.zenodo.org\nUse for: practicing the deposit workflow, testing metadata fields\n\n\n\n\n\n\n\nWarning\n\n\n\nCreate separate accounts for sandbox vs. production Zenodo. The systems do not share accounts or data."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.2-slides.html#submission-checklist",
@@ -2468,14 +2468,14 @@
     "href": "course-materials/lecture-slides/lecture8.1-slides.html#sensitive-data-def",
     "title": "EDS 213",
     "section": "",
-    "text": "What is sensitive data?\n\nSensitive data is data that could cause harm if disclosed without appropriate controls.\nHarms can be to:\n\nIndividuals — embarrassment, discrimination, legal jeopardy, physical danger\nSpecies — poaching, collection pressure, habitat disturbance\nCommunities — violation of cultural sovereignty, economic harm\nOrganizations — legal liability, proprietary information loss\n\n\n\n\n\n\n\nNote\n\n\nIn environmental science, most data is not sensitive — species counts, weather measurements, and soil chemistry are rarely a problem. But citizen science data, human subject surveys, and precise locations of threatened species require careful attention."
+    "text": "What is sensitive data?\n\nSensitive data is data that could cause harm if disclosed without appropriate controls.\nHarms can be to:\n\nIndividuals — embarrassment, discrimination, legal jeopardy, physical danger\nSpecies — poaching, collection pressure, habitat disturbance\nCommunities — violation of cultural sovereignty, economic harm\nOrganizations — legal liability, proprietary information loss\n\n\n\n\n\n\n\nNote\n\n\n\nIn environmental science, most data is not sensitive — species counts, weather measurements, and soil chemistry are rarely a problem. But citizen science data, human subject surveys, and precise locations of threatened species require careful attention."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture8.1-slides.html#direct-identifiers",
     "href": "course-materials/lecture-slides/lecture8.1-slides.html#direct-identifiers",
     "title": "EDS 213",
     "section": "",
-    "text": "Direct identifiers\n\nDirect identifiers uniquely identify an individual by themselves:\n\nFull name\nSocial Security Number / national ID number\nEmail address\nPhone number\nHome address\nGPS coordinates of a person’s residence or regular location\nPhotograph / biometric data\nMedical record number, patient ID\n\nRule: If you can identify a specific person from a single field, it’s a direct identifier.\n\n\n\n\n\n\nWarning\n\n\nIn citizen science datasets, observer_name and observer_email are direct identifiers. Even publishing an observer’s neighborhood + date of observation can be risky for some individuals."
+    "text": "Direct identifiers\n\nDirect identifiers uniquely identify an individual by themselves:\n\nFull name\nSocial Security Number / national ID number\nEmail address\nPhone number\nHome address\nGPS coordinates of a person’s residence or regular location\nPhotograph / biometric data\nMedical record number, patient ID\n\nRule: If you can identify a specific person from a single field, it’s a direct identifier.\n\n\n\n\n\n\nWarning\n\n\n\nIn citizen science datasets, observer_name and observer_email are direct identifiers. Even publishing an observer’s neighborhood + date of observation can be risky for some individuals."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture8.1-slides.html#indirect-identifiers",
@@ -2496,7 +2496,7 @@
     "href": "course-materials/lecture-slides/lecture8.1-slides.html#legal-frameworks",
     "title": "EDS 213",
     "section": "",
-    "text": "Legal frameworks\n\nSeveral legal frameworks govern sensitive data in environmental research:\n\n\n\n\n\n\n\n\nFramework\nScope\nKey rule\n\n\n\n\nHIPAA (US)\nHealth/medical data\n18 specific identifiers must be removed for “safe harbor” de-identification\n\n\nFERPA (US)\nEducation records\nStudent data protected; IRB approval required for research use\n\n\nGDPR (EU)\nAll personal data, EU residents\nExplicit consent, right to erasure, data minimization principle\n\n\nUS Privacy Act\nFederal agency records\nLimits collection and disclosure of personal information by agencies\n\n\nIRB protocols\nHuman subjects research\nResearch involving people requires Institutional Review Board approval\n\n\n\n\n\n\n\n\n\nNote\n\n\nIf your citizen science project collects any data about human participants (even just their names and locations), you need to review IRB requirements. Talk to your faculty advisor before collecting."
+    "text": "Legal frameworks\n\nSeveral legal frameworks govern sensitive data in environmental research:\n\n\n\n\n\n\n\n\nFramework\nScope\nKey rule\n\n\n\n\nHIPAA (US)\nHealth/medical data\n18 specific identifiers must be removed for “safe harbor” de-identification\n\n\nFERPA (US)\nEducation records\nStudent data protected; IRB approval required for research use\n\n\nGDPR (EU)\nAll personal data, EU residents\nExplicit consent, right to erasure, data minimization principle\n\n\nUS Privacy Act\nFederal agency records\nLimits collection and disclosure of personal information by agencies\n\n\nIRB protocols\nHuman subjects research\nResearch involving people requires Institutional Review Board approval\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nIf your citizen science project collects any data about human participants (even just their names and locations), you need to review IRB requirements. Talk to your faculty advisor before collecting."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture8.1-slides.html#de-id-techniques",
@@ -2510,7 +2510,7 @@
     "href": "course-materials/lecture-slides/lecture8.1-slides.html#generalization-example",
     "title": "EDS 213",
     "section": "",
-    "text": "Generalization example\n\nOriginal sensitive record:\n\n\n\nobs_id\nobserver\nlat\nlon\ndate\nspecies\n\n\n\n\n1001\nJane Smith\n71.3842\n-156.9821\n2024-06-15\nSnowy Owl\n\n\n\nAfter generalization:\n\n\n\nobs_id\nlat_10km\nlon_10km\nyear\nspecies\n\n\n\n\n1001\n71.4\n-157.0\n2024\nSnowy Owl\n\n\n\nWhat was done:\n\nObserver name: suppressed (column removed)\nGPS coordinates: generalized to 0.1° grid (~10 km at this latitude)\nDate: generalized to year only\n\n\n\n\n\n\n\nTip\n\n\nFor the Snowy Owl this level of generalization is probably fine. For a critically endangered species at a known nest site, more aggressive generalization (1° grid, or suppress entirely) may be needed."
+    "text": "Generalization example\n\nOriginal sensitive record:\n\n\n\nobs_id\nobserver\nlat\nlon\ndate\nspecies\n\n\n\n\n1001\nJane Smith\n71.3842\n-156.9821\n2024-06-15\nSnowy Owl\n\n\n\nAfter generalization:\n\n\n\nobs_id\nlat_10km\nlon_10km\nyear\nspecies\n\n\n\n\n1001\n71.4\n-157.0\n2024\nSnowy Owl\n\n\n\nWhat was done:\n\nObserver name: suppressed (column removed)\nGPS coordinates: generalized to 0.1° grid (~10 km at this latitude)\nDate: generalized to year only\n\n\n\n\n\n\n\nTip\n\n\n\nFor the Snowy Owl this level of generalization is probably fine. For a critically endangered species at a known nest site, more aggressive generalization (1° grid, or suppress entirely) may be needed."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture8.1-slides.html#k-anonymity",
@@ -2538,7 +2538,7 @@
     "href": "course-materials/lecture-slides/lecture8.1-slides.html#over-de-id",
     "title": "EDS 213",
     "section": "",
-    "text": "Cost of over-de-identification\n\nDe-identification is a trade-off. Too aggressive and the data loses scientific value.\nExample: A shorebird dataset with GPS precision reduced from ±10 m to ±100 km:\n\nCannot be used for habitat analysis (is the nest in wet tundra or upland?)\nCannot be linked to weather station data (which station is closest?)\nCannot be used to study within-site habitat selection\nSpecies distribution models become unusable\n\nPrinciples for the right balance:\n\nApply the minimum de-identification needed to remove the risk\nPublish two versions if feasible: a restricted full-precision version for vetted researchers and a generalized public version\nDocument all decisions in a sensitive data statement\nLet the IUCN threat category guide spatial precision, not personal caution\n\n\n\n\n\n\n\nNote\n\n\nWhen in doubt, consult the GBIF data quality guidelines or Chapman & Grafton 2008."
+    "text": "Cost of over-de-identification\n\nDe-identification is a trade-off. Too aggressive and the data loses scientific value.\nExample: A shorebird dataset with GPS precision reduced from ±10 m to ±100 km:\n\nCannot be used for habitat analysis (is the nest in wet tundra or upland?)\nCannot be linked to weather station data (which station is closest?)\nCannot be used to study within-site habitat selection\nSpecies distribution models become unusable\n\nPrinciples for the right balance:\n\nApply the minimum de-identification needed to remove the risk\nPublish two versions if feasible: a restricted full-precision version for vetted researchers and a generalized public version\nDocument all decisions in a sensitive data statement\nLet the IUCN threat category guide spatial precision, not personal caution\n\n\n\n\n\n\n\nNote\n\n\n\nWhen in doubt, consult the GBIF data quality guidelines or Chapman & Grafton 2008."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture8.1-slides.html#summary-8-1",
@@ -2755,7 +2755,7 @@
     "href": "course-materials/lecture-slides/lecture6.2-slides.html#why-spatial",
     "title": "EDS 213",
     "section": "",
-    "text": "Why spatial data for environmental science?\n\nNearly every environmental dataset has a where dimension:\n\nSpecies distributions — where are individuals observed? How does range shift with climate?\nHabitat mapping — which land cover types intersect a protected area?\nMonitoring networks — which weather station is closest to an observation site?\nClimate data — what temperature is at this location, interpolated from gridded data?\nWatershed analysis — which observations fall within a given watershed polygon?\n\nSpatial questions require spatial operations — filtering, joining, measuring distances, and computing areas — that standard SQL can’t answer without extension support.\n\n\n\n\n\n\nNote\n\n\nDuckDB’s spatial extension brings a full PostGIS-like spatial SQL environment to your local DuckDB database."
+    "text": "Why spatial data for environmental science?\n\nNearly every environmental dataset has a where dimension:\n\nSpecies distributions — where are individuals observed? How does range shift with climate?\nHabitat mapping — which land cover types intersect a protected area?\nMonitoring networks — which weather station is closest to an observation site?\nClimate data — what temperature is at this location, interpolated from gridded data?\nWatershed analysis — which observations fall within a given watershed polygon?\n\nSpatial questions require spatial operations — filtering, joining, measuring distances, and computing areas — that standard SQL can’t answer without extension support.\n\n\n\n\n\n\nNote\n\n\n\nDuckDB’s spatial extension brings a full PostGIS-like spatial SQL environment to your local DuckDB database."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture6.2-slides.html#spatial-types",
@@ -2769,7 +2769,7 @@
     "href": "course-materials/lecture-slides/lecture6.2-slides.html#crs-slide",
     "title": "EDS 213",
     "section": "",
-    "text": "Coordinate reference systems\n\nA CRS (Coordinate Reference System) defines what the numbers in your geometry mean.\nEPSG:4326 — WGS84 (the GPS standard)\n\nLongitude/latitude in decimal degrees\nUsed by GPS devices, most web APIs, GBIF, iNaturalist\nPOINT(-119.6982 34.4208) — longitude first, then latitude\n\nEPSG:3857 — Web Mercator\n\nUsed by Google Maps, OpenStreetMap tiles\nUnits: meters (approximately), but distorted at high latitudes\n\nProjected CRS (e.g., UTM, Albers Equal Area)\n\nCoordinates in meters on a flat plane\nAccurate for distance and area calculations within a region\n\n\n\n\n\n\n\nWarning\n\n\nAlways check and document the CRS of your data. Mixing CRS without reprojecting gives wrong results. ST_Distance on EPSG:4326 returns degrees, not meters — use ST_Distance with use_spheroid=true or reproject to a metric CRS."
+    "text": "Coordinate reference systems\n\nA CRS (Coordinate Reference System) defines what the numbers in your geometry mean.\nEPSG:4326 — WGS84 (the GPS standard)\n\nLongitude/latitude in decimal degrees\nUsed by GPS devices, most web APIs, GBIF, iNaturalist\nPOINT(-119.6982 34.4208) — longitude first, then latitude\n\nEPSG:3857 — Web Mercator\n\nUsed by Google Maps, OpenStreetMap tiles\nUnits: meters (approximately), but distorted at high latitudes\n\nProjected CRS (e.g., UTM, Albers Equal Area)\n\nCoordinates in meters on a flat plane\nAccurate for distance and area calculations within a region\n\n\n\n\n\n\n\nWarning\n\n\n\nAlways check and document the CRS of your data. Mixing CRS without reprojecting gives wrong results. ST_Distance on EPSG:4326 returns degrees, not meters — use ST_Distance with use_spheroid=true or reproject to a metric CRS."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture6.2-slides.html#spatial-extension",
@@ -2790,14 +2790,14 @@
     "href": "course-materials/lecture-slides/lecture6.2-slides.html#spatial-functions",
     "title": "EDS 213",
     "section": "",
-    "text": "Key spatial functions\n\n\n\n\n\n\n\n\n\nFunction\nReturns\nUse case\n\n\n\n\nST_Distance(a, b)\nDOUBLE\nDistance between two geometries\n\n\nST_Contains(a, b)\nBOOLEAN\nDoes polygon a contain geometry b?\n\n\nST_Intersects(a, b)\nBOOLEAN\nDo two geometries share any space?\n\n\nST_Buffer(geom, dist)\nGEOMETRY\nZone of given distance around a geometry\n\n\nST_Area(geom)\nDOUBLE\nArea of a polygon\n\n\nST_Length(geom)\nDOUBLE\nLength of a linestring\n\n\nST_Centroid(geom)\nPOINT\nCenter point of a geometry\n\n\nST_X(point) / ST_Y(point)\nDOUBLE\nExtract longitude / latitude from a point\n\n\nST_AsText(geom)\nVARCHAR\nConvert geometry to WKT\n\n\n\n\n\n\n\n\n\nTip\n\n\nFor accurate distances in meters, either reproject to a metric CRS first or use ST_Distance_Spheroid() where available."
+    "text": "Key spatial functions\n\n\n\n\n\n\n\n\n\nFunction\nReturns\nUse case\n\n\n\n\nST_Distance(a, b)\nDOUBLE\nDistance between two geometries\n\n\nST_Contains(a, b)\nBOOLEAN\nDoes polygon a contain geometry b?\n\n\nST_Intersects(a, b)\nBOOLEAN\nDo two geometries share any space?\n\n\nST_Buffer(geom, dist)\nGEOMETRY\nZone of given distance around a geometry\n\n\nST_Area(geom)\nDOUBLE\nArea of a polygon\n\n\nST_Length(geom)\nDOUBLE\nLength of a linestring\n\n\nST_Centroid(geom)\nPOINT\nCenter point of a geometry\n\n\nST_X(point) / ST_Y(point)\nDOUBLE\nExtract longitude / latitude from a point\n\n\nST_AsText(geom)\nVARCHAR\nConvert geometry to WKT\n\n\n\n\n\n\n\n\n\nTip\n\n\n\nFor accurate distances in meters, either reproject to a metric CRS first or use ST_Distance_Spheroid() where available."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture6.2-slides.html#spatial-joins",
     "href": "course-materials/lecture-slides/lecture6.2-slides.html#spatial-joins",
     "title": "EDS 213",
     "section": "",
-    "text": "Spatial joins\n\nA spatial join links two tables based on a spatial relationship instead of a shared key.\n-- Which nest sites fall inside a protected area?\nSELECT\n    n.nest_id,\n    n.species,\n    p.area_name\nFROM nest_sites AS n\nJOIN protected_areas AS p\n  ON ST_Intersects(n.geom, p.geom);\n-- Count observations per protected area\nSELECT\n    p.area_name,\n    COUNT(n.nest_id) AS nest_count\nFROM protected_areas AS p\nLEFT JOIN nest_sites AS n\n  ON ST_Contains(p.geom, n.geom)\nGROUP BY p.area_name\nORDER BY nest_count DESC;\n\n\n\n\n\n\nNote\n\n\nST_Intersects is the most general: it returns true if the geometries share any point. ST_Contains is stricter: the first geometry must fully contain the second."
+    "text": "Spatial joins\n\nA spatial join links two tables based on a spatial relationship instead of a shared key.\n-- Which nest sites fall inside a protected area?\nSELECT\n    n.nest_id,\n    n.species,\n    p.area_name\nFROM nest_sites AS n\nJOIN protected_areas AS p\n  ON ST_Intersects(n.geom, p.geom);\n-- Count observations per protected area\nSELECT\n    p.area_name,\n    COUNT(n.nest_id) AS nest_count\nFROM protected_areas AS p\nLEFT JOIN nest_sites AS n\n  ON ST_Contains(p.geom, n.geom)\nGROUP BY p.area_name\nORDER BY nest_count DESC;\n\n\n\n\n\n\nNote\n\n\n\nST_Intersects is the most general: it returns true if the geometries share any point. ST_Contains is stricter: the first geometry must fully contain the second."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture6.2-slides.html#loading-spatial",
@@ -2839,7 +2839,7 @@
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#learning-objectives",
     "title": "EDS 213",
     "section": "",
-    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nExplain why storing redundant data causes problems\nApply three structural rules for organizing tables well\nIdentify at least six common data quality issues in raw environmental datasets\nApply ISO 8601 date formatting and choose appropriate SQL data types\nDevelop a reproducible data cleaning pipeline from raw to ingest-ready"
+    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nExplain why storing redundant data causes problems\nApply three structural rules for organizing tables well\nIdentify at least six common data quality issues in raw environmental datasets\nDevelop a reproducible data cleaning pipeline from raw to database ingest-ready"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#what-is-normalization",
@@ -3014,7 +3014,7 @@
     "href": "course-materials/lecture-slides/lecture1.1-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary & Looking Ahead\n\nKey ideas from today:\n\nSpreadsheets let problems in silently. Databases enforce structure at every write, so inconsistency, bad values, and broken links are caught before they enter the data.\nEvery table represents one subject. Every row is one instance of it. Every column holds one type of value. NULL means no value was recorded, not zero and not an empty string.\nPrimary keys uniquely identify rows. Foreign keys link tables and enforce referential integrity.\nConstraints (NOT NULL, CHECK, UNIQUE, PRIMARY KEY, REFERENCES) encode data rules in the schema itself, catching errors at write time.\n\n\n\nThursday: We’ll build Entity-Relationship (ER) diagrams, the visual language for planning database structure before writing SQL."
+    "text": "Summary & Looking Ahead\n\nKey ideas from today:\n\n\nSpreadsheets let problems in silently. Databases enforce structure at every write, so inconsistency, bad values, and broken links are caught before they enter the data.\nEvery table represents one subject. Every row is one instance of it. Every column holds one type of value. NULL means no value was recorded, not zero and not an empty string.\nPrimary keys uniquely identify rows. Foreign keys link tables and enforce referential integrity.\nConstraints (NOT NULL, CHECK, UNIQUE, PRIMARY KEY, REFERENCES) encode data rules in the schema itself, catching errors at write time.\n\n\n\n\nThursday: We’ll build Entity-Relationship (ER) diagrams, the visual language for planning database structure before writing SQL."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#course-overview",
@@ -3028,7 +3028,7 @@
     "href": "course-materials/lecture-slides/lecture1.1-slides.html#grading",
     "title": "EDS 213",
     "section": "",
-    "text": "How you’ll be evaluated\n\n\n\n\n\n\nWeight\nAssessment\n\n\n\n\n55%\n5 Homework Assignments (11% each)\n\n\n20%\n~18 In-Class Worksheets (3 lowest dropped)\n\n\n10%\n5 Project Milestones (2% each)\n\n\n15%\nFinal Project (data package + showcase)\n\n\n\n\nFinal Project\nEach student designs a database from a dataset with ≥ 3 related tables, then publishes it as a complete data package — data files, SQL schema, cleaning code, data dictionary, EML metadata, and README.\nPresented as a 3-minute showcase in Week 10 lab (3/12).\n\n\n\nOne revision on any HW (with revision memo). One 24-hour late pass for HW. No final exam."
+    "text": "How you’ll be evaluated\n\n\n\n\n\n\nWeight\nAssessment\n\n\n\n\n55%\n5 Homework Assignments (11% each)\n\n\n20%\n~18 In-Class Worksheets (3 lowest dropped)\n\n\n10%\n5 Project Milestones (2% each)\n\n\n15%\nFinal Project (data package + showcase)\n\n\n\n\nFinal Project\nEach student designs a database from a dataset with ≥ 3 related tables, then publishes it as a complete data package — data files, SQL schema, cleaning code, data dictionary, EML metadata, and README.\nPresented as a 3-minute showcase in Week 10 lab (3/12).\n\n\n\n\nOne revision on any HW (with revision memo). One 24-hour late pass for HW. No final exam."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#rdbms-good",
@@ -3056,7 +3056,7 @@
     "href": "course-materials/lecture-slides/lecture1.1-slides.html#when-to-use",
     "title": "EDS 213",
     "section": "",
-    "text": "When to use a relational database?\n\n\nYour data involves multiple related types of things\n\nSites, species, observers, nests, eggs, plots (each is its own entity)\nRelationships between them need to be enforced, not assumed\n\nMultiple people are collecting or using the data\n\nConcurrent access without overwriting each other’s work\nA single shared source of truth instead of emailed spreadsheets\n\nData accumulates over time\n\nNew seasons, new sites, new observers get added to the same structure\nQueries work the same in year 1 as in year 10\n\nYou want errors caught before they enter the data\n\nConstraints, types, and foreign keys enforce correctness at every write"
+    "text": "When to use a relational database?\n\n\n\nYour data involves multiple related types of things\n\nSites, species, observers, nests, eggs, plots (each is its own entity)\nRelationships between them need to be enforced, not assumed\n\nMultiple people are collecting or using the data\n\nConcurrent access without overwriting each other’s work\nA single shared source of truth instead of emailed spreadsheets\n\nData accumulates over time\n\nNew seasons, new sites, new observers get added to the same structure\nQueries work the same in year 1 as in year 10\n\nYou want errors caught before they enter the data\n\nConstraints, types, and foreign keys enforce correctness at every write"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#basic-unit",
@@ -3105,7 +3105,7 @@
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#why-model",
     "title": "EDS 213",
     "section": "",
-    "text": "Design your database before you build it\n\n\n“Even though the data modelling phase represents only a relatively small share of the total development effort of data systems, its impact on the final result is probably greater than that of any other phase.”1\n\n— Wohner et al. 2022\n\n\n“Best Practice #1: Always create a data model before you start attempting to manage the data.”2\n\n— Burnett 2022\nWohner et al. (2022). Designing and implementing a data model for describing environmental monitoring and research sites. Ecological Informatics, 68, 101545.Burnett, K. (2022). Data Management for Researchers. Pelagic Publishing."
+    "text": "Design your database before you build it\n\n\n“Even though the data modelling phase represents only a relatively small share of the total development effort of data systems, its impact on the final result is probably greater than that of any other phase.”1\n\n— Wohner et al. 2022\n\n\n“Best Practice #1: Always create a data model before you start attempting to manage the data.”2\n\n— Burnett 2022"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#case-study-intro",
@@ -3147,7 +3147,7 @@
     "href": "course-materials/lecture-slides/lecture1.1-slides.html#the-problem",
     "title": "EDS 213",
     "section": "",
-    "text": "What 5 years of field data looks like\n\nArctic Shorebird Demographics Network (ASDN) — 16 sites, 5+ field seasons, 20+ observers.\nThe data arrives as a folder of 11 CSV files:\n\n\n\n\n\n\nFile\nWhat it contains\n\n\n\n\nsite.csv\n16 field sites with coordinates\n\n\ncamp_assignment.csv\nwho was at which site, when\n\n\nbird_nests.csv\nnest locations and status\n\n\nbird_eggs.csv\negg measurements per nest\n\n\nbird_captures.csv\nbanding and morphometrics\n\n\n\n\n\n\n\nFile\nWhat it contains\n\n\n\n\nbird_sightings.csv\nspecies counts by date/site\n\n\nsnow_cover.csv\n% snow coverage over time\n\n\nweather.csv\ndaily temperature and precip\n\n\npred_lemm.csv\npredator and lemming surveys\n\n\nstudy_plot.csv\nplot boundaries and areas\n\n\npersonnel.csv\nobserver names and roles\n\n\n\n\n\n\nEvery file has a Site column. Every file has a Year column. Some are linked, but nothing enforces the links."
+    "text": "What 5 years of field data looks like\n\nArctic Shorebird Demographics Network (ASDN) — 16 sites, 5+ field seasons, 20+ observers.\nThe data arrives as a folder of 11 CSV files:\n\n\n\n\n\n\nFile\nWhat it contains\n\n\n\n\nsite.csv\n16 field sites with coordinates\n\n\ncamp_assignment.csv\nwho was at which site, when\n\n\nbird_nests.csv\nnest locations and status\n\n\nbird_eggs.csv\negg measurements per nest\n\n\nbird_captures.csv\nbanding and morphometrics\n\n\n\n\n\n\n\nFile\nWhat it contains\n\n\n\n\nbird_sightings.csv\nspecies counts by date/site\n\n\nsnow_cover.csv\n% snow coverage over time\n\n\nweather.csv\ndaily temperature and precip\n\n\npred_lemm.csv\npredator and lemming surveys\n\n\nstudy_plot.csv\nplot boundaries and areas\n\n\npersonnel.csv\nobserver names and roles\n\n\n\n\n\n\n\nEvery file has a Site column. Every file has a Year column. Some are linked, but nothing enforces the links."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#the-solution",
@@ -3238,7 +3238,7 @@
     "href": "course-materials/lecture-slides/lecture1.1-slides.html#history",
     "title": "EDS 213",
     "section": "",
-    "text": "A brief history of databases\n\n\n1960s — hierarchical and network databases\n\nData stored as rigid trees; queries required knowing the exact physical path through the structure\nIBM’s IMS (1966) was built for NASA’s Apollo program to track 2 million parts across thousands of suppliers — the first database to manage data at that scale\n\n1970 — the relational model\n\nEdgar Codd (IBM): store data as independent tables where relationships are declared separately and resolved at query time\nYou ask what you want; the database figures out how to get it\n\n1970s–80s — SQL and commercial databases\n\nSQL developed at IBM; Oracle, DB2, and Ingres brought it to market\nBecame the dominant model for business data worldwide\n\n1990s–present — the open source era\n\nPostgreSQL, MySQL, and SQLite made relational databases free and ubiquitous\nEmbedded everywhere: websites, apps, instruments, GIS tools\n\n2000s–present — NoSQL, NewSQL, and beyond\n\nDocument stores (MongoDB), column stores (Cassandra), graph databases (Neo4j)\nBut SQL and the relational model remain the default for structured scientific data"
+    "text": "A brief history of databases\n\n\n\n1960s — hierarchical and network databases\n\nData stored as rigid trees; queries required knowing the exact physical path through the structure\nIBM’s IMS (1966) was built for NASA’s Apollo program to track 2 million parts across thousands of suppliers — the first database to manage data at that scale\n\n1970 — the relational model\n\nEdgar Codd (IBM): store data as independent tables where relationships are declared separately and resolved at query time\nYou ask what you want; the database figures out how to get it\n\n1970s–80s — SQL and commercial databases\n\nSQL developed at IBM; Oracle, DB2, and Ingres brought it to market\nBecame the dominant model for business data worldwide\n\n1990s–present — the open source era\n\nPostgreSQL, MySQL, and SQLite made relational databases free and ubiquitous\nEmbedded everywhere: websites, apps, instruments, GIS tools\n\n2000s–present — NoSQL, NewSQL, and beyond\n\nDocument stores (MongoDB), column stores (Cassandra), graph databases (Neo4j)\nBut SQL and the relational model remain the default for structured scientific data"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#hierarchical-vs-relational",
@@ -3259,7 +3259,7 @@
     "href": "course-materials/lecture-slides/lecture1.1-slides.html#columns-typed-discussion",
     "title": "EDS 213",
     "section": "",
-    "text": "Columns: strictly typed\n\n\n\n\nspecies_code\ncommon_name\nmass_g\nmigratory\nlisted_date\n\n\n\n\nDUNL\nDunlin\n51.5\nTRUE\nNULL\n\n\nSNPL\nSnowy Plover\n42.0\nTRUE\n2014-11-20\n\n\nLESA\nLeast Sandpiper\n21.3\nTRUE\nNULL\n\n\nWESA\nWestern Sandpiper\n28.0\nTRUE\nNULL\n\n\n\n\n\n\n\n💬 Discussion\n\n\nWhat type would you assign to each column? What happens if someone stores \"51.5 g\" in mass_g?\n\n\n\n\nVARCHAR, VARCHAR, DOUBLE, BOOLEAN, DATE. \"51.5 g\" is rejected: mass_g is typed DOUBLE, so only a number is accepted. The unit belongs in the data dictionary, not the cell."
+    "text": "Columns: strictly typed\n\n\n\n\nspecies_code\ncommon_name\nmass_g\nmigratory\nlisted_date\n\n\n\n\nDUNL\nDunlin\n51.5\nTRUE\nNULL\n\n\nSNPL\nSnowy Plover\n42.0\nTRUE\n2014-11-20\n\n\nLESA\nLeast Sandpiper\n21.3\nTRUE\nNULL\n\n\nWESA\nWestern Sandpiper\n28.0\nTRUE\nNULL\n\n\n\n\n\n\n\n\n\n\nNote💬 Discussion\n\n\n\nWhat type would you assign to each column? What happens if someone stores \"51.5 g\" in mass_g?\n\n\n\nVARCHAR, VARCHAR, DOUBLE, BOOLEAN, DATE. \"51.5 g\" is rejected: mass_g is typed DOUBLE, so only a number is accepted. The unit belongs in the data dictionary, not the cell."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#primary-keys-surrogate",
@@ -3273,7 +3273,7 @@
     "href": "course-materials/lecture-slides/lecture1.1-slides.html#foreign-keys-discussion",
     "title": "EDS 213",
     "section": "",
-    "text": "Foreign keys\n\nSITE — site_code is the PK\n\n\n\nsite_code\nsite_name\nlatitude\n\n\n\n\nBARR\nBarrow\n71.3\n\n\nBURN\nBurnside\n65.9\n\n\nBYLO\nBylot Island\n73.1\n\n\n\nOBSERVATION — site_code is a FK pointing to SITE\n\n\n\nobs_id\nsite_code\nspecies\ncount\ndate\n\n\n\n\n1047\nBARR\nDUNL\n12\n2024-06-15\n\n\n1048\nBARR\nSNPL\n3\n2024-06-15\n\n\n1049\nBURN\nDUNL\n5\n2024-06-16\n\n\n\n\n\n\n💬 Discussion\n\n\nWhat happens if we try to delete Barrow from SITE?\n\n\n\n\nThe database rejects it because observations 1047 and 1048 reference BARR and would be left without a valid site.\nThis is called referential integrity: a FK guarantees that every value it holds points to a row that actually exists. The database enforces this automatically."
+    "text": "Foreign keys\n\nSITE — site_code is the PK\n\n\n\nsite_code\nsite_name\nlatitude\n\n\n\n\nBARR\nBarrow\n71.3\n\n\nBURN\nBurnside\n65.9\n\n\nBYLO\nBylot Island\n73.1\n\n\n\nOBSERVATION — site_code is a FK pointing to SITE\n\n\n\nobs_id\nsite_code\nspecies\ncount\ndate\n\n\n\n\n1047\nBARR\nDUNL\n12\n2024-06-15\n\n\n1048\nBARR\nSNPL\n3\n2024-06-15\n\n\n1049\nBURN\nDUNL\n5\n2024-06-16\n\n\n\n\n\n\n\n\n\nNote💬 Discussion\n\n\n\nWhat happens if we try to delete Barrow from SITE?\n\n\n\nThe database rejects it because observations 1047 and 1048 reference BARR and would be left without a valid site.\nThis is called referential integrity: a FK guarantees that every value it holds points to a row that actually exists. The database enforces this automatically."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#day1-recap-data-menu-titleday-1-recap",
@@ -3294,21 +3294,21 @@
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality-one-to-one",
     "title": "EDS 213",
     "section": "",
-    "text": "One-to-one (1:1)\n\nEach record in one table corresponds to exactly one record in another.\n\nOne site has one lead. One lead belongs to one site.\n\n\n\nsite\n\n\n\n\nsite_code\n\n\nsite_name\n\n\n\n\n\n\nBARR\n\n\nBarrow\n\n\n\n\nBURN\n\n\nBurnside\n\n\n\n\n\nlead_researcher\n\n\n\n\nresearcher_id\n\n\nsite_code\n\n\nresearcher_name\n\n\n\n\n\n\nR01\n\n\nBARR\n\n\nP. Heglund\n\n\n\n\nR02\n\n\nBURN\n\n\nM. Robards"
+    "text": "One-to-one (1:1)\n\nEach record in one table corresponds to exactly one record in another.\n\n\n\n\n\nOne site has one lead. One lead belongs to one site.\n\n\n\nsite\n\n\n\n\nsite_code\n\n\nsite_name\n\n\n\n\n\n\nBARR\n\n\nBarrow\n\n\n\n\nBURN\n\n\nBurnside\n\n\n\n\n\nlead_researcher\n\n\n\n\nresearcher_id\n\n\nsite_code\n\n\nresearcher_name\n\n\n\n\n\n\nR01\n\n\nBARR\n\n\nP. Heglund\n\n\n\n\nR02\n\n\nBURN\n\n\nM. Robards"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality-one-to-many",
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality-one-to-many",
     "title": "EDS 213",
     "section": "",
-    "text": "One-to-many (1:N)\n\nOne record in the first table corresponds to many records in the second. This is the most common relationship in environmental databases.\n\nOne site, many observations. Each observation belongs to exactly one site.\n\n\n\nsite\n\n\n\n\nsite_code\n\n\nsite_name\n\n\n\n\n\n\nBARR\n\n\nBarrow\n\n\n\n\nBURN\n\n\nBurnside\n\n\n\n\n\nobservation\n\n\n\n\nobs_id\n\n\nsite_code\n\n\nspecies\n\n\n\n\n\n\n1047\n\n\nBARR\n\n\nDUNL\n\n\n\n\n1048\n\n\nBARR\n\n\nSNPL\n\n\n\n\n1049\n\n\nBURN\n\n\nDUNL"
+    "text": "One-to-many (1:N)\n\nOne record in the first table corresponds to many records in the second. This is the most common relationship in environmental databases.\n\n\n\n\n\nOne site, many observations. Each observation belongs to exactly one site.\n\n\n\nsite\n\n\n\n\nsite_code\n\n\nsite_name\n\n\n\n\n\n\nBARR\n\n\nBarrow\n\n\n\n\nBURN\n\n\nBurnside\n\n\n\n\n\nobservation\n\n\n\n\nobs_id\n\n\nsite_code\n\n\nspecies\n\n\n\n\n\n\n1047\n\n\nBARR\n\n\nDUNL\n\n\n\n\n1048\n\n\nBARR\n\n\nSNPL\n\n\n\n\n1049\n\n\nBURN\n\n\nDUNL"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality-many-to-many",
     "href": "course-materials/lecture-slides/lecture1.2-slides.html#cardinality-many-to-many",
     "title": "EDS 213",
     "section": "",
-    "text": "Many-to-many (M:N)\n\nMany records in one table relate to many records in another. Requires a junction table to store the relationship.\n\nOne observer → many assignments. One site → many assignments. The junction table holds both FKs.\n\n\n\npersonnel\n\n\n\n\nperson_id\n\n\nname\n\n\n\n\n\n\nP01\n\n\nM. Robards\n\n\n\n\nP02\n\n\nP. Heglund\n\n\n\n\n\ncamp_assignment\n\n\n\n\nperson_id\n\n\nsite_code\n\n\nstart\n\n\n\n\n\n\nP01\n\n\nBARR\n\n\n2024-06-01\n\n\n\n\nP01\n\n\nBURN\n\n\n2024-07-20\n\n\n\n\nP02\n\n\nBARR\n\n\n2024-06-01\n\n\n\n\n\nsite\n\n\n\n\nsite_code\n\n\nsite_name\n\n\n\n\n\n\nBARR\n\n\nBarrow\n\n\n\n\nBURN\n\n\nBurnside"
+    "text": "Many-to-many (M:N)\n\nMany records in one table relate to many records in another. Requires a junction table to store the relationship.\n\n\n\n\n\nOne observer → many assignments. One site → many assignments. The junction table holds both FKs.\n\n\n\npersonnel\n\n\n\n\nperson_id\n\n\nname\n\n\n\n\n\n\nP01\n\n\nM. Robards\n\n\n\n\nP02\n\n\nP. Heglund\n\n\n\n\n\ncamp_assignment\n\n\n\n\nperson_id\n\n\nsite_code\n\n\nstart\n\n\n\n\n\n\nP01\n\n\nBARR\n\n\n2024-06-01\n\n\n\n\nP01\n\n\nBURN\n\n\n2024-07-20\n\n\n\n\nP02\n\n\nBARR\n\n\n2024-06-01\n\n\n\n\n\nsite\n\n\n\n\nsite_code\n\n\nsite_name\n\n\n\n\n\n\nBARR\n\n\nBarrow\n\n\n\n\nBURN\n\n\nBurnside"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#composite-keys",
@@ -3679,7 +3679,7 @@
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-intro",
     "title": "EDS 213",
     "section": "",
-    "text": "Live coding: SBC LTER stream chemistry\n\nData: Stream chemistry from the Santa Barbara Coastal LTER . 6 different watersheds with weekly samples of nutrient concentrations since 2000.\nSource: EDI knb-lter-sbc.6 | File: stream_chemistry_dirty.csv\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nsite_code\nsite_name\ntimestamp_local\nnh4_uM\nno3_uM\npo4_uM\ntdn_uM\nspec_cond_uSpercm\n\n\n\n\nAB00\nArroyo Burro\n2000-10-23T00:00:00\n0.3\n92.4\n-999.0\n-999.0\n-999\n\n\nAB00\nArroyo Burro\n10/26/2000\n11.9\n66.2\n-999.0\n103.6\n-999\n\n\nAB00\nArroyo Burro\nOctober 30 2000\n2.1\n56.6\n19.6\n127.9\n-999\n\n\nAB00\narroyo burro\n2001-01-10T00:00:00\n4.8\n112.3\n8.4\n164.5\n345\n\n\nMC00\nMission Creek\n11/28/2000\n0.8\n98.3\n4.2\nN/A\n387\n\n\n\n\n\n\nHow many issues can you spot before we start?"
+    "text": "Live coding: SBC LTER stream chemistry\n\nData: Stream chemistry from the Santa Barbara Coastal LTER . 6 different watersheds with weekly samples of nutrient concentrations since 2000.\nSource: EDI knb-lter-sbc.6 | File: stream_chemistry_dirty.csv\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nsite_code\nsite_name\ntimestamp_local\nnh4_uM\nno3_uM\npo4_uM\ntdn_uM\nspec_cond_uSpercm\n\n\n\n\nAB00\nArroyo Burro\n2000-10-23T00:00:00\n0.3\n92.4\n-999.0\n-999.0\n-999\n\n\nAB00\nArroyo Burro\n10/26/2000\n11.9\n66.2\n-999.0\n103.6\n-999\n\n\nAB00\nArroyo Burro\nOctober 30 2000\n2.1\n56.6\n19.6\n127.9\n-999\n\n\nAB00\narroyo burro\n2001-01-10T00:00:00\n4.8\n112.3\n8.4\n164.5\n345\n\n\nMC00\nMission Creek\n11/28/2000\n0.8\n98.3\n4.2\nN/A\n387\n\n\n\n\n\n\n\n\n💬 Discussion\n\n\nWhat steps do you need to take to clean this dataset to meet Rule #1,2, and 3, as well as address the data quality issues?"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#live-coding-inspect",
@@ -3728,21 +3728,21 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html",
     "title": "EDS 213",
     "section": "",
-    "text": "EDS 213: Lecture 2.2\nA tour of DuckDB\n\nWeek 2 | Thursday, January 14th, 2027"
+    "text": "EDS 213: Lecture 2.2\nDuckDB and Database Ingestion\n\nWeek 2 | Thursday, January 14th, 2027"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#what-is-duckdb",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#what-is-duckdb",
     "title": "EDS 213",
     "section": "",
-    "text": "What is DuckDB?\n\nDuckDB is an in-process analytical database — it runs directly on your machine with no separate server to install or start.\n\n\n\nWhat makes it different:\n\nNo server, no host, no credentials\nStores everything in a single portable .db file\nOptimized for analytical queries (column-oriented storage)\nFull SQL — joins, aggregations, window functions, CTEs\n\n\nWhat it is NOT:\n\nNot a server (no host, port, or credentials to manage)\nNot SQLite (DuckDB is column-oriented and faster for analytics)\nNot a streaming database\n\n\n\n\nThink of it as: a full SQL engine that fits in a file and boots in milliseconds."
+    "text": "What is DuckDB?\n\nDuckDB is an in-process analytical database. It runs directly on your machine with no separate server to install or start.\n\n\n\nWhat makes it different:\n\nNo server, no host, no credentials\nStores everything in a single portable .db file\nOptimized for analytical queries (column-oriented storage)\n\n\nWhat it is NOT:\n\nNot a server (no host, port, or credentials to manage)\nNot SQLite (DuckDB is column-oriented and faster for analytics)\nNot a streaming database"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#why-duckdb",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#why-duckdb",
     "title": "EDS 213",
     "section": "",
-    "text": "Why DuckDB for this course?\n\n\n\n\nPortability\nYour entire database is one .db file. You can email it, put it on GitHub, or bundle it in a data package.\n\nWorks everywhere\nA CLI, R client, Python client, and browser UI. Same SQL works in all of them.\n\nCan query CSVs directly\nNo CREATE TABLE required — DuckDB can read a CSV on disk with SQL and infer the schema automatically.\n\nScales\nHandles datasets larger than RAM. We’ll start small, but the same workflow scales to hundreds of millions of rows."
+    "text": "Why are we using DuckDB instead of PostgreSQL for this course?\n\n\nPostgreSQL is the industry standard for shared, production databases. But it requires a running server, user accounts, and network access.\n\n\nZero setup — no server to install, start, or connect to\nPortable — your database is one .db file you can share on GitHub\nAnalytically capable — column-oriented storage makes the queries we care about fast\nSQL is transferable — the SQL you write in DuckDB works in PostgreSQL too!"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#install",
@@ -3756,7 +3756,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#load-data",
     "title": "EDS 213",
     "section": "",
-    "text": "Load data from a CSV\n\nDuckDB can create a table and load a CSV in one statement:\nCREATE TABLE stream_chemistry AS\nSELECT * FROM read_csv_auto('stream_chemistry_clean.csv', nullstr = '');\n\n\nWhat read_csv_auto does:\n\nInfers column names from the header row\nInfers data types from the values\nnullstr = '' tells DuckDB to read blank cells as NULL\n\n\n\n\nVerify it loaded:\nSELECT COUNT(*) FROM stream_chemistry;"
+    "text": "Load data from a CSV\n\nDuckDB can create a table and load a CSV in one statement:\nCREATE TABLE stream_chemistry AS\nSELECT * FROM read_csv_auto('stream_chemistry_clean.csv', nullstr = '');\n\n\nWhat read_csv_auto does:\n\nInfers column names from the header row\nInfers data types from the values\nnullstr = '' tells DuckDB to read blank cells as NULL\n\n\n\n\nTake a first look:\nSELECT * FROM stream_chemistry LIMIT 5;"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#explore",
@@ -3966,7 +3966,7 @@
     "href": "course-materials/worksheets/ws2.1.html#the-dataset",
     "title": "Worksheet 2.1: Normalization",
     "section": "",
-    "text": "A researcher hands you this single table of bird observations:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nobs_id\nsite_code\nsite_name\nsite_lat\nsite_lon\nobserver_name\nobserver_email\nspecies_code\nspecies_name\ncount\ndate\n\n\n\n\n1\nBARR\nBarrow\n71.3\n-156.8\nM. Smith\nm@email.com\nDUNL\nDunlin\n15\n2024-06-01\n\n\n2\nBARR\nBarrow\n71.3\n-156.8\nM. Smith\nm@email.com\nSNPL\nSnowy Plover\n3\n2024-06-01\n\n\n3\nBURN\nBurnside\n65.9\n-144.1\nJ. Rivera\nj@email.com\nDUNL\nDunlin\n8\n2024-06-03\n\n\n4\nBARR\nBarrow\n71.3\n-156.8\nJ. Rivera\nj@email.com\nRUTU\nRuddy Turnstone\n12\n2024-06-05"
+    "text": "A researcher hands you this single table of bird observations:\n\n\n\n\n\n\n\n\n\n\n\n\nobs_id\nsite_code\nsite_name\nsite_lat\nsite_lon\nobserver_name\nobserver_email\n\n\n\n\n1\nBARR\nBarrow\n71.3\n-156.8\nM. Smith\nm@email.com\n\n\n2\nBARR\nBarrow\n71.3\n-156.8\nM. Smith\nm@email.com\n\n\n3\nBURN\nBurnside\n65.9\n-144.1\nJ. Rivera\nj@email.com\n\n\n4\nBARR\nBarrow\n71.3\n-156.8\nJ. Rivera\nj@email.com\n\n\n\n\n\n\nobs_id\nspecies_code\nspecies_name\ncount\ndate\n\n\n\n\n1\nDUNL\nDunlin\n15\n2024-06-01\n\n\n2\nSNPL\nSnowy Plover\n3\n2024-06-01\n\n\n3\nDUNL\nDunlin\n8\n2024-06-03\n\n\n4\nRUTU\nRuddy Turnstone\n12\n2024-06-05"
   },
   {
     "objectID": "course-materials/worksheets/ws2.1.html#exercise-1-spot-the-problems",
@@ -3994,6 +3994,363 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#cli-commands",
     "title": "EDS 213",
     "section": "",
-    "text": "Useful CLI commands\n\n\n\n\n\nCommand\nWhat it does\n\n\n\n\n.tables\nList all tables\n\n\n.schema stream_chemistry\nShow the CREATE TABLE statement\n\n\n.quit\nExit DuckDB\n\n\n.read load.sql\nRun all SQL from a file\n\n\n.output results.csv\nWrite query output to a CSV\n\n\n.timer on\nShow query execution time\n\n\n\n\n\nMeta-commands start with . — everything else is standard SQL."
+    "text": "Useful CLI commands\n\n\n\n\n\nCommand\nWhat it does\n\n\n\n\n.tables\nList all tables\n\n\n.schema stream_chemistry\nShow the CREATE TABLE statement\n\n\n.quit\nExit DuckDB\n\n\n.read load.sql\nRun all SQL from a file\n\n\n.output results.csv\nWrite query output to a CSV\n\n\n.timer on\nShow query execution time"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_cleaning_download.html",
+    "href": "course-materials/discussion-materials/week2_cleaning_download.html",
+    "title": "Week 2 cleaning template",
+    "section": "",
+    "text": "Your download should start automatically. If it doesn’t, click here."
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_duckdb_template.html",
+    "href": "course-materials/discussion-materials/week2_duckdb_template.html",
+    "title": "Week 2: Loading clean data into DuckDB",
+    "section": "",
+    "text": "In this activity you will load the clean CSV you produced on Tuesday into a DuckDB database and run your first queries."
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#overview",
+    "href": "course-materials/discussion-materials/week2_duckdb_template.html#overview",
+    "title": "Week 2: Loading clean data into DuckDB",
+    "section": "",
+    "text": "In this activity you will load the clean CSV you produced on Tuesday into a DuckDB database and run your first queries."
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#part-1-load-into-duckdb",
+    "href": "course-materials/discussion-materials/week2_duckdb_template.html#part-1-load-into-duckdb",
+    "title": "Week 2: Loading clean data into DuckDB",
+    "section": "Part 1: Load into DuckDB",
+    "text": "Part 1: Load into DuckDB\nCreate a new file called load_stream_chemistry.sql. Add the SQL below, filling in the blanks, then run it from your terminal:\nduckdb stream_chemistry.db\n.read load_stream_chemistry.sql\n-- Create the table and load from CSV in one step\nCREATE TABLE stream_chemistry AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Verify: check column names and types\nDESCRIBE stream_chemistry;\n\n-- Preview the first few rows\nSELECT * FROM stream_chemistry LIMIT 5;\n\n-- How many rows loaded?\nSELECT COUNT(*) AS n FROM stream_chemistry;\n\n-- Try a query: average nitrate by site, sorted highest to lowest\n___\nQuestion: Where is stream_chemistry.db stored? What would you need to share with a collaborator so they could open the same database?"
+  },
+  {
+    "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#reflection",
+    "href": "course-materials/discussion-materials/week2_duckdb_template.html#reflection",
+    "title": "Week 2: Loading clean data into DuckDB",
+    "section": "Reflection",
+    "text": "Reflection\n\nWhich of the six data quality issues from lecture did this dataset demonstrate?\nWhich issue did it not demonstrate? What would that look like in practice?\nWe used NULLSTR '' in the COPY statement. What would happen if we forgot it?"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#db-landscape",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#db-landscape",
+    "title": "EDS 213",
+    "section": "",
+    "text": "The database landscape\n\nNot all databases are built for the same job. The main categories you’ll encounter:\n\n\n\nFlat files\nCSV, Excel, TSV. No query engine, no relationships, no types. Universal but fragile.\n\nLocal databases\nRun on your machine, no server. SQLite (row-oriented, great for apps), DuckDB (column-oriented, great for analysis).\n\nClient/server databases\nA separate database server you connect to. PostgreSQL/ MySQL are used in production systems, web apps, and shared research infrastructure.\n\n\n\nCloud analytical databases like BigQuery, Snowflake, and Redshift are client/server databases hosted in the cloud, optimized for massive-scale analytics."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#db-comparison",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#db-comparison",
+    "title": "EDS 213",
+    "section": "",
+    "text": "How they compare\n\n\n\n\n\n\n\n\n\n\n\n\nCSV\nDuckDB\nPostgreSQL\n\n\n\n\nStorage\nLocal filesystem\nLocal filesystem\nOn a server\n\n\nMax data size\nFit in RAM\nMany GBs (beyond RAM)\nMany TBs\n\n\nAccess\nR, Python, Excel\nCLI, R, Python\nClient tool, API\n\n\nSQL support\nNone\nExcellent\nExcellent\n\n\nAdministration\nNone\nNone\nUser accounts, passwords, permissions\n\n\nData portability\nUniversal; share the file\nShare the .db file\nExport/import\n\n\nBest for\nInput/output\nLocal analysis\nShared/production systems"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#explore-structure",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#explore-structure",
+    "title": "EDS 213",
+    "section": "",
+    "text": "SQL Exploration\n\nStart by understanding what tables exist and what their structure looks like.\n-- What tables are in this database?\n.tables\n\n-- What does the CREATE TABLE statement look like?\n.schema stream_chemistry\n\n-- What are the column names and types?\nDESCRIBE stream_chemistry;\n\nDESCRIBE is your most useful first command. It tells you column names, data types, whether nulls are allowed, and default values all at once."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#explore-data",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#explore-data",
+    "title": "EDS 213",
+    "section": "",
+    "text": "What does the data look like?\n\n-- Preview a few rows\nSELECT * FROM stream_chemistry LIMIT 10;\n\n-- What sites are in this dataset?\nSELECT DISTINCT site_code, site_name\nFROM stream_chemistry\nORDER BY site_code;\n\n-- What date range does the data cover?\nSELECT MIN(date), MAX(date)\nFROM stream_chemistry;"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#sql-notes",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#sql-notes",
+    "title": "EDS 213",
+    "section": "",
+    "text": "SQL syntax\n\n\n\nKeywords are case-insensitive\nSELECT, select, and Select all work. Convention is ALL CAPS for keywords to separate them visually from your column and table names.\n\nString values are case-sensitive\nWHERE site_code = 'AB00'  -- works\nWHERE site_code = 'ab00'  -- returns nothing\n\nClause order matters\nSQL clauses must appear in this order:\nSELECT   -- what columns\nFROM     -- what table\nWHERE    -- filter rows\nGROUP BY -- aggregate by\nORDER BY -- sort\nLIMIT    -- cap results\n\nWhitespace is ignored\nA query can be one line or twenty. SQL doesn’t care about line breaks or indentation"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#close-duckdb",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#close-duckdb",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Closing out DuckDB\n\n\n\nIn-memory session (duckdb with no file)\nEverything is gone when you quit. Good for quick experiments, nothing persists.\nduckdb         # no file\n.quit          # all tables, data: gone\n\nPersistent session (duckdb myfile.db)\nTables and data are written to disk automatically as you work. No explicit save step needed.\nduckdb stream_chemistry.db\n.quit          # .db file stays on disk\n\nWhat persists in a .db file:\n\nAll tables and their data\nColumn names and types\nAny indexes or constraints\n\nWhat does NOT persist:\n\nQuery results printed to the terminal\nVariables or settings from your session (like .timer on)\n\n\nTo save query output to a file, use .output before running your query:\n.output results.csv\nSELECT * FROM stream_chemistry LIMIT 10;\n.output         -- stop writing to file"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 2.2\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture5.1-slides.html",
+    "href": "course-materials/lecture-slides/lecture5.1-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 5.1\nWindow functions, views, data modification and transactions\n\nWeek 5 | Tuesday, February 2nd, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture5.1-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture5.1-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 5.1\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture7.2-slides.html",
+    "href": "course-materials/lecture-slides/lecture7.2-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 7.2\nData dictionaries and writing metadata hands-on\n\nWeek 7 | Thursday, February 18th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture7.2-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture7.2-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 7.2\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 1.2\nData modeling and ER diagrams\n\nWeek 1 | Thursday, January 7th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 1.2\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.2-slides.html#footnotes",
+    "href": "course-materials/lecture-slides/lecture1.2-slides.html#footnotes",
+    "title": "EDS 213",
+    "section": "Footnotes",
+    "text": "Footnotes\n\n\nWohner et al. (2022). Designing and implementing a data model for describing environmental monitoring and research sites. Ecological Informatics, 68, 101545.↩︎\nBurnett, K. (2022). Data Management for Researchers. Pelagic Publishing.↩︎"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 3.1\nCREATE TABLE, constraints, loading CSV, SELECT\n\nWeek 3 | Tuesday, January 19th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 3.1\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture9.1-slides.html",
+    "href": "course-materials/lecture-slides/lecture9.1-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 9.1\nFAIR principles, licensing, DOIs and data citation\n\nWeek 9 | Tuesday, March 2nd, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture9.1-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture9.1-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 9.1\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture8.2-slides.html",
+    "href": "course-materials/lecture-slides/lecture8.2-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 8.2\nSQL injection, access control, and CARE principles\n\nWeek 8 | Thursday, February 25th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture8.2-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture8.2-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 8.2\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture10.1-slides.html",
+    "href": "course-materials/lecture-slides/lecture10.1-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 10.1\nCapstone — archiving a database end to end\n\nWeek 10 | Tuesday, March 9th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture10.1-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture10.1-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 10.1\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture4.2-slides.html",
+    "href": "course-materials/lecture-slides/lecture4.2-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 4.2\nSubqueries, CTEs and set operations\n\nWeek 4 | Thursday, January 28th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture4.2-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture4.2-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 4.2\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.1-slides.html",
+    "href": "course-materials/lecture-slides/lecture1.1-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 1.1\nWhy databases? Tables, rows, keys and the relational model\n\nWeek 1 | Tuesday, January 5th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture1.1-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 1.1\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture5.2-slides.html",
+    "href": "course-materials/lecture-slides/lecture5.2-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 5.2\nQuerying databases from R and Python\n\nWeek 5 | Thursday, February 4th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture5.2-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture5.2-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 5.2\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture7.1-slides.html",
+    "href": "course-materials/lecture-slides/lecture7.1-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 7.1\nMetadata standards (EML, ISO 19115, schema.org)\n\nWeek 7 | Tuesday, February 16th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture7.1-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture7.1-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 7.1\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture6.1-slides.html",
+    "href": "course-materials/lecture-slides/lecture6.1-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 6.1\nQuery plans, indexes, columnar storage and Parquet\n\nWeek 6 | Tuesday, February 9th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture6.1-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture6.1-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 6.1\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 3.2\nAggregation, GROUP BY, HAVING, and NULL logic\n\nWeek 3 | Thursday, January 21st, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 3.2\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture9.2-slides.html",
+    "href": "course-materials/lecture-slides/lecture9.2-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 9.2\nChoosing a repository and publishing a data package\n\nWeek 9 | Thursday, March 4th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture9.2-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture9.2-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 9.2\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture8.1-slides.html",
+    "href": "course-materials/lecture-slides/lecture8.1-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 8.1\nDirect and indirect identifiers, de-identification\n\nWeek 8 | Tuesday, February 23rd, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture8.1-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture8.1-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 8.1\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture4.1-slides.html",
+    "href": "course-materials/lecture-slides/lecture4.1-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 4.1\nJoins (inner, left, anti and semi)\n\nWeek 4 | Tuesday, January 26th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture4.1-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture4.1-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 4.1\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture10.2-slides.html",
+    "href": "course-materials/lecture-slides/lecture10.2-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 10.2\nBeyond relational databases\n\nWeek 10 | Thursday, March 11th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture10.2-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture10.2-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 10.2\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture6.2-slides.html",
+    "href": "course-materials/lecture-slides/lecture6.2-slides.html",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 213: Lecture 6.2\nSpatial data with DuckDB spatial\n\nWeek 6 | Thursday, February 11th, 2027"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture6.2-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture6.2-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 6.2\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#end-slide",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#end-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "End of Lecture 2.1\n\nEDS 213: Databases and Data Management"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#github-setup",
+    "href": "course-materials/lecture-slides/lecture2.1-slides.html#github-setup",
+    "title": "EDS 213",
+    "section": "",
+    "text": "First: set up your coding repo\n\nBefore we start, get your in-class repo ready. You’ll save all coding work here this week.\n\n\n\n1. Create a GitHub repo\nGo to github.com → New repository\n\nName: eds213-inclass\nVisibility: Public\nCheck Add a README\n\n\n2. Clone it to your machine\ngit clone https://github.com/&lt;your-username&gt;/eds213-inclass.git\n3. Open in Positron\nFile → Open Folder → select eds213-inclass\n4. Download the cleaning template\nUse the link on week 2 of course website and save it into this folder."
   }
 ]

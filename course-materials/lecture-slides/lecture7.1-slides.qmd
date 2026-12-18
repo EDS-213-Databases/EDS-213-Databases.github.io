@@ -313,3 +313,13 @@ Best practice: machine-readable metadata (EML/DataCite) for the repository, plus
 - **Dublin Core**: minimal general standard; **DataCite**: for DOI-identified datasets
 
 **Thursday:** Data dictionaries and writing EML hands-on with ezEML
+
+---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 7.1]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

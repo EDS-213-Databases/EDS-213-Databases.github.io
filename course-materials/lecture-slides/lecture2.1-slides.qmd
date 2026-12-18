@@ -33,8 +33,53 @@ By the end of this lecture, you will be able to:
 - Explain why storing redundant data causes problems
 - Apply three structural rules for organizing tables well
 - Identify at least six **common data quality issues** in raw environmental datasets
-- Apply **ISO 8601** date formatting and choose appropriate **SQL data types**
-- Develop a reproducible **data cleaning pipeline** from raw to ingest-ready
+- Develop a reproducible **data cleaning pipeline** from raw to database ingest-ready
+
+---
+
+## {#github-setup data-menu-title="Setup: coding repo"}
+
+[First: set up your coding repo]{.slide-title}
+
+<hr>
+
+Before we start, get your in-class repo ready. You'll save all coding work here this week.
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**1. Create a GitHub repo**
+
+Go to [github.com](https://github.com) → New repository
+
+- Name: `eds213-inclass`
+- Visibility: Public
+- Check **Add a README**
+
+:::
+
+::: {.column width="50%"}
+
+**2. Clone it to your machine**
+
+```bash
+git clone https://github.com/<your-username>/eds213-inclass.git
+```
+
+**3. Open in Positron**
+
+File → Open Folder → select `eds213-inclass`
+
+**4. Download the cleaning template**
+
+Use the link on week 2 of course website and save it into this folder.
+
+:::
+
+::::
 
 ---
 
@@ -467,212 +512,9 @@ Data: Stream chemistry from the Santa Barbara Coastal LTER . 6 different watersh
 
 <br>
 
-::: {.fragment}
-How many issues can you spot before we start?
-:::
-
----
-
-## {#live-coding-inspect data-menu-title="Live coding: inspect"}
-
-[Step 1: Inspect]{.slide-title}
-
-<hr>
-
-::: {.panel-tabset}
-
-### R
-
-```r
-library(tidyverse)
-
-chem <- read_csv("data/stream_chemistry_dirty.csv")
-
-glimpse(chem)
-
-# Spot inconsistent site names
-chem |> count(site_code, site_name) |> print(n = 20)
-
-# Spot mixed date formats
-chem |> count(timestamp_local) |> print(n = 10)
-
-# Spot sentinel values
-summary(chem |> select(nh4_uM:spec_cond_uSpercm))
-```
-
-### Python
-
-```python
-import pandas as pd
-
-chem = pd.read_csv("data/stream_chemistry_dirty.csv")
-
-chem.dtypes
-chem['site_name'].value_counts()
-chem['timestamp_local'].value_counts().head(10)
-chem.describe()
-```
-
-:::
-
----
-
-## {#live-coding-dates data-menu-title="Live coding: fix dates"}
-
-[Step 2: Fix dates]{.slide-title}
-
-<hr>
-
-Three formats in one column: `2000-10-23T00:00:00`, `10/26/2000`, `October 30 2000`
-
-::: {.panel-tabset}
-
-### R
-
-```r
-library(lubridate)
-
-chem <- chem |>
-  mutate(
-    date = parse_date_time(
-      timestamp_local,
-      orders = c("YmdT", "mdy", "B d Y")
-    ),
-    date = as.Date(date)
-  ) |>
-  select(-timestamp_local)
-
-range(chem$date, na.rm = TRUE)
-```
-
-### Python
-
-```python
-chem['date'] = pd.to_datetime(
-    chem['timestamp_local'], format='mixed'
-).dt.date
-
-chem.drop(columns=['timestamp_local'], inplace=True)
-chem['date'].describe()
-```
-
-:::
-
----
-
-## {#live-coding-nulls data-menu-title="Live coding: missing values"}
-
-[Step 3: Standardize missing values]{.slide-title}
-
-<hr>
-
-Three missing codes in one file: `-999`, `N/A`, `nd`
-
-::: {.panel-tabset}
-
-### R
-
-```r
-numeric_cols <- c("nh4_uM","no3_uM","po4_uM",
-                  "tdn_uM","tdp_uM","tpc_uM",
-                  "tpn_uM","spec_cond_uSpercm")
-
-chem <- chem |>
-  mutate(across(all_of(numeric_cols),
-    ~ na_if(as.character(.), "-999") |>
-      na_if("-999.0") |>
-      na_if("N/A") |>
-      na_if("nd") |>
-      as.numeric()
-  ))
-
-chem |> summarise(across(everything(), ~sum(is.na(.))))
-```
-
-### Python
-
-```python
-import numpy as np
-
-na_vals = ["-999", "-999.0", "N/A", "nd"]
-
-for col in chem.select_dtypes(include='object').columns[2:]:
-    chem[col] = pd.to_numeric(
-        chem[col].replace(na_vals, np.nan), errors='coerce'
-    )
-
-chem.replace(-999.0, np.nan, inplace=True)
-chem.isnull().sum()
-```
-
-:::
-
----
-
-## {#live-coding-names data-menu-title="Live coding: standardize names"}
-
-[Step 4: Standardize site names]{.slide-title}
-
-<hr>
-
-`"arroyo burro"` ≠ `"Arroyo Burro"` — DuckDB will treat these as different sites.
-
-::: {.panel-tabset}
-
-### R
-
-```r
-chem <- chem |>
-  mutate(site_name = str_to_title(site_name))
-
-# Verify — each site_code should map to exactly one site_name
-chem |> count(site_code, site_name)
-```
-
-### Python
-
-```python
-chem['site_name'] = chem['site_name'].str.title()
-
-chem.groupby('site_code')['site_name'].nunique()
-```
-
-:::
-
----
-
-## {#live-coding-write data-menu-title="Live coding: write clean CSV"}
-
-[Step 5: Write the clean file]{.slide-title}
-
-<hr>
-
-::: {.panel-tabset}
-
-### R
-
-```r
-glimpse(chem)
-
-write_csv(chem, "data/stream_chemistry_clean.csv", na = "")
-
-# Verify row counts match
-nrow(read_csv("data/stream_chemistry_dirty.csv"))
-nrow(read_csv("data/stream_chemistry_clean.csv"))
-```
-
-### Python
-
-```python
-chem.dtypes
-chem.shape
-
-chem.to_csv("data/stream_chemistry_clean.csv", index=False)
-
-dirty = pd.read_csv("data/stream_chemistry_dirty.csv")
-print(f"Before: {dirty.shape}, After: {chem.shape}")
-```
-
+::: {.callout-note icon=false}
+## 💬 Discussion
+What steps do you need to take to clean this dataset to meet Rule #1,2, and 3, as well as address the data quality issues?
 :::
 
 ---
@@ -699,3 +541,11 @@ print(f"Before: {dirty.shape}, After: {chem.shape}")
 
 
 ---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 2.1]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

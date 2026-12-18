@@ -218,9 +218,32 @@
 <li>Explain why storing redundant data causes problems</li>
 <li>Apply three structural rules for organizing tables well</li>
 <li>Identify at least six <strong>common data quality issues</strong> in raw environmental datasets</li>
-<li>Apply <strong>ISO 8601</strong> date formatting and choose appropriate <strong>SQL data types</strong></li>
-<li>Develop a reproducible <strong>data cleaning pipeline</strong> from raw to ingest-ready</li>
+<li>Develop a reproducible <strong>data cleaning pipeline</strong> from raw to database ingest-ready</li>
 </ul>
+</section>
+<section id="github-setup" class="slide level2" data-menu-title="Setup: coding repo">
+<h2></h2>
+<p><span class="slide-title">First: set up your coding repo</span></p>
+<hr>
+<p>Before we start, get your in-class repo ready. You’ll save all coding work here this week.</p>
+<p><br></p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>1. Create a GitHub repo</strong></p>
+<p>Go to <a href="https://github.com">github.com</a> → New repository</p>
+<ul>
+<li>Name: <code>eds213-inclass</code></li>
+<li>Visibility: Public</li>
+<li>Check <strong>Add a README</strong></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>2. Clone it to your machine</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a aria-label="1"></a><span class="fu">git</span> clone https://github.com/<span class="op">&lt;</span>your-username<span class="op">&gt;</span>/eds213-inclass.git</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>3. Open in Positron</strong></p>
+<p>File → Open Folder → select <code>eds213-inclass</code></p>
+<p><strong>4. Download the cleaning template</strong></p>
+<p>Use the link on week 2 of course website and save it into this folder.</p>
+</div></div>
 </section>
 <section id="normalization-goal" class="slide level2" data-menu-title="What is normalization?">
 <h2></h2>
@@ -645,12 +668,12 @@
 </table>
 </div><div class="column" style="width:50%;">
 <p><strong>Fix in R:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="fu">library</span>(lubridate)</span>
-<span id="cb1-2"><a aria-label="2"></a>df<span class="sc">$</span>date <span class="ot">&lt;-</span> <span class="fu">mdy</span>(df<span class="sc">$</span>date)</span>
-<span id="cb1-3"><a aria-label="3"></a>df<span class="sc">$</span>date <span class="ot">&lt;-</span> <span class="fu">format</span>(df<span class="sc">$</span>date, <span class="st">"%Y-%m-%d"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-label="1"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb2-2"><a aria-label="2"></a>df<span class="sc">$</span>date <span class="ot">&lt;-</span> <span class="fu">mdy</span>(df<span class="sc">$</span>date)</span>
+<span id="cb2-3"><a aria-label="3"></a>df<span class="sc">$</span>date <span class="ot">&lt;-</span> <span class="fu">format</span>(df<span class="sc">$</span>date, <span class="st">"%Y-%m-%d"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Fix in Python:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-label="1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb2-2"><a aria-label="2"></a>df[<span class="st">'date'</span>] <span class="op">=</span> pd.to_datetime(df[<span class="st">'date'</span>]).dt.strftime(<span class="st">'%Y-%m-</span><span class="sc">%d</span><span class="st">'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a aria-label="1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb3-2"><a aria-label="2"></a>df[<span class="st">'date'</span>] <span class="op">=</span> pd.to_datetime(df[<span class="st">'date'</span>]).dt.strftime(<span class="st">'%Y-%m-</span><span class="sc">%d</span><span class="st">'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 </section>
 <section id="missing-values" class="slide level2" data-menu-title="Missing values">
@@ -691,13 +714,13 @@
 <p><strong>Warning:</strong> <code>0</code> ≠ <code>NULL</code>. Zero means “measured zero”. NULL means “unknown”. Never replace <code>0</code> with <code>NULL</code>.</p>
 </div><div class="column" style="width:45%;">
 <p><strong>R:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-label="1"></a><span class="fu">read_csv</span>(<span class="st">"data.csv"</span>,</span>
-<span id="cb3-2"><a aria-label="2"></a>  <span class="at">na =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"NA"</span>, <span class="st">"N/A"</span>,</span>
-<span id="cb3-3"><a aria-label="3"></a>         <span class="st">"999"</span>, <span class="st">"-99"</span>, <span class="st">"9999"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-label="1"></a><span class="fu">read_csv</span>(<span class="st">"data.csv"</span>,</span>
+<span id="cb4-2"><a aria-label="2"></a>  <span class="at">na =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"NA"</span>, <span class="st">"N/A"</span>,</span>
+<span id="cb4-3"><a aria-label="3"></a>         <span class="st">"999"</span>, <span class="st">"-99"</span>, <span class="st">"9999"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Python:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a aria-label="1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"data.csv"</span>,</span>
-<span id="cb4-2"><a aria-label="2"></a>  na_values<span class="op">=</span>[<span class="st">""</span>, <span class="st">"NA"</span>, <span class="st">"N/A"</span>,</span>
-<span id="cb4-3"><a aria-label="3"></a>             <span class="st">"999"</span>, <span class="st">"-99"</span>, <span class="st">"9999"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a aria-label="1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"data.csv"</span>,</span>
+<span id="cb5-2"><a aria-label="2"></a>  na_values<span class="op">=</span>[<span class="st">""</span>, <span class="st">"NA"</span>, <span class="st">"N/A"</span>,</span>
+<span id="cb5-3"><a aria-label="3"></a>             <span class="st">"999"</span>, <span class="st">"-99"</span>, <span class="st">"9999"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 </section>
 <section id="wide-vs-long" class="slide level2" data-menu-title="Wide vs. long format" style="font-size: 0.85em">
@@ -855,167 +878,13 @@
 </table>
 </div>
 <p><br></p>
-<div class="fragment">
-<p>How many issues can you spot before we start?</p>
+<div class="callout callout-note no-icon callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<p><strong>💬 Discussion</strong></p>
 </div>
-</section>
-<section id="live-coding-inspect" class="slide level2" data-menu-title="Live coding: inspect">
-<h2></h2>
-<p><span class="slide-title">Step 1: Inspect</span></p>
-<hr>
-<div class="panel-tabset">
-<ul id="tabset-1" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-1-1">R</a></li><li><a href="#tabset-1-2">Python</a></li></ul>
-<div class="tab-content">
-<div id="tabset-1-1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb5-2"><a aria-label="2"></a></span>
-<span id="cb5-3"><a aria-label="3"></a>chem <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/stream_chemistry_dirty.csv"</span>)</span>
-<span id="cb5-4"><a aria-label="4"></a></span>
-<span id="cb5-5"><a aria-label="5"></a><span class="fu">glimpse</span>(chem)</span>
-<span id="cb5-6"><a aria-label="6"></a></span>
-<span id="cb5-7"><a aria-label="7"></a><span class="co"># Spot inconsistent site names</span></span>
-<span id="cb5-8"><a aria-label="8"></a>chem <span class="sc">|&gt;</span> <span class="fu">count</span>(site_code, site_name) <span class="sc">|&gt;</span> <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">20</span>)</span>
-<span id="cb5-9"><a aria-label="9"></a></span>
-<span id="cb5-10"><a aria-label="10"></a><span class="co"># Spot mixed date formats</span></span>
-<span id="cb5-11"><a aria-label="11"></a>chem <span class="sc">|&gt;</span> <span class="fu">count</span>(timestamp_local) <span class="sc">|&gt;</span> <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">10</span>)</span>
-<span id="cb5-12"><a aria-label="12"></a></span>
-<span id="cb5-13"><a aria-label="13"></a><span class="co"># Spot sentinel values</span></span>
-<span id="cb5-14"><a aria-label="14"></a><span class="fu">summary</span>(chem <span class="sc">|&gt;</span> <span class="fu">select</span>(nh4_uM<span class="sc">:</span>spec_cond_uSpercm))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="tabset-1-2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a aria-label="1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb6-2"><a aria-label="2"></a></span>
-<span id="cb6-3"><a aria-label="3"></a>chem <span class="op">=</span> pd.read_csv(<span class="st">"data/stream_chemistry_dirty.csv"</span>)</span>
-<span id="cb6-4"><a aria-label="4"></a></span>
-<span id="cb6-5"><a aria-label="5"></a>chem.dtypes</span>
-<span id="cb6-6"><a aria-label="6"></a>chem[<span class="st">'site_name'</span>].value_counts()</span>
-<span id="cb6-7"><a aria-label="7"></a>chem[<span class="st">'timestamp_local'</span>].value_counts().head(<span class="dv">10</span>)</span>
-<span id="cb6-8"><a aria-label="8"></a>chem.describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div>
-</div>
-</section>
-<section id="live-coding-dates" class="slide level2" data-menu-title="Live coding: fix dates">
-<h2></h2>
-<p><span class="slide-title">Step 2: Fix dates</span></p>
-<hr>
-<p>Three formats in one column: <code>2000-10-23T00:00:00</code>, <code>10/26/2000</code>, <code>October 30 2000</code></p>
-<div class="panel-tabset">
-<ul id="tabset-2" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-2-1">R</a></li><li><a href="#tabset-2-2">Python</a></li></ul>
-<div class="tab-content">
-<div id="tabset-2-1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-label="1"></a><span class="fu">library</span>(lubridate)</span>
-<span id="cb7-2"><a aria-label="2"></a></span>
-<span id="cb7-3"><a aria-label="3"></a>chem <span class="ot">&lt;-</span> chem <span class="sc">|&gt;</span></span>
-<span id="cb7-4"><a aria-label="4"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb7-5"><a aria-label="5"></a>    <span class="at">date =</span> <span class="fu">parse_date_time</span>(</span>
-<span id="cb7-6"><a aria-label="6"></a>      timestamp_local,</span>
-<span id="cb7-7"><a aria-label="7"></a>      <span class="at">orders =</span> <span class="fu">c</span>(<span class="st">"YmdT"</span>, <span class="st">"mdy"</span>, <span class="st">"B d Y"</span>)</span>
-<span id="cb7-8"><a aria-label="8"></a>    ),</span>
-<span id="cb7-9"><a aria-label="9"></a>    <span class="at">date =</span> <span class="fu">as.Date</span>(date)</span>
-<span id="cb7-10"><a aria-label="10"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb7-11"><a aria-label="11"></a>  <span class="fu">select</span>(<span class="sc">-</span>timestamp_local)</span>
-<span id="cb7-12"><a aria-label="12"></a></span>
-<span id="cb7-13"><a aria-label="13"></a><span class="fu">range</span>(chem<span class="sc">$</span>date, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="tabset-2-2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a aria-label="1"></a>chem[<span class="st">'date'</span>] <span class="op">=</span> pd.to_datetime(</span>
-<span id="cb8-2"><a aria-label="2"></a>    chem[<span class="st">'timestamp_local'</span>], <span class="bu">format</span><span class="op">=</span><span class="st">'mixed'</span></span>
-<span id="cb8-3"><a aria-label="3"></a>).dt.date</span>
-<span id="cb8-4"><a aria-label="4"></a></span>
-<span id="cb8-5"><a aria-label="5"></a>chem.drop(columns<span class="op">=</span>[<span class="st">'timestamp_local'</span>], inplace<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb8-6"><a aria-label="6"></a>chem[<span class="st">'date'</span>].describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div>
-</div>
-</section>
-<section id="live-coding-nulls" class="slide level2" data-menu-title="Live coding: missing values">
-<h2></h2>
-<p><span class="slide-title">Step 3: Standardize missing values</span></p>
-<hr>
-<p>Three missing codes in one file: <code>-999</code>, <code>N/A</code>, <code>nd</code></p>
-<div class="panel-tabset">
-<ul id="tabset-3" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-3-1">R</a></li><li><a href="#tabset-3-2">Python</a></li></ul>
-<div class="tab-content">
-<div id="tabset-3-1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-label="1"></a>numeric_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"nh4_uM"</span>,<span class="st">"no3_uM"</span>,<span class="st">"po4_uM"</span>,</span>
-<span id="cb9-2"><a aria-label="2"></a>                  <span class="st">"tdn_uM"</span>,<span class="st">"tdp_uM"</span>,<span class="st">"tpc_uM"</span>,</span>
-<span id="cb9-3"><a aria-label="3"></a>                  <span class="st">"tpn_uM"</span>,<span class="st">"spec_cond_uSpercm"</span>)</span>
-<span id="cb9-4"><a aria-label="4"></a></span>
-<span id="cb9-5"><a aria-label="5"></a>chem <span class="ot">&lt;-</span> chem <span class="sc">|&gt;</span></span>
-<span id="cb9-6"><a aria-label="6"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">all_of</span>(numeric_cols),</span>
-<span id="cb9-7"><a aria-label="7"></a>    <span class="sc">~</span> <span class="fu">na_if</span>(<span class="fu">as.character</span>(.), <span class="st">"-999"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-8"><a aria-label="8"></a>      <span class="fu">na_if</span>(<span class="st">"-999.0"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-9"><a aria-label="9"></a>      <span class="fu">na_if</span>(<span class="st">"N/A"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-10"><a aria-label="10"></a>      <span class="fu">na_if</span>(<span class="st">"nd"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-11"><a aria-label="11"></a>      <span class="fu">as.numeric</span>()</span>
-<span id="cb9-12"><a aria-label="12"></a>  ))</span>
-<span id="cb9-13"><a aria-label="13"></a></span>
-<span id="cb9-14"><a aria-label="14"></a>chem <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span><span class="fu">sum</span>(<span class="fu">is.na</span>(.))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="tabset-3-2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a aria-label="1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb10-2"><a aria-label="2"></a></span>
-<span id="cb10-3"><a aria-label="3"></a>na_vals <span class="op">=</span> [<span class="st">"-999"</span>, <span class="st">"-999.0"</span>, <span class="st">"N/A"</span>, <span class="st">"nd"</span>]</span>
-<span id="cb10-4"><a aria-label="4"></a></span>
-<span id="cb10-5"><a aria-label="5"></a><span class="cf">for</span> col <span class="kw">in</span> chem.select_dtypes(include<span class="op">=</span><span class="st">'object'</span>).columns[<span class="dv">2</span>:]:</span>
-<span id="cb10-6"><a aria-label="6"></a>    chem[col] <span class="op">=</span> pd.to_numeric(</span>
-<span id="cb10-7"><a aria-label="7"></a>        chem[col].replace(na_vals, np.nan), errors<span class="op">=</span><span class="st">'coerce'</span></span>
-<span id="cb10-8"><a aria-label="8"></a>    )</span>
-<span id="cb10-9"><a aria-label="9"></a></span>
-<span id="cb10-10"><a aria-label="10"></a>chem.replace(<span class="op">-</span><span class="fl">999.0</span>, np.nan, inplace<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb10-11"><a aria-label="11"></a>chem.isnull().<span class="bu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div>
-</div>
-</section>
-<section id="live-coding-names" class="slide level2" data-menu-title="Live coding: standardize names">
-<h2></h2>
-<p><span class="slide-title">Step 4: Standardize site names</span></p>
-<hr>
-<p><code>"arroyo burro"</code> ≠ <code>"Arroyo Burro"</code> — DuckDB will treat these as different sites.</p>
-<div class="panel-tabset">
-<ul id="tabset-4" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-4-1">R</a></li><li><a href="#tabset-4-2">Python</a></li></ul>
-<div class="tab-content">
-<div id="tabset-4-1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-label="1"></a>chem <span class="ot">&lt;-</span> chem <span class="sc">|&gt;</span></span>
-<span id="cb11-2"><a aria-label="2"></a>  <span class="fu">mutate</span>(<span class="at">site_name =</span> <span class="fu">str_to_title</span>(site_name))</span>
-<span id="cb11-3"><a aria-label="3"></a></span>
-<span id="cb11-4"><a aria-label="4"></a><span class="co"># Verify — each site_code should map to exactly one site_name</span></span>
-<span id="cb11-5"><a aria-label="5"></a>chem <span class="sc">|&gt;</span> <span class="fu">count</span>(site_code, site_name)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="tabset-4-2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a aria-label="1"></a>chem[<span class="st">'site_name'</span>] <span class="op">=</span> chem[<span class="st">'site_name'</span>].<span class="bu">str</span>.title()</span>
-<span id="cb12-2"><a aria-label="2"></a></span>
-<span id="cb12-3"><a aria-label="3"></a>chem.groupby(<span class="st">'site_code'</span>)[<span class="st">'site_name'</span>].nunique()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div>
-</div>
-</section>
-<section id="live-coding-write" class="slide level2" data-menu-title="Live coding: write clean CSV">
-<h2></h2>
-<p><span class="slide-title">Step 5: Write the clean file</span></p>
-<hr>
-<div class="panel-tabset">
-<ul id="tabset-5" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-5-1">R</a></li><li><a href="#tabset-5-2">Python</a></li></ul>
-<div class="tab-content">
-<div id="tabset-5-1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a aria-label="1"></a><span class="fu">glimpse</span>(chem)</span>
-<span id="cb13-2"><a aria-label="2"></a></span>
-<span id="cb13-3"><a aria-label="3"></a><span class="fu">write_csv</span>(chem, <span class="st">"data/stream_chemistry_clean.csv"</span>, <span class="at">na =</span> <span class="st">""</span>)</span>
-<span id="cb13-4"><a aria-label="4"></a></span>
-<span id="cb13-5"><a aria-label="5"></a><span class="co"># Verify row counts match</span></span>
-<span id="cb13-6"><a aria-label="6"></a><span class="fu">nrow</span>(<span class="fu">read_csv</span>(<span class="st">"data/stream_chemistry_dirty.csv"</span>))</span>
-<span id="cb13-7"><a aria-label="7"></a><span class="fu">nrow</span>(<span class="fu">read_csv</span>(<span class="st">"data/stream_chemistry_clean.csv"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="tabset-5-2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a aria-label="1"></a>chem.dtypes</span>
-<span id="cb14-2"><a aria-label="2"></a>chem.shape</span>
-<span id="cb14-3"><a aria-label="3"></a></span>
-<span id="cb14-4"><a aria-label="4"></a>chem.to_csv(<span class="st">"data/stream_chemistry_clean.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb14-5"><a aria-label="5"></a></span>
-<span id="cb14-6"><a aria-label="6"></a>dirty <span class="op">=</span> pd.read_csv(<span class="st">"data/stream_chemistry_dirty.csv"</span>)</span>
-<span id="cb14-7"><a aria-label="7"></a><span class="bu">print</span>(<span class="ss">f"Before: </span><span class="sc">{</span>dirty<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, After: </span><span class="sc">{</span>chem<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout-content">
+<p>What steps do you need to take to clean this dataset to meet Rule #1,2, and 3, as well as address the data quality issues?</p>
 </div>
 </div>
 </div>
@@ -1038,8 +907,11 @@
 </ol>
 <p><br></p>
 </section>
-<section class="slide level2">
-
+<section id="end-slide" class="slide level2 center" data-menu-title="End Slide" data-background="#053660">
+<h2></h2>
+<p><span class="custom-title">End of Lecture 2.1</span></p>
+<hr class="hr-teal">
+<p><span class="custom-subtitle3">EDS 213: Databases and Data Management</span></p>
 
 
 </section>

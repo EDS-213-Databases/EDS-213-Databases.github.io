@@ -324,3 +324,13 @@ When in doubt, consult the GBIF data quality guidelines or Chapman & Grafton 200
 - Over-de-identification destroys scientific value — apply minimum necessary protection
 
 **Thursday:** SQL injection, access control, and CARE principles
+
+---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 8.1]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

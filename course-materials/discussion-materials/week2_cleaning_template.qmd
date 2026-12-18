@@ -1,6 +1,6 @@
 ---
 title: "Week 2: Cleaning stream chemistry data"
-subtitle: "EDS 213 | Thursday, January 14, 2027"
+subtitle: "EDS 213 | Tuesday, January 12, 2027"
 format: html
 ---
 
@@ -143,41 +143,3 @@ nrow(read_csv("stream_chemistry_dirty.csv"))
 nrow(read_csv("stream_chemistry_clean.csv"))
 ```
 
----
-
-## Part 6: Load into DuckDB
-
-Create a new file called `load_stream_chemistry.sql`. Add the SQL below, filling in the blanks, then run it from your terminal:
-
-```bash
-duckdb stream_chemistry.db
-.read load_stream_chemistry.sql
-```
-
-```sql
--- Create the table and load from CSV in one step
-CREATE TABLE stream_chemistry AS
-SELECT * FROM read_csv_auto(___, nullstr = '');
-
--- Verify: check column names and types
-DESCRIBE stream_chemistry;
-
--- Preview the first few rows
-SELECT * FROM stream_chemistry LIMIT 5;
-
--- How many rows loaded?
-SELECT COUNT(*) AS n FROM stream_chemistry;
-
--- Try a query: average nitrate by site, sorted highest to lowest
-___
-```
-
-**Question:** Where is `stream_chemistry.db` stored? What would you need to share with a collaborator so they could open the same database?
-
----
-
-## Reflection
-
-1. Which of the six data quality issues from lecture did this dataset demonstrate?
-2. Which issue did it **not** demonstrate? What would that look like in practice?
-3. We used `NULLSTR ''` in the COPY statement. What would happen if we forgot it?

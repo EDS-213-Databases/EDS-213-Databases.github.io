@@ -469,3 +469,11 @@ ORDER BY count ASC NULLS FIRST;   -- NULLs go at the top
 - [ ] Run `.schema` to verify your table definition
 
 ---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 3.1]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

@@ -592,4 +592,12 @@ The flat CSV repeated user and taxon information on every row. Splitting into th
 3. **Cardinality** (1:1, 1:N, M:N) determines how tables are linked. M:N always resolves to a junction table with its own attributes.
 :::
 
+---
 
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 1.2]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

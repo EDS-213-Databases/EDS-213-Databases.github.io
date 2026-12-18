@@ -1,0 +1,21 @@
+---
+title: "Week 2 cleaning template"
+format: html
+resources:
+  - week2_cleaning_template.qmd
+---
+
+```{=html}
+<script>
+window.addEventListener('load', function () {
+  var a = document.createElement('a');
+  a.href = 'week2_cleaning_template.qmd';
+  a.download = 'week2_cleaning_template.qmd';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+});
+</script>
+```
+
+Your download should start automatically. If it doesn't, [click here](week2_cleaning_template.qmd){download="week2_cleaning_template.qmd"}.

@@ -12,11 +12,104 @@ format:
 
 [EDS 213: Lecture 2.2]{.custom-title}
 
-[*A tour of DuckDB*]{.custom-subtitle}
+[*DuckDB and Database Ingestion*]{.custom-subtitle}
 
 <hr class="hr-teal">
 
 [Week 2 | Thursday, January 14^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#db-landscape data-menu-title="The database landscape"}
+
+[The database landscape]{.slide-title}
+
+<hr>
+
+Not all databases are built for the same job. The main categories you'll encounter:
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="33%"}
+
+**Flat files**
+
+CSV, Excel, TSV. No query engine, no relationships, no types. Universal but fragile.
+
+:::
+
+::: {.column width="33%"}
+
+**Local databases**
+
+Run on your machine, no server. **SQLite** (row-oriented, great for apps), **DuckDB** (column-oriented, great for analysis).
+
+:::
+
+::: {.column width="33%"}
+
+**Client/server databases**
+
+A separate database server you connect to. **PostgreSQL**/ **MySQL** are used in production systems, web apps, and shared research infrastructure.
+
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+
+**Cloud analytical databases** like BigQuery, Snowflake, and Redshift are client/server databases hosted in the cloud, optimized for massive-scale analytics.
+
+:::
+
+---
+
+## {#db-comparison data-menu-title="Comparison"}
+
+[How they compare]{.slide-title}
+
+<hr>
+
+::: {style="font-size: 0.8em;"}
+
+| | **CSV** | **DuckDB** | **PostgreSQL** |
+|---|---|---|---|
+| **Storage** | Local filesystem | Local filesystem | On a server |
+| **Max data size** | Fit in RAM | Many GBs (beyond RAM) | Many TBs |
+| **Access** | R, Python, Excel | CLI, R, Python | Client tool, API |
+| **SQL support** | None | Excellent | Excellent |
+| **Administration** | None | None | User accounts, passwords, permissions |
+| **Data portability** | Universal; share the file | Share the `.db` file | Export/import |
+| **Best for** | Input/output | Local analysis | Shared/production systems |
+
+:::
+
+---
+
+## {#why-duckdb data-menu-title="Why DuckDB for this course?"}
+
+[Why are we using DuckDB instead of PostgreSQL for this course?]{.slide-title}
+
+<hr>
+
+<br>
+
+**PostgreSQL is the industry standard** for shared, production databases. But it requires a running server, user accounts, and network access.
+
+<br>
+
+::: {.incremental}
+
+- **Zero setup** — no server to install, start, or connect to
+- **Portable** — your database is one `.db` file you can share on GitHub
+- **Analytically capable** — column-oriented storage makes the queries we care about fast
+- **SQL is transferable** — the SQL you write in DuckDB works in PostgreSQL too!
+
+:::
 
 ---
 
@@ -26,7 +119,7 @@ format:
 
 <hr>
 
-DuckDB is an **in-process analytical database** — it runs directly on your machine with no separate server to install or start.
+DuckDB is an **in-process analytical database**. It runs directly on your machine with no separate server to install or start.
 
 <br>
 
@@ -39,7 +132,6 @@ DuckDB is an **in-process analytical database** — it runs directly on your mac
 - No server, no host, no credentials
 - Stores everything in a **single portable `.db` file**
 - Optimized for **analytical queries** (column-oriented storage)
-- Full SQL — joins, aggregations, window functions, CTEs
 
 :::
 
@@ -55,55 +147,63 @@ DuckDB is an **in-process analytical database** — it runs directly on your mac
 
 ::::
 
-<br>
 
-::: {.fragment}
-Think of it as: *a full SQL engine that fits in a file and boots in milliseconds.*
-:::
 
 ---
 
-## {#why-duckdb data-menu-title="Why DuckDB for this course?"}
 
-[Why DuckDB for this course?]{.slide-title}
+## {#sql-notes data-menu-title="SQL: things to know"}
+
+[SQL syntax]{.slide-title}
 
 <hr>
-
-<br>
 
 :::: {.columns}
 
 ::: {.column width="50%"}
 
-**Portability**
+**Keywords are case-insensitive**
 
-Your entire database is one `.db` file. You can email it, put it on GitHub, or bundle it in a data package.
+`SELECT`, `select`, and `Select` all work. Convention is ALL CAPS for keywords to separate them visually from your column and table names.
 
 <br>
 
-**Works everywhere**
+**String values are case-sensitive**
 
-A CLI, R client, Python client, and browser UI. Same SQL works in all of them.
+```sql
+WHERE site_code = 'AB00'  -- works
+WHERE site_code = 'ab00'  -- returns nothing
+```
 
 :::
 
 ::: {.column width="50%"}
 
-**Can query CSVs directly**
+**Clause order matters**
 
-No `CREATE TABLE` required — DuckDB can read a CSV on disk with SQL and infer the schema automatically.
+SQL clauses must appear in this order:
+
+```sql
+SELECT   -- what columns
+FROM     -- what table
+WHERE    -- filter rows
+GROUP BY -- aggregate by
+ORDER BY -- sort
+LIMIT    -- cap results
+```
 
 <br>
 
-**Scales**
+**Whitespace is ignored**
 
-Handles datasets larger than RAM. We'll start small, but the same workflow scales to hundreds of millions of rows.
+A query can be one line or twenty. SQL doesn't care about line breaks or indentation
 
 :::
 
 ::::
 
 ---
+
 
 ## {#install data-menu-title="Install and launch"}
 
@@ -187,76 +287,65 @@ SELECT * FROM read_csv_auto('stream_chemistry_clean.csv', nullstr = '');
 
 <br>
 
-**Verify it loaded:**
+**Take a first look:**
 
 ```sql
-SELECT COUNT(*) FROM stream_chemistry;
+SELECT * FROM stream_chemistry LIMIT 5;
 ```
 
 :::
 
 ---
 
-## {#explore data-menu-title="Explore your database"}
+## {#explore-structure data-menu-title="Explore: structure"}
 
-[Explore your database]{.slide-title}
+[SQL Exploration]{.slide-title}
 
 <hr>
 
+Start by understanding what tables exist and what their structure looks like.
+
 ```sql
--- What tables exist?
+-- What tables are in this database?
 .tables
+
+-- What does the CREATE TABLE statement look like?
+.schema stream_chemistry
 
 -- What are the column names and types?
 DESCRIBE stream_chemistry;
-
--- Preview the first few rows
-SELECT * FROM stream_chemistry LIMIT 10;
-
--- How many rows?
-SELECT COUNT(*) FROM stream_chemistry;
-
--- How many unique sites?
-SELECT DISTINCT site_code, site_name
-FROM stream_chemistry
-ORDER BY site_code;
-```
-
----
-
-## {#first-queries data-menu-title="First queries"}
-
-[First queries]{.slide-title}
-
-<hr>
-
-```sql
--- Average nitrate by site, highest to lowest
-SELECT site_code,
-       site_name,
-       ROUND(AVG(no3_uM), 2) AS mean_no3_uM,
-       COUNT(*)               AS n_samples
-FROM stream_chemistry
-WHERE no3_uM IS NOT NULL
-GROUP BY site_code, site_name
-ORDER BY mean_no3_uM DESC;
 ```
 
 ::: {.fragment}
 
-```sql
--- Which dates had the highest nitrate at Mission Creek?
-SELECT date, no3_uM
-FROM stream_chemistry
-WHERE site_code = 'MC00'
-  AND no3_uM IS NOT NULL
-ORDER BY no3_uM DESC
-LIMIT 5;
-```
+`DESCRIBE` is your most useful first command. It tells you column names, data types, whether nulls are allowed, and default values all at once.
 
 :::
 
 ---
+
+## {#explore-data data-menu-title="Explore: data"}
+
+[What does the data look like?]{.slide-title}
+
+<hr>
+
+```sql
+-- Preview a few rows
+SELECT * FROM stream_chemistry LIMIT 10;
+
+-- What sites are in this dataset?
+SELECT DISTINCT site_code, site_name
+FROM stream_chemistry
+ORDER BY site_code;
+
+-- What date range does the data cover?
+SELECT MIN(date), MAX(date)
+FROM stream_chemistry;
+```
+
+---
+
 
 ## {#cli-commands data-menu-title="Useful CLI commands"}
 
@@ -275,57 +364,66 @@ LIMIT 5;
 | `.output results.csv` | Write query output to a CSV |
 | `.timer on` | Show query execution time |
 
-<br>
-
-::: {.fragment}
-Meta-commands start with `.` — everything else is standard SQL.
-:::
 
 ---
 
-## {#one-file data-menu-title="One file, one database"}
+## {#close-duckdb data-menu-title="Closing out DuckDB"}
 
-[One file, one database]{.slide-title}
+[Closing out DuckDB]{.slide-title}
 
 <hr>
 
 :::: {.columns}
 
-::: {.column width="55%"}
+::: {.column width="50%"}
+
+**In-memory session** (`duckdb` with no file)
+
+Everything is gone when you quit. Good for quick experiments, nothing persists.
 
 ```bash
-# Close DuckDB — the .db file stays on disk
-.quit
-
-# Reopen later and pick up where you left off
-duckdb stream_chemistry.db
-.tables
-# stream_chemistry
+duckdb         # no file
+.quit          # all tables, data: gone
 ```
 
 <br>
 
-Your `.db` file is your database. You can:
+**Persistent session** (`duckdb myfile.db`)
 
-- Share it via GitHub
-- Archive it with your data package
-- Send a collaborator one file — they get everything
+Tables and data are written to disk automatically as you work. No explicit save step needed.
+
+```bash
+duckdb stream_chemistry.db
+.quit          # .db file stays on disk
+```
 
 :::
 
-::: {.column width="45%"}
+::: {.column width="50%"}
 
-**What lives in your project folder:**
+**What persists in a `.db` file:**
 
+- All tables and their data
+- Column names and types
+- Any indexes or constraints
+
+
+**What does NOT persist:**
+
+- Query results printed to the terminal
+- Variables or settings from your session (like `.timer on`)
+
+
+
+::: {.fragment}
+To save query output to a file, use `.output` before running your query:
+
+```sql
+.output results.csv
+SELECT * FROM stream_chemistry LIMIT 10;
+.output         -- stop writing to file
 ```
-my_project/
-├── data/
-│   ├── stream_chemistry_dirty.csv
-│   └── stream_chemistry_clean.csv
-├── stream_chemistry.db   ← entire database
-├── clean.qmd             ← cleaning script
-└── load.sql              ← ingest script
-```
+:::
 
 :::
 
@@ -333,49 +431,10 @@ my_project/
 
 ---
 
-## {#duckdb-vs-csv data-menu-title="DuckDB vs CSV"}
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
 
-[Why not just use CSVs?]{.slide-title}
+[End of Lecture 2.2]{.custom-title}
 
-<hr>
+<hr class="hr-teal">
 
-<br>
-
-| | CSV | DuckDB |
-|---|---|---|
-| Relationships | Manual joins in code | Foreign keys enforced by the database |
-| Data types | Guessed on every read | Declared once, always correct |
-| Missing values | Inconsistent (`NA`, `-999`, blank) | Always `NULL` |
-| Performance | Loads entire file into memory | Column-oriented; reads only what it needs |
-| Queries | `dplyr` or `pandas` | Full SQL |
-| Portability | One file per table | One file for everything |
-
-<br>
-
-::: {.fragment}
-CSVs are for **input and output**. Databases are for **storage and analysis**.
-:::
-
----
-
-## {#summary data-menu-title="Summary"}
-
-[Summary]{.slide-title}
-
-<hr>
-
-::: {.incremental}
-1. **DuckDB** is an in-process analytical database — no server, one `.db` file, full SQL.
-
-2. **Launch** with `duckdb myfile.db`. Load data with `CREATE TABLE ... AS SELECT * FROM read_csv_auto(...)`. Explore with `DESCRIBE`, `SELECT`, `.tables`.
-
-3. **Store queries in `.sql` files** and run them with `.read`. Your database, your cleaning steps, and your queries are all version-controllable artifacts.
-:::
-
-<br>
-
-::: {.fragment}
-**Up next:** live coding — clean the stream chemistry data in R, then load and query it in DuckDB.
-:::
-
----
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

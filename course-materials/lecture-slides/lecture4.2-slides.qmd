@@ -469,3 +469,11 @@ WHERE YEAR(o24.obs_date) = 2024
 :::
 
 ---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 4.2]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

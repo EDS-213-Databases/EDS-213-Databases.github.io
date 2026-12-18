@@ -425,3 +425,11 @@ Before trusting any LLM-generated SQL, run through this checklist:
 :::
 
 ---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 5.2]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

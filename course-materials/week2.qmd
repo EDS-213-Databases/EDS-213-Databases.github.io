@@ -1,6 +1,6 @@
 ---
 title: "Normalization and data cleaning"
-subtitle: "Week 2 | January 12 – January 16, 2027"
+subtitle: "Week 2 | January 11 – January 15, 2027"
 description: "Database normalization, tidy data principles, and preparing data for ingest."
 ---
 
@@ -10,7 +10,8 @@ description: "Database normalization, tidy data principles, and preparing data f
 
 | | |
 |---|---|
-| **Lecture slides** | [Lecture 2.1: Normalization, data cleaning, and preparing data for ingest](lecture-slides/lecture2.1-slides.qmd){target="_blank"} |
+| **Lecture slides** | [Lecture 2.1: Normalization and data cleaning](lecture-slides/lecture2.1-slides.qmd){target="_blank"} |
+| **Coding activity (R)** | [Download Week 2 cleaning template here](discussion-materials/week2_cleaning_download.qmd) |
 | **Worksheet** | [Worksheet 2.1](worksheets/ws2.1.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
@@ -18,10 +19,8 @@ description: "Database normalization, tidy data principles, and preparing data f
 
 | | |
 |---|---|
-| **Lecture slides** | [Lecture 2.2: A tour of DuckDB](lecture-slides/lecture2.2-slides.qmd){target="_blank"} |
-| **Coding activity (R)** | [Week 2 cleaning template](discussion-materials/week2_cleaning_template.qmd) — download and open in Positron |
-| **Coding activity (SQL)** | [load_stream_chemistry.sql](discussion-materials/load_stream_chemistry.sql) — run in the DuckDB CLI |
-| **Worksheet** | [Worksheet 2.2](worksheets/ws2.2.qmd) |
+| **Lecture slides** | [Lecture 2.2: DuckDB and Database Ingestion](lecture-slides/lecture2.2-slides.qmd){target="_blank"} |
+| **Coding activity** | [Week 2 DuckDB template](discussion-materials/week2_duckdb_template.qmd) — download and open in Positron |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
 ## {{< fa flask title="a flask" >}} Lab {#lab}
@@ -36,5 +35,5 @@ description: "Database normalization, tidy data principles, and preparing data f
 | Type | Assignment | Assigned | Due |
 |---|---|---|---|
 | M | Milestone 1: Dataset proposal & first ER diagram | 1/8/2027 | 1/17/2027, 11:59pm |
-| HW | Homework Assignment 1 | 1/14/2027 | 1/20/2027, 11:59pm |
+| HW | Homework Assignment 1 | 1/14/2027 | 1/23/2027|
 : {.hover .bordered tbl-colwidths="[12,48,20,20]"}

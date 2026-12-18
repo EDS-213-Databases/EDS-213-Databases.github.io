@@ -338,3 +338,13 @@ Best for large projects with many tables, or when you want EML generation to be 
 1. Build a complete data dictionary for all your project tables
 2. Start an EML record in ezEML — fill in title, abstract, creator, coverage, and one data table
 3. Run the validator and fix any errors
+
+---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 7.2]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

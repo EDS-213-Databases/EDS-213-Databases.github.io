@@ -370,3 +370,13 @@ When your research involves Indigenous lands, communities, or traditional ecolog
 - Environmental scientists working with Indigenous communities must engage as partners, obtain agreements, and apply appropriate data restrictions
 
 **Lab 8 (Friday):** Assess your dataset's sensitive data risk and write a sensitive data statement
+
+---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 8.2]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

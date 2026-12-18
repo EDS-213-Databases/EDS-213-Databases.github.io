@@ -397,3 +397,13 @@ You've built a complete environmental database, written analytical SQL, connecte
 These skills compose the data management backbone of environmental data science. We hope you use them on research that matters.
 
 **Lab 10 (Friday):** Final project showcases — present your work and submit your complete data package.
+
+---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 10.2]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}

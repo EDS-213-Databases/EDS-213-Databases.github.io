@@ -380,3 +380,13 @@ TO 'barr_nests.parquet' (FORMAT PARQUET);
 **Next class:** Spatial data with DuckDB spatial extension
 
 **Worksheet 6.1** — work with a partner on query plans and Parquet queries
+
+---
+
+## {#end-slide .center data-menu-title="End Slide" background="#053660"}
+
+[End of Lecture 6.1]{.custom-title}
+
+<hr class="hr-teal">
+
+[EDS 213: Databases and Data Management]{.custom-subtitle3}
