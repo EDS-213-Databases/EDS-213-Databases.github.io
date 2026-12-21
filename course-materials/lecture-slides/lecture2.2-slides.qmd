@@ -102,6 +102,11 @@ A separate database server you connect to. **PostgreSQL**/ **MySQL** are used in
 
 <br>
 
+::: {.fragment}
+
+We will used DuckDB because of the following benefits: 
+:::
+
 ::: {.incremental}
 
 - **Zero setup** — no server to install, start, or connect to
@@ -264,27 +269,10 @@ We'll load six CSV files into a single DuckDB database. By the end of today you'
 
 <br>
 
-::: {style="font-size: 0.75em;"}
+![](images/week2/asdn_er_diagram.png){fig-alt="ER diagram example" width="70%" fig-align="center"}
 
-```
-Species ──────────────┐
- Code (PK)            │
- Common_name          │
- Scientific_name      ▼
-                 Bird_nests ──────────────┐
-Site ──────────► Site (FK)               │
- Code (PK)       Nest_ID (PK)            ▼
- Site_name       Species (FK)       Bird_eggs
- Location                           Nest_ID (FK, PK)
- Latitude                           Egg_num (PK)
- Longitude                          Length
- Area                               Width
 
-snow_survey          species_presence
- (from Tuesday)       (from Tuesday)
-```
 
-:::
 
 ---
 
@@ -294,7 +282,7 @@ snow_survey          species_presence
 
 <hr>
 
-A foreign key says *"this value must exist in another table."* That table must exist — and have its data — **before** you can load the table that references it.
+A foreign key says *"this value must exist in another table."* That table must exist and have its data  **before** you can load the table that references it.
 
 <br>
 
@@ -358,27 +346,12 @@ SELECT * FROM read_csv_auto('species.csv', nullstr = '');
 
 :::
 
-::: {.fragment}
-
-<br>
-
-**When you need more control**, define the table first, then load:
-
-```sql
-CREATE TABLE Site (
-    Code     VARCHAR PRIMARY KEY,
-    Latitude FLOAT CHECK (Latitude BETWEEN -90 AND 90)
-);
-INSERT INTO Site SELECT * FROM read_csv_auto('site.csv', nullstr = '');
-```
-
-:::
 
 ---
 
 ## {#load-lookup data-menu-title="Load lookup tables"}
 
-[Step 1: Load the lookup tables]{.slide-title}
+[Step 1: Load the Species and Site Tables]{.slide-title}
 
 <hr>
 
@@ -414,7 +387,7 @@ The `Site` load uses column aliasing because the CSV headers have spaces and spe
 
 <hr>
 
-Now load the tables with foreign keys — `Site` and `Species` are already in place.
+Now load the tables with foreign keys.
 
 ```sql
 -- Bird_nests: 1,547 nests; each references a Site and a Species
@@ -450,32 +423,20 @@ SELECT * FROM read_csv_auto('species_presence.csv', nullstr = '');
 
 <hr>
 
-Always confirm row counts after loading. A silent truncation is worse than an error.
+Use the CLI meta-commands to confirm all six tables are there:
 
 ```sql
-SELECT 'Species'          AS tbl, COUNT(*) AS n FROM Species
-UNION ALL
-SELECT 'Site',                     COUNT(*)     FROM Site
-UNION ALL
-SELECT 'Bird_nests',               COUNT(*)     FROM Bird_nests
-UNION ALL
-SELECT 'Bird_eggs',                COUNT(*)     FROM Bird_eggs
-UNION ALL
-SELECT 'snow_survey',              COUNT(*)     FROM snow_survey
-UNION ALL
-SELECT 'species_presence',         COUNT(*)     FROM species_presence;
+-- List all tables in the database
+.tables
+
+-- Peek at a table to confirm it loaded correctly
+SELECT * FROM Site LIMIT 5;
+SELECT * FROM Species LIMIT 5;
 ```
 
 ::: {.fragment}
 
-**Expected counts:**
-
-| Table | Rows |
-|---|---|
-| Species | 99 |
-| Site | 16 |
-| Bird_nests | 1,547 |
-| Bird_eggs | 406 |
+`.tables` should show all six: `Bird_eggs`, `Bird_nests`, `Site`, `Species`, `snow_survey`, `species_presence`
 
 :::
 

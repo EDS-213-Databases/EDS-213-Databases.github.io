@@ -194,7 +194,7 @@ This is the **tidy data** format and also what databases expect.
 
 ::: {.fragment}
 
-**Also applies to repeating columns:** `count_jan`, `count_feb`, `count_mar` → three columns encoding the same variable. Put it in rows instead.
+**Also applies to repeating columns:** `count_jan`, `count_feb`, `count_mar` → three columns encoding the same variable. Pivot longer and put it in rows instead.
 
 :::
 
@@ -217,8 +217,14 @@ Each table should describe one kind of thing. Columns that describe something el
 | 3 | BURN | Burnside | 65.9 | DUNL | 8 |
 
 ::: {.fragment}
+How could we fix this? 
+:::
 
-**Fix:** move site columns into their own table
+
+
+::: {.fragment}
+
+By moving site columns into their own table
 
 :::: {.columns}
 ::: {.column width="45%"}

@@ -956,14 +956,14 @@
     "href": "course-materials/week2.html",
     "title": "Normalization and data cleaning",
     "section": "",
-    "text": "Lecture slides\nLecture 2.1: Normalization and data cleaning\n\n\nCoding activity (R)\nDownload Week 2 cleaning template here\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: DuckDB and Database Ingestion\n\n\nCoding activity\nWeek 2 DuckDB template — download and open in Positron"
+    "text": "Lecture slides\nLecture 2.1: Normalization and data cleaning\n\n\nCoding activity\nDownload Week 2 cleaning template here\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: DuckDB and Database Ingestion\n\n\nCoding activity\nDownload Week 2 DuckDB template here"
   },
   {
     "objectID": "course-materials/week2.html#lecture-materials",
     "href": "course-materials/week2.html#lecture-materials",
     "title": "Normalization and data cleaning",
     "section": "",
-    "text": "Lecture slides\nLecture 2.1: Normalization and data cleaning\n\n\nCoding activity (R)\nDownload Week 2 cleaning template here\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: DuckDB and Database Ingestion\n\n\nCoding activity\nWeek 2 DuckDB template — download and open in Positron"
+    "text": "Lecture slides\nLecture 2.1: Normalization and data cleaning\n\n\nCoding activity\nDownload Week 2 cleaning template here\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: DuckDB and Database Ingestion\n\n\nCoding activity\nDownload Week 2 DuckDB template here"
   },
   {
     "objectID": "course-materials/week2.html#lab",
@@ -3742,7 +3742,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#why-duckdb",
     "title": "EDS 213",
     "section": "",
-    "text": "Why are we using DuckDB instead of PostgreSQL for this course?\n\n\nPostgreSQL is the industry standard for shared, production databases. But it requires a running server, user accounts, and network access.\n\n\n\nZero setup — no server to install, start, or connect to\nPortable — your database is one .db file you can share on GitHub\nAnalytically capable — column-oriented storage makes the queries we care about fast\nSQL is transferable — the SQL you write in DuckDB works in PostgreSQL too!"
+    "text": "Why are we using DuckDB instead of PostgreSQL for this course?\n\n\nPostgreSQL is the industry standard for shared, production databases. But it requires a running server, user accounts, and network access.\n\n\nWe will used DuckDB because of the following benefits:\n\n\nZero setup — no server to install, start, or connect to\nPortable — your database is one .db file you can share on GitHub\nAnalytically capable — column-oriented storage makes the queries we care about fast\nSQL is transferable — the SQL you write in DuckDB works in PostgreSQL too!"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#install",
@@ -3805,14 +3805,14 @@
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#rule1",
     "title": "EDS 213",
     "section": "",
-    "text": "Rule 1: One value per cell\n\nEach cell should hold exactly one value. Each row should represent exactly one fact.\n\nProblem: multiple values in one cell:\n\n\n\nsite_code\nobs_date\nspecies_observed\n\n\n\n\nBARR\n2024-06-01\nDUNL, SNPL, RUTU\n\n\n\n\nFix: one row per fact:\n\n\n\nsite_code\nobs_date\nspecies_code\n\n\n\n\nBARR\n2024-06-01\nDUNL\n\n\nBARR\n2024-06-01\nSNPL\n\n\nBARR\n2024-06-01\nRUTU\n\n\n\nDoes this format look familiar?\n\nThis is the tidy data format and also what databases expect.\n\n\n\nAlso applies to repeating columns: count_jan, count_feb, count_mar → three columns encoding the same variable. Put it in rows instead."
+    "text": "Rule 1: One value per cell\n\nEach cell should hold exactly one value. Each row should represent exactly one fact.\n\nProblem: multiple values in one cell:\n\n\n\nsite_code\nobs_date\nspecies_observed\n\n\n\n\nBARR\n2024-06-01\nDUNL, SNPL, RUTU\n\n\n\n\nFix: one row per fact:\n\n\n\nsite_code\nobs_date\nspecies_code\n\n\n\n\nBARR\n2024-06-01\nDUNL\n\n\nBARR\n2024-06-01\nSNPL\n\n\nBARR\n2024-06-01\nRUTU\n\n\n\nDoes this format look familiar?\n\nThis is the tidy data format and also what databases expect.\n\n\n\nAlso applies to repeating columns: count_jan, count_feb, count_mar → three columns encoding the same variable. Pivot longer and put it in rows instead."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#rule2",
     "href": "course-materials/lecture-slides/lecture2.1-slides.html#rule2",
     "title": "EDS 213",
     "section": "",
-    "text": "Rule 2: One entity per table\n\nEach table should describe one kind of thing. Columns that describe something else belong in their own table.\nProblem: site_name and site_lat describe the site, not the observation\n\n\n\nobs_id\nsite_code\nsite_name\nsite_lat\nspecies\ncount\n\n\n\n\n1\nBARR\nBarrow\n71.3\nDUNL\n15\n\n\n2\nBARR\nBarrow\n71.3\nSNPL\n3\n\n\n3\nBURN\nBurnside\n65.9\nDUNL\n8\n\n\n\n\nFix: move site columns into their own table\n\n\nsites\n\n\n\nsite_code\nsite_name\nsite_lat\n\n\n\n\nBARR\nBarrow\n71.3\n\n\nBURN\nBurnside\n65.9\n\n\n\n\nobservations\n\n\n\nobs_id\nsite_code\nspecies\ncount\n\n\n\n\n1\nBARR\nDUNL\n15\n\n\n2\nBARR\nSNPL\n3\n\n\n3\nBURN\nDUNL\n8"
+    "text": "Rule 2: One entity per table\n\nEach table should describe one kind of thing. Columns that describe something else belong in their own table.\nProblem: site_name and site_lat describe the site, not the observation\n\n\n\nobs_id\nsite_code\nsite_name\nsite_lat\nspecies\ncount\n\n\n\n\n1\nBARR\nBarrow\n71.3\nDUNL\n15\n\n\n2\nBARR\nBarrow\n71.3\nSNPL\n3\n\n\n3\nBURN\nBurnside\n65.9\nDUNL\n8\n\n\n\n\nHow could we fix this?\n\n\nBy moving site columns into their own table\n\n\nsites\n\n\n\nsite_code\nsite_name\nsite_lat\n\n\n\n\nBARR\nBarrow\n71.3\n\n\nBURN\nBurnside\n65.9\n\n\n\n\nobservations\n\n\n\nobs_id\nsite_code\nspecies\ncount\n\n\n\n\n1\nBARR\nDUNL\n15\n\n\n2\nBARR\nSNPL\n3\n\n\n3\nBURN\nDUNL\n8"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.1-slides.html#rule3",
@@ -3831,30 +3831,30 @@
   {
     "objectID": "course-materials/keys/week2_cleaning_solution.html",
     "href": "course-materials/keys/week2_cleaning_solution.html",
-    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "title": "Week 2: Cleaning ASDN data — Solution",
     "section": "",
-    "text": "library(tidyverse)\n\nWarning: package 'ggplot2' was built under R version 4.5.2\n\n\nWarning: package 'tibble' was built under R version 4.5.2\n\n\nWarning: package 'tidyr' was built under R version 4.5.2\n\n\nWarning: package 'readr' was built under R version 4.5.2\n\n\nWarning: package 'purrr' was built under R version 4.5.2\n\n\nWarning: package 'dplyr' was built under R version 4.5.2\n\n\nWarning: package 'lubridate' was built under R version 4.5.2\n\nlibrary(lubridate)\n\n\ndownload.file(\n  \"https://raw.githubusercontent.com/EDS-213-Databases/EDS-213-Databases.github.io/main/course-materials/data/stream_chemistry_dirty.csv\",\n  \"stream_chemistry_dirty.csv\"\n)"
+    "text": "library(tidyverse)\n\nWarning: package 'ggplot2' was built under R version 4.5.2\n\n\nWarning: package 'tibble' was built under R version 4.5.2\n\n\nWarning: package 'tidyr' was built under R version 4.5.2\n\n\nWarning: package 'readr' was built under R version 4.5.2\n\n\nWarning: package 'purrr' was built under R version 4.5.2\n\n\nWarning: package 'dplyr' was built under R version 4.5.2\n\n\nWarning: package 'lubridate' was built under R version 4.5.2\n\nlibrary(lubridate)\n\n\ndownload.file(\n  \"https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Snow_survey.csv\",\n  \"ASDN_Snow_survey.csv\"\n)\n\ndownload.file(\n  \"https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Daily_species.csv\",\n  \"ASDN_Daily_species.csv\"\n)"
   },
   {
     "objectID": "course-materials/keys/week2_cleaning_solution.html#setup",
     "href": "course-materials/keys/week2_cleaning_solution.html#setup",
-    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "title": "Week 2: Cleaning ASDN data — Solution",
     "section": "",
-    "text": "library(tidyverse)\n\nWarning: package 'ggplot2' was built under R version 4.5.2\n\n\nWarning: package 'tibble' was built under R version 4.5.2\n\n\nWarning: package 'tidyr' was built under R version 4.5.2\n\n\nWarning: package 'readr' was built under R version 4.5.2\n\n\nWarning: package 'purrr' was built under R version 4.5.2\n\n\nWarning: package 'dplyr' was built under R version 4.5.2\n\n\nWarning: package 'lubridate' was built under R version 4.5.2\n\nlibrary(lubridate)\n\n\ndownload.file(\n  \"https://raw.githubusercontent.com/EDS-213-Databases/EDS-213-Databases.github.io/main/course-materials/data/stream_chemistry_dirty.csv\",\n  \"stream_chemistry_dirty.csv\"\n)"
+    "text": "library(tidyverse)\n\nWarning: package 'ggplot2' was built under R version 4.5.2\n\n\nWarning: package 'tibble' was built under R version 4.5.2\n\n\nWarning: package 'tidyr' was built under R version 4.5.2\n\n\nWarning: package 'readr' was built under R version 4.5.2\n\n\nWarning: package 'purrr' was built under R version 4.5.2\n\n\nWarning: package 'dplyr' was built under R version 4.5.2\n\n\nWarning: package 'lubridate' was built under R version 4.5.2\n\nlibrary(lubridate)\n\n\ndownload.file(\n  \"https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Snow_survey.csv\",\n  \"ASDN_Snow_survey.csv\"\n)\n\ndownload.file(\n  \"https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Daily_species.csv\",\n  \"ASDN_Daily_species.csv\"\n)"
   },
   {
     "objectID": "course-materials/keys/week2_cleaning_solution.html#part-1-inspect",
     "href": "course-materials/keys/week2_cleaning_solution.html#part-1-inspect",
-    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "title": "Week 2: Cleaning ASDN data — Solution",
     "section": "Part 1: Inspect",
-    "text": "Part 1: Inspect\n\nchem &lt;- read_csv(\"stream_chemistry_dirty.csv\")\n\nRows: 46 Columns: 11\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr (7): site_code, site_name, timestamp_local, tdn_uM, tdp_uM, tpc_uM, tpn_uM\ndbl (4): nh4_uM, no3_uM, po4_uM, spec_cond_uSpercm\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\nglimpse(chem)\n\nRows: 46\nColumns: 11\n$ site_code         &lt;chr&gt; \"AB00\", \"AB00\", \"AB00\", \"AB00\", \"AB00\", \"AB00\", \"AB0…\n$ site_name         &lt;chr&gt; \"Arroyo Burro\", \"Arroyo Burro\", \"Arroyo Burro\", \"Arr…\n$ timestamp_local   &lt;chr&gt; \"2000-10-23T00:00:00\", \"10/26/2000\", \"October 30 200…\n$ nh4_uM            &lt;dbl&gt; 0.3, 11.9, 2.1, 0.0, 1.4, 4.8, 2.9, 7.2, 0.5, 33.3, …\n$ no3_uM            &lt;dbl&gt; 92.4, 66.2, 56.6, 42.1, 38.7, 112.3, 88.1, 203.4, 0.…\n$ po4_uM            &lt;dbl&gt; -999.0, -999.0, 19.6, 3.8, 2.1, 8.4, 5.6, 14.1, 1.1,…\n$ tdn_uM            &lt;chr&gt; \"-999.0\", \"103.6\", \"127.9\", \"89.3\", \"N/A\", \"164.5\", …\n$ tdp_uM            &lt;chr&gt; \"-999.0\", \"1.7\", \"26.2\", \"4.2\", \"3.0\", \"9.1\", \"6.3\",…\n$ tpc_uM            &lt;chr&gt; \"-999.0\", \"-999.0\", \"-999.0\", \"221.5\", \"198.4\", \"nd\"…\n$ tpn_uM            &lt;chr&gt; \"-999.0\", \"-999.0\", \"-999.0\", \"18.3\", \"16.7\", \"nd\", …\n$ spec_cond_uSpercm &lt;dbl&gt; -999, -999, -999, 312, 287, 345, 298, 412, 189, -999…\n\ndim(chem)\n\n[1] 46 11\n\n\n\nTeaching note: timestamp_local will be read as character because the column has mixed formats — R can’t silently pick one. If it were uniform ISO 8601 it would parse automatically.\n\n\n# Inconsistent site names — lowercase entries mixed with title case\nchem |&gt; count(site_code, site_name) |&gt; print(n = 20)\n\n# A tibble: 11 × 3\n   site_code site_name             n\n   &lt;chr&gt;     &lt;chr&gt;             &lt;int&gt;\n 1 AB00      Arroyo Burro          7\n 2 AB00      arroyo burro          1\n 3 CP01      Carpinteria Creek     6\n 4 CP01      carpinteria creek     1\n 5 HO00      Honeydo Creek         6\n 6 HO00      honeydo creek         1\n 7 MC00      Mission Creek         7\n 8 MC00      mission creek         1\n 9 RG01      Refugio Creek         8\n10 RS02      Rattlesnake Creek     7\n11 RS02      rattlesnake creek     1\n\n\n\nTeaching note: \"arroyo burro\" and \"Arroyo Burro\" are different strings. DuckDB will treat them as different sites — silent data quality issue.\n\n\n# Suspicious numeric values — -999 is the missing value sentinel\nsummary(chem |&gt; select(nh4_uM:spec_cond_uSpercm))\n\n     nh4_uM           no3_uM          po4_uM           tdn_uM         \n Min.   : 0.000   Min.   :  0.4   Min.   :-999.00   Length:46         \n 1st Qu.: 0.625   1st Qu.: 66.5   1st Qu.:   3.50   Class :character  \n Median : 1.950   Median :112.3   Median :   7.35   Mode  :character  \n Mean   : 5.650   Mean   :250.9   Mean   :-114.27                     \n 3rd Qu.: 7.950   3rd Qu.:374.8   3rd Qu.:  22.98                     \n Max.   :33.300   Max.   :923.4   Max.   :  74.20                     \n    tdp_uM             tpc_uM             tpn_uM          spec_cond_uSpercm\n Length:46          Length:46          Length:46          Min.   :-999.00  \n Class :character   Class :character   Class :character   1st Qu.:-999.00  \n Mode  :character   Mode  :character   Mode  :character   Median : 282.50  \n                                                          Mean   : -61.28  \n                                                          3rd Qu.: 375.25  \n                                                          Max.   : 834.00  \n\n\n\nTeaching note: Point out the min values of -999 across multiple columns, and that tdn_uM reads as character because of the \"N/A\" and \"nd\" strings mixed in."
+    "text": "Part 1: Inspect\n\nsnow &lt;- read_csv(\"ASDN_Snow_survey.csv\")\n\nRows: 42830 Columns: 11\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr (10): Site, Date, Plot, Location, Snow_cover, Water_cover, Land_cover, T...\ndbl  (1): Year\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\nglimpse(snow)\n\nRows: 42,830\nColumns: 11\n$ Site        &lt;chr&gt; \"barr\", \"barr\", \"barr\", \"barr\", \"barr\", \"barr\", \"barr\", \"b…\n$ Year        &lt;dbl&gt; 2011, 2011, 2011, 2011, 2011, 2011, 2011, 2011, 2011, 2011…\n$ Date        &lt;chr&gt; \"29-May-11\", \"29-May-11\", \"29-May-11\", \"29-May-11\", \"29-Ma…\n$ Plot        &lt;chr&gt; \"brw1\", \"brw1\", \"brw1\", \"brw1\", \"brw1\", \"brw1\", \"brw1\", \"b…\n$ Location    &lt;chr&gt; \"b10\", \"b12\", \"b2\", \"b4\", \"b6\", \"b8\", \"d10\", \"d12\", \"d2\", …\n$ Snow_cover  &lt;chr&gt; \"90\", \"100\", \"90\", \"100\", \"95\", \"95\", \"95\", \"90\", \"95\", \"9…\n$ Water_cover &lt;chr&gt; \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"10\", \"0…\n$ Land_cover  &lt;chr&gt; \"10\", \"0\", \"10\", \"0\", \"5\", \"5\", \"5\", \"10\", \"5\", \"5\", \"0\", …\n$ Total_cover &lt;chr&gt; \"100\", \"100\", \"100\", \"100\", \"100\", \"100\", \"100\", \"100\", \"1…\n$ Observer    &lt;chr&gt; \"adoll\", \"adoll\", \"adoll\", \"adoll\", \"adoll\", \"adoll\", \"ado…\n$ Notes       &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…\n\ndim(snow)\n\n[1] 42830    11\n\n\n\nTeaching note: Snow_cover loads as character because it contains non-numeric strings. Date also loads as character because the format \"29-May-11\" is not ISO 8601 and R doesn’t auto-parse it. Both need fixing before the data can be loaded into a typed database column.\n\n\nsnow |&gt; count(Snow_cover) |&gt; print(n = Inf)\n\n# A tibble: 62 × 2\n   Snow_cover     n\n   &lt;chr&gt;      &lt;int&gt;\n 1 -             10\n 2 .            568\n 3 0          24823\n 4 1             15\n 5 1.25           1\n 6 1.65           1\n 7 10          2106\n 8 10.45          1\n 9 100         3086\n10 15           538\n11 16.4           1\n12 17             1\n13 17.5           1\n14 17.75          1\n15 2             21\n16 20          1286\n17 200            1\n18 25           373\n19 3              7\n20 3.5            1\n21 30          1007\n22 35           218\n23 4              2\n24 4.23           1\n25 40           935\n26 45           167\n27 46             1\n28 470            1\n29 5           1222\n30 50           853\n31 55           117\n32 57.2           1\n33 58             1\n34 6              2\n35 6.5            1\n36 6.75           1\n37 60           812\n38 64.7           1\n39 65           198\n40 70           802\n41 75           311\n42 77             1\n43 77.5           1\n44 8              2\n45 80           942\n46 85           327\n47 87             2\n48 88             2\n49 88.5           1\n50 9             36\n51 90          1181\n52 91.25          1\n53 93             3\n54 95           583\n55 96             3\n56 97             4\n57 98            16\n58 99            10\n59 &lt;1             1\n60 n/a            3\n61 unk            1\n62 &lt;NA&gt;         214\n\n\n\nTeaching note: Point out the non-numeric values: \".\", \"-\", \"n/a\", \"unk\", \"&lt;1\". Also highlight the out-of-range values: 200 and 470. Ask students what each likely represents in the field — \".\" and \"-\" are probably recorder shortcuts for “no data”, \"unk\" is unknown, \"&lt;1\" means less than 1% coverage, and 200/470 are data entry errors."
   },
   {
     "objectID": "course-materials/keys/week2_cleaning_solution.html#part-2-fix-dates",
     "href": "course-materials/keys/week2_cleaning_solution.html#part-2-fix-dates",
-    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "title": "Week 2: Cleaning ASDN data — Solution",
     "section": "Part 2: Fix dates",
-    "text": "Part 2: Fix dates\nThree formats present: - 2000-10-23T00:00:00 (ISO 8601 with time) - 10/26/2000 (US short m/d/Y) - October 30 2000 (written out)\n\nchem &lt;- chem |&gt;\n  mutate(\n    date = parse_date_time(\n      timestamp_local,\n      orders = c(\"YmdT\", \"mdy\", \"B d Y\")\n    ),\n    date = as.Date(date)\n  ) |&gt;\n  select(-timestamp_local)\n\nclass(chem$date)\n\n[1] \"Date\"\n\nrange(chem$date, na.rm = TRUE)\n\n[1] \"2000-10-23\" \"2001-02-04\"\n\n\n\nTeaching note: parse_date_time() tries each format in orders in sequence. The YmdT handles the ISO timestamp, mdy handles 10/26/2000, and B d Y handles October 30 2000. Demonstrate what happens if you omit one of the orders — it returns NA for unmatched rows."
+    "text": "Part 2: Fix dates\n\nsnow &lt;- snow |&gt;\n  mutate(Date = dmy(Date))\n\nclass(snow$Date)\n\n[1] \"Date\"\n\nrange(snow$Date, na.rm = TRUE)\n\n[1] \"2003-06-06\" \"2014-08-05\"\n\n\n\nTeaching note: dmy() from lubridate handles \"29-May-11\" correctly — day, abbreviated month, two-digit year. R interprets the two-digit year as 20xx for years 00–68. Confirm the range falls within the ASDN study period (2010–2014 for most sites)."
   },
   {
     "objectID": "course-materials/keys/week2_cleaning_solution.html#part-3-standardize-missing-values",
@@ -3887,9 +3887,9 @@
   {
     "objectID": "course-materials/keys/week2_cleaning_solution.html#reflection-answers",
     "href": "course-materials/keys/week2_cleaning_solution.html#reflection-answers",
-    "title": "Week 2: Cleaning stream chemistry data — Solution",
+    "title": "Week 2: Cleaning ASDN data — Solution",
     "section": "Reflection answers",
-    "text": "Reflection answers\n\nIssues demonstrated: mixed date formats, inconsistent NULL representations (-999, N/A, nd), wrong data types (numeric columns read as character), inconsistent text values (site name case)\nIssue not demonstrated: wide vs. long format. Would look like separate columns for each site: AB00_no3_uM, MC00_no3_uM, etc. instead of a site_code column.\nForgetting NULLSTR '': DuckDB would read blank cells as empty strings (\"\") instead of NULL. Numeric columns would fail to load entirely — DuckDB can’t cast an empty string to DOUBLE and throws a conversion error. Even if the column were VARCHAR, the value \"\" is not the same as NULL — it would appear in COUNT(*) and pass IS NOT NULL checks, silently corrupting any downstream aggregation."
+    "text": "Reflection answers\n\nIssues demonstrated in snow survey: inconsistent NULL representations (\".\", \"-\", \"n/a\", \"unk\"), wrong data types (Snow_cover read as character due to non-numeric strings), out-of-range values (200, 470), inconsistent date formats (\"29-May-11\" vs ISO 8601).\nLoading raw data directly: DuckDB would read Snow_cover as VARCHAR (not FLOAT) because of the non-numeric strings. Any query doing math on it (AVG, &gt;, BETWEEN) would either error or silently produce wrong results.\nForgetting nullstr = '': DuckDB would read blank cells as empty strings (\"\") rather than NULL. Numeric columns would fail to cast, or empty strings would pass IS NOT NULL checks — silently corrupting aggregations."
   },
   {
     "objectID": "course-materials/discussion-materials/week2_cleaning_template.html",
@@ -4036,7 +4036,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#db-landscape",
     "title": "EDS 213",
     "section": "",
-    "text": "The database landscape\n\nNot all databases are built for the same job. The main categories you’ll encounter:\n\n\n\nFlat files\nCSV, Excel, TSV. No query engine, no relationships, no types. Universal but fragile.\n\nLocal databases\nRun on your machine, no server. SQLite (row-oriented, great for apps), DuckDB (column-oriented, great for analysis).\n\nClient/server databases\nA separate database server you connect to. PostgreSQL/ MySQL are used in production systems, web apps, and shared research infrastructure.\n\n\n\n\nCloud analytical databases like BigQuery, Snowflake, and Redshift are client/server databases hosted in the cloud, optimized for massive-scale analytics."
+    "text": "The database landscape\n\nNot all databases are built for the same job. The main categories you’ll encounter:\n\n\n\nFlat files\nCSV, Excel, TSV. No query engine, no relationships, no types. Universal but fragile.\n\nLocal databases\nRun on your machine, no server. SQLite (row-oriented, great for apps), DuckDB (column-oriented, great for analysis).\n\nClient/server databases\nA separate database server you connect to. PostgreSQL/ MySQL are used in production systems, web apps, and shared research infrastructure.\n\n\n\nCloud analytical databases like BigQuery, Snowflake, and Redshift are client/server databases hosted in the cloud, optimized for massive-scale analytics."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#db-comparison",
@@ -4477,7 +4477,7 @@
     "href": "course-materials/discussion-materials/week2_cleaning_template.html#part-5-reformat-daily-species-data",
     "title": "Week 2: Cleaning ASDN data",
     "section": "Part 5: Reformat daily species data",
-    "text": "Part 5: Reformat daily species data\nThe ASDN_Daily_species.csv file is in wide format: each species is its own column, with values representing counts (or \"X\" for present-but-uncounted).\n\n# Load the data\ndaily &lt;- read_csv(\"ASDN_Daily_species.csv\")\n\n# How many columns? How many are species columns?\nncol(daily)\n\nQuestion: Why is this wide format a problem for a relational database? What would happen if a new species was discovered during a future field season?\n\n# Pivot to long format\n# Keep Year, Site, Date as identifier columns\n# Species names → \"Species\" column\n# Counts → \"Obs\" column\nspecies_long &lt;- daily |&gt;\n  select(-c(Jdate, Num_observers, All_obs_reported, Observer_hours)) |&gt;\n  pivot_longer(\n    cols     = ___,          # which columns to pivot\n    names_to = ___,          # name for the new species column\n    values_to = ___          # name for the new count column\n  )\n\nnrow(species_long)\n\n\n# Remove zero-count rows and convert \"X\" to 1\nspecies_long &lt;- species_long |&gt;\n  filter(___) |&gt;                              # drop Obs == \"0\"\n  mutate(\n    Obs = if_else(Obs == \"X\", \"1\", Obs),      # X → 1\n    Obs = as.integer(Obs)\n  ) |&gt;\n  filter(!is.na(Obs))\n\n# Fix the date format\nspecies_long &lt;- species_long |&gt;\n  mutate(Date = ___)\n\nnrow(species_long)\n\nQuestion: How many rows does the long-format table have? How does this compare to the wide-format table?"
+    "text": "Part 5: Reformat daily species data\nThe ASDN_Daily_species.csv file is in wide format: each species is its own column, with values representing counts (or \"X\" for present-but-uncounted).\n\n# Load the data\ndaily &lt;- read_csv(\"ASDN_Daily_species.csv\")\n\nWarning: One or more parsing issues, call `problems()` on your data frame for details,\ne.g.:\n  dat &lt;- vroom(...)\n  problems(dat)\n\n\nRows: 3367 Columns: 357\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr (125): Site, Date, All_obs_reported, Aleutian_Tern, American_Bittern, Am...\ndbl (232): Year, Jdate, Num_observers, Observer_hours, Alder_Flycatcher, Ame...\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n# How many columns? How many are species columns?\nncol(daily)\n\n[1] 357\n\n\nQuestion: Why is this wide format a problem for a relational database? What would happen if a new species was discovered during a future field season?\n\n# Pivot to long format\n# Keep Year, Site, Date as identifier columns\n# Species names → \"Species\" column\n# Counts → \"Obs\" column\nspecies_long &lt;- daily |&gt;\n  select(-c(Jdate, Num_observers, All_obs_reported, Observer_hours)) |&gt;\n  pivot_longer(\n    cols             = ___,          # which columns to pivot\n    names_to         = ___,          # name for the new species column\n    values_to        = ___,          # name for the new count column\n    values_transform = list(Obs = as.character)\n  )\n\nnrow(species_long)\n\n\n# Remove zero-count rows and convert \"X\" to 1\nspecies_long &lt;- species_long |&gt;\n  filter(___) |&gt;                              # drop Obs == \"0\"\n  mutate(\n    Obs = if_else(Obs == \"X\", \"1\", Obs),      # X → 1\n    Obs = as.integer(Obs)\n  ) |&gt;\n  filter(!is.na(Obs))\n\n# Fix the date format\nspecies_long &lt;- species_long |&gt;\n  mutate(Date = ___)\n\nnrow(species_long)\n\nQuestion: How many rows does the long-format table have? How does this compare to the wide-format table?"
   },
   {
     "objectID": "course-materials/discussion-materials/week2_cleaning_template.html#part-6-write-the-clean-species-csv",
@@ -4491,42 +4491,42 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#what-we-build",
     "title": "EDS 213",
     "section": "",
-    "text": "What we’re building today\n\nWe’ll load six CSV files into a single DuckDB database. By the end of today you’ll have ASDN.duckdb ready to query next week.\n\n\nSpecies ──────────────┐\n Code (PK)            │\n Common_name          │\n Scientific_name      ▼\n                 Bird_nests ──────────────┐\nSite ──────────► Site (FK)               │\n Code (PK)       Nest_ID (PK)            ▼\n Site_name       Species (FK)       Bird_eggs\n Location                           Nest_ID (FK, PK)\n Latitude                           Egg_num (PK)\n Longitude                          Length\n Area                               Width\n\nsnow_survey          species_presence\n (from Tuesday)       (from Tuesday)"
+    "text": "What we’re building today\n\nWe’ll load six CSV files into a single DuckDB database. By the end of today you’ll have ASDN.duckdb ready to query next week."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#creation-order",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#creation-order",
     "title": "EDS 213",
     "section": "",
-    "text": "Creation order: foreign keys matter\n\nA foreign key says “this value must exist in another table.” That table must exist — and have its data — before you can load the table that references it.\n\n\n\nLoad order today:\n\nSpecies — no dependencies\nSite — no dependencies\nBird_nests — needs Site and Species\nBird_eggs — needs Bird_nests\nsnow_survey — no dependencies\nspecies_presence — no dependencies\n\n\nWhat happens if you get the order wrong:\n-- Load Bird_nests before Species exists\nError: Foreign key constraint failed:\n  'barr' not found in Site(Code)\nThe database rejects the row to protect referential integrity."
+    "text": "Creation order: foreign keys matter\n\nA foreign key says “this value must exist in another table.” That table must exist and have its data before you can load the table that references it.\n\n\n\nLoad order today:\n\nSpecies — no dependencies\nSite — no dependencies\nBird_nests — needs Site and Species\nBird_eggs — needs Bird_nests\nsnow_survey — no dependencies\nspecies_presence — no dependencies\n\n\nWhat happens if you get the order wrong:\n-- Load Bird_nests before Species exists\nError: Foreign key constraint failed:\n  'barr' not found in Site(Code)\nThe database rejects the row to protect referential integrity."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#read-csv-auto",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#read-csv-auto",
     "title": "EDS 213",
     "section": "",
-    "text": "Loading from CSV: read_csv_auto\n\nDuckDB can create a table and populate it from a CSV in one statement:\nCREATE TABLE Species AS\nSELECT * FROM read_csv_auto('species.csv', nullstr = '');\n\n\nWhat this does:\n\nReads species.csv and infers column names from the header\nInfers the data type of each column from the values\nnullstr = '' treats blank cells as NULL (not empty string)\nCreates the table with those inferred types\nInserts all rows\n\n\n\n\nWhen you need more control, define the table first, then load:\nCREATE TABLE Site (\n    Code     VARCHAR PRIMARY KEY,\n    Latitude FLOAT CHECK (Latitude BETWEEN -90 AND 90)\n);\nINSERT INTO Site SELECT * FROM read_csv_auto('site.csv', nullstr = '');"
+    "text": "Loading from CSV: read_csv_auto\n\nDuckDB can create a table and populate it from a CSV in one statement:\nCREATE TABLE Species AS\nSELECT * FROM read_csv_auto('species.csv', nullstr = '');\n\n\nWhat this does:\n\nReads species.csv and infers column names from the header\nInfers the data type of each column from the values\nnullstr = '' treats blank cells as NULL (not empty string)\nCreates the table with those inferred types\nInserts all rows"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#load-lookup",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#load-lookup",
     "title": "EDS 213",
     "section": "",
-    "text": "Step 1: Load the lookup tables\n\nStart with the two tables that nothing else depends on.\n-- Species: 99 rows, one per species code\nCREATE TABLE Species AS\nSELECT * FROM read_csv_auto('species.csv', nullstr = '');\n\n-- Site: 16 rows, one per field site\nCREATE TABLE Site AS\nSELECT Code,\n       \"Site name\"                   AS Site_name,\n       Location,\n       Latitude,\n       Longitude,\n       \"Total_Study_Plot_Area_(ha)\"  AS Area\nFROM read_csv_auto('site.csv', nullstr = '');\n\nThe Site load uses column aliasing because the CSV headers have spaces and special characters. DuckDB lets you quote them with \"double quotes\"."
+    "text": "Step 1: Load the Species and Site Tables\n\nStart with the two tables that nothing else depends on.\n-- Species: 99 rows, one per species code\nCREATE TABLE Species AS\nSELECT * FROM read_csv_auto('species.csv', nullstr = '');\n\n-- Site: 16 rows, one per field site\nCREATE TABLE Site AS\nSELECT Code,\n       \"Site name\"                   AS Site_name,\n       Location,\n       Latitude,\n       Longitude,\n       \"Total_Study_Plot_Area_(ha)\"  AS Area\nFROM read_csv_auto('site.csv', nullstr = '');\n\nThe Site load uses column aliasing because the CSV headers have spaces and special characters. DuckDB lets you quote them with \"double quotes\"."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#load-observations",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#load-observations",
     "title": "EDS 213",
     "section": "",
-    "text": "Step 2: Load the observation tables\n\nNow load the tables with foreign keys — Site and Species are already in place.\n-- Bird_nests: 1,547 nests; each references a Site and a Species\nCREATE TABLE Bird_nests AS\nSELECT * FROM read_csv_auto('nests_big.csv', nullstr = '');\n\n-- Bird_eggs: 406 measurements; each references a Nest_ID\nCREATE TABLE Bird_eggs AS\nSELECT * FROM read_csv_auto('eggs_big.csv', nullstr = '');\n\n\nThen add the two tables you cleaned on Tuesday:\nCREATE TABLE snow_survey AS\nSELECT * FROM read_csv_auto('snow_survey.csv', nullstr = '');\n\nCREATE TABLE species_presence AS\nSELECT * FROM read_csv_auto('species_presence.csv', nullstr = '');"
+    "text": "Step 2: Load the observation tables\n\nNow load the tables with foreign keys.\n-- Bird_nests: 1,547 nests; each references a Site and a Species\nCREATE TABLE Bird_nests AS\nSELECT * FROM read_csv_auto('nests_big.csv', nullstr = '');\n\n-- Bird_eggs: 406 measurements; each references a Nest_ID\nCREATE TABLE Bird_eggs AS\nSELECT * FROM read_csv_auto('eggs_big.csv', nullstr = '');\n\n\nThen add the two tables you cleaned on Tuesday:\nCREATE TABLE snow_survey AS\nSELECT * FROM read_csv_auto('snow_survey.csv', nullstr = '');\n\nCREATE TABLE species_presence AS\nSELECT * FROM read_csv_auto('species_presence.csv', nullstr = '');"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#verify",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#verify",
     "title": "EDS 213",
     "section": "",
-    "text": "Step 3: Verify what loaded\n\nAlways confirm row counts after loading. A silent truncation is worse than an error.\nSELECT 'Species'          AS tbl, COUNT(*) AS n FROM Species\nUNION ALL\nSELECT 'Site',                     COUNT(*)     FROM Site\nUNION ALL\nSELECT 'Bird_nests',               COUNT(*)     FROM Bird_nests\nUNION ALL\nSELECT 'Bird_eggs',                COUNT(*)     FROM Bird_eggs\nUNION ALL\nSELECT 'snow_survey',              COUNT(*)     FROM snow_survey\nUNION ALL\nSELECT 'species_presence',         COUNT(*)     FROM species_presence;\n\nExpected counts:\n\n\n\nTable\nRows\n\n\n\n\nSpecies\n99\n\n\nSite\n16\n\n\nBird_nests\n1,547\n\n\nBird_eggs\n406"
+    "text": "Step 3: Verify what loaded\n\nUse the CLI meta-commands to confirm all six tables are there:\n-- List all tables in the database\n.tables\n\n-- Peek at a table to confirm it loaded correctly\nSELECT * FROM Site LIMIT 5;\nSELECT * FROM Species LIMIT 5;\n\n.tables should show all six: Bird_eggs, Bird_nests, Site, Species, snow_survey, species_presence"
   },
   {
     "objectID": "course-materials/discussion-materials/week2_duckdb_template.html#setup",
@@ -4562,5 +4562,173 @@
     "title": "Week 2: Building the ASDN database",
     "section": "Part 4: Verify the full database",
     "text": "Part 4: Verify the full database\n-- Check row counts for all six tables\nSELECT 'Species'          AS tbl, COUNT(*) AS n FROM Species\nUNION ALL\nSELECT 'Site',                     COUNT(*)     FROM Site\nUNION ALL\nSELECT 'Bird_nests',               COUNT(*)     FROM Bird_nests\nUNION ALL\nSELECT 'Bird_eggs',                COUNT(*)     FROM Bird_eggs\nUNION ALL\nSELECT 'snow_survey',              COUNT(*)     FROM snow_survey\nUNION ALL\nSELECT 'species_presence',         COUNT(*)     FROM species_presence;\nQuestion: Do all six tables have the row counts you expected? If any count is 0 or unexpected, what would you check first?"
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html#part-3-clean-snow_cover",
+    "href": "course-materials/keys/week2_cleaning_solution.html#part-3-clean-snow_cover",
+    "title": "Week 2: Cleaning ASDN data — Solution",
+    "section": "Part 3: Clean Snow_cover",
+    "text": "Part 3: Clean Snow_cover\n\n# Step 1: Replace non-numeric strings with NA\nsnow &lt;- snow |&gt;\n  mutate(Snow_cover = case_when(\n    Snow_cover %in% c(\".\", \"-\", \"n/a\", \"unk\", \"&lt;1\") ~ NA_character_,\n    TRUE ~ Snow_cover\n  ))\n\n# Step 2: Cast to numeric\nsnow &lt;- snow |&gt;\n  mutate(Snow_cover = as.numeric(Snow_cover))\n\nsum(is.na(snow$Snow_cover))\n\n[1] 797\n\n\n\nTeaching note: \"&lt;1\" becomes NA after the replacement — we could instead assign it 0.5 (the midpoint of [0, 1)), but for this exercise NA is safer since we don’t know the true value. Ask students to discuss the tradeoff: imputing a value vs. treating it as missing.\n\n\n# Step 3: Check for out-of-range values\nsnow |&gt;\n  filter(Snow_cover &gt; 100)\n\n# A tibble: 2 × 11\n  Site   Year Date       Plot  Location Snow_cover Water_cover Land_cover\n  &lt;chr&gt; &lt;dbl&gt; &lt;date&gt;     &lt;chr&gt; &lt;chr&gt;         &lt;dbl&gt; &lt;chr&gt;       &lt;chr&gt;     \n1 barr   2011 2011-05-31 brw3  d10             200 0           -100      \n2 barr   2007 2007-06-05 brw1  j6              470 0           0         \n# ℹ 3 more variables: Total_cover &lt;chr&gt;, Observer &lt;chr&gt;, Notes &lt;chr&gt;\n\n\n\nTeaching note: Values of 200 and 470 are clearly data entry errors — snow cover cannot exceed 100%. Show students that these are real rows in a real dataset, not invented problems.\n\n\n# Step 4: Replace out-of-range values with NA\nsnow &lt;- snow |&gt;\n  mutate(Snow_cover = if_else(Snow_cover &gt; 100, NA_real_, Snow_cover))\n\n# Verify no values remain above 100\nmax(snow$Snow_cover, na.rm = TRUE)\n\n[1] 100"
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html#part-4-write-the-clean-snow-survey-csv",
+    "href": "course-materials/keys/week2_cleaning_solution.html#part-4-write-the-clean-snow-survey-csv",
+    "title": "Week 2: Cleaning ASDN data — Solution",
+    "section": "Part 4: Write the clean snow survey CSV",
+    "text": "Part 4: Write the clean snow survey CSV\n\nglimpse(snow)\n\nRows: 42,830\nColumns: 11\n$ Site        &lt;chr&gt; \"barr\", \"barr\", \"barr\", \"barr\", \"barr\", \"barr\", \"barr\", \"b…\n$ Year        &lt;dbl&gt; 2011, 2011, 2011, 2011, 2011, 2011, 2011, 2011, 2011, 2011…\n$ Date        &lt;date&gt; 2011-05-29, 2011-05-29, 2011-05-29, 2011-05-29, 2011-05-2…\n$ Plot        &lt;chr&gt; \"brw1\", \"brw1\", \"brw1\", \"brw1\", \"brw1\", \"brw1\", \"brw1\", \"b…\n$ Location    &lt;chr&gt; \"b10\", \"b12\", \"b2\", \"b4\", \"b6\", \"b8\", \"d10\", \"d12\", \"d2\", …\n$ Snow_cover  &lt;dbl&gt; 90, 100, 90, 100, 95, 95, 95, 90, 95, 95, 90, 90, 95, 90, …\n$ Water_cover &lt;chr&gt; \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"10\", \"0…\n$ Land_cover  &lt;chr&gt; \"10\", \"0\", \"10\", \"0\", \"5\", \"5\", \"5\", \"10\", \"5\", \"5\", \"0\", …\n$ Total_cover &lt;chr&gt; \"100\", \"100\", \"100\", \"100\", \"100\", \"100\", \"100\", \"100\", \"1…\n$ Observer    &lt;chr&gt; \"adoll\", \"adoll\", \"adoll\", \"adoll\", \"adoll\", \"adoll\", \"ado…\n$ Notes       &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…\n\nwrite_csv(snow, \"snow_survey.csv\", na = \"\")\n\n# Confirm row counts match — no rows dropped\nnrow(read_csv(\"ASDN_Snow_survey.csv\"))\n\nRows: 42830 Columns: 11\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr (10): Site, Date, Plot, Location, Snow_cover, Water_cover, Land_cover, T...\ndbl  (1): Year\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n\n[1] 42830\n\nnrow(read_csv(\"snow_survey.csv\"))\n\nRows: 42830 Columns: 11\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr  (8): Site, Plot, Location, Water_cover, Land_cover, Total_cover, Observ...\ndbl  (2): Year, Snow_cover\ndate (1): Date\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n\n[1] 42830\n\n\n\nTeaching note: na = \"\" writes NA values as blank cells. When DuckDB reads this CSV with nullstr = '', blanks become NULL in the database — which is exactly what we want. If you used na = \"NA\", DuckDB would see the string \"NA\" in numeric columns and throw a type conversion error."
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html#part-5-reformat-daily-species-data",
+    "href": "course-materials/keys/week2_cleaning_solution.html#part-5-reformat-daily-species-data",
+    "title": "Week 2: Cleaning ASDN data — Solution",
+    "section": "Part 5: Reformat daily species data",
+    "text": "Part 5: Reformat daily species data\n\ndaily &lt;- read_csv(\"ASDN_Daily_species.csv\")\n\nWarning: One or more parsing issues, call `problems()` on your data frame for details,\ne.g.:\n  dat &lt;- vroom(...)\n  problems(dat)\n\n\nRows: 3367 Columns: 357\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr (125): Site, Date, All_obs_reported, Aleutian_Tern, American_Bittern, Am...\ndbl (232): Year, Jdate, Num_observers, Observer_hours, Alder_Flycatcher, Ame...\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\nncol(daily)\n\n[1] 357\n\n\n\nTeaching note: Point out the number of columns (300+). Each one represents a species. This is the classic wide-format problem: schema changes with every new species discovered. A long-format table is stable — adding a new species means adding rows, not columns.\nTeaching note: values_transform = list(Obs = as.character) is required here. read_csv infers some species columns as double (those containing only 0/1/2) and others as character (those containing \"X\"). Without the transform, pivot_longer will error trying to combine the two types into one column. Coercing everything to character first is safe because the next step converts to integer anyway.\n\n\nspecies_long &lt;- daily |&gt;\n  select(-c(Jdate, Num_observers, All_obs_reported, Observer_hours)) |&gt;\n  pivot_longer(\n    cols             = -c(Year, Site, Date),\n    names_to         = \"Species\",\n    values_to        = \"Obs\",\n    values_transform = list(Obs = as.character)\n  )\n\nnrow(species_long)\n\n[1] 1178450\n\n\n\n# Remove zero observations, convert X to 1, fix dates\nspecies_long &lt;- species_long |&gt;\n  filter(Obs != \"0\") |&gt;\n  mutate(\n    Obs  = if_else(Obs == \"X\", \"1\", Obs),\n    Obs  = as.integer(Obs),\n    Date = dmy(Date)\n  ) |&gt;\n  filter(!is.na(Obs))\n\nWarning: There were 2 warnings in `mutate()`.\nThe first warning was:\nℹ In argument: `Obs = as.integer(Obs)`.\nCaused by warning:\n! NAs introduced by coercion\nℹ Run `dplyr::last_dplyr_warnings()` to see the 1 remaining warning.\n\nnrow(species_long)\n\n[1] 85391\n\n\n\nTeaching note: After filtering zeros, the row count drops dramatically — most species are absent on most days at most sites. \"X\" means the species was present but not counted (e.g., abundant flocking species). We convert it to 1 to represent presence. Ask students: if the question is “was this species seen?”, is 1 the right value? What if the question is “how many individuals?”"
+  },
+  {
+    "objectID": "course-materials/keys/week2_cleaning_solution.html#part-6-write-the-clean-species-csv",
+    "href": "course-materials/keys/week2_cleaning_solution.html#part-6-write-the-clean-species-csv",
+    "title": "Week 2: Cleaning ASDN data — Solution",
+    "section": "Part 6: Write the clean species CSV",
+    "text": "Part 6: Write the clean species CSV\n\nwrite_csv(species_long, \"species_presence.csv\", na = \"\")"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_cleaning_download.html",
+    "href": "course-materials/in_class_coding/week2_cleaning_download.html",
+    "title": "Week 2 cleaning template",
+    "section": "",
+    "text": "Your download should start automatically. If it doesn’t, click here."
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_duckdb_template.html",
+    "href": "course-materials/in_class_coding/week2_duckdb_template.html",
+    "title": "Week 2: Building the ASDN database",
+    "section": "",
+    "text": "In this activity you will build the full ASDN (Arctic Shorebird Demographics Network) database by loading six CSV files into DuckDB. The database you create today is the one you will query next week.\nThe six tables, in the order you will load them:\n\n\n\nTable\nFile\nRows\n\n\n\n\nSpecies\nspecies.csv\n99\n\n\nSite\nsite.csv\n16\n\n\nBird_nests\nnests_big.csv\n~1,547\n\n\nBird_eggs\neggs_big.csv\n~406\n\n\nsnow_survey\nsnow_survey.csv (from Tuesday)\n~4,000\n\n\nspecies_presence\nspecies_presence.csv (from Tuesday)\n~8,000"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#overview",
+    "href": "course-materials/in_class_coding/week2_duckdb_template.html#overview",
+    "title": "Week 2: Building the ASDN database",
+    "section": "",
+    "text": "In this activity you will build the full ASDN (Arctic Shorebird Demographics Network) database by loading six CSV files into DuckDB. The database you create today is the one you will query next week.\nThe six tables, in the order you will load them:\n\n\n\nTable\nFile\nRows\n\n\n\n\nSpecies\nspecies.csv\n99\n\n\nSite\nsite.csv\n16\n\n\nBird_nests\nnests_big.csv\n~1,547\n\n\nBird_eggs\neggs_big.csv\n~406\n\n\nsnow_survey\nsnow_survey.csv (from Tuesday)\n~4,000\n\n\nspecies_presence\nspecies_presence.csv (from Tuesday)\n~8,000"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#setup",
+    "href": "course-materials/in_class_coding/week2_duckdb_template.html#setup",
+    "title": "Week 2: Building the ASDN database",
+    "section": "Setup",
+    "text": "Setup\nDownload the four data files linked on the course website (species.csv, site.csv, nests_big.csv, eggs_big.csv) and place them in your working directory alongside snow_survey.csv and species_presence.csv from Tuesday.\nCreate a new file called load_asdn.sql. You will write your SQL there and run it all at once:\nduckdb ASDN.duckdb\n.read load_asdn.sql"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#part-1-load-the-lookup-tables",
+    "href": "course-materials/in_class_coding/week2_duckdb_template.html#part-1-load-the-lookup-tables",
+    "title": "Week 2: Building the ASDN database",
+    "section": "Part 1: Load the lookup tables",
+    "text": "Part 1: Load the lookup tables\nThese two tables have no foreign keys, so they can be loaded first.\n-- Species: one row per species code\nCREATE TABLE Species AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Site: one row per field site\n-- The CSV has column names with spaces, so we rename them here\nCREATE TABLE Site AS\nSELECT Code,\n       ___ AS Site_name,\n       Location,\n       Latitude,\n       Longitude,\n       ___ AS Area\nFROM read_csv_auto('site.csv', nullstr = '');\n\n-- Verify\nDESCRIBE Species;\nDESCRIBE Site;\nSELECT * FROM Site LIMIT 5;\nQuestion: Open site.csv in a text editor. What are the exact column names for site name and area? Why do we need to rename them?"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#part-2-load-the-observation-tables",
+    "href": "course-materials/in_class_coding/week2_duckdb_template.html#part-2-load-the-observation-tables",
+    "title": "Week 2: Building the ASDN database",
+    "section": "Part 2: Load the observation tables",
+    "text": "Part 2: Load the observation tables\nThese tables reference Site and Species, so those must already be loaded.\n-- Bird_nests: each nest belongs to a site and a species\nCREATE TABLE Bird_nests AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Bird_eggs: each egg measurement belongs to a nest\nCREATE TABLE Bird_eggs AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\nQuestion: What would happen if you tried to load Bird_nests before loading Site?"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#part-3-load-the-cleaned-survey-data",
+    "href": "course-materials/in_class_coding/week2_duckdb_template.html#part-3-load-the-cleaned-survey-data",
+    "title": "Week 2: Building the ASDN database",
+    "section": "Part 3: Load the cleaned survey data",
+    "text": "Part 3: Load the cleaned survey data\n-- Snow survey: the data you cleaned on Tuesday\nCREATE TABLE snow_survey AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Species presence: the long-format table you created on Tuesday\nCREATE TABLE species_presence AS\nSELECT * FROM read_csv_auto(___, nullstr = '');"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#part-4-verify-the-full-database",
+    "href": "course-materials/in_class_coding/week2_duckdb_template.html#part-4-verify-the-full-database",
+    "title": "Week 2: Building the ASDN database",
+    "section": "Part 4: Verify the full database",
+    "text": "Part 4: Verify the full database\nFirst confirm all six tables are present:\n-- List all tables in the database\n.tables\n.tables should show all six: Bird_eggs, Bird_nests, Site, Species, snow_survey, species_presence\nThen peek at a few tables to confirm they loaded correctly:\nSELECT * FROM Site LIMIT 5;\nSELECT * FROM Species LIMIT 5;\nQuestion: Do all six tables appear? Pick one table and inspect it — do the column names and types look right?"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#reflection",
+    "href": "course-materials/in_class_coding/week2_duckdb_template.html#reflection",
+    "title": "Week 2: Building the ASDN database",
+    "section": "Reflection",
+    "text": "Reflection\n\nWhich of the six data quality issues from Tuesday’s lecture did the snow survey data demonstrate?\nWhat would have happened if you loaded the raw (uncleaned) ASDN_Snow_survey.csv directly instead of your cleaned version?\nWe used nullstr = '' in read_csv_auto. What would happen if we forgot it?\nWhy did we have to load Species and Site before Bird_nests?"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_cleaning_template.html",
+    "href": "course-materials/in_class_coding/week2_cleaning_template.html",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "",
+    "text": "In this activity you will clean two files from the Arctic Shorebird Demographics Network (ASDN) dataset and prepare them for database ingest.\n\nPart 1–4: Clean the Snow_cover column of the snow survey data\nPart 5–6: Reformat the daily species data from wide to long format"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_cleaning_template.html#overview",
+    "href": "course-materials/in_class_coding/week2_cleaning_template.html#overview",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "",
+    "text": "In this activity you will clean two files from the Arctic Shorebird Demographics Network (ASDN) dataset and prepare them for database ingest.\n\nPart 1–4: Clean the Snow_cover column of the snow survey data\nPart 5–6: Reformat the daily species data from wide to long format"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_cleaning_template.html#setup",
+    "href": "course-materials/in_class_coding/week2_cleaning_template.html#setup",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "Setup",
+    "text": "Setup\n\nlibrary(tidyverse)\nlibrary(lubridate)\n\nDownload the raw data files:\n\ndownload.file(\n  \"https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Snow_survey.csv\",\n  \"ASDN_Snow_survey.csv\"\n)\n\ndownload.file(\n  \"https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Daily_species.csv\",\n  \"ASDN_Daily_species.csv\"\n)"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_cleaning_template.html#part-1-inspect-the-snow-survey",
+    "href": "course-materials/in_class_coding/week2_cleaning_template.html#part-1-inspect-the-snow-survey",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "Part 1: Inspect the snow survey",
+    "text": "Part 1: Inspect the snow survey\nLoad the snow survey and explore its structure.\n\n# Load the data\nsnow &lt;- ___\n\n# Inspect column names and types\n___\n\n# How many rows and columns?\n___\n\nQuestion: What data type did R assign to Snow_cover? What data type did it assign to Date? Why are both a problem for database ingest?\n\n# Find all unique values in Snow_cover\n# Hint: use count() or distinct()\n___\n\nQuestion: Which values are clearly not numeric percentages? List them."
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_cleaning_template.html#part-2-fix-dates",
+    "href": "course-materials/in_class_coding/week2_cleaning_template.html#part-2-fix-dates",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "Part 2: Fix dates",
+    "text": "Part 2: Fix dates\nThe Date column uses an abbreviated format (29-May-11) instead of ISO 8601. Parse it with dmy() from lubridate.\n\nsnow &lt;- snow |&gt;\n  mutate(Date = ___)\n\n# Verify: class should be \"Date\"\nclass(snow$Date)\n\n# Verify: range should be within the ASDN study period\nrange(snow$Date, na.rm = TRUE)"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_cleaning_template.html#part-3-clean-snow_cover",
+    "href": "course-materials/in_class_coding/week2_cleaning_template.html#part-3-clean-snow_cover",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "Part 3: Clean Snow_cover",
+    "text": "Part 3: Clean Snow_cover\nReplace all non-numeric indicators with NA, then cast to numeric.\n\n# Step 1: Replace known non-numeric strings with NA\nsnow &lt;- snow |&gt;\n  mutate(Snow_cover = case_when(\n    Snow_cover %in% c(___, ___, ___, ___, ___) ~ NA_character_,\n    TRUE ~ Snow_cover\n  ))\n\n# Step 2: Cast to numeric\nsnow &lt;- snow |&gt;\n  mutate(Snow_cover = ___)\n\n# How many NAs are there now?\nsum(is.na(snow$Snow_cover))\n\nQuestion: What happens to \"&lt;1\" when you cast it with as.numeric()? Is that acceptable?\n\n# Step 3: Check for out-of-range values (percentages must be 0–100)\nsnow |&gt;\n  filter(___)\n\nQuestion: What values are out of range? What should you do with them?\n\n# Step 4: Replace out-of-range values with NA\nsnow &lt;- snow |&gt;\n  mutate(Snow_cover = ___)"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_cleaning_template.html#part-4-write-the-clean-snow-survey-csv",
+    "href": "course-materials/in_class_coding/week2_cleaning_template.html#part-4-write-the-clean-snow-survey-csv",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "Part 4: Write the clean snow survey CSV",
+    "text": "Part 4: Write the clean snow survey CSV\n\n# Write to a new file — na = \"\" so DuckDB reads blanks as NULL\nwrite_csv(snow, \"snow_survey.csv\", na = \"\")\n\n# Confirm row counts match — no rows should be dropped\nnrow(read_csv(\"ASDN_Snow_survey.csv\"))\nnrow(read_csv(\"snow_survey.csv\"))"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_cleaning_template.html#part-5-reformat-daily-species-data",
+    "href": "course-materials/in_class_coding/week2_cleaning_template.html#part-5-reformat-daily-species-data",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "Part 5: Reformat daily species data",
+    "text": "Part 5: Reformat daily species data\nThe ASDN_Daily_species.csv file is in wide format: each species is its own column, with values representing counts (or \"X\" for present-but-uncounted).\n\n# Load the data\ndaily &lt;- read_csv(\"ASDN_Daily_species.csv\")\n\nWarning: One or more parsing issues, call `problems()` on your data frame for details,\ne.g.:\n  dat &lt;- vroom(...)\n  problems(dat)\n\n\nRows: 3367 Columns: 357\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr (125): Site, Date, All_obs_reported, Aleutian_Tern, American_Bittern, Am...\ndbl (232): Year, Jdate, Num_observers, Observer_hours, Alder_Flycatcher, Ame...\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n# How many columns? How many are species columns?\nncol(daily)\n\n[1] 357\n\n\nQuestion: Why is this wide format a problem for a relational database? What would happen if a new species was discovered during a future field season?\n\n# Pivot to long format\n# Keep Year, Site, Date as identifier columns\n# Species names → \"Species\" column\n# Counts → \"Obs\" column\nspecies_long &lt;- daily |&gt;\n  select(-c(Jdate, Num_observers, All_obs_reported, Observer_hours)) |&gt;\n  pivot_longer(\n    cols             = ___,          # which columns to pivot\n    names_to         = ___,          # name for the new species column\n    values_to        = ___,          # name for the new count column\n    values_transform = list(Obs = as.character)\n  )\n\nnrow(species_long)\n\n\n# Remove zero-count rows and convert \"X\" to 1\nspecies_long &lt;- species_long |&gt;\n  filter(___) |&gt;                              # drop Obs == \"0\"\n  mutate(\n    Obs = if_else(Obs == \"X\", \"1\", Obs),      # X → 1\n    Obs = as.integer(Obs)\n  ) |&gt;\n  filter(!is.na(Obs))\n\n# Fix the date format\nspecies_long &lt;- species_long |&gt;\n  mutate(Date = ___)\n\nnrow(species_long)\n\nQuestion: How many rows does the long-format table have? How does this compare to the wide-format table?"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week2_cleaning_template.html#part-6-write-the-clean-species-csv",
+    "href": "course-materials/in_class_coding/week2_cleaning_template.html#part-6-write-the-clean-species-csv",
+    "title": "Week 2: Cleaning ASDN data",
+    "section": "Part 6: Write the clean species CSV",
+    "text": "Part 6: Write the clean species CSV\n\nwrite_csv(species_long, \"species_presence.csv\", na = \"\")"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week1-discussion-slides.html#title-slide",
+    "href": "course-materials/in_class_coding/week1-discussion-slides.html#title-slide",
+    "title": "EDS 213",
+    "section": "",
+    "text": "EDS 240: Discussion 1\nToday’s topic here\n\nWeek 1 | January 7th, 2024"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week1-discussion-slides.html#slide-slug-here",
+    "href": "course-materials/in_class_coding/week1-discussion-slides.html#slide-slug-here",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Slide title"
   }
 ]

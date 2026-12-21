@@ -17,6 +17,7 @@ In this activity you will clean two files from the **Arctic Shorebird Demographi
 
 ```{r}
 #| message: false
+#| warning: false
 library(tidyverse)
 library(lubridate)
 ```
@@ -144,7 +145,6 @@ nrow(read_csv("snow_survey.csv"))
 The `ASDN_Daily_species.csv` file is in **wide format**: each species is its own column, with values representing counts (or `"X"` for present-but-uncounted).
 
 ```{r}
-#| eval: false
 # Load the data
 daily <- read_csv("ASDN_Daily_species.csv")
 
@@ -163,9 +163,10 @@ ncol(daily)
 species_long <- daily |>
   select(-c(Jdate, Num_observers, All_obs_reported, Observer_hours)) |>
   pivot_longer(
-    cols     = ___,          # which columns to pivot
-    names_to = ___,          # name for the new species column
-    values_to = ___          # name for the new count column
+    cols             = ___,          # which columns to pivot
+    names_to         = ___,          # name for the new species column
+    values_to        = ___,          # name for the new count column
+    values_transform = list(Obs = as.character)
   )
 
 nrow(species_long)

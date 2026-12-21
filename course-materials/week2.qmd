@@ -11,16 +11,16 @@ description: "Database normalization, tidy data principles, and preparing data f
 | | |
 |---|---|
 | **Lecture slides** | [Lecture 2.1: Normalization and data cleaning](lecture-slides/lecture2.1-slides.qmd){target="_blank"} |
-| **Coding activity (R)** | [Download Week 2 cleaning template here](discussion-materials/week2_cleaning_download.qmd) |
+| **Coding activity** | [Download Week 2 cleaning template here](in_class_coding/week2_cleaning_download.qmd) |
 | **Worksheet** | [Worksheet 2.1](worksheets/ws2.1.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
-### Thursday, January 14 — A tour of DuckDB + live coding
+### Thursday, January 14 — A tour of DuckDB 
 
 | | |
 |---|---|
 | **Lecture slides** | [Lecture 2.2: DuckDB and Database Ingestion](lecture-slides/lecture2.2-slides.qmd){target="_blank"} |
-| **Coding activity** | [Week 2 DuckDB template](discussion-materials/week2_duckdb_template.qmd) — download and open in Positron |
+| **Coding activity** | [Download Week 2 DuckDB template here](in_class_coding/week2_duckdb_template.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
 ## {{< fa flask title="a flask" >}} Lab {#lab}

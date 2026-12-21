@@ -120,14 +120,17 @@ ncol(daily)
 ```
 
 > **Teaching note:** Point out the number of columns (300+). Each one represents a species. This is the classic wide-format problem: schema changes with every new species discovered. A long-format table is stable — adding a new species means adding rows, not columns.
+>
+> **Teaching note:** `values_transform = list(Obs = as.character)` is required here. `read_csv` infers some species columns as `double` (those containing only 0/1/2) and others as `character` (those containing `"X"`). Without the transform, `pivot_longer` will error trying to combine the two types into one column. Coercing everything to character first is safe because the next step converts to integer anyway.
 
 ```{r}
 species_long <- daily |>
   select(-c(Jdate, Num_observers, All_obs_reported, Observer_hours)) |>
   pivot_longer(
-    cols      = -c(Year, Site, Date),
-    names_to  = "Species",
-    values_to = "Obs"
+    cols             = -c(Year, Site, Date),
+    names_to         = "Species",
+    values_to        = "Obs",
+    values_transform = list(Obs = as.character)
   )
 
 nrow(species_long)

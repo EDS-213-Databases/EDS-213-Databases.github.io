@@ -1,0 +1,202 @@
+---
+title: "Week 2: Cleaning ASDN data"
+subtitle: "EDS 213 | Tuesday, January 12, 2027"
+format: html
+---
+
+## Overview
+
+In this activity you will clean two files from the **Arctic Shorebird Demographics Network (ASDN)** dataset and prepare them for database ingest.
+
+- **Part 1–4:** Clean the `Snow_cover` column of the snow survey data
+- **Part 5–6:** Reformat the daily species data from wide to long format
+
+---
+
+## Setup
+
+```{r}
+#| message: false
+#| warning: false
+library(tidyverse)
+library(lubridate)
+```
+
+Download the raw data files:
+
+```{r}
+download.file(
+  "https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Snow_survey.csv",
+  "ASDN_Snow_survey.csv"
+)
+
+download.file(
+  "https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Daily_species.csv",
+  "ASDN_Daily_species.csv"
+)
+```
+
+---
+
+## Part 1: Inspect the snow survey
+
+Load the snow survey and explore its structure.
+
+```{r}
+#| eval: false
+# Load the data
+snow <- ___
+
+# Inspect column names and types
+___
+
+# How many rows and columns?
+___
+```
+
+**Question:** What data type did R assign to `Snow_cover`? What data type did it assign to `Date`? Why are both a problem for database ingest?
+
+```{r}
+#| eval: false
+# Find all unique values in Snow_cover
+# Hint: use count() or distinct()
+___
+```
+
+**Question:** Which values are clearly not numeric percentages? List them.
+
+---
+
+## Part 2: Fix dates
+
+The `Date` column uses an abbreviated format (`29-May-11`) instead of ISO 8601. Parse it with `dmy()` from lubridate.
+
+```{r}
+#| eval: false
+snow <- snow |>
+  mutate(Date = ___)
+
+# Verify: class should be "Date"
+class(snow$Date)
+
+# Verify: range should be within the ASDN study period
+range(snow$Date, na.rm = TRUE)
+```
+
+---
+
+## Part 3: Clean Snow_cover
+
+Replace all non-numeric indicators with `NA`, then cast to numeric.
+
+```{r}
+#| eval: false
+# Step 1: Replace known non-numeric strings with NA
+snow <- snow |>
+  mutate(Snow_cover = case_when(
+    Snow_cover %in% c(___, ___, ___, ___, ___) ~ NA_character_,
+    TRUE ~ Snow_cover
+  ))
+
+# Step 2: Cast to numeric
+snow <- snow |>
+  mutate(Snow_cover = ___)
+
+# How many NAs are there now?
+sum(is.na(snow$Snow_cover))
+```
+
+**Question:** What happens to `"<1"` when you cast it with `as.numeric()`? Is that acceptable?
+
+```{r}
+#| eval: false
+# Step 3: Check for out-of-range values (percentages must be 0–100)
+snow |>
+  filter(___)
+```
+
+**Question:** What values are out of range? What should you do with them?
+
+```{r}
+#| eval: false
+# Step 4: Replace out-of-range values with NA
+snow <- snow |>
+  mutate(Snow_cover = ___)
+```
+
+---
+
+## Part 4: Write the clean snow survey CSV
+
+```{r}
+#| eval: false
+# Write to a new file — na = "" so DuckDB reads blanks as NULL
+write_csv(snow, "snow_survey.csv", na = "")
+
+# Confirm row counts match — no rows should be dropped
+nrow(read_csv("ASDN_Snow_survey.csv"))
+nrow(read_csv("snow_survey.csv"))
+```
+
+---
+
+## Part 5: Reformat daily species data
+
+The `ASDN_Daily_species.csv` file is in **wide format**: each species is its own column, with values representing counts (or `"X"` for present-but-uncounted).
+
+```{r}
+# Load the data
+daily <- read_csv("ASDN_Daily_species.csv")
+
+# How many columns? How many are species columns?
+ncol(daily)
+```
+
+**Question:** Why is this wide format a problem for a relational database? What would happen if a new species was discovered during a future field season?
+
+```{r}
+#| eval: false
+# Pivot to long format
+# Keep Year, Site, Date as identifier columns
+# Species names → "Species" column
+# Counts → "Obs" column
+species_long <- daily |>
+  select(-c(Jdate, Num_observers, All_obs_reported, Observer_hours)) |>
+  pivot_longer(
+    cols             = ___,          # which columns to pivot
+    names_to         = ___,          # name for the new species column
+    values_to        = ___,          # name for the new count column
+    values_transform = list(Obs = as.character)
+  )
+
+nrow(species_long)
+```
+
+```{r}
+#| eval: false
+# Remove zero-count rows and convert "X" to 1
+species_long <- species_long |>
+  filter(___) |>                              # drop Obs == "0"
+  mutate(
+    Obs = if_else(Obs == "X", "1", Obs),      # X → 1
+    Obs = as.integer(Obs)
+  ) |>
+  filter(!is.na(Obs))
+
+# Fix the date format
+species_long <- species_long |>
+  mutate(Date = ___)
+
+nrow(species_long)
+```
+
+**Question:** How many rows does the long-format table have? How does this compare to the wide-format table?
+
+---
+
+## Part 6: Write the clean species CSV
+
+```{r}
+#| eval: false
+write_csv(species_long, "species_presence.csv", na = "")
+```

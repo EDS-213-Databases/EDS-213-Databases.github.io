@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Week 2: Cleaning stream chemistry data — Solution – EDS 213</title>
+<title>Week 2: Cleaning ASDN data — Solution – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -281,8 +281,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-page-left">
-      <h1 class="title">Week 2: Cleaning stream chemistry data — Solution</h1>
-            <p class="subtitle lead">EDS 213 | Thursday, January 14, 2027</p>
+      <h1 class="title">Week 2: Cleaning ASDN data — Solution</h1>
+            <p class="subtitle lead">EDS 213 | Tuesday, January 12, 2027</p>
                       </div>
   </div>
     
@@ -306,10 +306,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#setup" id="toc-setup" class="nav-link active" data-scroll-target="#setup">Setup</a></li>
   <li><a href="#part-1-inspect" id="toc-part-1-inspect" class="nav-link" data-scroll-target="#part-1-inspect">Part 1: Inspect</a></li>
   <li><a href="#part-2-fix-dates" id="toc-part-2-fix-dates" class="nav-link" data-scroll-target="#part-2-fix-dates">Part 2: Fix dates</a></li>
-  <li><a href="#part-3-standardize-missing-values" id="toc-part-3-standardize-missing-values" class="nav-link" data-scroll-target="#part-3-standardize-missing-values">Part 3: Standardize missing values</a></li>
-  <li><a href="#part-4-standardize-site-names" id="toc-part-4-standardize-site-names" class="nav-link" data-scroll-target="#part-4-standardize-site-names">Part 4: Standardize site names</a></li>
-  <li><a href="#part-5-write-the-clean-file" id="toc-part-5-write-the-clean-file" class="nav-link" data-scroll-target="#part-5-write-the-clean-file">Part 5: Write the clean file</a></li>
-  <li><a href="#part-6-load-into-duckdb" id="toc-part-6-load-into-duckdb" class="nav-link" data-scroll-target="#part-6-load-into-duckdb">Part 6: Load into DuckDB</a></li>
+  <li><a href="#part-3-clean-snow_cover" id="toc-part-3-clean-snow_cover" class="nav-link" data-scroll-target="#part-3-clean-snow_cover">Part 3: Clean Snow_cover</a></li>
+  <li><a href="#part-4-write-the-clean-snow-survey-csv" id="toc-part-4-write-the-clean-snow-survey-csv" class="nav-link" data-scroll-target="#part-4-write-the-clean-snow-survey-csv">Part 4: Write the clean snow survey CSV</a></li>
+  <li><a href="#part-5-reformat-daily-species-data" id="toc-part-5-reformat-daily-species-data" class="nav-link" data-scroll-target="#part-5-reformat-daily-species-data">Part 5: Reformat daily species data</a></li>
+  <li><a href="#part-6-write-the-clean-species-csv" id="toc-part-6-write-the-clean-species-csv" class="nav-link" data-scroll-target="#part-6-write-the-clean-species-csv">Part 6: Write the clean species CSV</a></li>
   <li><a href="#reflection-answers" id="toc-reflection-answers" class="nav-link" data-scroll-target="#reflection-answers">Reflection answers</a></li>
   </ul>
 </nav>
@@ -350,264 +350,343 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">download.file</span>(</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"https://raw.githubusercontent.com/EDS-213-Databases/EDS-213-Databases.github.io/main/course-materials/data/stream_chemistry_dirty.csv"</span>,</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"stream_chemistry_dirty.csv"</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Snow_survey.csv"</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"ASDN_Snow_survey.csv"</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">download.file</span>(</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"https://raw.githubusercontent.com/UCSB-Library-Research-Data-Services/bren-meds213-data-cleaning/main/data/raw/ASDN_Daily_species.csv"</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"ASDN_Daily_species.csv"</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <hr>
 </section>
 <section id="part-1-inspect" class="level2">
 <h2 class="anchored" data-anchor-id="part-1-inspect">Part 1: Inspect</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>chem <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"stream_chemistry_dirty.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>snow <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"ASDN_Snow_survey.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>Rows: 46 Columns: 11
+<pre><code>Rows: 42830 Columns: 11
 ── Column specification ────────────────────────────────────────────────────────
 Delimiter: ","
-chr (7): site_code, site_name, timestamp_local, tdn_uM, tdp_uM, tpc_uM, tpn_uM
-dbl (4): nh4_uM, no3_uM, po4_uM, spec_cond_uSpercm
+chr (10): Site, Date, Plot, Location, Snow_cover, Water_cover, Land_cover, T...
+dbl  (1): Year
 
 ℹ Use `spec()` to retrieve the full column specification for this data.
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(chem)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(snow)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Rows: 46
+<pre><code>Rows: 42,830
 Columns: 11
-$ site_code         &lt;chr&gt; "AB00", "AB00", "AB00", "AB00", "AB00", "AB00", "AB0…
-$ site_name         &lt;chr&gt; "Arroyo Burro", "Arroyo Burro", "Arroyo Burro", "Arr…
-$ timestamp_local   &lt;chr&gt; "2000-10-23T00:00:00", "10/26/2000", "October 30 200…
-$ nh4_uM            &lt;dbl&gt; 0.3, 11.9, 2.1, 0.0, 1.4, 4.8, 2.9, 7.2, 0.5, 33.3, …
-$ no3_uM            &lt;dbl&gt; 92.4, 66.2, 56.6, 42.1, 38.7, 112.3, 88.1, 203.4, 0.…
-$ po4_uM            &lt;dbl&gt; -999.0, -999.0, 19.6, 3.8, 2.1, 8.4, 5.6, 14.1, 1.1,…
-$ tdn_uM            &lt;chr&gt; "-999.0", "103.6", "127.9", "89.3", "N/A", "164.5", …
-$ tdp_uM            &lt;chr&gt; "-999.0", "1.7", "26.2", "4.2", "3.0", "9.1", "6.3",…
-$ tpc_uM            &lt;chr&gt; "-999.0", "-999.0", "-999.0", "221.5", "198.4", "nd"…
-$ tpn_uM            &lt;chr&gt; "-999.0", "-999.0", "-999.0", "18.3", "16.7", "nd", …
-$ spec_cond_uSpercm &lt;dbl&gt; -999, -999, -999, 312, 287, 345, 298, 412, 189, -999…</code></pre>
+$ Site        &lt;chr&gt; "barr", "barr", "barr", "barr", "barr", "barr", "barr", "b…
+$ Year        &lt;dbl&gt; 2011, 2011, 2011, 2011, 2011, 2011, 2011, 2011, 2011, 2011…
+$ Date        &lt;chr&gt; "29-May-11", "29-May-11", "29-May-11", "29-May-11", "29-Ma…
+$ Plot        &lt;chr&gt; "brw1", "brw1", "brw1", "brw1", "brw1", "brw1", "brw1", "b…
+$ Location    &lt;chr&gt; "b10", "b12", "b2", "b4", "b6", "b8", "d10", "d12", "d2", …
+$ Snow_cover  &lt;chr&gt; "90", "100", "90", "100", "95", "95", "95", "90", "95", "9…
+$ Water_cover &lt;chr&gt; "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "10", "0…
+$ Land_cover  &lt;chr&gt; "10", "0", "10", "0", "5", "5", "5", "10", "5", "5", "0", …
+$ Total_cover &lt;chr&gt; "100", "100", "100", "100", "100", "100", "100", "100", "1…
+$ Observer    &lt;chr&gt; "adoll", "adoll", "adoll", "adoll", "adoll", "adoll", "ado…
+$ Notes       &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(chem)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(snow)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 46 11</code></pre>
+<pre><code>[1] 42830    11</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">
-<p><strong>Teaching note:</strong> <code>timestamp_local</code> will be read as <code>character</code> because the column has mixed formats — R can’t silently pick one. If it were uniform ISO 8601 it would parse automatically.</p>
+<p><strong>Teaching note:</strong> <code>Snow_cover</code> loads as <code>character</code> because it contains non-numeric strings. <code>Date</code> also loads as <code>character</code> because the format <code>"29-May-11"</code> is not ISO 8601 and R doesn’t auto-parse it. Both need fixing before the data can be loaded into a typed database column.</p>
 </blockquote>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inconsistent site names — lowercase entries mixed with title case</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>chem <span class="sc">|&gt;</span> <span class="fu">count</span>(site_code, site_name) <span class="sc">|&gt;</span> <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>snow <span class="sc">|&gt;</span> <span class="fu">count</span>(Snow_cover) <span class="sc">|&gt;</span> <span class="fu">print</span>(<span class="at">n =</span> <span class="cn">Inf</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 11 × 3
-   site_code site_name             n
-   &lt;chr&gt;     &lt;chr&gt;             &lt;int&gt;
- 1 AB00      Arroyo Burro          7
- 2 AB00      arroyo burro          1
- 3 CP01      Carpinteria Creek     6
- 4 CP01      carpinteria creek     1
- 5 HO00      Honeydo Creek         6
- 6 HO00      honeydo creek         1
- 7 MC00      Mission Creek         7
- 8 MC00      mission creek         1
- 9 RG01      Refugio Creek         8
-10 RS02      Rattlesnake Creek     7
-11 RS02      rattlesnake creek     1</code></pre>
+<pre><code># A tibble: 62 × 2
+   Snow_cover     n
+   &lt;chr&gt;      &lt;int&gt;
+ 1 -             10
+ 2 .            568
+ 3 0          24823
+ 4 1             15
+ 5 1.25           1
+ 6 1.65           1
+ 7 10          2106
+ 8 10.45          1
+ 9 100         3086
+10 15           538
+11 16.4           1
+12 17             1
+13 17.5           1
+14 17.75          1
+15 2             21
+16 20          1286
+17 200            1
+18 25           373
+19 3              7
+20 3.5            1
+21 30          1007
+22 35           218
+23 4              2
+24 4.23           1
+25 40           935
+26 45           167
+27 46             1
+28 470            1
+29 5           1222
+30 50           853
+31 55           117
+32 57.2           1
+33 58             1
+34 6              2
+35 6.5            1
+36 6.75           1
+37 60           812
+38 64.7           1
+39 65           198
+40 70           802
+41 75           311
+42 77             1
+43 77.5           1
+44 8              2
+45 80           942
+46 85           327
+47 87             2
+48 88             2
+49 88.5           1
+50 9             36
+51 90          1181
+52 91.25          1
+53 93             3
+54 95           583
+55 96             3
+56 97             4
+57 98            16
+58 99            10
+59 &lt;1             1
+60 n/a            3
+61 unk            1
+62 &lt;NA&gt;         214</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">
-<p><strong>Teaching note:</strong> <code>"arroyo burro"</code> and <code>"Arroyo Burro"</code> are different strings. DuckDB will treat them as different sites — silent data quality issue.</p>
-</blockquote>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Suspicious numeric values — -999 is the missing value sentinel</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(chem <span class="sc">|&gt;</span> <span class="fu">select</span>(nh4_uM<span class="sc">:</span>spec_cond_uSpercm))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>     nh4_uM           no3_uM          po4_uM           tdn_uM         
- Min.   : 0.000   Min.   :  0.4   Min.   :-999.00   Length:46         
- 1st Qu.: 0.625   1st Qu.: 66.5   1st Qu.:   3.50   Class :character  
- Median : 1.950   Median :112.3   Median :   7.35   Mode  :character  
- Mean   : 5.650   Mean   :250.9   Mean   :-114.27                     
- 3rd Qu.: 7.950   3rd Qu.:374.8   3rd Qu.:  22.98                     
- Max.   :33.300   Max.   :923.4   Max.   :  74.20                     
-    tdp_uM             tpc_uM             tpn_uM          spec_cond_uSpercm
- Length:46          Length:46          Length:46          Min.   :-999.00  
- Class :character   Class :character   Class :character   1st Qu.:-999.00  
- Mode  :character   Mode  :character   Mode  :character   Median : 282.50  
-                                                          Mean   : -61.28  
-                                                          3rd Qu.: 375.25  
-                                                          Max.   : 834.00  </code></pre>
-</div>
-</div>
-<blockquote class="blockquote">
-<p><strong>Teaching note:</strong> Point out the min values of -999 across multiple columns, and that <code>tdn_uM</code> reads as character because of the <code>"N/A"</code> and <code>"nd"</code> strings mixed in.</p>
+<p><strong>Teaching note:</strong> Point out the non-numeric values: <code>"."</code>, <code>"-"</code>, <code>"n/a"</code>, <code>"unk"</code>, <code>"&lt;1"</code>. Also highlight the out-of-range values: <code>200</code> and <code>470</code>. Ask students what each likely represents in the field — <code>"."</code> and <code>"-"</code> are probably recorder shortcuts for “no data”, <code>"unk"</code> is unknown, <code>"&lt;1"</code> means less than 1% coverage, and 200/470 are data entry errors.</p>
 </blockquote>
 <hr>
 </section>
 <section id="part-2-fix-dates" class="level2">
 <h2 class="anchored" data-anchor-id="part-2-fix-dates">Part 2: Fix dates</h2>
-<p>Three formats present: - <code>2000-10-23T00:00:00</code> (ISO 8601 with time) - <code>10/26/2000</code> (US short m/d/Y) - <code>October 30 2000</code> (written out)</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>chem <span class="ot">&lt;-</span> chem <span class="sc">|&gt;</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">date =</span> <span class="fu">parse_date_time</span>(</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>      timestamp_local,</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">orders =</span> <span class="fu">c</span>(<span class="st">"YmdT"</span>, <span class="st">"mdy"</span>, <span class="st">"B d Y"</span>)</span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">date =</span> <span class="fu">as.Date</span>(date)</span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>timestamp_local)</span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(chem<span class="sc">$</span>date)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>snow <span class="ot">&lt;-</span> snow <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Date =</span> <span class="fu">dmy</span>(Date))</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(snow<span class="sc">$</span>Date)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "Date"</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(chem<span class="sc">$</span>date, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(snow<span class="sc">$</span>Date, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] "2000-10-23" "2001-02-04"</code></pre>
+<pre><code>[1] "2003-06-06" "2014-08-05"</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">
-<p><strong>Teaching note:</strong> <code>parse_date_time()</code> tries each format in <code>orders</code> in sequence. The <code>YmdT</code> handles the ISO timestamp, <code>mdy</code> handles <code>10/26/2000</code>, and <code>B d Y</code> handles <code>October 30 2000</code>. Demonstrate what happens if you omit one of the orders — it returns NA for unmatched rows.</p>
+<p><strong>Teaching note:</strong> <code>dmy()</code> from lubridate handles <code>"29-May-11"</code> correctly — day, abbreviated month, two-digit year. R interprets the two-digit year as 20xx for years 00–68. Confirm the range falls within the ASDN study period (2010–2014 for most sites).</p>
 </blockquote>
 <hr>
 </section>
-<section id="part-3-standardize-missing-values" class="level2">
-<h2 class="anchored" data-anchor-id="part-3-standardize-missing-values">Part 3: Standardize missing values</h2>
-<p>Three missing value codes: <code>-999</code>, <code>N/A</code>, <code>nd</code></p>
+<section id="part-3-clean-snow_cover" class="level2">
+<h2 class="anchored" data-anchor-id="part-3-clean-snow_cover">Part 3: Clean Snow_cover</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>numeric_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"nh4_uM"</span>, <span class="st">"no3_uM"</span>, <span class="st">"po4_uM"</span>,</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"tdn_uM"</span>, <span class="st">"tdp_uM"</span>, <span class="st">"tpc_uM"</span>,</span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"tpn_uM"</span>, <span class="st">"spec_cond_uSpercm"</span>)</span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>chem <span class="ot">&lt;-</span> chem <span class="sc">|&gt;</span></span>
-<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(</span>
-<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">all_of</span>(numeric_cols),</span>
-<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>    <span class="sc">~</span> <span class="fu">as.character</span>(.x) <span class="sc">|&gt;</span></span>
-<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>      <span class="fu">na_if</span>(<span class="st">"-999"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">na_if</span>(<span class="st">"-999.0"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">na_if</span>(<span class="st">"N/A"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">na_if</span>(<span class="st">"nd"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.numeric</span>()</span>
-<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>  ))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: There was 1 warning in `mutate()`.
-ℹ In argument: `across(...)`.
-Caused by warning:
-! NAs introduced by coercion</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>chem <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: Replace non-numeric strings with NA</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>snow <span class="ot">&lt;-</span> snow <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Snow_cover =</span> <span class="fu">case_when</span>(</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    Snow_cover <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"."</span>, <span class="st">"-"</span>, <span class="st">"n/a"</span>, <span class="st">"unk"</span>, <span class="st">"&lt;1"</span>) <span class="sc">~</span> <span class="cn">NA_character_</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> Snow_cover</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2: Cast to numeric</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>snow <span class="ot">&lt;-</span> snow <span class="sc">|&gt;</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Snow_cover =</span> <span class="fu">as.numeric</span>(Snow_cover))</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(snow<span class="sc">$</span>Snow_cover))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 × 11
-  site_code site_name nh4_uM no3_uM po4_uM tdn_uM tdp_uM tpc_uM tpn_uM
-      &lt;int&gt;     &lt;int&gt;  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;
-1         0         0      0      0      6      8      2     14     14
-# ℹ 2 more variables: spec_cond_uSpercm &lt;int&gt;, date &lt;int&gt;</code></pre>
+<pre><code>[1] 797</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">
-<p><strong>Teaching note:</strong> We cast to <code>character</code> first so <code>na_if()</code> can match string representations of -999. The final <code>as.numeric()</code> does the type conversion — and silently returns <code>NA</code> for the <code>"1,023.4"</code> value in <code>tdn_uM</code> because of the comma. Ask students: “Is that the right behavior, or should we fix the comma first?” Show the fix:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">na_if</span>(<span class="fu">str_remove_all</span>(.x, <span class="st">","</span>), <span class="st">"..."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Teaching note:</strong> <code>"&lt;1"</code> becomes <code>NA</code> after the replacement — we could instead assign it <code>0.5</code> (the midpoint of [0, 1)), but for this exercise <code>NA</code> is safer since we don’t know the true value. Ask students to discuss the tradeoff: imputing a value vs.&nbsp;treating it as missing.</p>
 </blockquote>
-<hr>
-</section>
-<section id="part-4-standardize-site-names" class="level2">
-<h2 class="anchored" data-anchor-id="part-4-standardize-site-names">Part 4: Standardize site names</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>chem <span class="ot">&lt;-</span> chem <span class="sc">|&gt;</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">site_name =</span> <span class="fu">str_to_title</span>(site_name))</span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Each site_code should now map to exactly one site_name</span></span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>chem <span class="sc">|&gt;</span> <span class="fu">count</span>(site_code, site_name)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3: Check for out-of-range values</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>snow <span class="sc">|&gt;</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Snow_cover <span class="sc">&gt;</span> <span class="dv">100</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 3
-  site_code site_name             n
-  &lt;chr&gt;     &lt;chr&gt;             &lt;int&gt;
-1 AB00      Arroyo Burro          8
-2 CP01      Carpinteria Creek     7
-3 HO00      Honeydo Creek         7
-4 MC00      Mission Creek         8
-5 RG01      Refugio Creek         8
-6 RS02      Rattlesnake Creek     8</code></pre>
+<pre><code># A tibble: 2 × 11
+  Site   Year Date       Plot  Location Snow_cover Water_cover Land_cover
+  &lt;chr&gt; &lt;dbl&gt; &lt;date&gt;     &lt;chr&gt; &lt;chr&gt;         &lt;dbl&gt; &lt;chr&gt;       &lt;chr&gt;     
+1 barr   2011 2011-05-31 brw3  d10             200 0           -100      
+2 barr   2007 2007-06-05 brw1  j6              470 0           0         
+# ℹ 3 more variables: Total_cover &lt;chr&gt;, Observer &lt;chr&gt;, Notes &lt;chr&gt;</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">
-<p><strong>Teaching note:</strong> <code>str_to_title()</code> capitalizes the first letter of each word. After this, every <code>site_code</code> maps to a single <code>site_name</code> — safe to use as a lookup in a normalized database.</p>
+<p><strong>Teaching note:</strong> Values of 200 and 470 are clearly data entry errors — snow cover cannot exceed 100%. Show students that these are real rows in a real dataset, not invented problems.</p>
 </blockquote>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 4: Replace out-of-range values with NA</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>snow <span class="ot">&lt;-</span> snow <span class="sc">|&gt;</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Snow_cover =</span> <span class="fu">if_else</span>(Snow_cover <span class="sc">&gt;</span> <span class="dv">100</span>, <span class="cn">NA_real_</span>, Snow_cover))</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify no values remain above 100</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(snow<span class="sc">$</span>Snow_cover, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 100</code></pre>
+</div>
+</div>
 <hr>
 </section>
-<section id="part-5-write-the-clean-file" class="level2">
-<h2 class="anchored" data-anchor-id="part-5-write-the-clean-file">Part 5: Write the clean file</h2>
+<section id="part-4-write-the-clean-snow-survey-csv" class="level2">
+<h2 class="anchored" data-anchor-id="part-4-write-the-clean-snow-survey-csv">Part 4: Write the clean snow survey CSV</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(chem)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(snow)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Rows: 46
+<pre><code>Rows: 42,830
 Columns: 11
-$ site_code         &lt;chr&gt; "AB00", "AB00", "AB00", "AB00", "AB00", "AB00", "AB0…
-$ site_name         &lt;chr&gt; "Arroyo Burro", "Arroyo Burro", "Arroyo Burro", "Arr…
-$ nh4_uM            &lt;dbl&gt; 0.3, 11.9, 2.1, 0.0, 1.4, 4.8, 2.9, 7.2, 0.5, 33.3, …
-$ no3_uM            &lt;dbl&gt; 92.4, 66.2, 56.6, 42.1, 38.7, 112.3, 88.1, 203.4, 0.…
-$ po4_uM            &lt;dbl&gt; NA, NA, 19.6, 3.8, 2.1, 8.4, 5.6, 14.1, 1.1, 37.9, 2…
-$ tdn_uM            &lt;dbl&gt; NA, 103.6, 127.9, 89.3, NA, 164.5, 141.2, 281.6, 14.…
-$ tdp_uM            &lt;dbl&gt; NA, 1.7, 26.2, 4.2, 3.0, 9.1, 6.3, 15.8, 2.5, 41.8, …
-$ tpc_uM            &lt;dbl&gt; NA, NA, NA, 221.5, 198.4, NA, 312.4, 487.3, NA, 553.…
-$ tpn_uM            &lt;dbl&gt; NA, NA, NA, 18.3, 16.7, NA, 27.1, 41.2, NA, 43.8, 38…
-$ spec_cond_uSpercm &lt;dbl&gt; NA, NA, NA, 312, 287, 345, 298, 412, 189, NA, NA, 41…
-$ date              &lt;date&gt; 2000-10-23, 2000-10-26, 2000-10-30, 2000-11-15, 200…</code></pre>
+$ Site        &lt;chr&gt; "barr", "barr", "barr", "barr", "barr", "barr", "barr", "b…
+$ Year        &lt;dbl&gt; 2011, 2011, 2011, 2011, 2011, 2011, 2011, 2011, 2011, 2011…
+$ Date        &lt;date&gt; 2011-05-29, 2011-05-29, 2011-05-29, 2011-05-29, 2011-05-2…
+$ Plot        &lt;chr&gt; "brw1", "brw1", "brw1", "brw1", "brw1", "brw1", "brw1", "b…
+$ Location    &lt;chr&gt; "b10", "b12", "b2", "b4", "b6", "b8", "d10", "d12", "d2", …
+$ Snow_cover  &lt;dbl&gt; 90, 100, 90, 100, 95, 95, 95, 90, 95, 95, 90, 90, 95, 90, …
+$ Water_cover &lt;chr&gt; "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "10", "0…
+$ Land_cover  &lt;chr&gt; "10", "0", "10", "0", "5", "5", "5", "10", "5", "5", "0", …
+$ Total_cover &lt;chr&gt; "100", "100", "100", "100", "100", "100", "100", "100", "1…
+$ Observer    &lt;chr&gt; "adoll", "adoll", "adoll", "adoll", "adoll", "adoll", "ado…
+$ Notes       &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(chem, <span class="st">"stream_chemistry_clean.csv"</span>, <span class="at">na =</span> <span class="st">""</span>)</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Confirm row counts match — no rows dropped, no rows added</span></span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">read_csv</span>(<span class="st">"stream_chemistry_dirty.csv"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(snow, <span class="st">"snow_survey.csv"</span>, <span class="at">na =</span> <span class="st">""</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Confirm row counts match — no rows dropped</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">read_csv</span>(<span class="st">"ASDN_Snow_survey.csv"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>Rows: 46 Columns: 11
+<pre><code>Rows: 42830 Columns: 11
 ── Column specification ────────────────────────────────────────────────────────
 Delimiter: ","
-chr (7): site_code, site_name, timestamp_local, tdn_uM, tdp_uM, tpc_uM, tpn_uM
-dbl (4): nh4_uM, no3_uM, po4_uM, spec_cond_uSpercm
+chr (10): Site, Date, Plot, Location, Snow_cover, Water_cover, Land_cover, T...
+dbl  (1): Year
 
 ℹ Use `spec()` to retrieve the full column specification for this data.
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 46</code></pre>
+<pre><code>[1] 42830</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">read_csv</span>(<span class="st">"stream_chemistry_clean.csv"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">read_csv</span>(<span class="st">"snow_survey.csv"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>Rows: 46 Columns: 11
+<pre><code>Rows: 42830 Columns: 11
 ── Column specification ────────────────────────────────────────────────────────
 Delimiter: ","
-chr  (2): site_code, site_name
-dbl  (8): nh4_uM, no3_uM, po4_uM, tdn_uM, tdp_uM, tpc_uM, tpn_uM, spec_cond_...
-date (1): date
+chr  (8): Site, Plot, Location, Water_cover, Land_cover, Total_cover, Observ...
+dbl  (2): Year, Snow_cover
+date (1): Date
 
 ℹ Use `spec()` to retrieve the full column specification for this data.
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 46</code></pre>
+<pre><code>[1] 42830</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">
-<p><strong>Teaching note:</strong> <code>na = ""</code> writes <code>NA</code> values as empty strings. When DuckDB COPYs this CSV, it reads empty cells as NULL — which is what we want. If you used <code>na = "NA"</code>, DuckDB would see the string <code>"NA"</code> in numeric columns and throw an error.</p>
+<p><strong>Teaching note:</strong> <code>na = ""</code> writes <code>NA</code> values as blank cells. When DuckDB reads this CSV with <code>nullstr = ''</code>, blanks become <code>NULL</code> in the database — which is exactly what we want. If you used <code>na = "NA"</code>, DuckDB would see the string <code>"NA"</code> in numeric columns and throw a type conversion error.</p>
 </blockquote>
 <hr>
 </section>
-<section id="part-6-load-into-duckdb" class="level2">
-<h2 class="anchored" data-anchor-id="part-6-load-into-duckdb">Part 6: Load into DuckDB</h2>
-<p>Open a terminal in the same directory as <code>stream_chemistry_clean.csv</code>, then launch DuckDB and run the solution file:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="ex">duckdb</span> stream_chemistry.db</span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.read</span> load_stream_chemistry.sql</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>See <code>keys/load_stream_chemistry.sql</code> for the full SQL.</p>
+<section id="part-5-reformat-daily-species-data" class="level2">
+<h2 class="anchored" data-anchor-id="part-5-reformat-daily-species-data">Part 5: Reformat daily species data</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>daily <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"ASDN_Daily_species.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: One or more parsing issues, call `problems()` on your data frame for details,
+e.g.:
+  dat &lt;- vroom(...)
+  problems(dat)</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Rows: 3367 Columns: 357
+── Column specification ────────────────────────────────────────────────────────
+Delimiter: ","
+chr (125): Site, Date, All_obs_reported, Aleutian_Tern, American_Bittern, Am...
+dbl (232): Year, Jdate, Num_observers, Observer_hours, Alder_Flycatcher, Ame...
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ncol</span>(daily)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 357</code></pre>
+</div>
+</div>
 <blockquote class="blockquote">
-<p><strong>Teaching note:</strong> Show students the <code>stream_chemistry.db</code> file in their working directory. It’s their entire database in one file. Ask: “What would you need to send a collaborator so they could query this data?”</p>
+<p><strong>Teaching note:</strong> Point out the number of columns (300+). Each one represents a species. This is the classic wide-format problem: schema changes with every new species discovered. A long-format table is stable — adding a new species means adding rows, not columns.</p>
+<p><strong>Teaching note:</strong> <code>values_transform = list(Obs = as.character)</code> is required here. <code>read_csv</code> infers some species columns as <code>double</code> (those containing only 0/1/2) and others as <code>character</code> (those containing <code>"X"</code>). Without the transform, <code>pivot_longer</code> will error trying to combine the two types into one column. Coercing everything to character first is safe because the next step converts to integer anyway.</p>
 </blockquote>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>species_long <span class="ot">&lt;-</span> daily <span class="sc">|&gt;</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(Jdate, Num_observers, All_obs_reported, Observer_hours)) <span class="sc">|&gt;</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols             =</span> <span class="sc">-</span><span class="fu">c</span>(Year, Site, Date),</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to         =</span> <span class="st">"Species"</span>,</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to        =</span> <span class="st">"Obs"</span>,</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_transform =</span> <span class="fu">list</span>(<span class="at">Obs =</span> as.character)</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(species_long)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1178450</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Remove zero observations, convert X to 1, fix dates</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>species_long <span class="ot">&lt;-</span> species_long <span class="sc">|&gt;</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Obs <span class="sc">!=</span> <span class="st">"0"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">Obs  =</span> <span class="fu">if_else</span>(Obs <span class="sc">==</span> <span class="st">"X"</span>, <span class="st">"1"</span>, Obs),</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">Obs  =</span> <span class="fu">as.integer</span>(Obs),</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">Date =</span> <span class="fu">dmy</span>(Date)</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Obs))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: There were 2 warnings in `mutate()`.
+The first warning was:
+ℹ In argument: `Obs = as.integer(Obs)`.
+Caused by warning:
+! NAs introduced by coercion
+ℹ Run `dplyr::last_dplyr_warnings()` to see the 1 remaining warning.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(species_long)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 85391</code></pre>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>Teaching note:</strong> After filtering zeros, the row count drops dramatically — most species are absent on most days at most sites. <code>"X"</code> means the species was present but not counted (e.g., abundant flocking species). We convert it to <code>1</code> to represent presence. Ask students: if the question is “was this species seen?”, is <code>1</code> the right value? What if the question is “how many individuals?”</p>
+</blockquote>
+<hr>
+</section>
+<section id="part-6-write-the-clean-species-csv" class="level2">
+<h2 class="anchored" data-anchor-id="part-6-write-the-clean-species-csv">Part 6: Write the clean species CSV</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(species_long, <span class="st">"species_presence.csv"</span>, <span class="at">na =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <hr>
 </section>
 <section id="reflection-answers" class="level2">
 <h2 class="anchored" data-anchor-id="reflection-answers">Reflection answers</h2>
 <ol type="1">
-<li><strong>Issues demonstrated:</strong> mixed date formats, inconsistent NULL representations (<code>-999</code>, <code>N/A</code>, <code>nd</code>), wrong data types (numeric columns read as character), inconsistent text values (site name case)</li>
-<li><strong>Issue not demonstrated:</strong> wide vs.&nbsp;long format. Would look like separate columns for each site: <code>AB00_no3_uM</code>, <code>MC00_no3_uM</code>, etc. instead of a <code>site_code</code> column.</li>
-<li><strong>Forgetting <code>NULLSTR ''</code>:</strong> DuckDB would read blank cells as empty strings (<code>""</code>) instead of <code>NULL</code>. Numeric columns would fail to load entirely — DuckDB can’t cast an empty string to <code>DOUBLE</code> and throws a conversion error. Even if the column were <code>VARCHAR</code>, the value <code>""</code> is not the same as <code>NULL</code> — it would appear in <code>COUNT(*)</code> and pass <code>IS NOT NULL</code> checks, silently corrupting any downstream aggregation.</li>
+<li><p><strong>Issues demonstrated in snow survey:</strong> inconsistent NULL representations (<code>"."</code>, <code>"-"</code>, <code>"n/a"</code>, <code>"unk"</code>), wrong data types (<code>Snow_cover</code> read as character due to non-numeric strings), out-of-range values (200, 470), inconsistent date formats (<code>"29-May-11"</code> vs ISO 8601).</p></li>
+<li><p><strong>Loading raw data directly:</strong> DuckDB would read <code>Snow_cover</code> as <code>VARCHAR</code> (not <code>FLOAT</code>) because of the non-numeric strings. Any query doing math on it (<code>AVG</code>, <code>&gt;</code>, <code>BETWEEN</code>) would either error or silently produce wrong results.</p></li>
+<li><p><strong>Forgetting <code>nullstr = ''</code>:</strong> DuckDB would read blank cells as empty strings (<code>""</code>) rather than <code>NULL</code>. Numeric columns would fail to cast, or empty strings would pass <code>IS NOT NULL</code> checks — silently corrupting aggregations.</p></li>
 </ol>
 
 

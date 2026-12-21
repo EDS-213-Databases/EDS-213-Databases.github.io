@@ -98,22 +98,23 @@ SELECT * FROM read_csv_auto(___, nullstr = '');
 
 ## Part 4: Verify the full database
 
+First confirm all six tables are present:
+
 ```sql
--- Check row counts for all six tables
-SELECT 'Species'          AS tbl, COUNT(*) AS n FROM Species
-UNION ALL
-SELECT 'Site',                     COUNT(*)     FROM Site
-UNION ALL
-SELECT 'Bird_nests',               COUNT(*)     FROM Bird_nests
-UNION ALL
-SELECT 'Bird_eggs',                COUNT(*)     FROM Bird_eggs
-UNION ALL
-SELECT 'snow_survey',              COUNT(*)     FROM snow_survey
-UNION ALL
-SELECT 'species_presence',         COUNT(*)     FROM species_presence;
+-- List all tables in the database
+.tables
 ```
 
-**Question:** Do all six tables have the row counts you expected? If any count is 0 or unexpected, what would you check first?
+`.tables` should show all six: `Bird_eggs`, `Bird_nests`, `Site`, `Species`, `snow_survey`, `species_presence`
+
+Then peek at a few tables to confirm they loaded correctly:
+
+```sql
+SELECT * FROM Site LIMIT 5;
+SELECT * FROM Species LIMIT 5;
+```
+
+**Question:** Do all six tables appear? Pick one table and inspect it — do the column names and types look right?
 
 ---
 
