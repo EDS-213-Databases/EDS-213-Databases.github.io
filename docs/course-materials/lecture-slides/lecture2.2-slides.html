@@ -204,9 +204,23 @@
 <section id="title-slide" class="slide level2 center" data-menu-title="Title Slide" data-background="#053660">
 <h2></h2>
 <p><span class="custom-title">EDS 213: Lecture 2.2</span></p>
-<p><span class="custom-subtitle"><em>DuckDB and Database Ingestion</em></span></p>
+<p><span class="custom-subtitle"><em>DuckDB and manual data insertion</em></span></p>
 <hr class="hr-teal">
 <p><span class="custom-subtitle3">Week 2 | Thursday, January 14<sup>th</sup>, 2027</span></p>
+</section>
+<section id="learning-objectives" class="slide level2" data-menu-title="Learning Objectives">
+<h2></h2>
+<p><span class="slide-title">Learning Objectives</span></p>
+<hr>
+<p>By the end of this lecture, you will be able to:</p>
+<p><br></p>
+<ul>
+<li>Describe what DuckDB is and why we use it in this course</li>
+<li>Open a DuckDB database and run SQL at the command line</li>
+<li>Write <code>CREATE TABLE</code> statements with appropriate <strong>data types</strong> and <strong>constraints</strong></li>
+<li>Use <code>INSERT INTO</code> to add rows manually, one at a time</li>
+<li>Explain what a <strong>foreign key</strong> enforces — and what happens when you violate one</li>
+</ul>
 </section>
 <section id="db-landscape" class="slide level2" data-menu-title="The database landscape">
 <h2></h2>
@@ -386,197 +400,398 @@
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a aria-label="1"></a>.quit</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 </section>
-<section id="what-we-build" class="slide level2" data-menu-title="What we're building today">
+<section id="plan" class="slide level2" data-menu-title="What we're doing today">
 <h2></h2>
-<p><span class="slide-title">What we’re building today</span></p>
+<p><span class="slide-title">What we’re doing today</span></p>
 <hr>
-<p>We’ll load six CSV files into a single DuckDB database. By the end of today you’ll have <code>ASDN.duckdb</code> ready to query next week.</p>
 <p><br></p>
-
-<img data-src="images/week2/asdn_er_diagram.png" class="quarto-figure quarto-figure-center r-stretch" style="width:70.0%" alt="ER diagram example"></section>
-<section id="creation-order" class="slide level2" data-menu-title="Creation order: FKs matter">
-<h2></h2>
-<p><span class="slide-title">Creation order: foreign keys matter</span></p>
-<hr>
-<p>A foreign key says <em>“this value must exist in another table.”</em> That table must exist and have its data <strong>before</strong> you can load the table that references it.</p>
+<p>Now that you know what DuckDB is and how to open it, let’s use it. You’re going to build a small database <strong>by hand</strong>.</p>
 <p><br></p>
 <div class="columns">
 <div class="column" style="width:50%;">
-<p><strong>Load order today:</strong></p>
-<ol type="1">
-<li><code>Species</code> — no dependencies</li>
-<li><code>Site</code> — no dependencies</li>
-<li><code>Bird_nests</code> — needs Site and Species</li>
-<li><code>Bird_eggs</code> — needs Bird_nests</li>
-<li><code>snow_survey</code> — no dependencies</li>
-<li><code>species_presence</code> — no dependencies</li>
-</ol>
+<p><strong>The database has three tables:</strong></p>
+<ul>
+<li><code>Student</code> — one row per person in the room</li>
+<li><code>Education</code> — one or more degrees per student</li>
+<li><code>Favorite_food</code> — one row per meal type per student</li>
+</ul>
 </div><div class="column" style="width:50%;">
-<p><strong>What happens if you get the order wrong:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a aria-label="1"></a><span class="co">-- Load Bird_nests before Species exists</span></span>
-<span id="cb7-2"><a aria-label="2"></a>Error: <span class="kw">Foreign</span> <span class="kw">key</span> <span class="kw">constraint</span> failed:</span>
-<span id="cb7-3"><a aria-label="3"></a>  <span class="st">'barr'</span> <span class="kw">not</span> found <span class="kw">in</span> Site(Code)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The database rejects the row to protect referential integrity.</p>
+<p><strong>What you’ll practice:</strong></p>
+<ul>
+<li>Choosing the right data type for each column</li>
+<li>Adding constraints that reject bad data</li>
+<li>Writing <code>INSERT INTO</code> statements</li>
+<li>Watching the database reject a bad row</li>
+</ul>
 </div></div>
 </section>
-<section id="read-csv-auto" class="slide level2" data-menu-title="read_csv_auto">
+<section id="student-id" class="slide level2" data-menu-title="Student IDs">
 <h2></h2>
-<p><span class="slide-title">Loading from CSV: <code>read_csv_auto</code></span></p>
+<p><span class="slide-title">First: get your student ID</span></p>
 <hr>
-<p>DuckDB can create a table and populate it from a CSV in one statement:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a aria-label="1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Species <span class="kw">AS</span></span>
-<span id="cb8-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(<span class="st">'species.csv'</span>, nullstr <span class="op">=</span> <span class="st">''</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><br></p>
+<p>Each person needs a unique integer ID to use as their primary key.</p>
 <p><br></p>
 <div class="fragment">
-<p><strong>What this does:</strong></p>
-<ul>
-<li>Reads <code>species.csv</code> and infers column names from the header</li>
-<li>Infers the data type of each column from the values</li>
-<li><code>nullstr = ''</code> treats blank cells as <code>NULL</code> (not empty string)</li>
-<li>Creates the table with those inferred types</li>
-<li>Inserts all rows</li>
-</ul>
+<p>You will need a unique student ID for every INSERT you write today. You can find student ID numbers <a href="https://docs.google.com/spreadsheets/d/19dI-8Jj3HkGfMd7r4N9IIdH2AlE42HemAc5sfE3kDxc/edit?usp=sharing">here</a>.</p>
 </div>
-</section>
-<section id="load-lookup" class="slide level2" data-menu-title="Load lookup tables">
-<h2></h2>
-<p><span class="slide-title">Step 1: Load the Species and Site Tables</span></p>
-<hr>
-<p>Start with the two tables that nothing else depends on.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb9-1"><a aria-label="1"></a><span class="co">-- Species: 99 rows, one per species code</span></span>
-<span id="cb9-2"><a aria-label="2"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Species <span class="kw">AS</span></span>
-<span id="cb9-3"><a aria-label="3"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(<span class="st">'species.csv'</span>, nullstr <span class="op">=</span> <span class="st">''</span>);</span>
-<span id="cb9-4"><a aria-label="4"></a></span>
-<span id="cb9-5"><a aria-label="5"></a><span class="co">-- Site: 16 rows, one per field site</span></span>
-<span id="cb9-6"><a aria-label="6"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Site <span class="kw">AS</span></span>
-<span id="cb9-7"><a aria-label="7"></a><span class="kw">SELECT</span> Code,</span>
-<span id="cb9-8"><a aria-label="8"></a>       <span class="ot">"Site name"</span>                   <span class="kw">AS</span> Site_name,</span>
-<span id="cb9-9"><a aria-label="9"></a>       Location,</span>
-<span id="cb9-10"><a aria-label="10"></a>       Latitude,</span>
-<span id="cb9-11"><a aria-label="11"></a>       Longitude,</span>
-<span id="cb9-12"><a aria-label="12"></a>       <span class="ot">"Total_Study_Plot_Area_(ha)"</span>  <span class="kw">AS</span> Area</span>
-<span id="cb9-13"><a aria-label="13"></a><span class="kw">FROM</span> read_csv_auto(<span class="st">'site.csv'</span>, nullstr <span class="op">=</span> <span class="st">''</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="fragment">
-<p>The <code>Site</code> load uses column aliasing because the CSV headers have spaces and special characters. DuckDB lets you quote them with <code>"double quotes"</code>.</p>
-</div>
-</section>
-<section id="load-observations" class="slide level2" data-menu-title="Load observation tables">
-<h2></h2>
-<p><span class="slide-title">Step 2: Load the observation tables</span></p>
-<hr>
-<p>Now load the tables with foreign keys.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb10-1"><a aria-label="1"></a><span class="co">-- Bird_nests: 1,547 nests; each references a Site and a Species</span></span>
-<span id="cb10-2"><a aria-label="2"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Bird_nests <span class="kw">AS</span></span>
-<span id="cb10-3"><a aria-label="3"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(<span class="st">'nests_big.csv'</span>, nullstr <span class="op">=</span> <span class="st">''</span>);</span>
-<span id="cb10-4"><a aria-label="4"></a></span>
-<span id="cb10-5"><a aria-label="5"></a><span class="co">-- Bird_eggs: 406 measurements; each references a Nest_ID</span></span>
-<span id="cb10-6"><a aria-label="6"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Bird_eggs <span class="kw">AS</span></span>
-<span id="cb10-7"><a aria-label="7"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(<span class="st">'eggs_big.csv'</span>, nullstr <span class="op">=</span> <span class="st">''</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="fragment">
 <p><br></p>
-<p>Then add the two tables you cleaned on Tuesday:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb11-1"><a aria-label="1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> snow_survey <span class="kw">AS</span></span>
-<span id="cb11-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(<span class="st">'snow_survey.csv'</span>, nullstr <span class="op">=</span> <span class="st">''</span>);</span>
-<span id="cb11-3"><a aria-label="3"></a></span>
-<span id="cb11-4"><a aria-label="4"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> species_presence <span class="kw">AS</span></span>
-<span id="cb11-5"><a aria-label="5"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> read_csv_auto(<span class="st">'species_presence.csv'</span>, nullstr <span class="op">=</span> <span class="st">''</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="verify" class="slide level2" data-menu-title="Verify the database">
-<h2></h2>
-<p><span class="slide-title">Step 3: Verify what loaded</span></p>
-<hr>
-<p>Use the CLI meta-commands to confirm all six tables are there:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb12-1"><a aria-label="1"></a><span class="co">-- List all tables in the database</span></span>
-<span id="cb12-2"><a aria-label="2"></a>.<span class="kw">tables</span></span>
-<span id="cb12-3"><a aria-label="3"></a></span>
-<span id="cb12-4"><a aria-label="4"></a><span class="co">-- Peek at a table to confirm it loaded correctly</span></span>
-<span id="cb12-5"><a aria-label="5"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Site <span class="kw">LIMIT</span> <span class="dv">5</span>;</span>
-<span id="cb12-6"><a aria-label="6"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Species <span class="kw">LIMIT</span> <span class="dv">5</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment">
-<p><code>.tables</code> should show all six: <code>Bird_eggs</code>, <code>Bird_nests</code>, <code>Site</code>, <code>Species</code>, <code>snow_survey</code>, <code>species_presence</code></p>
+<p><strong>Why not just use your name?</strong></p>
+<p>Names aren’t unique. Two students named “Alex” would collide on the primary key. An integer ID is short, guaranteed unique (because we assign them), and efficient as a foreign key target.</p>
 </div>
 </section>
-<section id="cli-commands" class="slide level2" data-menu-title="Useful CLI commands">
+
+<section id="constraints-recap" class="slide level2" data-menu-title="Constraints">
 <h2></h2>
-<p><span class="slide-title">Useful CLI commands</span></p>
+<p><span class="slide-title">Constraints</span></p>
 <hr>
+<p>A <strong>constraint</strong> is a rule the database enforces on every <code>INSERT</code> and <code>UPDATE</code>. If a row violates one, the operation is rejected.</p>
 <p><br></p>
 <table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>Command</th>
-<th>What it does</th>
+<th>Constraint</th>
+<th>What it rejects</th>
+<th>Example</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>.tables</code></td>
-<td>List all tables</td>
+<td><code>PRIMARY KEY</code></td>
+<td>Duplicate or NULL values in the identifier column</td>
+<td><code>student_id INTEGER PRIMARY KEY</code></td>
 </tr>
 <tr class="even">
-<td><code>.schema Bird_nests</code></td>
-<td>Show the CREATE TABLE statement</td>
+<td><code>PRIMARY KEY (col1, col2)</code></td>
+<td>Duplicate <em>combinations</em> of those columns</td>
+<td><code>PRIMARY KEY (student_id, institution, major, degree_type)</code></td>
 </tr>
 <tr class="odd">
-<td><code>.quit</code></td>
-<td>Exit DuckDB</td>
+<td><code>NOT NULL</code></td>
+<td>Any row where this column is left blank</td>
+<td><code>name VARCHAR NOT NULL</code></td>
 </tr>
 <tr class="even">
-<td><code>.read load.sql</code></td>
-<td>Run all SQL from a file</td>
+<td><code>CHECK</code></td>
+<td>Any value that fails the condition</td>
+<td><code>CHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack'))</code></td>
 </tr>
 <tr class="odd">
-<td><code>.output results.csv</code></td>
-<td>Write query output to a CSV</td>
-</tr>
-<tr class="even">
-<td><code>.timer on</code></td>
-<td>Show query execution time</td>
+<td><code>REFERENCES</code></td>
+<td>Any value not found in the referenced table</td>
+<td><code>REFERENCES Student(student_id)</code></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="close-duckdb" class="slide level2" data-menu-title="Closing out DuckDB">
+<section id="composite-pk" class="slide level2" data-menu-title="Composite primary keys">
 <h2></h2>
-<p><span class="slide-title">Closing out DuckDB</span></p>
+<p><span class="slide-title">Composite primary keys</span></p>
+<hr>
+<p>Sometimes no single column uniquely identifies a row, but a <em>combination</em> of columns does. When this is the case, the primary key is a <strong>composite primary key</strong>.</p>
+<p><br></p>
+<p>Look at the <code>Education</code> table:</p>
+<pre><code>Education
+  student_id   INTEGER   NOT NULL → Student
+  institution  VARCHAR   NOT NULL
+  major        VARCHAR   NOT NULL
+  degree_type  VARCHAR   NOT NULL  CHECK (BS/BA/MS/PhD/Associate/other)</code></pre>
+<p><br></p>
+<div title="Discussion">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Discussion</strong></p>
+</div>
+<div class="callout-content">
+<p>Does this table have a composite primary key? What column or columns would you use?</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="composite-pk-answer" class="slide level2" data-menu-title="Composite primary keys: answer">
+<h2></h2>
+<p><span class="slide-title">Composite primary keys</span></p>
 <hr>
 <div class="columns">
 <div class="column" style="width:50%;">
-<p><strong>In-memory session</strong> (<code>duckdb</code> with no file)</p>
-<p>Everything is gone when you quit. Good for quick experiments, nothing persists.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a aria-label="1"></a><span class="ex">duckdb</span>         <span class="co"># no file</span></span>
-<span id="cb13-2"><a aria-label="2"></a><span class="ex">.quit</span>          <span class="co"># all tables, data: gone</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><br></p>
-<p><strong>Persistent session</strong> (<code>duckdb myfile.db</code>)</p>
-<p>Tables and data are written to disk automatically as you work. No explicit save step needed.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a aria-label="1"></a><span class="ex">duckdb</span> ASDN.duckdb</span>
-<span id="cb14-2"><a aria-label="2"></a><span class="ex">.quit</span>          <span class="co"># .duckdb file stays on disk</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Single-column PK</strong></p>
+<p>Each row gets its own unique identifier.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb9-1"><a aria-label="1"></a><span class="co">-- One column uniquely identifies a row</span></span>
+<span id="cb9-2"><a aria-label="2"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Student (</span>
+<span id="cb9-3"><a aria-label="3"></a>    student_id <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb9-4"><a aria-label="4"></a>    name       <span class="dt">VARCHAR</span> <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb9-5"><a aria-label="5"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Inserting two rows with <code>student_id = 1</code> fails.</p>
 </div><div class="column" style="width:50%;">
-<p><strong>What persists in a <code>.db</code> file:</strong></p>
-<ul>
-<li>All tables and their data</li>
-<li>Column names and types</li>
-<li>Any indexes or constraints</li>
-</ul>
-<p><strong>What does NOT persist:</strong></p>
-<ul>
-<li>Query results printed to the terminal</li>
-<li>Variables or settings from your session (like <code>.timer on</code>)</li>
-</ul>
-<div class="fragment">
-<p>To save query output to a file, use <code>.output</code> before running your query:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb15-1"><a aria-label="1"></a>.output results.csv</span>
-<span id="cb15-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> snow_survey <span class="kw">LIMIT</span> <span class="dv">10</span>;</span>
-<span id="cb15-3"><a aria-label="3"></a>.output         <span class="co">-- stop writing to file</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<p><strong>Composite PK</strong></p>
+<p>The <em>combination</em> of columns must be unique.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb10-1"><a aria-label="1"></a><span class="co">-- No single column is unique on its own</span></span>
+<span id="cb10-2"><a aria-label="2"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Education (</span>
+<span id="cb10-3"><a aria-label="3"></a>    student_id  <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb10-4"><a aria-label="4"></a>    institution <span class="dt">VARCHAR</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb10-5"><a aria-label="5"></a>    major       <span class="dt">VARCHAR</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb10-6"><a aria-label="6"></a>    degree_type <span class="dt">VARCHAR</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb10-7"><a aria-label="7"></a>    <span class="op">..</span>.</span>
+<span id="cb10-8"><a aria-label="8"></a>    <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (student_id, institution, major, degree_type)</span>
+<span id="cb10-9"><a aria-label="9"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A student can have a BS in Environmental Science <strong>and</strong> a BS in Biology from UCSB , so major needs to be included to make the combination unique.</p>
 </div></div>
+</section>
+<section id="foreign-keys" class="slide level2" data-menu-title="Foreign keys">
+<h2></h2>
+<p><span class="slide-title">Foreign keys and referential integrity</span></p>
+<hr>
+<p>A <strong>foreign key</strong> says: <em>the value in this column must already exist as a primary key in another table.</em></p>
+<p><br></p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>This INSERT works:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb11-1"><a aria-label="1"></a><span class="co">-- Student 3 exists in Student</span></span>
+<span id="cb11-2"><a aria-label="2"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Student <span class="kw">VALUES</span></span>
+<span id="cb11-3"><a aria-label="3"></a>  (<span class="dv">3</span>, <span class="st">'Priya'</span>, <span class="st">'Denver'</span>);</span>
+<span id="cb11-4"><a aria-label="4"></a></span>
+<span id="cb11-5"><a aria-label="5"></a><span class="co">-- Education can now reference student 3</span></span>
+<span id="cb11-6"><a aria-label="6"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Education <span class="kw">VALUES</span></span>
+<span id="cb11-7"><a aria-label="7"></a>  (<span class="dv">3</span>, <span class="st">'UC Santa Barbara'</span>,</span>
+<span id="cb11-8"><a aria-label="8"></a>   <span class="st">'Environmental Science'</span>, <span class="st">'BS'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:50%;">
+<p><strong>This INSERT fails:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb12-1"><a aria-label="1"></a><span class="co">-- Student 99 does NOT exist</span></span>
+<span id="cb12-2"><a aria-label="2"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Education <span class="kw">VALUES</span></span>
+<span id="cb12-3"><a aria-label="3"></a>  (<span class="dv">99</span>, <span class="st">'UCLA'</span>, <span class="st">'Biology'</span>, <span class="st">'BS'</span>);</span>
+<span id="cb12-4"><a aria-label="4"></a></span>
+<span id="cb12-5"><a aria-label="5"></a><span class="co">-- Error: Constraint Error</span></span>
+<span id="cb12-6"><a aria-label="6"></a><span class="co">-- Foreign key violation:</span></span>
+<span id="cb12-7"><a aria-label="7"></a><span class="co">-- student_id "99" not found</span></span>
+<span id="cb12-8"><a aria-label="8"></a><span class="co">-- in Student</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+<p><br></p>
+<div class="fragment">
+<p>This guarantee is called <strong>referential integrity</strong>. Every education record in the database belongs to a student that actually exists.</p>
+</div>
+</section>
+<section id="creation-order" class="slide level2" data-menu-title="Table creation order">
+<h2></h2>
+<p><span class="slide-title">Table creation order matters</span></p>
+<hr>
+<p>A foreign key requires the <strong>referenced table to exist first</strong>. You cannot create <code>Education</code> before <code>Student</code> exists, because <code>Education</code> references <code>Student(student_id)</code>.</p>
+<p><br></p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Correct order:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb13-1"><a aria-label="1"></a><span class="co">-- 1. No dependencies — create first</span></span>
+<span id="cb13-2"><a aria-label="2"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Student (<span class="op">..</span>.);</span>
+<span id="cb13-3"><a aria-label="3"></a></span>
+<span id="cb13-4"><a aria-label="4"></a><span class="co">-- 2. References Student — create second</span></span>
+<span id="cb13-5"><a aria-label="5"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Education (</span>
+<span id="cb13-6"><a aria-label="6"></a>    <span class="op">..</span>.</span>
+<span id="cb13-7"><a aria-label="7"></a>    <span class="kw">REFERENCES</span> Student(student_id)</span>
+<span id="cb13-8"><a aria-label="8"></a>);</span>
+<span id="cb13-9"><a aria-label="9"></a></span>
+<span id="cb13-10"><a aria-label="10"></a><span class="co">-- 3. Also references Student</span></span>
+<span id="cb13-11"><a aria-label="11"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Favorite_food (</span>
+<span id="cb13-12"><a aria-label="12"></a>    <span class="op">..</span>.</span>
+<span id="cb13-13"><a aria-label="13"></a>    <span class="kw">REFERENCES</span> Student(student_id)</span>
+<span id="cb13-14"><a aria-label="14"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:50%;">
+<p><strong>Wrong order:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb14-1"><a aria-label="1"></a><span class="co">-- Education before Student</span></span>
+<span id="cb14-2"><a aria-label="2"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Education (</span>
+<span id="cb14-3"><a aria-label="3"></a>    <span class="op">..</span>.</span>
+<span id="cb14-4"><a aria-label="4"></a>    <span class="kw">REFERENCES</span> Student(student_id)</span>
+<span id="cb14-5"><a aria-label="5"></a>);</span>
+<span id="cb14-6"><a aria-label="6"></a></span>
+<span id="cb14-7"><a aria-label="7"></a><span class="co">-- Error: Table "Student"</span></span>
+<span id="cb14-8"><a aria-label="8"></a><span class="co">-- does not exist</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><br></p>
+<p>The same rule applies to loading data. You must <code>INSERT</code> the parent row before any child rows that reference it.</p>
+</div></div>
+</section>
+
+<section id="insert-syntax" class="slide level2" data-menu-title="INSERT syntax">
+<h2></h2>
+<p><span class="slide-title">INSERT INTO syntax</span></p>
+<hr>
+<p>There are two ways you can insert data into a table: <br></p>
+<p><strong>Positional</strong> (values must match column order exactly):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb16-1"><a aria-label="1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Student <span class="kw">VALUES</span> (<span class="dv">1</span>, <span class="st">'Lindsey'</span>, <span class="st">'San Diego'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><br></p>
+<p><strong>Named columns</strong> (order doesn’t matter; safer for tables with many columns):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb17-1"><a aria-label="1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Student (name,student_id, hometown)</span>
+<span id="cb17-2"><a aria-label="2"></a><span class="kw">VALUES</span> (<span class="st">'Lindsey'</span>,<span class="dv">1</span> <span class="st">'San Diego'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><br></p>
+<div class="fragment">
+<p><strong>Inserting NULL explicitly</strong> — for a nullable column you don’t have data for:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb18-1"><a aria-label="1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Student (student_id, name, hometown)</span>
+<span id="cb18-2"><a aria-label="2"></a><span class="kw">VALUES</span> (<span class="dv">2</span>, <span class="st">'Jordan'</span>, <span class="kw">NULL</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="activity-title" class="slide level2 center" data-menu-title="Class Database Activity" data-background="#053660">
+<h2></h2>
+<p><span class="custom-title">Class Database Activity</span></p>
+<hr class="hr-teal">
+</section>
+<section id="step1" class="slide level2" data-menu-title="Step 1: Design your schema">
+<h2></h2>
+<span class="slide-title">Step 1: Design your schema on paper</span>
+<hr>
+<p><br></p>
+<p>Before opening DuckDB, design the three tables on paper. Include column names, data types, constraints, and primary/ foreign keys.</p>
+<p><br></p>
+<ul>
+<li class="fragment"><code>Student</code>: <code>name</code> is required; <code>hometown</code> is optional</li>
+<li class="fragment"><code>Education</code>: must reference <code>Student</code>; <code>degree_type</code> is restricted to: <code>BS</code>, <code>BA</code>, <code>MS</code>, <code>PhD</code>, <code>Associate</code>, <code>other</code></li>
+<li class="fragment"><code>Favorite_food</code>: must reference <code>Student</code>; <code>meal</code> is restricted to: <code>breakfast</code>, <code>lunch</code>, <code>dinner</code>, <code>snack</code>; both <code>meal</code> and <code>food</code> are required</li>
+</ul>
+</section>
+<section id="step2" class="slide level2" data-menu-title="Step 2: Create your tables and insert yourself">
+<h2></h2>
+<span class="slide-title smaller">Step 2: Build your database</span>
+<hr>
+<ol type="1">
+<li class="fragment"><p>Open a fresh DuckDB database: <code>duckdb class.duckdb</code></p>
+<ul>
+<li class="fragment">This creates the database if it doesn’t exist yet, or opens it if it does</li>
+</ul></li>
+<li class="fragment"><p>Translate your schema into <code>CREATE TABLE</code> statements and run them — <code>Student</code> first, then <code>Education</code>, then <code>Favorite_food</code></p></li>
+<li class="fragment"><p>Confirm with <code>.tables</code> — you should see <code>Education</code>, <code>Favorite_food</code>, <code>Student</code></p></li>
+<li class="fragment"><p><code>INSERT</code> your own row into <code>Student</code> using your <a href="https://docs.google.com/spreadsheets/d/19dI-8Jj3HkGfMd7r4N9IIdH2AlE42HemAc5sfE3kDxc/edit?usp=sharing">assigned ID</a>, one row per degree into <code>Education</code>, and one row into <code>Favorite_food</code></p></li>
+</ol>
+<div class="fragment">
+<p><strong>Check your work:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb19-1"><a aria-label="1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Student;</span>
+<span id="cb19-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Education;</span>
+<span id="cb19-3"><a aria-label="3"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Favorite_food;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="step3" class="slide level2" data-menu-title="Step 3: Mingle!">
+<h2></h2>
+<p><span class="slide-title">Step 3: Collect data from your classmates</span></p>
+<hr>
+<p><br></p>
+<p>Find <strong>at least 3 classmates</strong> and ask them:</p>
+<ul>
+<li>Their <a href="https://docs.google.com/spreadsheets/d/19dI-8Jj3HkGfMd7r4N9IIdH2AlE42HemAc5sfE3kDxc/edit?usp=sharing">student ID</a></li>
+<li>Their name and hometown</li>
+<li>Their education: institution, major, and degree (undergrad + any grad degrees)</li>
+<li>Their favorite food</li>
+</ul>
+<p><br></p>
+<div class="fragment">
+<p>As you collect each person’s data, insert it into your database. <strong>You must insert their <code>Student</code> row before you can insert their <code>Education</code> or <code>Favorite_food</code> rows.</strong></p>
+</div>
+</section>
+<section id="step4" class="slide level2" data-menu-title="Step 4: Break it on purpose">
+<h2></h2>
+<p><span class="slide-title">Step 4: Try to break your database</span></p>
+<hr>
+<p><br></p>
+<p>Try each of these. For each one, <strong>predict the error before you run it</strong>, then run it and read the actual error message.</p>
+<p><br></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attempt</th>
+<th>What constraint should fire?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>INSERT INTO Education VALUES (999, 'MIT', 'Physics', 'BS')</code></td>
+<td>???</td>
+</tr>
+<tr class="even">
+<td><code>INSERT INTO Student VALUES (1, 'Duplicate', 'Nowhere')</code></td>
+<td>???</td>
+</tr>
+<tr class="odd">
+<td><code>INSERT INTO Favorite_food VALUES (1, 'brunch', 'avocado toast')</code></td>
+<td>???</td>
+</tr>
+<tr class="even">
+<td><code>INSERT INTO Student VALUES (50, NULL, 'Tucson')</code></td>
+<td>???</td>
+</tr>
+<tr class="odd">
+<td><code>INSERT INTO Favorite_food VALUES (1, 'dinner', 'pasta')</code> <em>after already having a row for student 1</em></td>
+<td>???</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="debrief-errors" class="slide level2" data-menu-title="Reading the errors">
+<h2></h2>
+<p><span class="slide-title">What those errors mean</span></p>
+<hr>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attempt</th>
+<th>Constraint that fired</th>
+<th>Error type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Education for <code>student_id = 999</code></td>
+<td><code>REFERENCES Student(student_id)</code></td>
+<td>Foreign key violation</td>
+</tr>
+<tr class="even">
+<td>Duplicate <code>student_id = 1</code></td>
+<td><code>PRIMARY KEY</code></td>
+<td>Unique constraint violation</td>
+</tr>
+<tr class="odd">
+<td><code>meal = 'brunch'</code></td>
+<td><code>CHECK (meal IN (...))</code></td>
+<td>Check constraint violation</td>
+</tr>
+<tr class="even">
+<td><code>name = NULL</code></td>
+<td><code>NOT NULL</code></td>
+<td>Not null violation</td>
+</tr>
+<tr class="odd">
+<td>Second row for <code>student_id = 1</code></td>
+<td><code>PRIMARY KEY</code> on <code>student_id</code></td>
+<td>Unique constraint violation</td>
+</tr>
+</tbody>
+</table>
+<p><br></p>
+<div class="fragment">
+<p>Every one of these would succeed silently in a CSV or spreadsheet. The database rejected them because you told it what valid data looks like in the schema and it enforced that rule on every write.</p>
+</div>
 </section>
 <section id="end-slide" class="slide level2 center" data-menu-title="End Slide" data-background="#053660">
 <h2></h2>
 <p><span class="custom-title">End of Lecture 2.2</span></p>
 <hr class="hr-teal">
 <p><span class="custom-subtitle3">EDS 213: Databases and Data Management</span></p>
+</section>
+<section class="slide level2">
+
 
 
 </section>

@@ -284,14 +284,14 @@
     "href": "course-materials/lecture-slides/lecture3.1-slides.html#title-slide",
     "title": "EDS 213",
     "section": "",
-    "text": "EDS 213: Lecture 3.1\nExploring a database: SELECT, WHERE, ORDER BY\n\nWeek 3 | Tuesday, January 19th, 2027"
+    "text": "EDS 213: Lecture 3.1\nBuilding the ASDN database: loading from CSV\n\nWeek 3 | Tuesday, January 19th, 2027"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#learning-objectives",
     "href": "course-materials/lecture-slides/lecture3.1-slides.html#learning-objectives",
     "title": "EDS 213",
     "section": "",
-    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nOpen an existing DuckDB database and explore its structure\nNavigate the DuckDB shell and use basic meta-commands\nWrite SELECT queries to retrieve specific columns and rows\nFilter rows using WHERE with comparison operators, LIKE, IN, BETWEEN, and IS NULL\nSort results with ORDER BY, including NULL handling"
+    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nExplain the difference between inserting rows manually and loading from a CSV file\nUse read_csv_auto to create and populate a table from a CSV in a single statement\nDescribe why load order matters when tables have foreign keys\nLoad all six tables of the ASDN database into DuckDB\nVerify that a database loaded correctly using .tables and SELECT"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#sql-history",
@@ -956,14 +956,14 @@
     "href": "course-materials/week2.html",
     "title": "Normalization and data cleaning",
     "section": "",
-    "text": "Lecture slides\nLecture 2.1: Normalization and data cleaning\n\n\nCoding activity\nDownload Week 2 cleaning template here\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: DuckDB and Database Ingestion\n\n\nCoding activity\nDownload Week 2 DuckDB template here"
+    "text": "Lecture slides\nLecture 2.1: Normalization and data cleaning\n\n\nCoding activity\nDownload Week 2 cleaning template here\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: DuckDB and manual data insertion\n\n\nIn-class activity\nWeek 2: Building a class database with INSERT"
   },
   {
     "objectID": "course-materials/week2.html#lecture-materials",
     "href": "course-materials/week2.html#lecture-materials",
     "title": "Normalization and data cleaning",
     "section": "",
-    "text": "Lecture slides\nLecture 2.1: Normalization and data cleaning\n\n\nCoding activity\nDownload Week 2 cleaning template here\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: DuckDB and Database Ingestion\n\n\nCoding activity\nDownload Week 2 DuckDB template here"
+    "text": "Lecture slides\nLecture 2.1: Normalization and data cleaning\n\n\nCoding activity\nDownload Week 2 cleaning template here\n\n\nWorksheet\nWorksheet 2.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 2.2: DuckDB and manual data insertion\n\n\nIn-class activity\nWeek 2: Building a class database with INSERT"
   },
   {
     "objectID": "course-materials/week2.html#lab",
@@ -1922,14 +1922,14 @@
     "href": "course-materials/week3.html",
     "title": "Introduction to SQL & DuckDB",
     "section": "",
-    "text": "Lecture slides\nLecture 3.1: CREATE TABLE, constraints, loading CSV, SELECT\n\n\nWorksheet\nWorksheet 3.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 3.2: Aggregation, GROUP BY, HAVING, and NULL logic\n\n\nWorksheet\nWorksheet 3.2"
+    "text": "Lecture slides\nLecture 3.1: Building the ASDN database: loading from CSV\n\n\nIn-class activity\nWeek 3: Building the ASDN database\n\n\nWorksheet\nWorksheet 3.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 3.2: Querying a database: SELECT, WHERE, ORDER BY\n\n\nWorksheet\nWorksheet 3.2"
   },
   {
     "objectID": "course-materials/week3.html#lecture-materials",
     "href": "course-materials/week3.html#lecture-materials",
     "title": "Introduction to SQL & DuckDB",
     "section": "",
-    "text": "Lecture slides\nLecture 3.1: CREATE TABLE, constraints, loading CSV, SELECT\n\n\nWorksheet\nWorksheet 3.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 3.2: Aggregation, GROUP BY, HAVING, and NULL logic\n\n\nWorksheet\nWorksheet 3.2"
+    "text": "Lecture slides\nLecture 3.1: Building the ASDN database: loading from CSV\n\n\nIn-class activity\nWeek 3: Building the ASDN database\n\n\nWorksheet\nWorksheet 3.1\n\n\n\n\n\n\n\n\n\n\n\n\n\nLecture slides\nLecture 3.2: Querying a database: SELECT, WHERE, ORDER BY\n\n\nWorksheet\nWorksheet 3.2"
   },
   {
     "objectID": "course-materials/week3.html#lab",
@@ -2006,14 +2006,14 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#title-slide",
     "title": "EDS 213",
     "section": "",
-    "text": "EDS 213: Lecture 2.2\nDuckDB and Database Ingestion\n\nWeek 2 | Thursday, January 14th, 2027"
+    "text": "EDS 213: Lecture 2.2\nDuckDB and manual data insertion\n\nWeek 2 | Thursday, January 14th, 2027"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#learning-objectives",
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#learning-objectives",
     "title": "EDS 213",
     "section": "",
-    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nIdentify at least six common data quality issues in raw environmental datasets\nApply ISO 8601 date formatting and explain why it matters for database ingest\nChoose appropriate SQL data types for numeric, text, date, and boolean columns\nDevelop a strategy for standardizing missing value representations to NULL\nUse pivot_longer (R) or melt (Python) to convert wide data to long format\nDescribe a reproducible data cleaning pipeline from raw to ingest-ready"
+    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nDescribe what DuckDB is and why we use it in this course\nOpen a DuckDB database and run SQL at the command line\nWrite CREATE TABLE statements with appropriate data types and constraints\nUse INSERT INTO to add rows manually, one at a time\nExplain what a foreign key enforces — and what happens when you violate one"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#common-issues",
@@ -2076,7 +2076,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary\n\n\nDuckDB is an in-process analytical database — no server, one .db file, full SQL.\nLaunch with duckdb myfile.db. Load data with CREATE TABLE ... AS SELECT * FROM read_csv_auto(...). Explore structure with .tables, .schema, and DESCRIBE. Peek at data with SELECT * and SELECT DISTINCT.\nStore queries in .sql files and run them with .read. Your database, your cleaning steps, and your queries are all version-controllable artifacts.\n\n\n\nUp next: live coding — clean the stream chemistry data in R, then load and query it in DuckDB."
+    "text": "What just happened\n\n\nSchema first, data second. You defined the structure — column names, types, constraints — before any data existed. The schema is a contract the database enforces for every future write.\nTypes are not decoration. student_id INTEGER supports comparisons and joins efficiently. student_id VARCHAR would work but is slower and allows values like 'one'. The right type determines what operations are possible.\nConstraints do work you’d otherwise do in code. NOT NULL, CHECK, and REFERENCES run on every insert, from every source, automatically.\nForeign keys enforce order. You cannot insert a child row before the parent exists. This is what referential integrity means in practice.\nThe PK encodes a business rule. Making student_id the sole PK on Favorite_food enforces exactly one favorite per student. Using a composite PK on Education encodes a different rule: a student can hold multiple degrees — including a double major at the same school — but not two identical entries for the same student, school, major, and degree type."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture7.1-slides.html#title-slide",
@@ -2272,14 +2272,14 @@
     "href": "course-materials/lecture-slides/lecture3.2-slides.html#title-slide",
     "title": "EDS 213",
     "section": "",
-    "text": "EDS 213: Lecture 3.2\nBuilding a database: CREATE TABLE, constraints, and loading CSV\n\nWeek 3 | Thursday, January 21st, 2027"
+    "text": "EDS 213: Lecture 3.2\nQuerying a database: SELECT, WHERE, ORDER BY\n\nWeek 3 | Thursday, January 21st, 2027"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#learning-objectives",
     "href": "course-materials/lecture-slides/lecture3.2-slides.html#learning-objectives",
     "title": "EDS 213",
     "section": "",
-    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nWrite CREATE TABLE statements with appropriate data types\nApply constraints (PRIMARY KEY, NOT NULL, UNIQUE, CHECK) to enforce data quality\nDefine foreign keys and explain what referential integrity means in practice\nExplain the correct order of table creation when relationships exist\nLoad CSV data into DuckDB using COPY"
+    "text": "Learning Objectives\n\nBy the end of this lecture, you will be able to:\n\n\nOpen an existing DuckDB database and explore its structure\nNavigate the DuckDB shell and use basic meta-commands\nWrite SELECT queries to retrieve specific columns and rows\nFilter rows using WHERE with comparison operators, LIKE, IN, BETWEEN, and IS NULL\nSort results with ORDER BY, including NULL handling"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#aggregate-functions",
@@ -2356,7 +2356,7 @@
     "href": "course-materials/lecture-slides/lecture3.2-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary & live demo checklist\n\nToday’s key concepts:\n\n\nCREATE TABLE defines structure — name every column, choose its type, and add constraints to enforce what the database should guarantee\nForeign keys enforce referential integrity: a nest can’t reference a site that doesn’t exist in Site\nOrder matters: create parent tables first, load parent data first, then create and load child tables\n\n\n\nLive demo checklist — by end of lab, make sure you can:\n\nCreate Species and Site tables and load them from CSV\nCreate Bird_nests with FK constraints pointing to both\nVerify with .schema and SELECT COUNT(*)\nIntentionally trigger a FK violation and read the error message"
+    "text": "What just happened\n\n\nSchema first, data second. You defined the structure — column names, types, constraints — before any data existed. The schema is a contract the database enforces for every future write.\nTypes are not decoration. student_id INTEGER supports comparisons and joins efficiently. student_id VARCHAR would work but is slower and allows values like 'one'. The right type determines what operations are possible.\nConstraints do work you’d otherwise do in code. NOT NULL, CHECK, and REFERENCES run on every insert, from every source, automatically.\nForeign keys enforce order. You cannot insert a child row before the parent exists. This is what referential integrity means in practice.\nComposite PKs model real uniqueness. PRIMARY KEY (student_id, meal) captures the real rule: one favorite per meal per student — not one favorite total."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture9.2-slides.html#title-slide",
@@ -3728,7 +3728,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html",
     "title": "EDS 213",
     "section": "",
-    "text": "EDS 213: Lecture 2.2\nDuckDB and Database Ingestion\n\nWeek 2 | Thursday, January 14th, 2027"
+    "text": "EDS 213: Lecture 2.2\nDuckDB and manual data insertion\n\nWeek 2 | Thursday, January 14th, 2027"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#what-is-duckdb",
@@ -4134,7 +4134,7 @@
     "href": "course-materials/lecture-slides/lecture3.1-slides.html",
     "title": "EDS 213",
     "section": "",
-    "text": "EDS 213: Lecture 3.1\nCREATE TABLE, constraints, loading CSV, SELECT\n\nWeek 3 | Tuesday, January 19th, 2027"
+    "text": "EDS 213: Lecture 3.1\nBuilding the ASDN database: loading from CSV\n\nWeek 3 | Tuesday, January 19th, 2027"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#end-slide",
@@ -4372,14 +4372,14 @@
     "href": "course-materials/lecture-slides/lecture3.1-slides.html#schema",
     "title": "EDS 213",
     "section": "",
-    "text": "The schema\n\nSite                    Species                    Personnel\n────────────────        ───────────────────        ──────────────────\nCode        PK          Code        PK             Abbreviation  PK\nSite_name               Common_name                Name\nLocation                Scientific_name\nLatitude                Relevance\nLongitude\nArea\n\n\nBird_nests                              Camp_assignment\n──────────────────────────────          ──────────────────────────\nNest_ID      PK                         Year\nBook_page                               Site          FK → Site\nYear                                    Observer      FK → Personnel\nSite         FK → Site                  Start\nSpecies      FK → Species               End\nObserver     FK → Personnel\nDate_found\nhow_found                               Bird_eggs\nClutch_max                              ─────────────────────────\nfloatAge                                Nest_ID  FK → Bird_nests ┐ PK\nageMethod                               Egg_num                  ┘\n                                        Length\n                                        Width"
+    "text": "The schema"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#exploring-schema",
     "href": "course-materials/lecture-slides/lecture3.1-slides.html#exploring-schema",
     "title": "EDS 213",
     "section": "",
-    "text": "Exploring an unfamiliar database\n\nWhen you open a database you didn’t build, start with these four moves:\n\n-- 1. What tables exist?\n.tables\n\n-- 2. How were they built?\n.schema\n\n-- 3. What does the data actually look like?\nSELECT * FROM Site;\nSELECT * FROM Bird_nests LIMIT 5;\n\n-- 4. How much data is there?\nSELECT COUNT(*) FROM Bird_nests;\n\n\nYou’ll do this every time you start working with someone else’s database — or your own after a few months away from it."
+    "text": "Exploring an unfamiliar database\n\nWhen you open a database you didn’t build, start with these four moves:\n\n-- 1. What tables exist?\n.tables\n\n-- 2. How were they built?\n.schema\n\n-- 3. What does the data actually look like?\nSELECT * FROM Site;\nSELECT * FROM Bird_nests LIMIT 5;\n\n-- 4. How much data is there?\nSELECT COUNT(*) FROM Bird_nests;"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#schema-first",
@@ -4400,7 +4400,7 @@
     "href": "course-materials/lecture-slides/lecture3.2-slides.html#data-types",
     "title": "EDS 213",
     "section": "",
-    "text": "Data type choices\n\n\n\n\n\n\n\n\n\nSituation\nUse\nDon’t use\n\n\n\n\nWhole numbers, counts, years\nINTEGER\nDOUBLE (imprecise)\n\n\nVery large integers (&gt; 2B)\nBIGINT\nINTEGER (overflow)\n\n\nCoordinates, percentages, measurements\nFLOAT / DOUBLE\nVARCHAR\n\n\nExact decimal money or ratios\nDECIMAL(10,4)\nDOUBLE (floating point error)\n\n\nShort codes, names, free text\nVARCHAR\nCHAR(n) (wastes space)\n\n\nCalendar dates\nDATE\nVARCHAR (can’t sort/compare)\n\n\nDate + time\nTIMESTAMP\nVARCHAR\n\n\nYes/no flags\nBOOLEAN\nINTEGER (0/1 is ambiguous)\n\n\n\n\n\nIn the ASDN schema: Latitude and Longitude are FLOAT — never VARCHAR. Year is INTEGER. Date_found is DATE so we can filter by date ranges."
+    "text": "Why these types?\n\n\n\n\n\n\n\n\n\nColumn\nType\nReason\n\n\n\n\nstudent_id\nINTEGER\nWhole numbers only; arithmetic makes no sense but comparisons do\n\n\nname, hometown\nVARCHAR\nVariable-length text; CHAR(n) wastes space\n\n\nmeal\nVARCHAR\nConstrained by CHECK to a fixed set of values\n\n\nfood\nVARCHAR\nFree text — no constraint on what someone’s favorite is"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#constraints",
@@ -4498,7 +4498,7 @@
     "href": "course-materials/lecture-slides/lecture2.2-slides.html#creation-order",
     "title": "EDS 213",
     "section": "",
-    "text": "Creation order: foreign keys matter\n\nA foreign key says “this value must exist in another table.” That table must exist and have its data before you can load the table that references it.\n\n\n\nLoad order today:\n\nSpecies — no dependencies\nSite — no dependencies\nBird_nests — needs Site and Species\nBird_eggs — needs Bird_nests\nsnow_survey — no dependencies\nspecies_presence — no dependencies\n\n\nWhat happens if you get the order wrong:\n-- Load Bird_nests before Species exists\nError: Foreign key constraint failed:\n  'barr' not found in Site(Code)\nThe database rejects the row to protect referential integrity."
+    "text": "Table creation order matters\n\nA foreign key requires the referenced table to exist first. You cannot create Education before Student exists, because Education references Student(student_id).\n\n\n\nCorrect order:\n-- 1. No dependencies — create first\nCREATE TABLE Student (...);\n\n-- 2. References Student — create second\nCREATE TABLE Education (\n    ...\n    REFERENCES Student(student_id)\n);\n\n-- 3. Also references Student\nCREATE TABLE Favorite_food (\n    ...\n    REFERENCES Student(student_id)\n);\n\nWrong order:\n-- Education before Student\nCREATE TABLE Education (\n    ...\n    REFERENCES Student(student_id)\n);\n\n-- Error: Table \"Student\"\n-- does not exist\n\nThe same rule applies to loading data. You must INSERT the parent row before any child rows that reference it."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#read-csv-auto",
@@ -4601,56 +4601,56 @@
   {
     "objectID": "course-materials/in_class_coding/week2_duckdb_template.html",
     "href": "course-materials/in_class_coding/week2_duckdb_template.html",
-    "title": "Week 2: Building the ASDN database",
+    "title": "Week 3: Building the ASDN database",
     "section": "",
     "text": "In this activity you will build the full ASDN (Arctic Shorebird Demographics Network) database by loading six CSV files into DuckDB. The database you create today is the one you will query next week.\nThe six tables, in the order you will load them:\n\n\n\nTable\nFile\nRows\n\n\n\n\nSpecies\nspecies.csv\n99\n\n\nSite\nsite.csv\n16\n\n\nBird_nests\nnests_big.csv\n~1,547\n\n\nBird_eggs\neggs_big.csv\n~406\n\n\nsnow_survey\nsnow_survey.csv (from Tuesday)\n~4,000\n\n\nspecies_presence\nspecies_presence.csv (from Tuesday)\n~8,000"
   },
   {
     "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#overview",
     "href": "course-materials/in_class_coding/week2_duckdb_template.html#overview",
-    "title": "Week 2: Building the ASDN database",
+    "title": "Week 3: Building the ASDN database",
     "section": "",
     "text": "In this activity you will build the full ASDN (Arctic Shorebird Demographics Network) database by loading six CSV files into DuckDB. The database you create today is the one you will query next week.\nThe six tables, in the order you will load them:\n\n\n\nTable\nFile\nRows\n\n\n\n\nSpecies\nspecies.csv\n99\n\n\nSite\nsite.csv\n16\n\n\nBird_nests\nnests_big.csv\n~1,547\n\n\nBird_eggs\neggs_big.csv\n~406\n\n\nsnow_survey\nsnow_survey.csv (from Tuesday)\n~4,000\n\n\nspecies_presence\nspecies_presence.csv (from Tuesday)\n~8,000"
   },
   {
     "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#setup",
     "href": "course-materials/in_class_coding/week2_duckdb_template.html#setup",
-    "title": "Week 2: Building the ASDN database",
+    "title": "Week 3: Building the ASDN database",
     "section": "Setup",
     "text": "Setup\nDownload the four data files linked on the course website (species.csv, site.csv, nests_big.csv, eggs_big.csv) and place them in your working directory alongside snow_survey.csv and species_presence.csv from Tuesday.\nCreate a new file called load_asdn.sql. You will write your SQL there and run it all at once:\nduckdb ASDN.duckdb\n.read load_asdn.sql"
   },
   {
     "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#part-1-load-the-lookup-tables",
     "href": "course-materials/in_class_coding/week2_duckdb_template.html#part-1-load-the-lookup-tables",
-    "title": "Week 2: Building the ASDN database",
+    "title": "Week 3: Building the ASDN database",
     "section": "Part 1: Load the lookup tables",
     "text": "Part 1: Load the lookup tables\nThese two tables have no foreign keys, so they can be loaded first.\n-- Species: one row per species code\nCREATE TABLE Species AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Site: one row per field site\n-- The CSV has column names with spaces, so we rename them here\nCREATE TABLE Site AS\nSELECT Code,\n       ___ AS Site_name,\n       Location,\n       Latitude,\n       Longitude,\n       ___ AS Area\nFROM read_csv_auto('site.csv', nullstr = '');\n\n-- Verify\nDESCRIBE Species;\nDESCRIBE Site;\nSELECT * FROM Site LIMIT 5;\nQuestion: Open site.csv in a text editor. What are the exact column names for site name and area? Why do we need to rename them?"
   },
   {
     "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#part-2-load-the-observation-tables",
     "href": "course-materials/in_class_coding/week2_duckdb_template.html#part-2-load-the-observation-tables",
-    "title": "Week 2: Building the ASDN database",
+    "title": "Week 3: Building the ASDN database",
     "section": "Part 2: Load the observation tables",
     "text": "Part 2: Load the observation tables\nThese tables reference Site and Species, so those must already be loaded.\n-- Bird_nests: each nest belongs to a site and a species\nCREATE TABLE Bird_nests AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Bird_eggs: each egg measurement belongs to a nest\nCREATE TABLE Bird_eggs AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\nQuestion: What would happen if you tried to load Bird_nests before loading Site?"
   },
   {
     "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#part-3-load-the-cleaned-survey-data",
     "href": "course-materials/in_class_coding/week2_duckdb_template.html#part-3-load-the-cleaned-survey-data",
-    "title": "Week 2: Building the ASDN database",
+    "title": "Week 3: Building the ASDN database",
     "section": "Part 3: Load the cleaned survey data",
     "text": "Part 3: Load the cleaned survey data\n-- Snow survey: the data you cleaned on Tuesday\nCREATE TABLE snow_survey AS\nSELECT * FROM read_csv_auto(___, nullstr = '');\n\n-- Species presence: the long-format table you created on Tuesday\nCREATE TABLE species_presence AS\nSELECT * FROM read_csv_auto(___, nullstr = '');"
   },
   {
     "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#part-4-verify-the-full-database",
     "href": "course-materials/in_class_coding/week2_duckdb_template.html#part-4-verify-the-full-database",
-    "title": "Week 2: Building the ASDN database",
+    "title": "Week 3: Building the ASDN database",
     "section": "Part 4: Verify the full database",
     "text": "Part 4: Verify the full database\nFirst confirm all six tables are present:\n-- List all tables in the database\n.tables\n.tables should show all six: Bird_eggs, Bird_nests, Site, Species, snow_survey, species_presence\nThen peek at a few tables to confirm they loaded correctly:\nSELECT * FROM Site LIMIT 5;\nSELECT * FROM Species LIMIT 5;\nQuestion: Do all six tables appear? Pick one table and inspect it — do the column names and types look right?"
   },
   {
     "objectID": "course-materials/in_class_coding/week2_duckdb_template.html#reflection",
     "href": "course-materials/in_class_coding/week2_duckdb_template.html#reflection",
-    "title": "Week 2: Building the ASDN database",
+    "title": "Week 3: Building the ASDN database",
     "section": "Reflection",
     "text": "Reflection\n\nWhich of the six data quality issues from Tuesday’s lecture did the snow survey data demonstrate?\nWhat would have happened if you loaded the raw (uncleaned) ASDN_Snow_survey.csv directly instead of your cleaned version?\nWe used nullstr = '' in read_csv_auto. What would happen if we forgot it?\nWhy did we have to load Species and Site before Bird_nests?"
   },
@@ -4730,5 +4730,425 @@
     "title": "EDS 213",
     "section": "",
     "text": "Slide title"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#plan",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#plan",
+    "title": "EDS 213",
+    "section": "",
+    "text": "What we’re doing today\n\n\nToday you’re going to build a small class database by hand. You will collect real data from your classmates and insert it row by row.\n\n\n\nThe database has three tables:\n\nStudent — one row per person in the room\nPet — zero or more pets per student\nFavorite_food — one row per meal type per student\n\n\nWhat you’ll practice:\n\nChoosing the right data type for each column\nAdding constraints that reject bad data\nWriting INSERT INTO statements\nWatching the database reject a bad row"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#student-id",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#student-id",
+    "title": "EDS 213",
+    "section": "",
+    "text": "First: get your student ID\n\n\nEach person needs a unique integer ID to use as their primary key.\n\n\nYou will need a unique student ID for every INSERT you write today. You can find student ID numbers here.\n\n\n\nWhy not just use your name?\nNames aren’t unique. Two students named “Alex” would collide on the primary key. An integer ID is short, guaranteed unique (because we assign them), and efficient as a foreign key target."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#schema",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#schema",
+    "title": "EDS 213",
+    "section": "",
+    "text": "The schema"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#constraints-recap",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#constraints-recap",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Constraints you’ll see today\n\n\n\n\n\n\n\n\n\nConstraint\nWhat it does\nExample\n\n\n\n\nPRIMARY KEY\nUniquely identifies each row; rejects duplicates\nstudent_id INTEGER PRIMARY KEY\n\n\nNOT NULL\nColumn must have a value\nname VARCHAR NOT NULL\n\n\nCHECK\nValue must satisfy a condition\nCHECK (birth_year BETWEEN 1990 AND 2015)\n\n\nREFERENCES\nValue must exist in another table’s PK\nstudent_id INTEGER REFERENCES Student(student_id)\n\n\n\n\n\nComposite primary key — when no single column is unique but a combination is:\nPRIMARY KEY (student_id, meal)\nOne student can have multiple favorite foods, but only one per meal type."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#create-tables",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#create-tables",
+    "title": "EDS 213",
+    "section": "",
+    "text": "The CREATE TABLE statements\n\nCREATE TABLE Student (\n    student_id  INTEGER  PRIMARY KEY,\n    name        VARCHAR  NOT NULL,\n    hometown    VARCHAR\n);\n\nCREATE TABLE Pet (\n    pet_id      INTEGER  PRIMARY KEY,\n    student_id  INTEGER  NOT NULL  REFERENCES Student(student_id),\n    pet_name    VARCHAR  NOT NULL,\n    species     VARCHAR  NOT NULL\n);\n\nCREATE TABLE Favorite_food (\n    student_id  INTEGER  NOT NULL  REFERENCES Student(student_id),\n    meal        VARCHAR  NOT NULL  CHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack')),\n    food        VARCHAR  NOT NULL,\n    PRIMARY KEY (student_id, meal)\n);"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#insert-syntax",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#insert-syntax",
+    "title": "EDS 213",
+    "section": "",
+    "text": "INSERT INTO syntax\n\nTwo forms — both are equivalent:\n\nPositional (values must match column order exactly):\nINSERT INTO Student VALUES (1, 'Annie', 'Santa Barbara');\n\nNamed columns (order doesn’t matter; safer for tables with many columns):\nINSERT INTO Student (student_id, name, hometown)\nVALUES (1, 'Annie', 'Santa Barbara');\n\n\nInserting NULL explicitly — for a nullable column you don’t have data for:\nINSERT INTO Student (student_id, name, hometown)\nVALUES (2, 'Jordan', NULL);"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#phase1",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#phase1",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Phase 1: Create your tables and insert yourself\n\n~10 minutes — work at your own machine\n\n\nOpen a fresh DuckDB database: duckdb class.duckdb\nRun the three CREATE TABLE statements from the previous slide\nConfirm with .tables — you should see Student, Pet, Favorite_food\nINSERT your own row into Student using your assigned ID\nINSERT one row for each pet you have (skip this step if you have none)\nINSERT a row into Favorite_food for at least two meal types\n\n\n\nCheck your work:\nSELECT * FROM Student;\nSELECT * FROM Pet;\nSELECT * FROM Favorite_food;"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#insert-order",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#insert-order",
+    "title": "EDS 213",
+    "section": "",
+    "text": "INSERT order matters — just like CREATE order\n\nYou must insert the parent row before the child row. The foreign key check runs on every insert.\n\n\n\nThis works:\n-- Student row exists first\nINSERT INTO Student VALUES\n  (3, 'Priya', 'Denver');\n\n-- Now Pet can reference student 3\nINSERT INTO Pet VALUES\n  (101, 3, 'Mochi', 'cat');\n\nThis fails:\n-- Student 99 doesn't exist yet\nINSERT INTO Pet VALUES\n  (102, 99, 'Biscuit', 'dog');\n\n-- Error: Constraint Error:\n-- Foreign key violation:\n-- student_id \"99\" not found in Student"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#phase2",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#phase2",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Phase 2: Get up and collect data\n\n~10 minutes — walk around the room\n\nFind at least 3 classmates and ask them:\n\nTheir student ID (from the board)\nTheir name and hometown\nTheir pets: name and species\nTheir favorite food for at least two meal types\n\n\n\nAs you collect each person’s data, go back to your machine and INSERT it. You must insert their Student row before you can insert their Pet or Favorite_food rows."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#phase3",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#phase3",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Phase 3: Try to break your database\n\n~8 minutes — back at your machine\n\nTry each of these. For each one, predict the error before you run it, then run it and read the actual error message.\n\n\n\n\n\n\n\n\nAttempt\nWhat constraint should fire?\n\n\n\n\nINSERT INTO Pet VALUES (200, 999, 'Ghost', 'dog')\n???\n\n\nINSERT INTO Student VALUES (1, 'Duplicate', 'Nowhere')\n???\n\n\nINSERT INTO Favorite_food VALUES (1, 'brunch', 'avocado toast')\n???\n\n\nINSERT INTO Student VALUES (50, NULL, 'Tucson')\n???\n\n\nINSERT INTO Favorite_food VALUES (1, 'lunch', 'tacos') a second time\n???"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#debrief-errors",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#debrief-errors",
+    "title": "EDS 213",
+    "section": "",
+    "text": "What those errors mean\n\n\n\n\n\n\n\n\n\nAttempt\nConstraint that fired\nError type\n\n\n\n\nPet for student_id = 999\nREFERENCES Student(student_id)\nForeign key violation\n\n\nDuplicate student_id = 1\nPRIMARY KEY\nUnique constraint violation\n\n\nmeal = 'brunch'\nCHECK (meal IN (...))\nCheck constraint violation\n\n\nname = NULL\nNOT NULL\nNot null violation\n\n\nSecond (1, 'lunch', ...)\nPRIMARY KEY (student_id, meal)\nUnique constraint violation\n\n\n\n\n\nKey idea: Every one of these would succeed silently in a CSV or spreadsheet. The database rejected them because you told it what valid data looks like — once, in the schema — and it enforced that rule on every write."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#phase4",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#phase4",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Phase 4: Query what the class built\n\n~5 minutes — run these queries\n\n-- How many students are in the database?\nSELECT COUNT(*) FROM Student;\n\n-- Which cities are represented?\nSELECT DISTINCT hometown FROM Student ORDER BY hometown;\n\n-- How many pets does each student have?\nSELECT s.name, COUNT(p.pet_id) AS num_pets\nFROM Student s\nLEFT JOIN Pet p ON s.student_id = p.student_id\nGROUP BY s.name\nORDER BY num_pets DESC;\n\n-- What are the most popular lunch foods?\nSELECT food, COUNT(*) AS votes\nFROM Favorite_food\nWHERE meal = 'lunch'\nGROUP BY food\nORDER BY votes DESC;"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#vs-last-week",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#vs-last-week",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Last week vs. today\n\n\n\n\n\n\n\n\n\n\nLast week\nToday\n\n\n\n\nHow data enters the database\nread_csv_auto() reads an entire file at once\nINSERT INTO adds one row at a time\n\n\nWho writes the schema\nDuckDB infers column names and types from the CSV header\nYou define every column, type, and constraint explicitly\n\n\nConstraints\nNone — whatever is in the CSV goes in\nYou set the rules; the database enforces them on every insert\n\n\nWhen errors appear\nOnly if the file is malformed\nImmediately, on the row that violates a constraint\n\n\nTypical use case\nBulk-loading clean, pre-existing data\nBuilding a new database from scratch; understanding what the schema actually does\n\n\n\n\n\nLast week the database was a destination for data you’d already cleaned. Today you’re building the database itself — deciding what it will and won’t accept before a single row exists."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#what-is-sql",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#what-is-sql",
+    "title": "EDS 213",
+    "section": "",
+    "text": "What is SQL?\n\nSQL (Structured Query Language) is the standard language for interacting with relational databases.\n\nFour things you’ll do with SQL:\n\n\n\n\nCommand(s)\n\n\n\n\nDefine structure\nCREATE, ALTER, DROP\n\n\nLoad & modify data\nINSERT, UPDATE, DELETE\n\n\nQuery data\nSELECT\n\n\nManage transactions\nBEGIN, COMMIT\n\n\n\n\nThis course focuses on defining structure and querying. We’ll cover modifying data and transactions in Week 5."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#meet-the-database",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#meet-the-database",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Meet the database\n\nWe’ll use ASDN.duckdb throughout the course. This database has data from the Arctic Shorebird Demographics Network, a multi-institution field research program.\n\nIt contains annual nest monitoring surveys at 16 field camps across Alaska, Canada, and Russia from 1993–2014.\n\n\n\n\nTable\nDescription\nRows\n\n\n\n\nSite\nField camp locations with coordinates and plot area\n16\n\n\nSpecies\nReference list of birds, mammals, and predators\n99\n\n\nPersonnel\nField observers and researchers\n269\n\n\nCamp_assignment\nWho was deployed to which site and when\n441\n\n\nBird_nests\nNest monitoring records\n1,547\n\n\nBird_eggs\nEgg measurements from monitored nests\n406"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#duckdb-shell",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#duckdb-shell",
+    "title": "EDS 213",
+    "section": "",
+    "text": "DuckDB in the shell\n\n\n\nOpening an existing database:\n# Open the course database\nduckdb ASDN.duckdb\nMeta-commands (dot-commands):\n.help          -- list all commands\n.tables        -- list all tables\n.schema        -- show all CREATE TABLE stmts\n.schema Site   -- show one table's schema\n.exit          -- quit DuckDB\n.mode table    -- pretty table output\n.mode csv      -- CSV output\n\nRunning SQL:\nJust type SQL at the D&gt; prompt. End with ;.\nD&gt; SELECT 42 AS answer;\n┌────────┐\n│ answer │\n│ int32  │\n├────────┤\n│     42 │\n└────────┘\n\nD&gt; SELECT current_date;\n┌──────────────┐\n│ current_date │\n│    date      │\n├──────────────┤\n│ 2027-01-19   │\n└──────────────┘"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#exploring-schema",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#exploring-schema",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Exploring a database\n\nWhen you open a database, start with these four moves:\n\n-- 1. What tables exist?\n.tables\n\n-- 2. How were they built?\n.schema\n\n-- 3. What does the data actually look like?\nSELECT * FROM Site;\nSELECT * FROM Bird_nests LIMIT 5;\n\n-- 4. How much data is there?\nSELECT COUNT(*) FROM Bird_nests;"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#select-basics",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#select-basics",
+    "title": "EDS 213",
+    "section": "",
+    "text": "SELECT basics\n\n-- General form\nSELECT column1, column2, expression AS alias\nFROM   table_name\nWHERE  condition\nORDER BY column1 ASC, column2 DESC;\n\n-- Select all columns\nSELECT * FROM Site;\n\n-- Select specific columns\nSELECT Code, Site_name, Location, Area\nFROM Site;\n\n-- Column alias and computed column\nSELECT Code,\n       Site_name           AS name,\n       ROUND(Latitude, 1)  AS lat\nFROM Site;\n\n-- From Bird_nests\nSELECT Nest_ID, Site, Species, Date_found, Clutch_max\nFROM Bird_nests\nLIMIT 10;\n\nExecution order (conceptual): FROM → WHERE → SELECT → ORDER BY"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#filtering-where",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#filtering-where",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Filtering with WHERE\n\n-- Comparison operators\nWHERE Area &gt; 500                       -- large study plots (&gt; 500 ha)\nWHERE Year = 2010\nWHERE Site = 'barr'                    -- text: use single quotes\nWHERE Clutch_max &lt;&gt; 4                  -- not equal\n\n-- Pattern matching (% = any chars, _ = one char)\nWHERE Location LIKE 'Alaska%'          -- sites in Alaska\nWHERE Common_name LIKE '%Sandpiper'    -- sandpiper species\n\n-- Set membership\nWHERE how_found IN ('searcher', 'rope')\n\n-- Range (inclusive on both ends)\nWHERE Clutch_max BETWEEN 3 AND 5\nWHERE Date_found BETWEEN '2010-06-01' AND '2010-07-31'\n\n-- NULL testing (NEVER use = NULL)\nWHERE ageMethod IS NULL                -- age method not recorded\nWHERE Observer IS NOT NULL             -- has an assigned observer\n\n-- Combining conditions\nWHERE Location LIKE 'Alaska%' AND Area &gt; 200\nWHERE Relevance = 'Study species' OR Relevance LIKE '%predator%'"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.2-slides.html#sorting",
+    "href": "course-materials/lecture-slides/lecture3.2-slides.html#sorting",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Sorting with ORDER BY\n\n-- Single column, ascending (default)\nSELECT * FROM Site\nORDER BY Area;\n\n-- Descending — largest study plots first\nSELECT * FROM Site\nORDER BY Area DESC;\n\n-- Multiple columns: primary then secondary sort\nSELECT Site, Species, Date_found, Clutch_max\nFROM Bird_nests\nORDER BY Site ASC, Date_found DESC;\n\n-- Sorting with NULLs: control placement\nORDER BY Clutch_max DESC NULLS LAST;   -- NULLs go at the bottom\nORDER BY floatAge ASC NULLS FIRST;     -- NULLs go at the top\n\nDefault NULL behavior: In DuckDB (following SQL standard), NULLs sort as if they are larger than all other values.\n\n\nTip: Use NULLS LAST on a descending sort to avoid NULL rows appearing at the top of your results."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#from-insert-to-bulk",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#from-insert-to-bulk",
+    "title": "EDS 213",
+    "section": "",
+    "text": "From last Thursday to today\n\nOn Thursday you inserted rows one at a time — writing an INSERT INTO statement for each classmate, each pet, each food.\n\n\nThat works fine for a handful of rows. The ASDN database has:\n\n1,547 nest records\n406 egg measurements\n~4,000 snow survey rows\n~8,000 species presence rows\n\n\n\n\nToday you’ll load all of that in a few SQL statements using read_csv_auto — DuckDB reads the file, infers column types, and inserts every row automatically."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#what-we-build",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#what-we-build",
+    "title": "EDS 213",
+    "section": "",
+    "text": "What we’re building today\n\nWe’ll load six CSV files into a single DuckDB database. By the end of today you’ll have ASDN.duckdb ready to query on Thursday."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#creation-order",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#creation-order",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Load order: foreign keys matter\n\nA foreign key says “this value must exist in another table.” That table must exist and have its data before you can load the table that references it.\n\n\n\nLoad order today:\n\nSpecies — no dependencies\nSite — no dependencies\nBird_nests — needs Site and Species\nBird_eggs — needs Bird_nests\nsnow_survey — no dependencies\nspecies_presence — no dependencies\n\n\nWhat happens if you get the order wrong:\n-- Load Bird_nests before Species exists\nError: Foreign key constraint failed:\n  'barr' not found in Site(Code)\nThe database rejects the row to protect referential integrity."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#read-csv-auto",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#read-csv-auto",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Loading from CSV: read_csv_auto\n\nDuckDB can create a table and populate it from a CSV in one statement:\nCREATE TABLE Species AS\nSELECT * FROM read_csv_auto('species.csv', nullstr = '');\n\n\nWhat this does:\n\nReads species.csv and infers column names from the header\nInfers the data type of each column from the values\nnullstr = '' treats blank cells as NULL (not empty string)\nCreates the table with those inferred types\nInserts all rows"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#load-lookup",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#load-lookup",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 1: Load the Species and Site tables\n\nStart with the two tables that nothing else depends on.\n-- Species: 99 rows, one per species code\nCREATE TABLE Species AS\nSELECT * FROM read_csv_auto('species.csv', nullstr = '');\n\n-- Site: 16 rows, one per field site\nCREATE TABLE Site AS\nSELECT Code,\n       \"Site name\"                   AS Site_name,\n       Location,\n       Latitude,\n       Longitude,\n       \"Total_Study_Plot_Area_(ha)\"  AS Area\nFROM read_csv_auto('site.csv', nullstr = '');\n\nThe Site load uses column aliasing because the CSV headers have spaces and special characters. DuckDB lets you quote them with \"double quotes\"."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#load-observations",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#load-observations",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 2: Load the observation tables\n\nNow load the tables with foreign keys.\n-- Bird_nests: 1,547 nests; each references a Site and a Species\nCREATE TABLE Bird_nests AS\nSELECT * FROM read_csv_auto('nests_big.csv', nullstr = '');\n\n-- Bird_eggs: 406 measurements; each references a Nest_ID\nCREATE TABLE Bird_eggs AS\nSELECT * FROM read_csv_auto('eggs_big.csv', nullstr = '');\n\n\nThen add the two tables you cleaned on Tuesday:\nCREATE TABLE snow_survey AS\nSELECT * FROM read_csv_auto('snow_survey.csv', nullstr = '');\n\nCREATE TABLE species_presence AS\nSELECT * FROM read_csv_auto('species_presence.csv', nullstr = '');"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#verify",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#verify",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 3: Verify what loaded\n\nUse the CLI meta-commands to confirm all six tables are there:\n-- List all tables in the database\n.tables\n\n-- Peek at a table to confirm it loaded correctly\nSELECT * FROM Site LIMIT 5;\nSELECT * FROM Species LIMIT 5;\n\n.tables should show all six: Bird_eggs, Bird_nests, Site, Species, snow_survey, species_presence"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#cli-commands",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#cli-commands",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Useful CLI commands\n\n\n\n\n\nCommand\nWhat it does\n\n\n\n\n.tables\nList all tables\n\n\n.schema Bird_nests\nShow the CREATE TABLE statement\n\n\n.quit\nExit DuckDB\n\n\n.read load.sql\nRun all SQL from a file\n\n\n.output results.csv\nWrite query output to a CSV\n\n\n.timer on\nShow query execution time"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture3.1-slides.html#close-duckdb",
+    "href": "course-materials/lecture-slides/lecture3.1-slides.html#close-duckdb",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Closing out DuckDB\n\n\n\nIn-memory session (duckdb with no file)\nEverything is gone when you quit. Good for quick experiments, nothing persists.\nduckdb         # no file\n.quit          # all tables, data: gone\n\nPersistent session (duckdb myfile.db)\nTables and data are written to disk automatically as you work. No explicit save step needed.\nduckdb ASDN.duckdb\n.quit          # .duckdb file stays on disk\n\nWhat persists in a .db file:\n\nAll tables and their data\nColumn names and types\nAny indexes or constraints\n\nWhat does NOT persist:\n\nQuery results printed to the terminal\nVariables or settings from your session (like .timer on)\n\n\nTo save query output to a file, use .output before running your query:\n.output results.csv\nSELECT * FROM snow_survey LIMIT 10;\n.output         -- stop writing to file"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week3_insert_template.html",
+    "href": "course-materials/in_class_coding/week3_insert_template.html",
+    "title": "Week 2: Building a class database with INSERT",
+    "section": "",
+    "text": "In this activity you will build a small relational database by hand — no CSV files. You’ll design the schema, insert your own data, collect data from classmates, and deliberately try to break your constraints.\nYour student ID (assigned by instructor): ______\nWrite it here before you start. You will use it in every INSERT you write today."
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week3_insert_template.html#overview",
+    "href": "course-materials/in_class_coding/week3_insert_template.html#overview",
+    "title": "Week 2: Building a class database with INSERT",
+    "section": "",
+    "text": "In this activity you will build a small relational database by hand — no CSV files. You’ll design the schema, insert your own data, collect data from classmates, and deliberately try to break your constraints.\nYour student ID (assigned by instructor): ______\nWrite it here before you start. You will use it in every INSERT you write today."
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week3_insert_template.html#setup",
+    "href": "course-materials/in_class_coding/week3_insert_template.html#setup",
+    "title": "Week 2: Building a class database with INSERT",
+    "section": "Setup",
+    "text": "Setup\nOpen a fresh DuckDB database in your terminal. Use a new file so today’s work doesn’t interfere with ASDN.duckdb.\nduckdb class.duckdb\nYou should see the DuckDB prompt:\nv1.x.x ...\nEnter \".help\" for usage hints.\nD&gt;"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week3_insert_template.html#part-1-create-the-three-tables",
+    "href": "course-materials/in_class_coding/week3_insert_template.html#part-1-create-the-three-tables",
+    "title": "Week 2: Building a class database with INSERT",
+    "section": "Part 1: Create the three tables",
+    "text": "Part 1: Create the three tables\nCopy and run each CREATE TABLE statement below. Run them in order — Student first, because Pet and Favorite_food both have foreign keys that reference it.\n\n1a. Student\nCREATE TABLE Student (\n    student_id  INTEGER  PRIMARY KEY,\n    name        VARCHAR  NOT NULL,\n    hometown    VARCHAR\n);\nWhat each constraint does:\n\nPRIMARY KEY — student_id must be unique across all rows and cannot be NULL. Attempting to insert a duplicate ID fails.\nNOT NULL on name — a student row without a name is not meaningful; the database rejects it.\nhometown has no constraint — it’s nullable. It’s fine to leave it out.\n\n\n\n1b. Pet\nCREATE TABLE Pet (\n    pet_id      INTEGER  PRIMARY KEY,\n    student_id  INTEGER  NOT NULL  REFERENCES Student(student_id),\n    pet_name    VARCHAR  NOT NULL,\n    species     VARCHAR  NOT NULL\n);\nWhat each constraint does:\n\nREFERENCES Student(student_id) — this is a foreign key. Every student_id in Pet must already exist as a student_id in Student. If you try to insert a pet for a student that hasn’t been inserted yet, the database rejects the row with a foreign key violation error.\npet_id is the primary key — you assign this integer yourself. Use any unique integer (101, 102, etc.).\n\n\n\n1c. Favorite_food\nCREATE TABLE Favorite_food (\n    student_id  INTEGER  NOT NULL  REFERENCES Student(student_id),\n    meal        VARCHAR  NOT NULL  CHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack')),\n    food        VARCHAR  NOT NULL,\n    PRIMARY KEY (student_id, meal)\n);\nWhat each constraint does:\n\nCHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack')) — only these four values are allowed. 'brunch', 'dessert', or any other string will be rejected.\nPRIMARY KEY (student_id, meal) — this is a composite primary key. No single column is unique on its own (a student can have multiple rows, and many students might have the same meal type), but the combination of student + meal must be unique. This enforces the rule: one favorite food per meal type per student.\n\n\n\nConfirm your tables\n.tables\nYou should see: Favorite_food   Pet   Student"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week3_insert_template.html#part-2-insert-your-own-data",
+    "href": "course-materials/in_class_coding/week3_insert_template.html#part-2-insert-your-own-data",
+    "title": "Week 2: Building a class database with INSERT",
+    "section": "Part 2: Insert your own data",
+    "text": "Part 2: Insert your own data\n\n2a. Insert yourself into Student\nReplace the placeholder values with your own information. Use the student ID assigned to you by the instructor.\nINSERT INTO Student (student_id, name, hometown)\nVALUES (YOUR_ID, 'Your Name', 'Your Hometown');\nExample:\nINSERT INTO Student (student_id, name, hometown)\nVALUES (1, 'Annie', 'Santa Barbara');\nIf you don’t want to share your hometown, insert NULL instead:\nINSERT INTO Student (student_id, name, hometown)\nVALUES (1, 'Annie', NULL);\nVerify:\nSELECT * FROM Student;\n\n\n\n2b. Insert your pets (skip if you have none)\nInsert one row per pet. For pet_id, use any integer that hasn’t been used yet — a simple convention is (YOUR_ID * 100) + 1 for your first pet, +2 for your second, etc. This ensures your pet IDs don’t collide with classmates’.\nINSERT INTO Pet (pet_id, student_id, pet_name, species)\nVALUES (YOUR_ID * 100 + 1, YOUR_ID, 'Pet Name', 'species');\nExample — a student with two pets:\nINSERT INTO Pet (pet_id, student_id, pet_name, species)\nVALUES (101, 1, 'Luna', 'dog');\n\nINSERT INTO Pet (pet_id, student_id, pet_name, species)\nVALUES (102, 1, 'Nori', 'cat');\nVerify:\nSELECT * FROM Pet;\n\n\n\n2c. Insert your favorite foods\nInsert one row for each meal type you want to record. You must have at least two rows — pick the meals you have the strongest opinions about.\nINSERT INTO Favorite_food (student_id, meal, food)\nVALUES (YOUR_ID, 'breakfast', 'Your Favorite Breakfast');\n\nINSERT INTO Favorite_food (student_id, meal, food)\nVALUES (YOUR_ID, 'lunch', 'Your Favorite Lunch');\n\nINSERT INTO Favorite_food (student_id, meal, food)\nVALUES (YOUR_ID, 'dinner', 'Your Favorite Dinner');\nExample:\nINSERT INTO Favorite_food VALUES (1, 'breakfast', 'avocado toast');\nINSERT INTO Favorite_food VALUES (1, 'lunch', 'banh mi');\nINSERT INTO Favorite_food VALUES (1, 'dinner', 'ramen');\nVerify:\nSELECT * FROM Favorite_food;"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week3_insert_template.html#part-3-collect-data-from-classmates",
+    "href": "course-materials/in_class_coding/week3_insert_template.html#part-3-collect-data-from-classmates",
+    "title": "Week 2: Building a class database with INSERT",
+    "section": "Part 3: Collect data from classmates",
+    "text": "Part 3: Collect data from classmates\nGet up and talk to at least 3 classmates. For each person, ask:\n\nTheir student ID (from the board — this is their PK)\nTheir name and hometown\nTheir pets: name and species\nTheir favorite food for at least two meal types\n\nAs you collect each person’s data, come back to your machine and INSERT it. Keep the following in mind:\nYou must insert a student’s Student row before you can insert their Pet or Favorite_food rows. If you forget and try to insert a pet first, you’ll get a foreign key violation — just insert the student row first and try again.\nTemplate for inserting a classmate’s data:\n-- Step 1: insert their Student row\nINSERT INTO Student (student_id, name, hometown)\nVALUES (THEIR_ID, 'Their Name', 'Their Hometown');\n\n-- Step 2: insert their pets (repeat for each pet)\nINSERT INTO Pet (pet_id, student_id, pet_name, species)\nVALUES (THEIR_ID * 100 + 1, THEIR_ID, 'Pet Name', 'species');\n\n-- Step 3: insert their favorite foods (repeat for each meal)\nINSERT INTO Favorite_food (student_id, meal, food)\nVALUES (THEIR_ID, 'lunch', 'their favorite lunch');\nAfter inserting a few classmates, check how the tables are growing:\nSELECT COUNT(*) AS total_students FROM Student;\nSELECT COUNT(*) AS total_pets     FROM Pet;\nSELECT COUNT(*) AS total_foods    FROM Favorite_food;"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week3_insert_template.html#part-4-break-it-on-purpose",
+    "href": "course-materials/in_class_coding/week3_insert_template.html#part-4-break-it-on-purpose",
+    "title": "Week 2: Building a class database with INSERT",
+    "section": "Part 4: Break it on purpose",
+    "text": "Part 4: Break it on purpose\nFor each attempt below, write down what you expect to happen before you run it, then run it and read the actual error message.\nAttempt 1: Insert a pet for a student who doesn’t exist\nINSERT INTO Pet VALUES (9999, 999, 'Ghost', 'dog');\nExpected error type: ___________________________\nActual error message: ___________________________\n\nAttempt 2: Insert a duplicate student ID\nPick an ID that you already inserted (your own ID works).\nINSERT INTO Student VALUES (YOUR_ID, 'Duplicate', 'Nowhere');\nExpected error type: ___________________________\nActual error message: ___________________________\n\nAttempt 3: Use a meal value not in the allowed list\nINSERT INTO Favorite_food VALUES (YOUR_ID, 'brunch', 'eggs benedict');\nExpected error type: ___________________________\nActual error message: ___________________________\n\nAttempt 4: Insert a student row with a NULL name\nINSERT INTO Student (student_id, name, hometown)\nVALUES (98, NULL, 'Portland');\nExpected error type: ___________________________\nActual error message: ___________________________\n\nAttempt 5: Insert a second favorite for a meal you already recorded\nPick a meal type you already have a row for and try to insert a different food for it.\nINSERT INTO Favorite_food VALUES (YOUR_ID, 'lunch', 'something different');\nExpected error type: ___________________________\nActual error message: ___________________________"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week3_insert_template.html#part-5-query-the-class-data",
+    "href": "course-materials/in_class_coding/week3_insert_template.html#part-5-query-the-class-data",
+    "title": "Week 2: Building a class database with INSERT",
+    "section": "Part 5: Query the class data",
+    "text": "Part 5: Query the class data\nOnce several classmates have been inserted, run these queries.\n-- How many students are in the database?\nSELECT COUNT(*) AS total_students FROM Student;\n\n-- Which cities are represented? (NULL means they skipped hometown)\nSELECT DISTINCT hometown\nFROM Student\nWHERE hometown IS NOT NULL\nORDER BY hometown;\n\n-- How many pets does each student have?\n-- LEFT JOIN keeps students with zero pets (they appear as 0, not missing)\nSELECT s.name, COUNT(p.pet_id) AS num_pets\nFROM Student s\nLEFT JOIN Pet p ON s.student_id = p.student_id\nGROUP BY s.name\nORDER BY num_pets DESC;\n\n-- What species of pets are in the room?\nSELECT species, COUNT(*) AS count\nFROM Pet\nGROUP BY species\nORDER BY count DESC;\n\n-- Most popular lunch food in the class\nSELECT food, COUNT(*) AS votes\nFROM Favorite_food\nWHERE meal = 'lunch'\nGROUP BY food\nORDER BY votes DESC;\n\n-- Students who have no pets recorded\nSELECT s.name\nFROM Student s\nLEFT JOIN Pet p ON s.student_id = p.student_id\nWHERE p.pet_id IS NULL;"
+  },
+  {
+    "objectID": "course-materials/in_class_coding/week3_insert_template.html#reflection",
+    "href": "course-materials/in_class_coding/week3_insert_template.html#reflection",
+    "title": "Week 2: Building a class database with INSERT",
+    "section": "Reflection",
+    "text": "Reflection\nAnswer these questions in your own words:\n\nIn Part 4, all five attempts failed silently in a spreadsheet. What specific database feature caught each one?\nYou had to insert your own Student row before inserting your pets. What would happen to the data if the database didn’t enforce this order?\nThe PRIMARY KEY (student_id, meal) on Favorite_food enforces a business rule. State that rule in plain English.\nhometown is nullable but name is not. What real-world reasoning justifies that difference?\nIf you wanted to allow a student to record two different favorites for the same meal (e.g., both pasta and pizza as dinner favorites), how would you change the schema?"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#plan",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#plan",
+    "title": "EDS 213",
+    "section": "",
+    "text": "What we’re doing today\n\n\nNow that you know what DuckDB is and how to open it, let’s use it. You’re going to build a small database by hand.\n\n\n\nThe database has three tables:\n\nStudent — one row per person in the room\nEducation — one or more degrees per student\nFavorite_food — one row per meal type per student\n\n\nWhat you’ll practice:\n\nChoosing the right data type for each column\nAdding constraints that reject bad data\nWriting INSERT INTO statements\nWatching the database reject a bad row"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#student-id",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#student-id",
+    "title": "EDS 213",
+    "section": "",
+    "text": "First: get your student ID\n\n\nEach person needs a unique integer ID to use as their primary key.\n\n\nYou will need a unique student ID for every INSERT you write today. You can find student ID numbers here.\n\n\n\nWhy not just use your name?\nNames aren’t unique. Two students named “Alex” would collide on the primary key. An integer ID is short, guaranteed unique (because we assign them), and efficient as a foreign key target."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#schema",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#schema",
+    "title": "EDS 213",
+    "section": "",
+    "text": "The class database schema\n\nStudent\n  student_id  INTEGER   PRIMARY KEY          ← assigned by instructor\n  name        VARCHAR   NOT NULL             ← your first name\n  hometown    VARCHAR                        ← nullable: OK if you skip it\n\nEducation\n  student_id   INTEGER   NOT NULL → Student  ← links back to you\n  institution  VARCHAR   NOT NULL\n  major        VARCHAR   NOT NULL\n  degree_type  VARCHAR   NOT NULL  CHECK (BS/BA/MS/PhD/Associate/other)\n  PRIMARY KEY (student_id, institution, major, degree_type)   ← composite key\n\nFavorite_food\n  student_id  INTEGER   PRIMARY KEY  → Student ← one row per student\n  meal        VARCHAR   NOT NULL  CHECK (breakfast/lunch/dinner/snack)\n  food        VARCHAR   NOT NULL"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#data-types",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#data-types",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Why these types?\n\n\n\n\n\n\n\n\n\nColumn\nType\nReason\n\n\n\n\nstudent_id, education_id\nINTEGER\nWhole numbers; efficient for joins and comparisons\n\n\nname, hometown, institution, major\nVARCHAR\nVariable-length text; CHAR(n) wastes space\n\n\ndegree\nVARCHAR\nConstrained by CHECK to a fixed set of values\n\n\nmeal\nVARCHAR\nConstrained by CHECK to a fixed set of values\n\n\nfood\nVARCHAR\nFree text — no constraint on what someone’s favorite is"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#constraints-recap",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#constraints-recap",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Constraints\n\nA constraint is a rule the database enforces on every INSERT and UPDATE. If a row violates one, the operation is rejected.\n\n\n\n\n\n\n\n\n\nConstraint\nWhat it rejects\nExample\n\n\n\n\nPRIMARY KEY\nDuplicate or NULL values in the identifier column\nstudent_id INTEGER PRIMARY KEY\n\n\nPRIMARY KEY (col1, col2)\nDuplicate combinations of those columns\nPRIMARY KEY (student_id, institution, major, degree_type)\n\n\nNOT NULL\nAny row where this column is left blank\nname VARCHAR NOT NULL\n\n\nCHECK\nAny value that fails the condition\nCHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack'))\n\n\nREFERENCES\nAny value not found in the referenced table\nREFERENCES Student(student_id)"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#create-tables",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#create-tables",
+    "title": "EDS 213",
+    "section": "",
+    "text": "The CREATE TABLE statements\n\nCREATE TABLE Student (\n    student_id  INTEGER  PRIMARY KEY,\n    name        VARCHAR  NOT NULL,\n    hometown    VARCHAR\n);\n\nCREATE TABLE Education (\n    student_id   INTEGER  NOT NULL  REFERENCES Student(student_id),\n    institution  VARCHAR  NOT NULL,\n    major        VARCHAR  NOT NULL,\n    degree_type  VARCHAR  NOT NULL\n        CHECK (degree_type IN ('BS', 'BA', 'MS', 'PhD', 'Associate', 'other')),\n    PRIMARY KEY (student_id, institution, major, degree_type)\n);\n\nCREATE TABLE Favorite_food (\n    student_id  INTEGER  PRIMARY KEY  REFERENCES Student(student_id),\n    meal        VARCHAR  NOT NULL  CHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack')),\n    food        VARCHAR  NOT NULL\n);"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#insert-syntax",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#insert-syntax",
+    "title": "EDS 213",
+    "section": "",
+    "text": "INSERT INTO syntax\n\nThere are two ways you can insert data into a table: \nPositional (values must match column order exactly):\nINSERT INTO Student VALUES (1, 'Lindsey', 'San Diego');\n\nNamed columns (order doesn’t matter; safer for tables with many columns):\nINSERT INTO Student (name,student_id, hometown)\nVALUES ('Lindsey',1 'San Diego');\n\n\nInserting NULL explicitly — for a nullable column you don’t have data for:\nINSERT INTO Student (student_id, name, hometown)\nVALUES (2, 'Jordan', NULL);"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#phase1",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#phase1",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Phase 1: Create your tables and insert yourself\n\n~10 minutes — work at your own machine\n\n\nOpen a fresh DuckDB database: duckdb class.duckdb\nRun the three CREATE TABLE statements from the previous slide\nConfirm with .tables — you should see Education, Favorite_food, Student\nINSERT your own row into Student using your assigned ID\nINSERT one row for each degree you have (undergrad, grad, etc.)\nINSERT your one row into Favorite_food — pick your single favorite meal\n\n\n\nCheck your work:\nSELECT * FROM Student;\nSELECT * FROM Education;\nSELECT * FROM Favorite_food;"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#insert-order",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#insert-order",
+    "title": "EDS 213",
+    "section": "",
+    "text": "INSERT order matters — just like CREATE order\n\nYou must insert the parent row before the child row. The foreign key check runs on every insert.\n\n\n\nThis works:\n-- Student row exists first\nINSERT INTO Student VALUES\n  (3, 'Priya', 'Denver');\n\n-- Education can now reference student 3\nINSERT INTO Education VALUES\n  (3, 'UC Santa Barbara',\n   'Environmental Science', 'BS');\n\nThis fails:\n-- Student 99 doesn't exist yet\nINSERT INTO Education VALUES\n  (99, 'UCLA', 'Biology', 'BS');\n\n-- Error: Constraint Error:\n-- Foreign key violation:\n-- student_id \"99\" not found in Student"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#phase2",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#phase2",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 2: Collect data from your classmates\n\n\nFind at least 3 classmates and ask them:\n\nTheir student ID (from the board)\nTheir name and hometown\nTheir education: institution, major, and degree (undergrad + any grad degrees)\nTheir favorite food for at least two meal types\n\n\n\nAs you collect each person’s data, go back to your machine and INSERT it. You must insert their Student row before you can insert their Education or Favorite_food rows."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#phase3",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#phase3",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 3 3: Try to break your database\n\n\nTry each of these. For each one, predict the error before you run it, then run it and read the actual error message.\n\n\n\n\n\n\n\n\nAttempt\nWhat constraint should fire?\n\n\n\n\nINSERT INTO Education VALUES (999, 'MIT', 'Physics', 'BS')\n???\n\n\nINSERT INTO Student VALUES (1, 'Duplicate', 'Nowhere')\n???\n\n\nINSERT INTO Favorite_food VALUES (1, 'brunch', 'avocado toast')\n???\n\n\nINSERT INTO Student VALUES (50, NULL, 'Tucson')\n???\n\n\nINSERT INTO Favorite_food VALUES (1, 'dinner', 'pasta') after already having a row for student 1\n???"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#debrief-errors",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#debrief-errors",
+    "title": "EDS 213",
+    "section": "",
+    "text": "What those errors mean\n\n\n\n\n\n\n\n\n\nAttempt\nConstraint that fired\nError type\n\n\n\n\nEducation for student_id = 999\nREFERENCES Student(student_id)\nForeign key violation\n\n\nDuplicate student_id = 1\nPRIMARY KEY\nUnique constraint violation\n\n\nmeal = 'brunch'\nCHECK (meal IN (...))\nCheck constraint violation\n\n\nname = NULL\nNOT NULL\nNot null violation\n\n\nSecond row for student_id = 1\nPRIMARY KEY on student_id\nUnique constraint violation\n\n\n\n\n\nEvery one of these would succeed silently in a CSV or spreadsheet. The database rejected them because you told it what valid data looks like in the schema and it enforced that rule on every write."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#phase4",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#phase4",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Phase 4: Query what the class built\n\n~5 minutes — run these queries\n\n-- How many students are in the database?\nSELECT COUNT(*) FROM Student;\n\n-- Which cities are represented?\nSELECT DISTINCT hometown FROM Student ORDER BY hometown;\n\n-- What degrees does the class hold?\nSELECT degree_type, COUNT(*) AS count\nFROM Education\nGROUP BY degree_type\nORDER BY count DESC;\n\n-- Which institutions are represented?\nSELECT institution, COUNT(*) AS students\nFROM Education\nGROUP BY institution\nORDER BY students DESC;\n\n-- What is each student's favorite meal?\nSELECT s.name, f.meal, f.food\nFROM Student s\nJOIN Favorite_food f ON s.student_id = f.student_id\nORDER BY s.name;"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#composite-pk",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#composite-pk",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Composite primary keys\n\nSometimes no single column uniquely identifies a row, but a combination of columns does. When this is the case, the primary key is a composite primary key.\n\nLook at the Education table:\nEducation\n  student_id   INTEGER   NOT NULL → Student\n  institution  VARCHAR   NOT NULL\n  major        VARCHAR   NOT NULL\n  degree_type  VARCHAR   NOT NULL  CHECK (BS/BA/MS/PhD/Associate/other)\n\n\n\n\n\n\n\n\nDiscussion\n\n\nDoes this table have a composite primary key? What column or columns would you use?"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#foreign-keys",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#foreign-keys",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Foreign keys and referential integrity\n\nA foreign key says: the value in this column must already exist as a primary key in another table.\n\n\n\nThis INSERT works:\n-- Student 3 exists in Student\nINSERT INTO Student VALUES\n  (3, 'Priya', 'Denver');\n\n-- Education can now reference student 3\nINSERT INTO Education VALUES\n  (3, 'UC Santa Barbara',\n   'Environmental Science', 'BS');\n\nThis INSERT fails:\n-- Student 99 does NOT exist\nINSERT INTO Education VALUES\n  (99, 'UCLA', 'Biology', 'BS');\n\n-- Error: Constraint Error\n-- Foreign key violation:\n-- student_id \"99\" not found\n-- in Student\n\n\n\nThis guarantee is called referential integrity. Every education record in the database belongs to a student that actually exists."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#composite-pk-discussion",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#composite-pk-discussion",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Discussion\n\n\nLook at the Education table:\nEducation\n  student_id   INTEGER   NOT NULL → Student\n  institution  VARCHAR   NOT NULL\n  major        VARCHAR   NOT NULL\n  degree       VARCHAR   NOT NULL  CHECK (BS/BA/MS/PhD/Associate/other)\n\n\nThere is no single column that can serve as the primary key for this table. What column or columns would you use?\nThink about what combinations of rows should — and shouldn’t — be allowed."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#composite-pk-answer",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#composite-pk-answer",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Composite primary keys\n\n\n\nSingle-column PK\nEach row gets its own unique identifier.\n-- One column uniquely identifies a row\nCREATE TABLE Student (\n    student_id INTEGER PRIMARY KEY,\n    name       VARCHAR NOT NULL\n);\nInserting two rows with student_id = 1 fails.\n\nComposite PK\nThe combination of columns must be unique.\n-- No single column is unique on its own\nCREATE TABLE Education (\n    student_id  INTEGER NOT NULL,\n    institution VARCHAR NOT NULL,\n    major       VARCHAR NOT NULL,\n    degree_type VARCHAR NOT NULL,\n    ...\n    PRIMARY KEY (student_id, institution, major, degree_type)\n);\nA student can have a BS in Environmental Science and a BS in Biology from UCSB , so major needs to be included to make the combination unique."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#step1",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#step1",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 1: Design your schema on paper\n\n\nBefore opening DuckDB, design the three tables on paper. Include column names, data types, constraints, and primary/ foreign keys.\n\n\nStudent: name is required; hometown is optional\nEducation: must reference Student; degree_type is restricted to: BS, BA, MS, PhD, Associate, other\nFavorite_food: must reference Student; meal is restricted to: breakfast, lunch, dinner, snack; both meal and food are required"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#step2",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#step2",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 2: Build your database\n\n\nOpen a fresh DuckDB database: duckdb class.duckdb\n\nThis creates the database if it doesn’t exist yet, or opens it if it does\n\nTranslate your schema into CREATE TABLE statements and run them — Student first, then Education, then Favorite_food\nConfirm with .tables — you should see Education, Favorite_food, Student\nINSERT your own row into Student using your assigned ID, one row per degree into Education, and one row into Favorite_food\n\n\nCheck your work:\nSELECT * FROM Student;\nSELECT * FROM Education;\nSELECT * FROM Favorite_food;"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#step3",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#step3",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 3: Collect data from your classmates\n\n\nFind at least 3 classmates and ask them:\n\nTheir student ID\nTheir name and hometown\nTheir education: institution, major, and degree (undergrad + any grad degrees)\nTheir favorite food\n\n\n\nAs you collect each person’s data, insert it into your database. You must insert their Student row before you can insert their Education or Favorite_food rows."
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#step4",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#step4",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Step 4: Try to break your database\n\n\nTry each of these. For each one, predict the error before you run it, then run it and read the actual error message.\n\n\n\n\n\n\n\n\nAttempt\nWhat constraint should fire?\n\n\n\n\nINSERT INTO Education VALUES (999, 'MIT', 'Physics', 'BS')\n???\n\n\nINSERT INTO Student VALUES (1, 'Duplicate', 'Nowhere')\n???\n\n\nINSERT INTO Favorite_food VALUES (1, 'brunch', 'avocado toast')\n???\n\n\nINSERT INTO Student VALUES (50, NULL, 'Tucson')\n???\n\n\nINSERT INTO Favorite_food VALUES (1, 'dinner', 'pasta') after already having a row for student 1\n???"
+  },
+  {
+    "objectID": "course-materials/lecture-slides/lecture2.2-slides.html#activity-title",
+    "href": "course-materials/lecture-slides/lecture2.2-slides.html#activity-title",
+    "title": "EDS 213",
+    "section": "",
+    "text": "Class Database Activity"
   }
 ]

@@ -1,24 +1,25 @@
 ---
 title: "Introduction to SQL & DuckDB"
-subtitle: "Week 3 | January 19 – January 23, 2027"
+subtitle: "Week 3 | January 18 – January 22, 2027"
 description: "Creating tables, loading data, and querying with SQL. Aggregations, GROUP BY, HAVING, and NULL logic."
 ---
 
 ## {{< fa person-chalkboard title="a person pointing at a chalkboard" >}} Lecture Materials {#lecture-materials}
 
-### Tuesday, January 19 — CREATE TABLE, loading data, SELECT
+### Tuesday, January 19 — Building the ASDN database: loading from CSV
 
 | | |
 |---|---|
-| **Lecture slides** | [Lecture 3.1: CREATE TABLE, constraints, loading CSV, SELECT](lecture-slides/lecture3.1-slides.qmd){target="_blank"} |
+| **Lecture slides** | [Lecture 3.1: Building the ASDN database: loading from CSV](lecture-slides/lecture3.1-slides.qmd){target="_blank"} |
+| **In-class activity** | [Week 3: Building the ASDN database](in_class_coding/week2_duckdb_template.qmd) |
 | **Worksheet** | [Worksheet 3.1](worksheets/ws3.1.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
-### Thursday, January 21 — Aggregation, GROUP BY, HAVING, and NULL logic
+### Thursday, January 21 — Querying a database: SELECT, WHERE, ORDER BY
 
 | | |
 |---|---|
-| **Lecture slides** | [Lecture 3.2: Aggregation, GROUP BY, HAVING, and NULL logic](lecture-slides/lecture3.2-slides.qmd){target="_blank"} |
+| **Lecture slides** | [Lecture 3.2: Querying a database: SELECT, WHERE, ORDER BY](lecture-slides/lecture3.2-slides.qmd){target="_blank"} |
 | **Worksheet** | [Worksheet 3.2](worksheets/ws3.2.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 

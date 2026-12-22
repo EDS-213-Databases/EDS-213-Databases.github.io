@@ -12,11 +12,29 @@ format:
 
 [EDS 213: Lecture 2.2]{.custom-title}
 
-[*DuckDB and Database Ingestion*]{.custom-subtitle}
+[*DuckDB and manual data insertion*]{.custom-subtitle}
 
 <hr class="hr-teal">
 
 [Week 2 | Thursday, January 14^th^, 2027]{.custom-subtitle3}
+
+---
+
+## {#learning-objectives data-menu-title="Learning Objectives"}
+
+[Learning Objectives]{.slide-title}
+
+<hr>
+
+By the end of this lecture, you will be able to:
+
+<br>
+
+- Describe what DuckDB is and why we use it in this course
+- Open a DuckDB database and run SQL at the command line
+- Write `CREATE TABLE` statements with appropriate **data types** and **constraints**
+- Use `INSERT INTO` to add rows manually, one at a time
+- Explain what a **foreign key** enforces — and what happens when you violate one
 
 ---
 
@@ -259,30 +277,15 @@ The `.duckdb` file is created if it doesn't exist, or opened if it does.
 
 ---
 
-## {#what-we-build data-menu-title="What we're building today"}
+## {#plan data-menu-title="What we're doing today"}
 
-[What we're building today]{.slide-title}
+[What we're doing today]{.slide-title}
 
 <hr>
-
-We'll load six CSV files into a single DuckDB database. By the end of today you'll have `ASDN.duckdb` ready to query next week.
 
 <br>
 
-![](images/week2/asdn_er_diagram.png){fig-alt="ER diagram example" width="70%" fig-align="center"}
-
-
-
-
----
-
-## {#creation-order data-menu-title="Creation order: FKs matter"}
-
-[Creation order: foreign keys matter]{.slide-title}
-
-<hr>
-
-A foreign key says *"this value must exist in another table."* That table must exist and have its data  **before** you can load the table that references it.
+Now that you know what DuckDB is and how to open it, let's use it. You're going to build a small database **by hand**.
 
 <br>
 
@@ -290,28 +293,22 @@ A foreign key says *"this value must exist in another table."* That table must e
 
 ::: {.column width="50%"}
 
-**Load order today:**
+**The database has three tables:**
 
-1. `Species` — no dependencies
-2. `Site` — no dependencies
-3. `Bird_nests` — needs Site and Species
-4. `Bird_eggs` — needs Bird_nests
-5. `snow_survey` — no dependencies
-6. `species_presence` — no dependencies
+- `Student` — one row per person in the room
+- `Education` — one or more degrees per student
+- `Favorite_food` — one row per meal type per student
 
 :::
 
 ::: {.column width="50%"}
 
-**What happens if you get the order wrong:**
+**What you'll practice:**
 
-```sql
--- Load Bird_nests before Species exists
-Error: Foreign key constraint failed:
-  'barr' not found in Site(Code)
-```
-
-The database rejects the row to protect referential integrity.
+- Choosing the right data type for each column
+- Adding constraints that reject bad data
+- Writing `INSERT INTO` statements
+- Watching the database reject a bad row
 
 :::
 
@@ -319,212 +316,492 @@ The database rejects the row to protect referential integrity.
 
 ---
 
-## {#read-csv-auto data-menu-title="read_csv_auto"}
+## {#student-id data-menu-title="Student IDs"}
 
-[Loading from CSV: `read_csv_auto`]{.slide-title}
+[First: get your student ID]{.slide-title}
 
 <hr>
 
-DuckDB can create a table and populate it from a CSV in one statement:
+<br>
+
+Each person needs a unique integer ID to use as their primary key.
+
+<br>
+
+::: {.fragment}
+
+You will need a unique student ID for every INSERT you write today. You can find student ID numbers [here](https://docs.google.com/spreadsheets/d/19dI-8Jj3HkGfMd7r4N9IIdH2AlE42HemAc5sfE3kDxc/edit?usp=sharing).
+
+:::
+
+<br>
+
+::: {.fragment}
+
+**Why not just use your name?**
+
+Names aren't unique. Two students named "Alex" would collide on the primary key. An integer ID is short, guaranteed unique (because we assign them), and efficient as a foreign key target.
+
+:::
+
+---
+
+## {#schema data-menu-title="The schema" visibility="hidden"}
+
+[The class database schema]{.slide-title}
+
+<hr>
+
+```
+Student
+  student_id  INTEGER   PRIMARY KEY          ← assigned by instructor
+  name        VARCHAR   NOT NULL             ← your first name
+  hometown    VARCHAR                        ← nullable: OK if you skip it
+
+Education
+  student_id   INTEGER   NOT NULL → Student  ← links back to you
+  institution  VARCHAR   NOT NULL
+  major        VARCHAR   NOT NULL
+  degree_type  VARCHAR   NOT NULL  CHECK (BS/BA/MS/PhD/Associate/other)
+  PRIMARY KEY (student_id, institution, major, degree_type)   ← composite key
+
+Favorite_food
+  student_id  INTEGER   PRIMARY KEY  → Student ← one row per student
+  meal        VARCHAR   NOT NULL  CHECK (breakfast/lunch/dinner/snack)
+  food        VARCHAR   NOT NULL
+```
+
+---
+
+
+## {#constraints-recap data-menu-title="Constraints"}
+
+[Constraints]{.slide-title}
+
+<hr>
+
+A **constraint** is a rule the database enforces on every `INSERT` and `UPDATE`. If a row violates one, the operation is rejected. 
+
+<br>
+
+| Constraint | What it rejects | Example |
+|---|---|---|
+| `PRIMARY KEY` | Duplicate or NULL values in the identifier column | `student_id INTEGER PRIMARY KEY` |
+| `PRIMARY KEY (col1, col2)` | Duplicate *combinations* of those columns | `PRIMARY KEY (student_id, institution, major, degree_type)` |
+| `NOT NULL` | Any row where this column is left blank | `name VARCHAR NOT NULL` |
+| `CHECK` | Any value that fails the condition | `CHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack'))` |
+| `REFERENCES` | Any value not found in the referenced table | `REFERENCES Student(student_id)` |
+
+
+
+---
+
+## {#composite-pk data-menu-title="Composite primary keys"}
+
+[Composite primary keys]{.slide-title}
+
+<hr>
+
+Sometimes no single column uniquely identifies a row, but a *combination* of columns does. When this is the case, the primary key is a **composite primary key**.
+
+<br>
+
+Look at the `Education` table:
+
+```
+Education
+  student_id   INTEGER   NOT NULL → Student
+  institution  VARCHAR   NOT NULL
+  major        VARCHAR   NOT NULL
+  degree_type  VARCHAR   NOT NULL  CHECK (BS/BA/MS/PhD/Associate/other)
+```
+
+<br>
+
+::: {.callout-note title="Discussion"}
+
+Does this table have a composite primary key?  What column or columns would you use? 
+:::
+
+---
+
+## {#composite-pk-answer data-menu-title="Composite primary keys: answer"}
+
+[Composite primary keys]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Single-column PK**
+
+Each row gets its own unique identifier.
 
 ```sql
-CREATE TABLE Species AS
-SELECT * FROM read_csv_auto('species.csv', nullstr = '');
+-- One column uniquely identifies a row
+CREATE TABLE Student (
+    student_id INTEGER PRIMARY KEY,
+    name       VARCHAR NOT NULL
+);
+```
+
+Inserting two rows with `student_id = 1` fails.
+
+:::
+
+::: {.column width="50%"}
+
+**Composite PK**
+
+The *combination* of columns must be unique.
+
+```sql
+-- No single column is unique on its own
+CREATE TABLE Education (
+    student_id  INTEGER NOT NULL,
+    institution VARCHAR NOT NULL,
+    major       VARCHAR NOT NULL,
+    degree_type VARCHAR NOT NULL,
+    ...
+    PRIMARY KEY (student_id, institution, major, degree_type)
+);
+```
+
+A student can have a BS in Environmental Science **and** a BS in Biology from UCSB , so major needs to be included to make the combination unique. 
+
+:::
+
+::::
+
+---
+
+## {#foreign-keys data-menu-title="Foreign keys"}
+
+[Foreign keys and referential integrity]{.slide-title}
+
+<hr>
+
+A **foreign key** says: *the value in this column must already exist as a primary key in another table.*
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**This INSERT works:**
+
+```sql
+-- Student 3 exists in Student
+INSERT INTO Student VALUES
+  (3, 'Priya', 'Denver');
+
+-- Education can now reference student 3
+INSERT INTO Education VALUES
+  (3, 'UC Santa Barbara',
+   'Environmental Science', 'BS');
+```
+
+:::
+
+::: {.column width="50%"}
+
+**This INSERT fails:**
+
+```sql
+-- Student 99 does NOT exist
+INSERT INTO Education VALUES
+  (99, 'UCLA', 'Biology', 'BS');
+
+-- Error: Constraint Error
+-- Foreign key violation:
+-- student_id "99" not found
+-- in Student
+```
+
+:::
+
+::::
+
+<br>
+
+::: {.fragment}
+
+This guarantee is called **referential integrity**. Every education record in the database belongs to a student that actually exists.
+
+:::
+
+---
+
+## {#creation-order data-menu-title="Table creation order"}
+
+[Table creation order matters]{.slide-title}
+
+<hr>
+
+A foreign key requires the **referenced table to exist first**. You cannot create `Education` before `Student` exists, because `Education` references `Student(student_id)`.
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Correct order:**
+
+```sql
+-- 1. No dependencies — create first
+CREATE TABLE Student (...);
+
+-- 2. References Student — create second
+CREATE TABLE Education (
+    ...
+    REFERENCES Student(student_id)
+);
+
+-- 3. Also references Student
+CREATE TABLE Favorite_food (
+    ...
+    REFERENCES Student(student_id)
+);
+```
+
+:::
+
+::: {.column width="50%"}
+
+**Wrong order:**
+
+```sql
+-- Education before Student
+CREATE TABLE Education (
+    ...
+    REFERENCES Student(student_id)
+);
+
+-- Error: Table "Student"
+-- does not exist
+```
+
+<br>
+
+The same rule applies to loading data. You must `INSERT` the parent row before any child rows that reference it.
+
+:::
+
+::::
+
+---
+
+## {#create-tables data-menu-title="CREATE TABLE statements" visibility="hidden"}
+
+[The CREATE TABLE statements]{.slide-title}
+
+<hr>
+
+```sql
+CREATE TABLE Student (
+    student_id  INTEGER  PRIMARY KEY,
+    name        VARCHAR  NOT NULL,
+    hometown    VARCHAR
+);
+
+CREATE TABLE Education (
+    student_id   INTEGER  NOT NULL  REFERENCES Student(student_id),
+    institution  VARCHAR  NOT NULL,
+    major        VARCHAR  NOT NULL,
+    degree_type  VARCHAR  NOT NULL
+        CHECK (degree_type IN ('BS', 'BA', 'MS', 'PhD', 'Associate', 'other')),
+    PRIMARY KEY (student_id, institution, major, degree_type)
+);
+
+CREATE TABLE Favorite_food (
+    student_id  INTEGER  PRIMARY KEY  REFERENCES Student(student_id),
+    meal        VARCHAR  NOT NULL  CHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack')),
+    food        VARCHAR  NOT NULL
+);
+```
+
+---
+
+## {#insert-syntax data-menu-title="INSERT syntax"}
+
+[INSERT INTO syntax]{.slide-title}
+
+<hr>
+
+There are two ways you can insert data into a table: 
+<br>
+
+**Positional** (values must match column order exactly):
+
+```sql
+INSERT INTO Student VALUES (1, 'Lindsey', 'San Diego');
+```
+
+<br>
+
+**Named columns** (order doesn't matter; safer for tables with many columns):
+
+```sql
+INSERT INTO Student (name,student_id, hometown)
+VALUES ('Lindsey',1 'San Diego');
 ```
 
 <br>
 
 ::: {.fragment}
 
-**What this does:**
-
-- Reads `species.csv` and infers column names from the header
-- Infers the data type of each column from the values
-- `nullstr = ''` treats blank cells as `NULL` (not empty string)
-- Creates the table with those inferred types
-- Inserts all rows
-
-:::
-
-
----
-
-## {#load-lookup data-menu-title="Load lookup tables"}
-
-[Step 1: Load the Species and Site Tables]{.slide-title}
-
-<hr>
-
-Start with the two tables that nothing else depends on.
+**Inserting NULL explicitly** — for a nullable column you don't have data for:
 
 ```sql
--- Species: 99 rows, one per species code
-CREATE TABLE Species AS
-SELECT * FROM read_csv_auto('species.csv', nullstr = '');
-
--- Site: 16 rows, one per field site
-CREATE TABLE Site AS
-SELECT Code,
-       "Site name"                   AS Site_name,
-       Location,
-       Latitude,
-       Longitude,
-       "Total_Study_Plot_Area_(ha)"  AS Area
-FROM read_csv_auto('site.csv', nullstr = '');
+INSERT INTO Student (student_id, name, hometown)
+VALUES (2, 'Jordan', NULL);
 ```
-
-::: {.fragment}
-
-The `Site` load uses column aliasing because the CSV headers have spaces and special characters. DuckDB lets you quote them with `"double quotes"`.
 
 :::
 
 ---
 
-## {#load-observations data-menu-title="Load observation tables"}
+## {#activity-title .center data-menu-title="Class Database Activity" background="#053660"}
 
-[Step 2: Load the observation tables]{.slide-title}
+[Class Database Activity]{.custom-title}
 
+<hr class="hr-teal">
+
+---
+
+
+
+## {#step1 data-menu-title="Step 1: Design your schema"}
+
+[Step 1: Design your schema on paper]{.slide-title}
 <hr>
-
-Now load the tables with foreign keys.
-
-```sql
--- Bird_nests: 1,547 nests; each references a Site and a Species
-CREATE TABLE Bird_nests AS
-SELECT * FROM read_csv_auto('nests_big.csv', nullstr = '');
-
--- Bird_eggs: 406 measurements; each references a Nest_ID
-CREATE TABLE Bird_eggs AS
-SELECT * FROM read_csv_auto('eggs_big.csv', nullstr = '');
-```
-
-::: {.fragment}
 
 <br>
 
-Then add the two tables you cleaned on Tuesday:
+Before opening DuckDB, design the three tables on paper. Include column names, data types, constraints, and primary/ foreign keys.
 
-```sql
-CREATE TABLE snow_survey AS
-SELECT * FROM read_csv_auto('snow_survey.csv', nullstr = '');
+<br>
 
-CREATE TABLE species_presence AS
-SELECT * FROM read_csv_auto('species_presence.csv', nullstr = '');
-```
+::: {.incremental}
+
+- `Student`: `name` is required; `hometown` is optional
+- `Education`: must reference `Student`; `degree_type` is restricted to: `BS`, `BA`, `MS`, `PhD`, `Associate`, `other`
+- `Favorite_food`: must reference `Student`; `meal` is restricted to: `breakfast`, `lunch`, `dinner`, `snack`; both `meal` and `food` are required
 
 :::
 
 ---
 
-## {#verify data-menu-title="Verify the database"}
+## {#step2 data-menu-title="Step 2: Create your tables and insert yourself"}
 
-[Step 3: Verify what loaded]{.slide-title}
-
+[Step 2: Build your database]{.slide-title .smaller}
 <hr>
 
-Use the CLI meta-commands to confirm all six tables are there:
+::: {.incremental}
 
-```sql
--- List all tables in the database
-.tables
+1. Open a fresh DuckDB database: `duckdb class.duckdb`
+   - This creates the database if it doesn't exist yet, or opens it if it does
 
--- Peek at a table to confirm it loaded correctly
-SELECT * FROM Site LIMIT 5;
-SELECT * FROM Species LIMIT 5;
-```
+2. Translate your schema into `CREATE TABLE` statements and run them — `Student` first, then `Education`, then `Favorite_food`
+
+3. Confirm with `.tables` — you should see `Education`, `Favorite_food`, `Student`
+
+4. `INSERT` your own row into `Student` using your [assigned ID](https://docs.google.com/spreadsheets/d/19dI-8Jj3HkGfMd7r4N9IIdH2AlE42HemAc5sfE3kDxc/edit?usp=sharing), one row per degree into `Education`, and one row into `Favorite_food`
+
+:::
 
 ::: {.fragment}
 
-`.tables` should show all six: `Bird_eggs`, `Bird_nests`, `Site`, `Species`, `snow_survey`, `species_presence`
+**Check your work:**
+
+```sql
+SELECT * FROM Student;
+SELECT * FROM Education;
+SELECT * FROM Favorite_food;
+```
 
 :::
 
 ---
 
-## {#cli-commands data-menu-title="Useful CLI commands"}
 
-[Useful CLI commands]{.slide-title}
+## {#step3 data-menu-title="Step 3: Mingle!"}
+
+[Step 3: Collect data from your classmates]{.slide-title}
 
 <hr>
 
 <br>
 
-| Command | What it does |
+Find **at least 3 classmates** and ask them:
+
+
+- Their [student ID](https://docs.google.com/spreadsheets/d/19dI-8Jj3HkGfMd7r4N9IIdH2AlE42HemAc5sfE3kDxc/edit?usp=sharing)
+- Their name and hometown
+- Their education: institution, major, and degree (undergrad + any grad degrees)
+- Their favorite food 
+
+
+<br>
+
+::: {.fragment}
+
+As you collect each person's data, insert it into your database. **You must insert their `Student` row before you can insert their `Education` or `Favorite_food` rows.**
+
+:::
+
+---
+
+## {#step4 data-menu-title="Step 4: Break it on purpose"}
+
+[Step 4: Try to break your database]{.slide-title}
+
+<hr>
+
+<br>
+
+Try each of these. For each one, **predict the error before you run it**, then run it and read the actual error message.
+
+<br>
+
+| Attempt | What constraint should fire? |
 |---|---|
-| `.tables` | List all tables |
-| `.schema Bird_nests` | Show the CREATE TABLE statement |
-| `.quit` | Exit DuckDB |
-| `.read load.sql` | Run all SQL from a file |
-| `.output results.csv` | Write query output to a CSV |
-| `.timer on` | Show query execution time |
-
+| `INSERT INTO Education VALUES (999, 'MIT', 'Physics', 'BS')` | ??? |
+| `INSERT INTO Student VALUES (1, 'Duplicate', 'Nowhere')` | ??? |
+| `INSERT INTO Favorite_food VALUES (1, 'brunch', 'avocado toast')` | ??? |
+| `INSERT INTO Student VALUES (50, NULL, 'Tucson')` | ??? |
+| `INSERT INTO Favorite_food VALUES (1, 'dinner', 'pasta')` *after already having a row for student 1* | ??? |
 
 ---
 
-## {#close-duckdb data-menu-title="Closing out DuckDB"}
+## {#debrief-errors data-menu-title="Reading the errors"}
 
-[Closing out DuckDB]{.slide-title}
+[What those errors mean]{.slide-title}
 
 <hr>
 
-:::: {.columns}
-
-::: {.column width="50%"}
-
-**In-memory session** (`duckdb` with no file)
-
-Everything is gone when you quit. Good for quick experiments, nothing persists.
-
-```bash
-duckdb         # no file
-.quit          # all tables, data: gone
-```
+| Attempt | Constraint that fired | Error type |
+|---|---|---|
+| Education for `student_id = 999` | `REFERENCES Student(student_id)` | Foreign key violation |
+| Duplicate `student_id = 1` | `PRIMARY KEY` | Unique constraint violation |
+| `meal = 'brunch'` | `CHECK (meal IN (...))` | Check constraint violation |
+| `name = NULL` | `NOT NULL` | Not null violation |
+| Second row for `student_id = 1` | `PRIMARY KEY` on `student_id` | Unique constraint violation |
 
 <br>
 
-**Persistent session** (`duckdb myfile.db`)
-
-Tables and data are written to disk automatically as you work. No explicit save step needed.
-
-```bash
-duckdb ASDN.duckdb
-.quit          # .duckdb file stays on disk
-```
-
-:::
-
-::: {.column width="50%"}
-
-**What persists in a `.db` file:**
-
-- All tables and their data
-- Column names and types
-- Any indexes or constraints
-
-
-**What does NOT persist:**
-
-- Query results printed to the terminal
-- Variables or settings from your session (like `.timer on`)
-
-
-
 ::: {.fragment}
-To save query output to a file, use `.output` before running your query:
 
-```sql
-.output results.csv
-SELECT * FROM snow_survey LIMIT 10;
-.output         -- stop writing to file
-```
-:::
+Every one of these would succeed silently in a CSV or spreadsheet. The database rejected them because you told it what valid data looks like in the schema and it enforced that rule on every write.
 
 :::
-
-::::
 
 ---
+
 
 ## {#end-slide .center data-menu-title="End Slide" background="#053660"}
 
@@ -533,3 +810,5 @@ SELECT * FROM snow_survey LIMIT 10;
 <hr class="hr-teal">
 
 [EDS 213: Databases and Data Management]{.custom-subtitle3}
+
+---

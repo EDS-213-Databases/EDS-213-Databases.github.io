@@ -12,7 +12,7 @@ format:
 
 [EDS 213: Lecture 3.1]{.custom-title}
 
-[*Exploring a database: SELECT, WHERE, ORDER BY*]{.custom-subtitle}
+[*Building the ASDN database: loading from CSV*]{.custom-subtitle}
 
 <hr class="hr-teal">
 
@@ -30,154 +30,95 @@ By the end of this lecture, you will be able to:
 
 <br>
 
-- Open an existing DuckDB database and explore its structure
-- Navigate the **DuckDB shell** and use basic meta-commands
-- Write `SELECT` queries to retrieve specific columns and rows
-- Filter rows using `WHERE` with comparison operators, `LIKE`, `IN`, `BETWEEN`, and `IS NULL`
-- Sort results with `ORDER BY`, including NULL handling
+- Explain the difference between inserting rows manually and loading from a CSV file
+- Use `read_csv_auto` to create and populate a table from a CSV in a single statement
+- Describe why **load order matters** when tables have foreign keys
+- Load all six tables of the ASDN database into DuckDB
+- Verify that a database loaded correctly using `.tables` and `SELECT`
 
 ---
 
-## {#what-is-sql data-menu-title="What is SQL?"}
+## {#from-insert-to-bulk data-menu-title="From INSERT to bulk loading"}
 
-[What is SQL?]{.slide-title}
-
-<hr>
-
-**SQL** (Structured Query Language) is the standard language for interacting with relational databases.
-
-<br>
-
-**Four things you'll do with SQL:**
-
-| | Command(s) |
-|---|---|
-| Define structure | `CREATE`, `ALTER`, `DROP` |
-| Load & modify data | `INSERT`, `UPDATE`, `DELETE` |
-| Query data | `SELECT` |
-| Manage transactions | `BEGIN`, `COMMIT` |
-
-<br>
-
-This course focuses on **defining structure** and **querying**. We'll cover modifying data and transactions in Week 5.
-
----
-
-## {#meet-the-database data-menu-title="Meet the database"}
-
-[Meet the database]{.slide-title}
+[From last Thursday to today]{.slide-title}
 
 <hr>
 
-We'll use `ASDN.duckdb` throughout the course. This database has data from the **Arctic Shorebird Demographics Network**, a multi-institution field research program.
+On Thursday you inserted rows **one at a time** — writing an `INSERT INTO` statement for each classmate, each pet, each food.
 
 <br>
 
-It contains annual nest monitoring surveys at **16 field camps** across Alaska, Canada, and Russia from **1993–2014**.
+::: {.fragment}
 
-<br>
+That works fine for a handful of rows. The ASDN database has:
 
-| Table | Description | Rows |
-|---|---|---|
-| `Site` | Field camp locations with coordinates and plot area | 16 |
-| `Species` | Reference list of birds, mammals, and predators | 99 |
-| `Personnel` | Field observers and researchers | 269 |
-| `Camp_assignment` | Who was deployed to which site and when | 441 |
-| `Bird_nests` | Nest monitoring records | 1,547 |
-| `Bird_eggs` | Egg measurements from monitored nests | 406 |
-
----
-
-## {#schema data-menu-title="The schema"}
-
-[The schema]{.slide-title}
-
-<hr>
-
-```
-Site                    Species                    Personnel
-────────────────        ───────────────────        ──────────────────
-Code        PK          Code        PK             Abbreviation  PK
-Site_name               Common_name                Name
-Location                Scientific_name
-Latitude                Relevance
-Longitude
-Area
-
-
-Bird_nests                              Camp_assignment
-──────────────────────────────          ──────────────────────────
-Nest_ID      PK                         Year
-Book_page                               Site          FK → Site
-Year                                    Observer      FK → Personnel
-Site         FK → Site                  Start
-Species      FK → Species               End
-Observer     FK → Personnel
-Date_found
-how_found                               Bird_eggs
-Clutch_max                              ─────────────────────────
-floatAge                                Nest_ID  FK → Bird_nests ┐ PK
-ageMethod                               Egg_num                  ┘
-                                        Length
-                                        Width
-```
-
----
-
-## {#duckdb-shell data-menu-title="DuckDB in the shell"}
-
-[DuckDB in the shell]{.slide-title}
-
-<hr>
-
-:::: {.columns}
-
-::: {.column width="55%"}
-
-**Opening an existing database:**
-
-```bash
-# Open the course database
-duckdb ASDN.duckdb
-```
-
-**Meta-commands (dot-commands):**
-
-```sql
-.help          -- list all commands
-.tables        -- list all tables
-.schema        -- show all CREATE TABLE stmts
-.schema Site   -- show one table's schema
-.exit          -- quit DuckDB
-.mode table    -- pretty table output
-.mode csv      -- CSV output
-```
+- 1,547 nest records
+- 406 egg measurements
+- ~4,000 snow survey rows
+- ~8,000 species presence rows
 
 :::
 
-::: {.column width="45%"}
+<br>
 
-**Running SQL:**
+::: {.fragment}
 
-Just type SQL at the `D>` prompt. End with `;`.
+Today you'll load all of that in a few SQL statements using `read_csv_auto` — DuckDB reads the file, infers column types, and inserts every row automatically.
+
+:::
+
+---
+
+## {#what-we-build data-menu-title="What we're building today"}
+
+[What we're building today]{.slide-title}
+
+<hr>
+
+We'll load six CSV files into a single DuckDB database. By the end of today you'll have `ASDN.duckdb` ready to query on Thursday.
+
+<br>
+
+![](images/week2/asdn_er_diagram.png){fig-alt="ER diagram example" width="70%" fig-align="center"}
+
+---
+
+## {#creation-order data-menu-title="Creation order: FKs matter"}
+
+[Load order: foreign keys matter]{.slide-title}
+
+<hr>
+
+A foreign key says *"this value must exist in another table."* That table must exist and have its data **before** you can load the table that references it.
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Load order today:**
+
+1. `Species` — no dependencies
+2. `Site` — no dependencies
+3. `Bird_nests` — needs Site and Species
+4. `Bird_eggs` — needs Bird_nests
+5. `snow_survey` — no dependencies
+6. `species_presence` — no dependencies
+
+:::
+
+::: {.column width="50%"}
+
+**What happens if you get the order wrong:**
 
 ```sql
-D> SELECT 42 AS answer;
-┌────────┐
-│ answer │
-│ int32  │
-├────────┤
-│     42 │
-└────────┘
-
-D> SELECT current_date;
-┌──────────────┐
-│ current_date │
-│    date      │
-├──────────────┤
-│ 2027-01-19   │
-└──────────────┘
+-- Load Bird_nests before Species exists
+Error: Foreign key constraint failed:
+  'barr' not found in Site(Code)
 ```
+
+The database rejects the row to protect referential integrity.
 
 :::
 
@@ -185,171 +126,205 @@ D> SELECT current_date;
 
 ---
 
-## {#exploring-schema data-menu-title="Exploring an unfamiliar database"}
+## {#read-csv-auto data-menu-title="read_csv_auto"}
 
-[Exploring an unfamiliar database]{.slide-title}
+[Loading from CSV: `read_csv_auto`]{.slide-title}
 
 <hr>
 
-When you open a database you didn't build, start with these four moves:
+DuckDB can create a table and populate it from a CSV in one statement:
+
+```sql
+CREATE TABLE Species AS
+SELECT * FROM read_csv_auto('species.csv', nullstr = '');
+```
 
 <br>
 
+::: {.fragment}
+
+**What this does:**
+
+- Reads `species.csv` and infers column names from the header
+- Infers the data type of each column from the values
+- `nullstr = ''` treats blank cells as `NULL` (not empty string)
+- Creates the table with those inferred types
+- Inserts all rows
+
+:::
+
+---
+
+## {#load-lookup data-menu-title="Load lookup tables"}
+
+[Step 1: Load the Species and Site tables]{.slide-title}
+
+<hr>
+
+Start with the two tables that nothing else depends on.
+
 ```sql
--- 1. What tables exist?
+-- Species: 99 rows, one per species code
+CREATE TABLE Species AS
+SELECT * FROM read_csv_auto('species.csv', nullstr = '');
+
+-- Site: 16 rows, one per field site
+CREATE TABLE Site AS
+SELECT Code,
+       "Site name"                   AS Site_name,
+       Location,
+       Latitude,
+       Longitude,
+       "Total_Study_Plot_Area_(ha)"  AS Area
+FROM read_csv_auto('site.csv', nullstr = '');
+```
+
+::: {.fragment}
+
+The `Site` load uses column aliasing because the CSV headers have spaces and special characters. DuckDB lets you quote them with `"double quotes"`.
+
+:::
+
+---
+
+## {#load-observations data-menu-title="Load observation tables"}
+
+[Step 2: Load the observation tables]{.slide-title}
+
+<hr>
+
+Now load the tables with foreign keys.
+
+```sql
+-- Bird_nests: 1,547 nests; each references a Site and a Species
+CREATE TABLE Bird_nests AS
+SELECT * FROM read_csv_auto('nests_big.csv', nullstr = '');
+
+-- Bird_eggs: 406 measurements; each references a Nest_ID
+CREATE TABLE Bird_eggs AS
+SELECT * FROM read_csv_auto('eggs_big.csv', nullstr = '');
+```
+
+::: {.fragment}
+
+<br>
+
+Then add the two tables you cleaned on Tuesday:
+
+```sql
+CREATE TABLE snow_survey AS
+SELECT * FROM read_csv_auto('snow_survey.csv', nullstr = '');
+
+CREATE TABLE species_presence AS
+SELECT * FROM read_csv_auto('species_presence.csv', nullstr = '');
+```
+
+:::
+
+---
+
+## {#verify data-menu-title="Verify the database"}
+
+[Step 3: Verify what loaded]{.slide-title}
+
+<hr>
+
+Use the CLI meta-commands to confirm all six tables are there:
+
+```sql
+-- List all tables in the database
 .tables
 
--- 2. How were they built?
-.schema
-
--- 3. What does the data actually look like?
-SELECT * FROM Site;
-SELECT * FROM Bird_nests LIMIT 5;
-
--- 4. How much data is there?
-SELECT COUNT(*) FROM Bird_nests;
+-- Peek at a table to confirm it loaded correctly
+SELECT * FROM Site LIMIT 5;
+SELECT * FROM Species LIMIT 5;
 ```
-
-<br>
 
 ::: {.fragment}
-You'll do this every time you start working with someone else's database — or your own after a few months away from it.
+
+`.tables` should show all six: `Bird_eggs`, `Bird_nests`, `Site`, `Species`, `snow_survey`, `species_presence`
+
 :::
 
 ---
 
-## {#select-basics data-menu-title="SELECT basics"}
+## {#cli-commands data-menu-title="Useful CLI commands"}
 
-[SELECT basics]{.slide-title}
+[Useful CLI commands]{.slide-title}
 
 <hr>
 
-```sql
--- General form
-SELECT column1, column2, expression AS alias
-FROM   table_name
-WHERE  condition
-ORDER BY column1 ASC, column2 DESC;
-
--- Select all columns
-SELECT * FROM Site;
-
--- Select specific columns
-SELECT Code, Site_name, Location, Area
-FROM Site;
-
--- Column alias and computed column
-SELECT Code,
-       Site_name           AS name,
-       ROUND(Latitude, 1)  AS lat
-FROM Site;
-
--- From Bird_nests
-SELECT Nest_ID, Site, Species, Date_found, Clutch_max
-FROM Bird_nests
-LIMIT 10;
-```
-
 <br>
 
-**Execution order** (conceptual): `FROM` → `WHERE` → `SELECT` → `ORDER BY`
+| Command | What it does |
+|---|---|
+| `.tables` | List all tables |
+| `.schema Bird_nests` | Show the CREATE TABLE statement |
+| `.quit` | Exit DuckDB |
+| `.read load.sql` | Run all SQL from a file |
+| `.output results.csv` | Write query output to a CSV |
+| `.timer on` | Show query execution time |
 
 ---
 
-## {#filtering-where data-menu-title="Filtering with WHERE"}
+## {#close-duckdb data-menu-title="Closing out DuckDB"}
 
-[Filtering with WHERE]{.slide-title}
-
-<hr>
-
-```sql
--- Comparison operators
-WHERE Area > 500                       -- large study plots (> 500 ha)
-WHERE Year = 2010
-WHERE Site = 'barr'                    -- text: use single quotes
-WHERE Clutch_max <> 4                  -- not equal
-
--- Pattern matching (% = any chars, _ = one char)
-WHERE Location LIKE 'Alaska%'          -- sites in Alaska
-WHERE Common_name LIKE '%Sandpiper'    -- sandpiper species
-
--- Set membership
-WHERE how_found IN ('searcher', 'rope')
-
--- Range (inclusive on both ends)
-WHERE Clutch_max BETWEEN 3 AND 5
-WHERE Date_found BETWEEN '2010-06-01' AND '2010-07-31'
-
--- NULL testing (NEVER use = NULL)
-WHERE ageMethod IS NULL                -- age method not recorded
-WHERE Observer IS NOT NULL             -- has an assigned observer
-
--- Combining conditions
-WHERE Location LIKE 'Alaska%' AND Area > 200
-WHERE Relevance = 'Study species' OR Relevance LIKE '%predator%'
-```
-
----
-
-## {#sorting data-menu-title="Sorting with ORDER BY"}
-
-[Sorting with ORDER BY]{.slide-title}
+[Closing out DuckDB]{.slide-title}
 
 <hr>
 
-```sql
--- Single column, ascending (default)
-SELECT * FROM Site
-ORDER BY Area;
+:::: {.columns}
 
--- Descending — largest study plots first
-SELECT * FROM Site
-ORDER BY Area DESC;
+::: {.column width="50%"}
 
--- Multiple columns: primary then secondary sort
-SELECT Site, Species, Date_found, Clutch_max
-FROM Bird_nests
-ORDER BY Site ASC, Date_found DESC;
+**In-memory session** (`duckdb` with no file)
 
--- Sorting with NULLs: control placement
-ORDER BY Clutch_max DESC NULLS LAST;   -- NULLs go at the bottom
-ORDER BY floatAge ASC NULLS FIRST;     -- NULLs go at the top
+Everything is gone when you quit. Good for quick experiments, nothing persists.
+
+```bash
+duckdb         # no file
+.quit          # all tables, data: gone
 ```
 
 <br>
 
-**Default NULL behavior:** In DuckDB (following SQL standard), NULLs sort as if they are **larger** than all other values.
+**Persistent session** (`duckdb myfile.db`)
 
-<br>
+Tables and data are written to disk automatically as you work. No explicit save step needed.
+
+```bash
+duckdb ASDN.duckdb
+.quit          # .duckdb file stays on disk
+```
+
+:::
+
+::: {.column width="50%"}
+
+**What persists in a `.db` file:**
+
+- All tables and their data
+- Column names and types
+- Any indexes or constraints
+
+**What does NOT persist:**
+
+- Query results printed to the terminal
+- Variables or settings from your session (like `.timer on`)
 
 ::: {.fragment}
-**Tip:** Use `NULLS LAST` on a descending sort to avoid NULL rows appearing at the top of your results.
+To save query output to a file, use `.output` before running your query:
+
+```sql
+.output results.csv
+SELECT * FROM snow_survey LIMIT 10;
+.output         -- stop writing to file
+```
 :::
 
----
-
-## {#summary data-menu-title="Summary"}
-
-[Summary & live demo checklist]{.slide-title}
-
-<hr>
-
-**Today's key concepts:**
-
-::: {.incremental}
-1. Use `.tables` and `.schema` to orient yourself in any database before writing queries
-2. `SELECT` controls *which columns* you see; `WHERE` controls *which rows*; `ORDER BY` controls the sort
-3. Use `IS NULL` / `IS NOT NULL` — never `= NULL`; `IN`, `BETWEEN`, `LIKE` cover the most common filter patterns
 :::
 
-<br>
-
-**Live demo checklist** — before Thursday, make sure you can:
-
-- [ ] Open `ASDN.duckdb` from the shell
-- [ ] Run `.tables` and `.schema` to explore the structure
-- [ ] Write a `SELECT` with specific columns and a `WHERE` clause
-- [ ] Sort results with `ORDER BY` and control NULL placement
+::::
 
 ---
 

@@ -12,7 +12,7 @@ format:
 
 [EDS 213: Lecture 3.2]{.custom-title}
 
-[*Building a database: CREATE TABLE, constraints, and loading CSV*]{.custom-subtitle}
+[*Querying a database: SELECT, WHERE, ORDER BY*]{.custom-subtitle}
 
 <hr class="hr-teal">
 
@@ -30,175 +30,125 @@ By the end of this lecture, you will be able to:
 
 <br>
 
-- Write `CREATE TABLE` statements with appropriate **data types**
-- Apply **constraints** (`PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK`) to enforce data quality
-- Define **foreign keys** and explain what referential integrity means in practice
-- Explain the correct **order of table creation** when relationships exist
-- Load CSV data into DuckDB using `COPY`
+- Open an existing DuckDB database and explore its structure
+- Navigate the **DuckDB shell** and use basic meta-commands
+- Write `SELECT` queries to retrieve specific columns and rows
+- Filter rows using `WHERE` with comparison operators, `LIKE`, `IN`, `BETWEEN`, and `IS NULL`
+- Sort results with `ORDER BY`, including NULL handling
 
 ---
 
-## {#schema-first data-menu-title="Start with the schema"}
+## {#what-is-sql data-menu-title="What is SQL?"}
 
-[Start with the schema]{.slide-title}
+[What is SQL?]{.slide-title}
 
 <hr>
 
-The database you queried on Tuesday didn't build itself. Someone had to design and create it.
+**SQL** (Structured Query Language) is the standard language for interacting with relational databases.
 
 <br>
 
-Today we build it. We'll recreate the **ASDN database** table by table.
+**Four things you'll do with SQL:**
+
+| | Command(s) |
+|---|---|
+| Define structure | `CREATE`, `ALTER`, `DROP` |
+| Load & modify data | `INSERT`, `UPDATE`, `DELETE` |
+| Query data | `SELECT` |
+| Manage transactions | `BEGIN`, `COMMIT` |
 
 <br>
 
-**The creation order matters** — referenced tables must exist before referencing tables:
-
-```
-1. Species    (no dependencies)
-2. Site       (no dependencies)
-3. Personnel  (no dependencies)
-4. Bird_nests (references Site, Species, Personnel)
-5. Bird_eggs  (references Site, Bird_nests)
-6. Camp_assignment (references Site, Personnel)
-```
+This course focuses on **defining structure** and **querying**. We'll cover modifying data and transactions in Week 5.
 
 ---
 
-## {#create-table data-menu-title="CREATE TABLE syntax"}
+## {#meet-the-database data-menu-title="Meet the database"}
 
-[CREATE TABLE syntax]{.slide-title}
+[Meet the database]{.slide-title}
 
 <hr>
 
-```sql
-CREATE TABLE Species (
-    Code            VARCHAR  PRIMARY KEY,
-    Common_name     VARCHAR  NOT NULL,
-    Scientific_name VARCHAR,
-    Relevance       VARCHAR
-);
-
-CREATE TABLE Site (
-    Code      VARCHAR  PRIMARY KEY,
-    Site_name VARCHAR  NOT NULL UNIQUE,
-    Location  VARCHAR  NOT NULL,
-    Latitude  FLOAT    NOT NULL CHECK (Latitude  BETWEEN -90  AND 90),
-    Longitude FLOAT    NOT NULL CHECK (Longitude BETWEEN -180 AND 180),
-    Area      FLOAT    NOT NULL CHECK (Area > 0)
-);
-```
+We'll use `ASDN.duckdb` throughout the course. This database has data from the **Arctic Shorebird Demographics Network**, a multi-institution field research program.
 
 <br>
 
-**Syntax rules:**
-- Column definitions: `column_name   data_type   [constraints]`
-- Table-level constraints (like `UNIQUE` across multiple columns) go after all column definitions
-- End every statement with `;`
+It contains annual nest monitoring surveys at **16 field camps** across Alaska, Canada, and Russia from **1993–2014**.
 
----
+<br>
 
-## {#data-types data-menu-title="Data type choices"}
-
-[Data type choices]{.slide-title}
-
-<hr>
-
-| Situation | Use | Don't use |
+| Table | Description | Rows |
 |---|---|---|
-| Whole numbers, counts, years | `INTEGER` | `DOUBLE` (imprecise) |
-| Very large integers (> 2B) | `BIGINT` | `INTEGER` (overflow) |
-| Coordinates, percentages, measurements | `FLOAT` / `DOUBLE` | `VARCHAR` |
-| Exact decimal money or ratios | `DECIMAL(10,4)` | `DOUBLE` (floating point error) |
-| Short codes, names, free text | `VARCHAR` | `CHAR(n)` (wastes space) |
-| Calendar dates | `DATE` | `VARCHAR` (can't sort/compare) |
-| Date + time | `TIMESTAMP` | `VARCHAR` |
-| Yes/no flags | `BOOLEAN` | `INTEGER` (0/1 is ambiguous) |
-
-<br>
-
-::: {.fragment}
-**In the ASDN schema:** `Latitude` and `Longitude` are `FLOAT` — never `VARCHAR`. `Year` is `INTEGER`. `Date_found` is `DATE` so we can filter by date ranges.
-:::
+| `Site` | Field camp locations with coordinates and plot area | 16 |
+| `Species` | Reference list of birds, mammals, and predators | 99 |
+| `Personnel` | Field observers and researchers | 269 |
+| `Camp_assignment` | Who was deployed to which site and when | 441 |
+| `Bird_nests` | Nest monitoring records | 1,547 |
+| `Bird_eggs` | Egg measurements from monitored nests | 406 |
 
 ---
 
-## {#constraints data-menu-title="Constraints"}
+## {#schema data-menu-title="The schema"}
 
-[Constraints]{.slide-title}
+[The schema]{.slide-title}
 
-<hr>
-
-Constraints are rules the database enforces on every `INSERT` and `UPDATE`. If a row violates one, the operation fails.
-
-<br>
-
-| Constraint | Purpose | ASDN example |
-|---|---|---|
-| `PRIMARY KEY` | Unique + NOT NULL; identifies each row | `Code VARCHAR PRIMARY KEY` |
-| `NOT NULL` | Column must have a value | `Location VARCHAR NOT NULL` |
-| `UNIQUE` | No two rows can share the same value | `Site_name VARCHAR UNIQUE` |
-| `CHECK` | Value must satisfy an expression | `CHECK (Area > 0)` |
-| `REFERENCES` | Value must exist in another table | `REFERENCES Site(Code)` |
-
-<br>
-
-::: {.fragment}
-**Philosophy:** Let the database enforce what it can. A constraint runs on every write, from every source, forever — unlike application code that only runs when it's called.
-:::
+![](images/week2/asdn_er_diagram.png){fig-alt="ER diagram example" width="70%" fig-align="center"}
 
 ---
 
-## {#foreign-keys data-menu-title="Foreign keys and referential integrity"}
+## {#duckdb-shell data-menu-title="DuckDB in the shell"}
 
-[Foreign keys and referential integrity]{.slide-title}
+[DuckDB in the shell]{.slide-title}
 
 <hr>
-
-A **foreign key** says: *the value in this column must exist as a primary key in another table.*
-
-```sql
-CREATE TABLE Bird_nests (
-    Nest_ID  VARCHAR  PRIMARY KEY,
-    Year     INTEGER  NOT NULL,
-    Site     VARCHAR  NOT NULL  REFERENCES Site(Code),     -- FK
-    Species  VARCHAR  NOT NULL  REFERENCES Species(Code),  -- FK
-    Observer VARCHAR            REFERENCES Personnel(Abbreviation), -- FK
-    Date_found DATE  NOT NULL,
-    how_found  VARCHAR,
-    Clutch_max INTEGER,
-    floatAge   FLOAT,
-    ageMethod  VARCHAR
-);
-```
 
 :::: {.columns}
 
-::: {.column width="50%"}
+::: {.column width="55%"}
 
-**This INSERT works:**
+**Opening an existing database:**
+
+```bash
+# Open the course database
+duckdb ASDN.duckdb
+```
+
+**Meta-commands (dot-commands):**
+
 ```sql
--- 'barr' exists in Site
-INSERT INTO Bird_nests
-VALUES ('27barrsesa101', 2010,
-        'barr', 'sesa', 'jsmith',
-        '2010-06-15', 'searcher',
-        4, NULL, NULL);
+.help          -- list all commands
+.tables        -- list all tables
+.schema        -- show all CREATE TABLE stmts
+.schema Site   -- show one table's schema
+.exit          -- quit DuckDB
+.mode table    -- pretty table output
+.mode csv      -- CSV output
 ```
 
 :::
 
-::: {.column width="50%"}
+::: {.column width="45%"}
 
-**This INSERT fails:**
+**Running SQL:**
+
+Just type SQL at the `D>` prompt. End with `;`.
+
 ```sql
--- 'moon' does NOT exist in Site
-INSERT INTO Bird_nests
-VALUES ('27moonsesa101', 2010,
-        'moon', 'sesa', 'jsmith',
-        '2010-06-15', 'searcher',
-        4, NULL, NULL);
--- Error: Foreign key violation
+D> SELECT 42 AS answer;
+┌────────┐
+│ answer │
+│ int32  │
+├────────┤
+│     42 │
+└────────┘
+
+D> SELECT current_date;
+┌──────────────┐
+│ current_date │
+│    date      │
+├──────────────┤
+│ 2027-01-19   │
+└──────────────┘
 ```
 
 :::
@@ -207,160 +157,140 @@ VALUES ('27moonsesa101', 2010,
 
 ---
 
-## {#check-constraints data-menu-title="CHECK constraints"}
+## {#exploring-schema data-menu-title="Exploring an unfamiliar database"}
 
-[CHECK constraints]{.slide-title}
+[Exploring a database]{.slide-title}
 
 <hr>
 
-`CHECK` lets you embed domain knowledge directly into the schema.
+When you open a database, start with these four moves:
 
 <br>
 
 ```sql
-CREATE TABLE Bird_nests (
-    ...
-    Year       INTEGER NOT NULL CHECK (Year BETWEEN 1950 AND 2015),
+-- 1. What tables exist?
+.tables
 
-    -- Date must fall within the survey year
-    Date_found DATE    NOT NULL
-        CHECK (Date_found BETWEEN (Year || '-01-01')::DATE
-                               AND (Year || '-12-31')::DATE),
+-- 2. How were they built?
+.schema
 
-    how_found  VARCHAR CHECK (how_found IN ('searcher', 'rope', 'bander')),
-    Clutch_max INTEGER CHECK (Clutch_max BETWEEN 0 AND 20),
-    floatAge   FLOAT   CHECK (floatAge   BETWEEN 0 AND 30),
-    ageMethod  VARCHAR CHECK (ageMethod  IN ('float', 'lay', 'hatch'))
-);
+-- 3. What does the data actually look like?
+SELECT * FROM Site;
+SELECT * FROM Bird_nests LIMIT 5;
+
+-- 4. How much data is there?
+SELECT COUNT(*) FROM Bird_nests;
 ```
-
-<br>
-
-::: {.fragment}
-The date CHECK — `Date_found BETWEEN (Year||'-01-01')::DATE AND (Year||'-12-31')::DATE` — prevents a nest found in 2010 from being assigned to a 2009 record. The database catches the error automatically.
-:::
 
 ---
 
-## {#composite-pk data-menu-title="Composite primary keys"}
+## {#select-basics data-menu-title="SELECT basics"}
 
-[Composite primary keys]{.slide-title}
+[SELECT basics]{.slide-title}
 
 <hr>
-
-Sometimes no single column uniquely identifies a row — but a *combination* of columns does.
-
-<br>
 
 ```sql
-CREATE TABLE Bird_eggs (
-    Nest_ID  VARCHAR  NOT NULL REFERENCES Bird_nests(Nest_ID),
-    Egg_num  INTEGER  NOT NULL CHECK (Egg_num BETWEEN 1 AND 20),
-    Length   FLOAT    NOT NULL CHECK (Length > 0 AND Length < 100),
-    Width    FLOAT    NOT NULL CHECK (Width  > 0 AND Width  < 100),
-    PRIMARY KEY (Nest_ID, Egg_num)   -- composite key
-);
+-- General form
+SELECT column1, column2, expression AS alias
+FROM   table_name
+WHERE  condition
+ORDER BY column1 ASC, column2 DESC;
+
+-- Select all columns
+SELECT * FROM Site;
+
+-- Select specific columns
+SELECT Code, Site_name, Location, Area
+FROM Site;
+
+-- Column alias and computed column
+SELECT Code,
+       Site_name           AS name,
+       ROUND(Latitude, 1)  AS lat
+FROM Site;
+
+-- From Bird_nests
+SELECT Nest_ID, Site, Species, Date_found, Clutch_max
+FROM Bird_nests
+LIMIT 10;
 ```
 
 <br>
 
-**Why?** A nest can have multiple eggs. Egg #1 from nest `11eabaagc01` and Egg #1 from nest `11eabaagv01` are different rows — but neither `Nest_ID` alone nor `Egg_num` alone is unique. Together they are.
-
-<br>
-
-::: {.fragment}
-**Rule:** Use a composite PK when the natural identifier is a combination of foreign keys — common in junction/detail tables like this one.
-:::
+**Execution order** (conceptual): `FROM` → `WHERE` → `SELECT` → `ORDER BY`
 
 ---
 
-## {#creation-order data-menu-title="Order of table creation"}
+## {#filtering-where data-menu-title="Filtering with WHERE"}
 
-[Order of table creation matters]{.slide-title}
+[Filtering with WHERE]{.slide-title}
 
 <hr>
-
-You must create **referenced tables before referencing tables**.
-
-<br>
 
 ```sql
--- CORRECT: parents before children
-CREATE TABLE Species (...);           -- no FKs
-CREATE TABLE Site (...);              -- no FKs
-CREATE TABLE Personnel (...);         -- no FKs
-CREATE TABLE Bird_nests (             -- references all three above
-    REFERENCES Site(Code),
-    REFERENCES Species(Code),
-    REFERENCES Personnel(Abbreviation)
-);
-CREATE TABLE Bird_eggs (              -- references Bird_nests
-    REFERENCES Bird_nests(Nest_ID)
-);
+-- Comparison operators
+WHERE Area > 500                       -- large study plots (> 500 ha)
+WHERE Year = 2010
+WHERE Site = 'barr'                    -- text: use single quotes
+WHERE Clutch_max <> 4                  -- not equal
+
+-- Pattern matching (% = any chars, _ = one char)
+WHERE Location LIKE 'Alaska%'          -- sites in Alaska
+WHERE Common_name LIKE '%Sandpiper'    -- sandpiper species
+
+-- Set membership
+WHERE how_found IN ('searcher', 'rope')
+
+-- Range (inclusive on both ends)
+WHERE Clutch_max BETWEEN 3 AND 5
+WHERE Date_found BETWEEN '2010-06-01' AND '2010-07-31'
+
+-- NULL testing (NEVER use = NULL)
+WHERE ageMethod IS NULL                -- age method not recorded
+WHERE Observer IS NOT NULL             -- has an assigned observer
+
+-- Combining conditions
+WHERE Location LIKE 'Alaska%' AND Area > 200
+WHERE Relevance = 'Study species' OR Relevance LIKE '%predator%'
 ```
-
-<br>
-
-::: {.fragment}
-Similarly, to drop tables you must drop child tables **before** parent tables — or drop the FK constraint first.
-:::
 
 ---
 
-## {#loading-csv data-menu-title="Loading CSV data"}
+## {#sorting data-menu-title="Sorting with ORDER BY"}
 
-[Loading CSV data]{.slide-title}
+[Sorting with ORDER BY]{.slide-title}
 
 <hr>
-
-Once your table exists, use `COPY` to load data from a CSV:
 
 ```sql
--- Load Species (simple — column names match exactly)
-COPY Species FROM 'species.csv' (HEADER TRUE);
+-- Single column, ascending (default)
+SELECT * FROM Site
+ORDER BY Area;
 
--- Load Site (column names in CSV have spaces — rename on the way in)
-INSERT INTO Site
-    SELECT Code,
-           "Site name"                  AS Site_name,
-           Location, Latitude, Longitude,
-           "Total_Study_Plot_Area_(ha)" AS Area
-    FROM read_csv_auto('site.csv');
+-- Descending — largest study plots first
+SELECT * FROM Site
+ORDER BY Area DESC;
 
--- Load Bird_nests — DuckDB will check every FK on insert
-COPY Bird_nests FROM 'ASDN_Bird_nests.csv' (HEADER TRUE);
+-- Multiple columns: primary then secondary sort
+SELECT Site, Species, Date_found, Clutch_max
+FROM Bird_nests
+ORDER BY Site ASC, Date_found DESC;
+
+-- Sorting with NULLs: control placement
+ORDER BY Clutch_max DESC NULLS LAST;   -- NULLs go at the bottom
+ORDER BY floatAge ASC NULLS FIRST;     -- NULLs go at the top
 ```
 
 <br>
 
-::: {.fragment}
-**Tip:** Always run `SELECT COUNT(*) FROM table` after loading to confirm row counts match the source CSV. If a FK violation occurs during `COPY`, the entire load is rolled back — fix the data, then re-run.
-:::
-
----
-
-## {#summary data-menu-title="Summary"}
-
-[Summary & live demo checklist]{.slide-title}
-
-<hr>
-
-**Today's key concepts:**
-
-::: {.incremental}
-1. `CREATE TABLE` defines structure — name every column, choose its type, and add constraints to enforce what the database should guarantee
-2. **Foreign keys** enforce referential integrity: a nest can't reference a site that doesn't exist in `Site`
-3. **Order matters**: create parent tables first, load parent data first, then create and load child tables
-:::
+**Default NULL behavior:** In DuckDB (following SQL standard), NULLs sort as if they are **larger** than all other values.
 
 <br>
 
-**Live demo checklist** — by end of lab, make sure you can:
-
-- [ ] Create `Species` and `Site` tables and load them from CSV
-- [ ] Create `Bird_nests` with FK constraints pointing to both
-- [ ] Verify with `.schema` and `SELECT COUNT(*)`
-- [ ] Intentionally trigger a FK violation and read the error message
+::: {.fragment}
+**Tip:** Use `NULLS LAST` on a descending sort to avoid NULL rows appearing at the top of your results.
+:::
 
 ---
 

@@ -15,12 +15,12 @@ description: "Database normalization, tidy data principles, and preparing data f
 | **Worksheet** | [Worksheet 2.1](worksheets/ws2.1.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
-### Thursday, January 14 — A tour of DuckDB 
+### Thursday, January 14 — DuckDB and manual data insertion
 
 | | |
 |---|---|
-| **Lecture slides** | [Lecture 2.2: DuckDB and Database Ingestion](lecture-slides/lecture2.2-slides.qmd){target="_blank"} |
-| **Coding activity** | [Download Week 2 DuckDB template here](in_class_coding/week2_duckdb_template.qmd) |
+| **Lecture slides** | [Lecture 2.2: DuckDB and manual data insertion](lecture-slides/lecture2.2-slides.qmd){target="_blank"} |
+| **In-class activity** | [Week 2: Building a class database with INSERT](in_class_coding/week3_insert_template.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
 ## {{< fa flask title="a flask" >}} Lab {#lab}

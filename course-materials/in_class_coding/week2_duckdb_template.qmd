@@ -1,6 +1,6 @@
 ---
-title: "Week 2: Building the ASDN database"
-subtitle: "EDS 213 | Thursday, January 14, 2027"
+title: "Week 3: Building the ASDN database"
+subtitle: "EDS 213 | Tuesday, January 19, 2027"
 format: html
 ---
 
