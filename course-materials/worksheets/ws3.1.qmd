@@ -1,25 +1,84 @@
 ---
-title: "Worksheet 3.1: CREATE TABLE and SELECT"
+title: "Worksheet 3.1: Loading the ASDN database"
 subtitle: "EDS 213 | Week 3 | Tuesday, January 19, 2027"
 format: pdf
 ---
 
-Work with a partner. You have ~10 minutes.
+## Step 1 — Assign column types 
 
-## Questions
+Here are columns from `nests_big.csv` with sample values. Fill in the SQL type you'd use in your `CREATE TABLE Bird_nests` statement.
 
-**1.** Write a `CREATE TABLE` statement for a `sites` table with columns: `site_code` (text, primary key), `site_name` (text, not null), `latitude` (decimal), `longitude` (decimal), `habitat_type` (text). Add a `CHECK` constraint that latitude is between -90 and 90.
+\vspace{0.5em}
 
-<br><br><br>
+| Column | Sample values | SQL type |
+|---|---|---|
+| `Nest_ID` | `'BARR_001'`, `'BURN_042'` | \hspace{3cm} |
+| `Year` | `2008`, `2011` | |
+| `Date_found` | `'2008-06-15'`, blank | |
+| `Clutch_max` | `4`, `3`, blank | |
+| `floatAge` | `12.5`, `8.0`, blank | |
 
-**2.** Write a SQL query to list all sites where `habitat_type = 'tundra'`, ordered alphabetically by `site_name`.
+\vspace{0.5em}
 
-<br><br><br>
+**Why does it matter that some values are blank?** Write one sentence:
 
-**3.** You load a CSV into DuckDB with `CREATE TABLE observations AS SELECT * FROM read_csv_auto('obs.csv')`. DuckDB infers the `date` column as `VARCHAR`. Write an `ALTER TABLE` or `CREATE TABLE` approach to fix the data type to `DATE`.
+\vspace{1.2cm}
 
-<br><br><br>
+---
 
-**4.** What is the difference between `COPY observations FROM 'obs.csv'` and `CREATE TABLE observations AS SELECT * FROM read_csv_auto('obs.csv')`? When would you prefer each approach?
+## Step 2 — Order the tables 
 
-<br>
+Number the six ASDN tables 1–6 in a valid load order. Use the dependencies listed.
+
+\vspace{0.5em}
+
+| Load order | Table | Depends on |
+|---|---|---|
+| \hspace{1.5cm} | `Bird_eggs` | `Bird_nests` |
+| | `Bird_nests` | `Site`, `Species` |
+| | `Site` | — |
+| | `snow_survey` | — |
+| | `species_presence` | — |
+| | `Species` | — |
+
+\vspace{0.5em}
+
+**What happens if you try to load `Bird_nests` before `Species` exists?**
+
+\vspace{1.2cm}
+
+---
+
+## Step 3 — Fix the broken SQL 
+
+Your colleague wrote this code to load the `Site` table. It has **three errors**. Circle each error on the code below and write what it should be.
+
+\vspace{0.5em}
+
+```sql
+CREATE TABLE Site (
+    Code      VARCHAR NOT NULL,
+    Site_name VARCHAR,
+    Latitude  INTEGER,
+    Longitude DOUBLE,
+    Area      DOUBLE
+);
+
+INSERT INTO Site
+SELECT * FROM read_csv('site.csv');
+```
+
+\vspace{0.5em}
+
+Error 1: \underline{\hspace{11.5cm}}
+
+\vspace{0.8em}
+
+Error 2: \underline{\hspace{11.5cm}}
+
+\vspace{0.8em}
+
+Error 3: \underline{\hspace{11.5cm}}
+
+\vspace{0.5em}
+

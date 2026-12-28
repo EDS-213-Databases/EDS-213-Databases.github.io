@@ -204,7 +204,7 @@
 <section id="title-slide" class="slide level2 center" data-menu-title="Title Slide" data-background="#053660">
 <h2></h2>
 <p><span class="custom-title">EDS 213: Lecture 3.2</span></p>
-<p><span class="custom-subtitle"><em>Querying a database: SELECT, WHERE, ORDER BY</em></span></p>
+<p><span class="custom-subtitle"><em>Querying a database: SELECT, filtering, expressions, and aggregation</em></span></p>
 <hr class="hr-teal">
 <p><span class="custom-subtitle3">Week 3 | Thursday, January 21<sup>st</sup>, 2027</span></p>
 </section>
@@ -215,11 +215,13 @@
 <p>By the end of this lecture, you will be able to:</p>
 <p><br></p>
 <ul>
-<li>Open an existing DuckDB database and explore its structure</li>
-<li>Navigate the <strong>DuckDB shell</strong> and use basic meta-commands</li>
+<li>Reopen an existing DuckDB database and check its contents with <code>COUNT(*)</code></li>
 <li>Write <code>SELECT</code> queries to retrieve specific columns and rows</li>
-<li>Filter rows using <code>WHERE</code> with comparison operators, <code>LIKE</code>, <code>IN</code>, <code>BETWEEN</code>, and <code>IS NULL</code></li>
+<li>Filter rows using <code>WHERE</code> with comparison operators, <code>LIKE</code>, <code>IN</code>, <code>BETWEEN</code>, <code>IS NULL</code>, and boolean operators</li>
 <li>Sort results with <code>ORDER BY</code>, including NULL handling</li>
+<li>Compute derived columns using arithmetic and string expressions</li>
+<li>Summarize data with aggregate functions (<code>COUNT</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>)</li>
+<li>Group results with <code>GROUP BY</code> and filter groups with <code>HAVING</code></li>
 </ul>
 </section>
 <section id="what-is-sql" class="slide level2" data-menu-title="What is SQL?">
@@ -258,201 +260,259 @@
 <p><br></p>
 <p>This course focuses on <strong>defining structure</strong> and <strong>querying</strong>. We’ll cover modifying data and transactions in Week 5.</p>
 </section>
-<section id="meet-the-database" class="slide level2" data-menu-title="Meet the database">
+<section id="back-to-asdn" class="slide level2" data-menu-title="Back to ASDN">
 <h2></h2>
-<p><span class="slide-title">Meet the database</span></p>
+<p><span class="slide-title">Back to ASDN</span></p>
 <hr>
-<p>We’ll use <code>ASDN.duckdb</code> throughout the course. This database has data from the <strong>Arctic Shorebird Demographics Network</strong>, a multi-institution field research program.</p>
-<p><br></p>
-<p>It contains annual nest monitoring surveys at <strong>16 field camps</strong> across Alaska, Canada, and Russia from <strong>1993–2014</strong>.</p>
+<p>On Tuesday you built <code>ASDN.duckdb</code> from six CSV files. Today you’ll query it.</p>
 <p><br></p>
 <table class="caption-top">
 <thead>
 <tr class="header">
 <th>Table</th>
-<th>Description</th>
 <th>Rows</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>Site</code></td>
-<td>Field camp locations with coordinates and plot area</td>
-<td>16</td>
-</tr>
-<tr class="even">
 <td><code>Species</code></td>
-<td>Reference list of birds, mammals, and predators</td>
 <td>99</td>
 </tr>
-<tr class="odd">
-<td><code>Personnel</code></td>
-<td>Field observers and researchers</td>
-<td>269</td>
-</tr>
 <tr class="even">
-<td><code>Camp_assignment</code></td>
-<td>Who was deployed to which site and when</td>
-<td>441</td>
+<td><code>Site</code></td>
+<td>16</td>
 </tr>
 <tr class="odd">
 <td><code>Bird_nests</code></td>
-<td>Nest monitoring records</td>
-<td>1,547</td>
+<td>~1,547</td>
 </tr>
 <tr class="even">
 <td><code>Bird_eggs</code></td>
-<td>Egg measurements from monitored nests</td>
-<td>406</td>
+<td>~406</td>
+</tr>
+<tr class="odd">
+<td><code>snow_survey</code></td>
+<td>~4,000</td>
+</tr>
+<tr class="even">
+<td><code>species_presence</code></td>
+<td>~8,000</td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="schema" class="slide level2" data-menu-title="The schema">
+<section id="open-and-orient" class="slide level2" data-menu-title="Open and orient">
 <h2></h2>
-<p><span class="slide-title">The schema</span></p>
-
-<img data-src="images/week2/asdn_er_diagram.png" class="quarto-figure quarto-figure-center r-stretch" style="width:70.0%" alt="ER diagram example"></section>
-<section id="duckdb-shell" class="slide level2" data-menu-title="DuckDB in the shell">
-<h2></h2>
-<p><span class="slide-title">DuckDB in the shell</span></p>
+<p><span class="slide-title">Open and orient</span></p>
 <hr>
-<div class="columns">
-<div class="column" style="width:55%;">
-<p><strong>Opening an existing database:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a aria-label="1"></a><span class="co"># Open the course database</span></span>
-<span id="cb1-2"><a aria-label="2"></a><span class="ex">duckdb</span> ASDN.duckdb</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Meta-commands (dot-commands):</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a aria-label="1"></a>.help          <span class="co">-- list all commands</span></span>
-<span id="cb2-2"><a aria-label="2"></a>.<span class="kw">tables</span>        <span class="co">-- list all tables</span></span>
-<span id="cb2-3"><a aria-label="3"></a>.<span class="kw">schema</span>        <span class="co">-- show all CREATE TABLE stmts</span></span>
-<span id="cb2-4"><a aria-label="4"></a>.<span class="kw">schema</span> Site   <span class="co">-- show one table's schema</span></span>
-<span id="cb2-5"><a aria-label="5"></a>.exit          <span class="co">-- quit DuckDB</span></span>
-<span id="cb2-6"><a aria-label="6"></a>.<span class="kw">mode</span> <span class="kw">table</span>    <span class="co">-- pretty table output</span></span>
-<span id="cb2-7"><a aria-label="7"></a>.<span class="kw">mode</span> csv      <span class="co">-- CSV output</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div><div class="column" style="width:45%;">
-<p><strong>Running SQL:</strong></p>
-<p>Just type SQL at the <code>D&gt;</code> prompt. End with <code>;</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a aria-label="1"></a>D<span class="op">&gt;</span> <span class="kw">SELECT</span> <span class="dv">42</span> <span class="kw">AS</span> answer;</span>
-<span id="cb3-2"><a aria-label="2"></a>┌────────┐</span>
-<span id="cb3-3"><a aria-label="3"></a>│ answer │</span>
-<span id="cb3-4"><a aria-label="4"></a>│ int32  │</span>
-<span id="cb3-5"><a aria-label="5"></a>├────────┤</span>
-<span id="cb3-6"><a aria-label="6"></a>│     <span class="dv">42</span> │</span>
-<span id="cb3-7"><a aria-label="7"></a>└────────┘</span>
-<span id="cb3-8"><a aria-label="8"></a></span>
-<span id="cb3-9"><a aria-label="9"></a>D<span class="op">&gt;</span> <span class="kw">SELECT</span> <span class="fu">current_date</span>;</span>
-<span id="cb3-10"><a aria-label="10"></a>┌──────────────┐</span>
-<span id="cb3-11"><a aria-label="11"></a>│ <span class="fu">current_date</span> │</span>
-<span id="cb3-12"><a aria-label="12"></a>│    <span class="dt">date</span>      │</span>
-<span id="cb3-13"><a aria-label="13"></a>├──────────────┤</span>
-<span id="cb3-14"><a aria-label="14"></a>│ <span class="dv">2027</span><span class="op">-</span><span class="dv">01</span><span class="op">-</span><span class="dv">19</span>   │</span>
-<span id="cb3-15"><a aria-label="15"></a>└──────────────┘</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div></div>
-</section>
-<section id="exploring-schema" class="slide level2" data-menu-title="Exploring an unfamiliar database">
-<h2></h2>
-<p><span class="slide-title">Exploring a database</span></p>
-<hr>
-<p>When you open a database, start with these four moves:</p>
+<p>Reopen your database from Tuesday:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a aria-label="1"></a><span class="ex">duckdb</span> ASDN.duckdb</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><br></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a aria-label="1"></a><span class="co">-- 1. What tables exist?</span></span>
-<span id="cb4-2"><a aria-label="2"></a>.<span class="kw">tables</span></span>
-<span id="cb4-3"><a aria-label="3"></a></span>
-<span id="cb4-4"><a aria-label="4"></a><span class="co">-- 2. How were they built?</span></span>
-<span id="cb4-5"><a aria-label="5"></a>.<span class="kw">schema</span></span>
-<span id="cb4-6"><a aria-label="6"></a></span>
-<span id="cb4-7"><a aria-label="7"></a><span class="co">-- 3. What does the data actually look like?</span></span>
-<span id="cb4-8"><a aria-label="8"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Site;</span>
-<span id="cb4-9"><a aria-label="9"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Bird_nests <span class="kw">LIMIT</span> <span class="dv">5</span>;</span>
-<span id="cb4-10"><a aria-label="10"></a></span>
-<span id="cb4-11"><a aria-label="11"></a><span class="co">-- 4. How much data is there?</span></span>
-<span id="cb4-12"><a aria-label="12"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">FROM</span> Bird_nests;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Before writing queries, do a quick orientation:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a aria-label="1"></a><span class="co">-- Confirm your tables are still there</span></span>
+<span id="cb2-2"><a aria-label="2"></a>.<span class="kw">tables</span></span>
+<span id="cb2-3"><a aria-label="3"></a></span>
+<span id="cb2-4"><a aria-label="4"></a><span class="co">-- Check a table's columns and types</span></span>
+<span id="cb2-5"><a aria-label="5"></a>.<span class="kw">schema</span> Bird_nests</span>
+<span id="cb2-6"><a aria-label="6"></a></span>
+<span id="cb2-7"><a aria-label="7"></a><span class="co">-- How many rows does a table have?</span></span>
+<span id="cb2-8"><a aria-label="8"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">FROM</span> Bird_nests;</span>
+<span id="cb2-9"><a aria-label="9"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">FROM</span> snow_survey;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<p><code>COUNT(*)</code> counts every row, including rows with NULLs in some columns.</p>
+</div>
 </section>
 <section id="select-basics" class="slide level2" data-menu-title="SELECT basics">
 <h2></h2>
 <p><span class="slide-title">SELECT basics</span></p>
 <hr>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a aria-label="1"></a><span class="co">-- General form</span></span>
-<span id="cb5-2"><a aria-label="2"></a><span class="kw">SELECT</span> column1, column2, expression <span class="kw">AS</span> alias</span>
-<span id="cb5-3"><a aria-label="3"></a><span class="kw">FROM</span>   table_name</span>
-<span id="cb5-4"><a aria-label="4"></a><span class="kw">WHERE</span>  condition</span>
-<span id="cb5-5"><a aria-label="5"></a><span class="kw">ORDER</span> <span class="kw">BY</span> column1 <span class="kw">ASC</span>, column2 <span class="kw">DESC</span>;</span>
-<span id="cb5-6"><a aria-label="6"></a></span>
-<span id="cb5-7"><a aria-label="7"></a><span class="co">-- Select all columns</span></span>
-<span id="cb5-8"><a aria-label="8"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Site;</span>
-<span id="cb5-9"><a aria-label="9"></a></span>
-<span id="cb5-10"><a aria-label="10"></a><span class="co">-- Select specific columns</span></span>
-<span id="cb5-11"><a aria-label="11"></a><span class="kw">SELECT</span> Code, Site_name, Location, Area</span>
-<span id="cb5-12"><a aria-label="12"></a><span class="kw">FROM</span> Site;</span>
-<span id="cb5-13"><a aria-label="13"></a></span>
-<span id="cb5-14"><a aria-label="14"></a><span class="co">-- Column alias and computed column</span></span>
-<span id="cb5-15"><a aria-label="15"></a><span class="kw">SELECT</span> Code,</span>
-<span id="cb5-16"><a aria-label="16"></a>       Site_name           <span class="kw">AS</span> name,</span>
-<span id="cb5-17"><a aria-label="17"></a>       <span class="fu">ROUND</span>(Latitude, <span class="dv">1</span>)  <span class="kw">AS</span> lat</span>
-<span id="cb5-18"><a aria-label="18"></a><span class="kw">FROM</span> Site;</span>
-<span id="cb5-19"><a aria-label="19"></a></span>
-<span id="cb5-20"><a aria-label="20"></a><span class="co">-- From Bird_nests</span></span>
-<span id="cb5-21"><a aria-label="21"></a><span class="kw">SELECT</span> Nest_ID, Site, Species, Date_found, Clutch_max</span>
-<span id="cb5-22"><a aria-label="22"></a><span class="kw">FROM</span> Bird_nests</span>
-<span id="cb5-23"><a aria-label="23"></a><span class="kw">LIMIT</span> <span class="dv">10</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><br></p>
-<p><strong>Execution order</strong> (conceptual): <code>FROM</code> → <code>WHERE</code> → <code>SELECT</code> → <code>ORDER BY</code></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a aria-label="1"></a><span class="co">-- General form</span></span>
+<span id="cb3-2"><a aria-label="2"></a><span class="kw">SELECT</span> column1, column2, expression <span class="kw">AS</span> alias</span>
+<span id="cb3-3"><a aria-label="3"></a><span class="kw">FROM</span>   table_name</span>
+<span id="cb3-4"><a aria-label="4"></a><span class="kw">WHERE</span>  condition</span>
+<span id="cb3-5"><a aria-label="5"></a><span class="kw">ORDER</span> <span class="kw">BY</span> column1 <span class="kw">ASC</span>, column2 <span class="kw">DESC</span>;</span>
+<span id="cb3-6"><a aria-label="6"></a></span>
+<span id="cb3-7"><a aria-label="7"></a><span class="co">-- Select all columns</span></span>
+<span id="cb3-8"><a aria-label="8"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Site;</span>
+<span id="cb3-9"><a aria-label="9"></a></span>
+<span id="cb3-10"><a aria-label="10"></a><span class="co">-- Select specific columns</span></span>
+<span id="cb3-11"><a aria-label="11"></a><span class="kw">SELECT</span> Code, Site_name, Location, Area</span>
+<span id="cb3-12"><a aria-label="12"></a><span class="kw">FROM</span> Site;</span>
+<span id="cb3-13"><a aria-label="13"></a></span>
+<span id="cb3-14"><a aria-label="14"></a><span class="co">-- Column alias and computed column</span></span>
+<span id="cb3-15"><a aria-label="15"></a><span class="kw">SELECT</span> Code,</span>
+<span id="cb3-16"><a aria-label="16"></a>       Site_name           <span class="kw">AS</span> name,</span>
+<span id="cb3-17"><a aria-label="17"></a>       <span class="fu">ROUND</span>(Latitude, <span class="dv">1</span>)  <span class="kw">AS</span> lat</span>
+<span id="cb3-18"><a aria-label="18"></a><span class="kw">FROM</span> Site;</span>
+<span id="cb3-19"><a aria-label="19"></a></span>
+<span id="cb3-20"><a aria-label="20"></a><span class="co">-- From Bird_nests</span></span>
+<span id="cb3-21"><a aria-label="21"></a><span class="kw">SELECT</span> Nest_ID, Site, Species, Date_found, Clutch_max</span>
+<span id="cb3-22"><a aria-label="22"></a><span class="kw">FROM</span> Bird_nests</span>
+<span id="cb3-23"><a aria-label="23"></a><span class="kw">LIMIT</span> <span class="dv">10</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="filtering-where" class="slide level2" data-menu-title="Filtering with WHERE">
 <h2></h2>
 <p><span class="slide-title">Filtering with WHERE</span></p>
 <hr>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a aria-label="1"></a><span class="co">-- Comparison operators</span></span>
-<span id="cb6-2"><a aria-label="2"></a><span class="kw">WHERE</span> Area <span class="op">&gt;</span> <span class="dv">500</span>                       <span class="co">-- large study plots (&gt; 500 ha)</span></span>
-<span id="cb6-3"><a aria-label="3"></a><span class="kw">WHERE</span> <span class="dt">Year</span> <span class="op">=</span> <span class="dv">2010</span></span>
-<span id="cb6-4"><a aria-label="4"></a><span class="kw">WHERE</span> Site <span class="op">=</span> <span class="st">'barr'</span>                    <span class="co">-- text: use single quotes</span></span>
-<span id="cb6-5"><a aria-label="5"></a><span class="kw">WHERE</span> Clutch_max <span class="op">&lt;&gt;</span> <span class="dv">4</span>                  <span class="co">-- not equal</span></span>
-<span id="cb6-6"><a aria-label="6"></a></span>
-<span id="cb6-7"><a aria-label="7"></a><span class="co">-- Pattern matching (% = any chars, _ = one char)</span></span>
-<span id="cb6-8"><a aria-label="8"></a><span class="kw">WHERE</span> Location <span class="kw">LIKE</span> <span class="st">'Alaska%'</span>          <span class="co">-- sites in Alaska</span></span>
-<span id="cb6-9"><a aria-label="9"></a><span class="kw">WHERE</span> Common_name <span class="kw">LIKE</span> <span class="st">'%Sandpiper'</span>    <span class="co">-- sandpiper species</span></span>
-<span id="cb6-10"><a aria-label="10"></a></span>
-<span id="cb6-11"><a aria-label="11"></a><span class="co">-- Set membership</span></span>
-<span id="cb6-12"><a aria-label="12"></a><span class="kw">WHERE</span> how_found <span class="kw">IN</span> (<span class="st">'searcher'</span>, <span class="st">'rope'</span>)</span>
-<span id="cb6-13"><a aria-label="13"></a></span>
-<span id="cb6-14"><a aria-label="14"></a><span class="co">-- Range (inclusive on both ends)</span></span>
-<span id="cb6-15"><a aria-label="15"></a><span class="kw">WHERE</span> Clutch_max <span class="kw">BETWEEN</span> <span class="dv">3</span> <span class="kw">AND</span> <span class="dv">5</span></span>
-<span id="cb6-16"><a aria-label="16"></a><span class="kw">WHERE</span> Date_found <span class="kw">BETWEEN</span> <span class="st">'2010-06-01'</span> <span class="kw">AND</span> <span class="st">'2010-07-31'</span></span>
-<span id="cb6-17"><a aria-label="17"></a></span>
-<span id="cb6-18"><a aria-label="18"></a><span class="co">-- NULL testing (NEVER use = NULL)</span></span>
-<span id="cb6-19"><a aria-label="19"></a><span class="kw">WHERE</span> ageMethod <span class="kw">IS</span> <span class="kw">NULL</span>                <span class="co">-- age method not recorded</span></span>
-<span id="cb6-20"><a aria-label="20"></a><span class="kw">WHERE</span> Observer <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span>             <span class="co">-- has an assigned observer</span></span>
-<span id="cb6-21"><a aria-label="21"></a></span>
-<span id="cb6-22"><a aria-label="22"></a><span class="co">-- Combining conditions</span></span>
-<span id="cb6-23"><a aria-label="23"></a><span class="kw">WHERE</span> Location <span class="kw">LIKE</span> <span class="st">'Alaska%'</span> <span class="kw">AND</span> Area <span class="op">&gt;</span> <span class="dv">200</span></span>
-<span id="cb6-24"><a aria-label="24"></a><span class="kw">WHERE</span> Relevance <span class="op">=</span> <span class="st">'Study species'</span> <span class="kw">OR</span> Relevance <span class="kw">LIKE</span> <span class="st">'%predator%'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-size: 0.85em;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a aria-label="1"></a><span class="co">-- Comparison operators</span></span>
+<span id="cb4-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Site <span class="kw">WHERE</span> Area <span class="op">&gt;</span> <span class="dv">500</span>;</span>
+<span id="cb4-3"><a aria-label="3"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Bird_nests <span class="kw">WHERE</span> <span class="dt">Year</span> <span class="op">=</span> <span class="dv">2010</span>;</span>
+<span id="cb4-4"><a aria-label="4"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Bird_nests <span class="kw">WHERE</span> Site <span class="op">=</span> <span class="st">'barr'</span>;        <span class="co">-- text: single quotes</span></span>
+<span id="cb4-5"><a aria-label="5"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Bird_nests <span class="kw">WHERE</span> Clutch_max <span class="op">&lt;&gt;</span> <span class="dv">4</span>;      <span class="co">-- not equal</span></span>
+<span id="cb4-6"><a aria-label="6"></a></span>
+<span id="cb4-7"><a aria-label="7"></a><span class="co">-- Pattern matching (% = any chars, _ = one char)</span></span>
+<span id="cb4-8"><a aria-label="8"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Site <span class="kw">WHERE</span> Location <span class="kw">LIKE</span> <span class="st">'Alaska%'</span>;</span>
+<span id="cb4-9"><a aria-label="9"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Species <span class="kw">WHERE</span> Common_name <span class="kw">LIKE</span> <span class="st">'%Sandpiper'</span>;</span>
+<span id="cb4-10"><a aria-label="10"></a></span>
+<span id="cb4-11"><a aria-label="11"></a><span class="co">-- Set membership</span></span>
+<span id="cb4-12"><a aria-label="12"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Bird_nests <span class="kw">WHERE</span> how_found <span class="kw">IN</span> (<span class="st">'searcher'</span>, <span class="st">'rope'</span>);</span>
+<span id="cb4-13"><a aria-label="13"></a></span>
+<span id="cb4-14"><a aria-label="14"></a><span class="co">-- Range (inclusive on both ends)</span></span>
+<span id="cb4-15"><a aria-label="15"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Bird_nests <span class="kw">WHERE</span> Clutch_max <span class="kw">BETWEEN</span> <span class="dv">3</span> <span class="kw">AND</span> <span class="dv">5</span>;</span>
+<span id="cb4-16"><a aria-label="16"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Bird_nests <span class="kw">WHERE</span> Date_found <span class="kw">BETWEEN</span> <span class="st">'2010-06-01'</span> <span class="kw">AND</span> <span class="st">'2010-07-31'</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="filtering-null" class="slide level2" data-menu-title="NULL and combining conditions">
+<h2></h2>
+<p><span class="slide-title">NULL testing and combining conditions</span></p>
+<hr>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a aria-label="1"></a><span class="co">-- NULL testing (NEVER use = NULL)</span></span>
+<span id="cb5-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Bird_nests <span class="kw">WHERE</span> ageMethod <span class="kw">IS</span> <span class="kw">NULL</span>;</span>
+<span id="cb5-3"><a aria-label="3"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Bird_nests <span class="kw">WHERE</span> Observer <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span>;</span>
+<span id="cb5-4"><a aria-label="4"></a></span>
+<span id="cb5-5"><a aria-label="5"></a><span class="co">-- AND: both conditions must be true</span></span>
+<span id="cb5-6"><a aria-label="6"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Site</span>
+<span id="cb5-7"><a aria-label="7"></a><span class="kw">WHERE</span> Location <span class="kw">LIKE</span> <span class="st">'Alaska%'</span> <span class="kw">AND</span> Area <span class="op">&gt;</span> <span class="dv">200</span>;</span>
+<span id="cb5-8"><a aria-label="8"></a></span>
+<span id="cb5-9"><a aria-label="9"></a><span class="co">-- OR: either condition can be true</span></span>
+<span id="cb5-10"><a aria-label="10"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Species</span>
+<span id="cb5-11"><a aria-label="11"></a><span class="kw">WHERE</span> Relevance <span class="op">=</span> <span class="st">'Study species'</span> <span class="kw">OR</span> Relevance <span class="kw">LIKE</span> <span class="st">'%predator%'</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<p><code>= NULL</code> always evaluates to unknown — it never matches anything. Always use <code>IS NULL</code> or <code>IS NOT NULL</code>.</p>
+</div>
 </section>
 <section id="sorting" class="slide level2" data-menu-title="Sorting with ORDER BY">
 <h2></h2>
 <p><span class="slide-title">Sorting with ORDER BY</span></p>
 <hr>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a aria-label="1"></a><span class="co">-- Single column, ascending (default)</span></span>
-<span id="cb7-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Site</span>
-<span id="cb7-3"><a aria-label="3"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Area;</span>
-<span id="cb7-4"><a aria-label="4"></a></span>
-<span id="cb7-5"><a aria-label="5"></a><span class="co">-- Descending — largest study plots first</span></span>
-<span id="cb7-6"><a aria-label="6"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Site</span>
-<span id="cb7-7"><a aria-label="7"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Area <span class="kw">DESC</span>;</span>
-<span id="cb7-8"><a aria-label="8"></a></span>
-<span id="cb7-9"><a aria-label="9"></a><span class="co">-- Multiple columns: primary then secondary sort</span></span>
-<span id="cb7-10"><a aria-label="10"></a><span class="kw">SELECT</span> Site, Species, Date_found, Clutch_max</span>
-<span id="cb7-11"><a aria-label="11"></a><span class="kw">FROM</span> Bird_nests</span>
-<span id="cb7-12"><a aria-label="12"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Site <span class="kw">ASC</span>, Date_found <span class="kw">DESC</span>;</span>
-<span id="cb7-13"><a aria-label="13"></a></span>
-<span id="cb7-14"><a aria-label="14"></a><span class="co">-- Sorting with NULLs: control placement</span></span>
-<span id="cb7-15"><a aria-label="15"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Clutch_max <span class="kw">DESC</span> <span class="kw">NULLS</span> <span class="fu">LAST</span>;   <span class="co">-- NULLs go at the bottom</span></span>
-<span id="cb7-16"><a aria-label="16"></a><span class="kw">ORDER</span> <span class="kw">BY</span> floatAge <span class="kw">ASC</span> <span class="kw">NULLS</span> <span class="fu">FIRST</span>;     <span class="co">-- NULLs go at the top</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a aria-label="1"></a><span class="co">-- Single column, ascending (default)</span></span>
+<span id="cb6-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Site</span>
+<span id="cb6-3"><a aria-label="3"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Area;</span>
+<span id="cb6-4"><a aria-label="4"></a></span>
+<span id="cb6-5"><a aria-label="5"></a><span class="co">-- Descending — largest study plots first</span></span>
+<span id="cb6-6"><a aria-label="6"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Site</span>
+<span id="cb6-7"><a aria-label="7"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Area <span class="kw">DESC</span>;</span>
+<span id="cb6-8"><a aria-label="8"></a></span>
+<span id="cb6-9"><a aria-label="9"></a><span class="co">-- Multiple columns: primary then secondary sort</span></span>
+<span id="cb6-10"><a aria-label="10"></a><span class="kw">SELECT</span> Site, Species, Date_found, Clutch_max</span>
+<span id="cb6-11"><a aria-label="11"></a><span class="kw">FROM</span> Bird_nests</span>
+<span id="cb6-12"><a aria-label="12"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Site <span class="kw">ASC</span>, Date_found <span class="kw">DESC</span>;</span>
+<span id="cb6-13"><a aria-label="13"></a></span>
+<span id="cb6-14"><a aria-label="14"></a><span class="co">-- NULLs: control placement</span></span>
+<span id="cb6-15"><a aria-label="15"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Bird_nests <span class="kw">ORDER</span> <span class="kw">BY</span> Clutch_max <span class="kw">DESC</span> <span class="kw">NULLS</span> <span class="fu">LAST</span>;</span>
+<span id="cb6-16"><a aria-label="16"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Bird_nests <span class="kw">ORDER</span> <span class="kw">BY</span> floatAge <span class="kw">ASC</span> <span class="kw">NULLS</span> <span class="fu">FIRST</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><br></p>
 <p><strong>Default NULL behavior:</strong> In DuckDB (following SQL standard), NULLs sort as if they are <strong>larger</strong> than all other values.</p>
-<p><br></p>
 <div class="fragment">
 <p><strong>Tip:</strong> Use <code>NULLS LAST</code> on a descending sort to avoid NULL rows appearing at the top of your results.</p>
+</div>
+</section>
+<section id="expressions" class="slide level2" data-menu-title="Expressions">
+<h2></h2>
+<p><span class="slide-title">Expressions: arithmetic, aliases, and string concatenation</span></p>
+<hr>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a aria-label="1"></a><span class="co">-- Arithmetic on columns</span></span>
+<span id="cb7-2"><a aria-label="2"></a><span class="kw">SELECT</span> Site_name, Area <span class="op">*</span> <span class="fl">2.47</span> <span class="kw">AS</span> Area_acres</span>
+<span id="cb7-3"><a aria-label="3"></a><span class="kw">FROM</span> Site;</span>
+<span id="cb7-4"><a aria-label="4"></a></span>
+<span id="cb7-5"><a aria-label="5"></a><span class="co">-- AS gives any expression a name — put it right after the expression</span></span>
+<span id="cb7-6"><a aria-label="6"></a><span class="kw">SELECT</span> Code,</span>
+<span id="cb7-7"><a aria-label="7"></a>       <span class="fu">ROUND</span>(Latitude, <span class="dv">2</span>)  <span class="kw">AS</span> lat,</span>
+<span id="cb7-8"><a aria-label="8"></a>       <span class="fu">ROUND</span>(Longitude, <span class="dv">2</span>) <span class="kw">AS</span> lon</span>
+<span id="cb7-9"><a aria-label="9"></a><span class="kw">FROM</span> Site;</span>
+<span id="cb7-10"><a aria-label="10"></a></span>
+<span id="cb7-11"><a aria-label="11"></a><span class="co">-- String concatenation with ||</span></span>
+<span id="cb7-12"><a aria-label="12"></a><span class="kw">SELECT</span> Site_name <span class="op">||</span> <span class="st">', '</span> <span class="op">||</span> Location <span class="kw">AS</span> Full_name</span>
+<span id="cb7-13"><a aria-label="13"></a><span class="kw">FROM</span> Site;</span>
+<span id="cb7-14"><a aria-label="14"></a></span>
+<span id="cb7-15"><a aria-label="15"></a><span class="co">-- DuckDB will evaluate any expression, even without a table</span></span>
+<span id="cb7-16"><a aria-label="16"></a><span class="kw">SELECT</span> <span class="dv">2</span> <span class="op">+</span> <span class="dv">2</span>;</span>
+<span id="cb7-17"><a aria-label="17"></a><span class="kw">SELECT</span> <span class="fu">ROUND</span>(<span class="fl">71.29674</span> <span class="op">*</span> <span class="fl">2.47</span>, <span class="dv">1</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="aggregation" class="slide level2" data-menu-title="Aggregation">
+<h2></h2>
+<p><span class="slide-title">Aggregation functions</span></p>
+<hr>
+<div style="font-size: 0.9em;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a aria-label="1"></a><span class="co">-- COUNT(*) — counts every row, including those with NULLs</span></span>
+<span id="cb8-2"><a aria-label="2"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">FROM</span> Bird_nests;</span>
+<span id="cb8-3"><a aria-label="3"></a></span>
+<span id="cb8-4"><a aria-label="4"></a><span class="co">-- COUNT(col) — counts only non-NULL values in that column</span></span>
+<span id="cb8-5"><a aria-label="5"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(Scientific_name) <span class="kw">FROM</span> Species;</span>
+<span id="cb8-6"><a aria-label="6"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(floatAge)        <span class="kw">FROM</span> Bird_nests;  <span class="co">-- only non-NULL rows</span></span>
+<span id="cb8-7"><a aria-label="7"></a></span>
+<span id="cb8-8"><a aria-label="8"></a><span class="co">-- COUNT(DISTINCT col) — number of distinct values</span></span>
+<span id="cb8-9"><a aria-label="9"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="kw">DISTINCT</span> Location) <span class="kw">FROM</span> Site;</span>
+<span id="cb8-10"><a aria-label="10"></a></span>
+<span id="cb8-11"><a aria-label="11"></a><span class="co">-- AVG, MIN, MAX — all ignore NULLs automatically</span></span>
+<span id="cb8-12"><a aria-label="12"></a><span class="kw">SELECT</span> <span class="fu">AVG</span>(Area) <span class="kw">AS</span> avg_ha,</span>
+<span id="cb8-13"><a aria-label="13"></a>       <span class="fu">MIN</span>(Area) <span class="kw">AS</span> min_ha,</span>
+<span id="cb8-14"><a aria-label="14"></a>       <span class="fu">MAX</span>(Area) <span class="kw">AS</span> max_ha</span>
+<span id="cb8-15"><a aria-label="15"></a><span class="kw">FROM</span> Site;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<p>Aggregate functions <strong>ignore NULLs</strong> — just like <code>na.rm = TRUE</code> in R. <code>COUNT(*)</code> is the exception: it counts every row regardless.</p>
+</div>
+</section>
+<section id="groupby" class="slide level2" data-menu-title="GROUP BY">
+<h2></h2>
+<p><span class="slide-title">Grouping with GROUP BY</span></p>
+<hr>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb9-1"><a aria-label="1"></a><span class="co">-- Count how many sites are in each location</span></span>
+<span id="cb9-2"><a aria-label="2"></a><span class="kw">SELECT</span> Location, <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> n_sites</span>
+<span id="cb9-3"><a aria-label="3"></a><span class="kw">FROM</span> Site</span>
+<span id="cb9-4"><a aria-label="4"></a><span class="kw">GROUP</span> <span class="kw">BY</span> Location;</span>
+<span id="cb9-5"><a aria-label="5"></a></span>
+<span id="cb9-6"><a aria-label="6"></a><span class="co">-- Average study plot area per location</span></span>
+<span id="cb9-7"><a aria-label="7"></a><span class="kw">SELECT</span> Location, <span class="fu">AVG</span>(Area) <span class="kw">AS</span> avg_area</span>
+<span id="cb9-8"><a aria-label="8"></a><span class="kw">FROM</span> Site</span>
+<span id="cb9-9"><a aria-label="9"></a><span class="kw">GROUP</span> <span class="kw">BY</span> Location;</span>
+<span id="cb9-10"><a aria-label="10"></a></span>
+<span id="cb9-11"><a aria-label="11"></a><span class="co">-- WHERE filters rows *before* grouping</span></span>
+<span id="cb9-12"><a aria-label="12"></a><span class="kw">SELECT</span> Location, <span class="fu">AVG</span>(Area) <span class="kw">AS</span> avg_area</span>
+<span id="cb9-13"><a aria-label="13"></a><span class="kw">FROM</span> Site</span>
+<span id="cb9-14"><a aria-label="14"></a><span class="kw">WHERE</span> Location <span class="kw">LIKE</span> <span class="st">'%Canada'</span></span>
+<span id="cb9-15"><a aria-label="15"></a><span class="kw">GROUP</span> <span class="kw">BY</span> Location;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<p>SQL returns one output row per group. Any column in <code>SELECT</code> that is not inside an aggregate function <strong>must</strong> appear in <code>GROUP BY</code>.</p>
+</div>
+</section>
+<section id="having" class="slide level2" data-menu-title="HAVING">
+<h2></h2>
+<p><span class="slide-title">Filtering groups with HAVING</span></p>
+<hr>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb10-1"><a aria-label="1"></a><span class="kw">SELECT</span> Location, <span class="fu">MAX</span>(Area) <span class="kw">AS</span> max_area</span>
+<span id="cb10-2"><a aria-label="2"></a><span class="kw">FROM</span> Site</span>
+<span id="cb10-3"><a aria-label="3"></a><span class="kw">WHERE</span> Location <span class="kw">LIKE</span> <span class="st">'%Canada'</span></span>
+<span id="cb10-4"><a aria-label="4"></a><span class="kw">GROUP</span> <span class="kw">BY</span> Location</span>
+<span id="cb10-5"><a aria-label="5"></a><span class="kw">HAVING</span> max_area <span class="op">&gt;</span> <span class="dv">200</span></span>
+<span id="cb10-6"><a aria-label="6"></a><span class="kw">ORDER</span> <span class="kw">BY</span> max_area <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:45%;">
+<p><strong>Clause execution order:</strong></p>
+<ol type="1">
+<li><code>FROM</code> — which table</li>
+<li><code>WHERE</code> — filter <strong>rows</strong> (before grouping)</li>
+<li><code>GROUP BY</code> — form groups</li>
+<li><code>HAVING</code> — filter <strong>groups</strong> (after aggregation)</li>
+<li><code>SELECT</code> — compute output columns</li>
+<li><code>ORDER BY</code> — sort the result</li>
+</ol>
+</div></div>
+<div class="fragment">
+<p><code>WHERE ageMethod = 'float'</code> runs before aggregation — it removes individual rows. <code>HAVING COUNT(*) &gt; 10</code> runs after — it removes entire groups.</p>
 </div>
 </section>
 <section id="end-slide" class="slide level2 center" data-menu-title="End Slide" data-background="#053660">

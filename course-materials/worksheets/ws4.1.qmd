@@ -4,28 +4,108 @@ subtitle: "EDS 213 | Week 4 | Tuesday, January 26, 2027"
 format: pdf
 ---
 
-Work with a partner. You have ~10 minutes.
+## The tables
 
-Assume these two tables:
-- `sites(site_code PK, site_name, region)`
-- `nests(nest_id PK, site_code FK, species_code, year, num_eggs)`
+**`River`**
 
-Some nests reference sites that exist. The site `'NEWSITE'` has no nests yet.
+| River_ID | River_name |
+|---|---|
+| R01 | Sacramento |
+| R02 | San Joaquin |
+| R03 | Merced |
+| R04 | Feather |
 
-## Questions
+**`Sample`**
 
-**1.** Write an **INNER JOIN** query to list each nest along with the site name and region. How many rows will it return relative to the number of rows in `nests`?
+| Sample_ID | River_ID | Pollutant | Level_ppm |
+|---|---|---|---|
+| S001 | R01 | nitrate | 2.1 |
+| S002 | R01 | phosphate | 0.8 |
+| S003 | R02 | nitrate | 3.4 |
+| S004 | KERN | nitrate | 1.2 |
+| S005 | R04 | phosphate | 0.5 |
 
-<br><br><br>
+---
 
-**2.** Write a **LEFT JOIN** query starting from `sites` to show all sites and their nest count (including sites with zero nests). What value appears in the nest count column for a site with no nests?
+## Join 1 — INNER JOIN
 
-<br><br><br>
+```sql
+SELECT R.River_ID, R.River_name, S.Sample_ID, S.Pollutant
+FROM   River AS R
+JOIN   Sample AS S ON R.River_ID = S.River_ID;
+```
 
-**3.** Write an **ANTI JOIN** to find all sites that have *no* nests. Write it two ways: using `NOT IN` and using a `LEFT JOIN … WHERE IS NULL` pattern.
+Fill in the output, including the column names in the header row.
 
-<br><br><br>
+| \hspace{2cm} | \hspace{2.5cm} | \hspace{2cm} | \hspace{2.5cm} |
+|---|---|---|---|
+| | | | |
+| | | | |
+| | | | |
+| | | | |
+| | | | |
+| | | | |
 
-**4.** What is a **SEMI JOIN** and when would you use it over an INNER JOIN? Give an example scenario with the `sites` and `nests` tables.
+**Number of rows returned:** \underline{\hspace{2cm}}
 
-<br>
+\vspace{0.5em}
+
+---
+
+## Join 2 — LEFT JOIN
+
+```sql
+SELECT R.River_ID, R.River_name, S.Sample_ID, S.Pollutant
+FROM   River AS R
+LEFT JOIN Sample AS S ON R.River_ID = S.River_ID;
+```
+
+Fill in the output, including the column names in the header row.
+
+| \hspace{2cm} | \hspace{2.5cm} | \hspace{2cm} | \hspace{2.5cm} |
+|---|---|---|---|
+| | | | |
+| | | | |
+| | | | |
+| | | | |
+| | | | |
+| | | | |
+| | | | |
+
+**Number of rows returned:** \underline{\hspace{2cm}}
+
+**What value appears in `Sample_ID` for a river with no samples?** \underline{\hspace{3cm}}
+
+\vspace{0.5em}
+
+---
+
+## Join 3 — Anti join
+
+```sql
+SELECT R.River_ID, R.River_name
+FROM   River AS R
+LEFT JOIN Sample AS S ON R.River_ID = S.River_ID
+WHERE  S.Sample_ID IS NULL;
+```
+
+Fill in the output, including the column names in the header row.
+
+
+| \hspace{2cm} | \hspace{2.5cm} |
+|---|---|
+| | |
+| | |
+| | |
+
+**In one sentence, what does this query find?**
+
+\vspace{1.2cm}
+
+---
+
+## Bonus
+
+**Which row from `Sample` never appears in any of the three results above? Why?**
+
+\vspace{1.5cm}

@@ -20,7 +20,7 @@ description: "Database normalization, tidy data principles, and preparing data f
 | | |
 |---|---|
 | **Lecture slides** | [Lecture 2.2: DuckDB and manual data insertion](lecture-slides/lecture2.2-slides.qmd){target="_blank"} |
-| **In-class activity** | [Week 2: Building a class database with INSERT](in_class_coding/week3_insert_template.qmd) |
+| **Workhseet** | [Class Database Schema](worksheets/ws2.2.pdf) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
 ## {{< fa flask title="a flask" >}} Lab {#lab}

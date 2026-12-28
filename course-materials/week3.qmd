@@ -11,7 +11,6 @@ description: "Creating tables, loading data, and querying with SQL. Aggregations
 | | |
 |---|---|
 | **Lecture slides** | [Lecture 3.1: Building the ASDN database: loading from CSV](lecture-slides/lecture3.1-slides.qmd){target="_blank"} |
-| **In-class activity** | [Week 3: Building the ASDN database](in_class_coding/week2_duckdb_template.qmd) |
 | **Worksheet** | [Worksheet 3.1](worksheets/ws3.1.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
@@ -20,7 +19,6 @@ description: "Creating tables, loading data, and querying with SQL. Aggregations
 | | |
 |---|---|
 | **Lecture slides** | [Lecture 3.2: Querying a database: SELECT, WHERE, ORDER BY](lecture-slides/lecture3.2-slides.qmd){target="_blank"} |
-| **Worksheet** | [Worksheet 3.2](worksheets/ws3.2.qmd) |
 : {.hover .bordered tbl-colwidths="[35,65]"}
 
 ## {{< fa flask title="a flask" >}} Lab {#lab}

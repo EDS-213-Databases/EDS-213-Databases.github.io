@@ -12,7 +12,7 @@ format:
 
 [EDS 213: Lecture 3.2]{.custom-title}
 
-[*Querying a database: SELECT, WHERE, ORDER BY*]{.custom-subtitle}
+[*Querying a database: SELECT, filtering, expressions, and aggregation*]{.custom-subtitle}
 
 <hr class="hr-teal">
 
@@ -30,11 +30,13 @@ By the end of this lecture, you will be able to:
 
 <br>
 
-- Open an existing DuckDB database and explore its structure
-- Navigate the **DuckDB shell** and use basic meta-commands
+- Reopen an existing DuckDB database and check its contents with `COUNT(*)`
 - Write `SELECT` queries to retrieve specific columns and rows
-- Filter rows using `WHERE` with comparison operators, `LIKE`, `IN`, `BETWEEN`, and `IS NULL`
+- Filter rows using `WHERE` with comparison operators, `LIKE`, `IN`, `BETWEEN`, `IS NULL`, and boolean operators
 - Sort results with `ORDER BY`, including NULL handling
+- Compute derived columns using arithmetic and string expressions
+- Summarize data with aggregate functions (`COUNT`, `AVG`, `MIN`, `MAX`)
+- Group results with `GROUP BY` and filter groups with `HAVING`
 
 ---
 
@@ -63,124 +65,58 @@ This course focuses on **defining structure** and **querying**. We'll cover modi
 
 ---
 
-## {#meet-the-database data-menu-title="Meet the database"}
+## {#back-to-asdn data-menu-title="Back to ASDN"}
 
-[Meet the database]{.slide-title}
-
-<hr>
-
-We'll use `ASDN.duckdb` throughout the course. This database has data from the **Arctic Shorebird Demographics Network**, a multi-institution field research program.
-
-<br>
-
-It contains annual nest monitoring surveys at **16 field camps** across Alaska, Canada, and Russia from **1993–2014**.
-
-<br>
-
-| Table | Description | Rows |
-|---|---|---|
-| `Site` | Field camp locations with coordinates and plot area | 16 |
-| `Species` | Reference list of birds, mammals, and predators | 99 |
-| `Personnel` | Field observers and researchers | 269 |
-| `Camp_assignment` | Who was deployed to which site and when | 441 |
-| `Bird_nests` | Nest monitoring records | 1,547 |
-| `Bird_eggs` | Egg measurements from monitored nests | 406 |
-
----
-
-## {#schema data-menu-title="The schema"}
-
-[The schema]{.slide-title}
-
-![](images/week2/asdn_er_diagram.png){fig-alt="ER diagram example" width="70%" fig-align="center"}
-
----
-
-## {#duckdb-shell data-menu-title="DuckDB in the shell"}
-
-[DuckDB in the shell]{.slide-title}
+[Back to ASDN]{.slide-title}
 
 <hr>
 
-:::: {.columns}
+On Tuesday you built `ASDN.duckdb` from six CSV files. Today you'll query it.
 
-::: {.column width="55%"}
+<br>
 
-**Opening an existing database:**
+| Table | Rows |
+|---|---|
+| `Species` | 99 |
+| `Site` | 16 |
+| `Bird_nests` | ~1,547 |
+| `Bird_eggs` | ~406 |
+| `snow_survey` | ~4,000 |
+| `species_presence` | ~8,000 |
+
+---
+
+## {#open-and-orient data-menu-title="Open and orient"}
+
+[Open and orient]{.slide-title}
+
+<hr>
+
+Reopen your database from Tuesday:
 
 ```bash
-# Open the course database
 duckdb ASDN.duckdb
 ```
 
-**Meta-commands (dot-commands):**
-
-```sql
-.help          -- list all commands
-.tables        -- list all tables
-.schema        -- show all CREATE TABLE stmts
-.schema Site   -- show one table's schema
-.exit          -- quit DuckDB
-.mode table    -- pretty table output
-.mode csv      -- CSV output
-```
-
-:::
-
-::: {.column width="45%"}
-
-**Running SQL:**
-
-Just type SQL at the `D>` prompt. End with `;`.
-
-```sql
-D> SELECT 42 AS answer;
-┌────────┐
-│ answer │
-│ int32  │
-├────────┤
-│     42 │
-└────────┘
-
-D> SELECT current_date;
-┌──────────────┐
-│ current_date │
-│    date      │
-├──────────────┤
-│ 2027-01-19   │
-└──────────────┘
-```
-
-:::
-
-::::
-
----
-
-## {#exploring-schema data-menu-title="Exploring an unfamiliar database"}
-
-[Exploring a database]{.slide-title}
-
-<hr>
-
-When you open a database, start with these four moves:
-
 <br>
 
+Before writing queries, do a quick orientation:
+
 ```sql
--- 1. What tables exist?
+-- Confirm your tables are still there
 .tables
 
--- 2. How were they built?
-.schema
+-- Check a table's columns and types
+.schema Bird_nests
 
--- 3. What does the data actually look like?
-SELECT * FROM Site;
-SELECT * FROM Bird_nests LIMIT 5;
-
--- 4. How much data is there?
+-- How many rows does a table have?
 SELECT COUNT(*) FROM Bird_nests;
+SELECT COUNT(*) FROM snow_survey;
 ```
+
+::: {.fragment}
+`COUNT(*)` counts every row, including rows with NULLs in some columns.
+:::
 
 ---
 
@@ -216,9 +152,6 @@ FROM Bird_nests
 LIMIT 10;
 ```
 
-<br>
-
-**Execution order** (conceptual): `FROM` → `WHERE` → `SELECT` → `ORDER BY`
 
 ---
 
@@ -228,32 +161,56 @@ LIMIT 10;
 
 <hr>
 
+::: {style="font-size: 0.85em;"}
+
 ```sql
 -- Comparison operators
-WHERE Area > 500                       -- large study plots (> 500 ha)
-WHERE Year = 2010
-WHERE Site = 'barr'                    -- text: use single quotes
-WHERE Clutch_max <> 4                  -- not equal
+SELECT * FROM Site WHERE Area > 500;
+SELECT * FROM Bird_nests WHERE Year = 2010;
+SELECT * FROM Bird_nests WHERE Site = 'barr';        -- text: single quotes
+SELECT * FROM Bird_nests WHERE Clutch_max <> 4;      -- not equal
 
 -- Pattern matching (% = any chars, _ = one char)
-WHERE Location LIKE 'Alaska%'          -- sites in Alaska
-WHERE Common_name LIKE '%Sandpiper'    -- sandpiper species
+SELECT * FROM Site WHERE Location LIKE 'Alaska%';
+SELECT * FROM Species WHERE Common_name LIKE '%Sandpiper';
 
 -- Set membership
-WHERE how_found IN ('searcher', 'rope')
+SELECT * FROM Bird_nests WHERE how_found IN ('searcher', 'rope');
 
 -- Range (inclusive on both ends)
-WHERE Clutch_max BETWEEN 3 AND 5
-WHERE Date_found BETWEEN '2010-06-01' AND '2010-07-31'
-
--- NULL testing (NEVER use = NULL)
-WHERE ageMethod IS NULL                -- age method not recorded
-WHERE Observer IS NOT NULL             -- has an assigned observer
-
--- Combining conditions
-WHERE Location LIKE 'Alaska%' AND Area > 200
-WHERE Relevance = 'Study species' OR Relevance LIKE '%predator%'
+SELECT * FROM Bird_nests WHERE Clutch_max BETWEEN 3 AND 5;
+SELECT * FROM Bird_nests WHERE Date_found BETWEEN '2010-06-01' AND '2010-07-31';
 ```
+
+:::
+
+---
+
+## {#filtering-null data-menu-title="NULL and combining conditions"}
+
+[NULL testing and combining conditions]{.slide-title}
+
+<hr>
+
+```sql
+-- NULL testing (NEVER use = NULL)
+SELECT * FROM Bird_nests WHERE ageMethod IS NULL;
+SELECT * FROM Bird_nests WHERE Observer IS NOT NULL;
+
+-- AND: both conditions must be true
+SELECT * FROM Site
+WHERE Location LIKE 'Alaska%' AND Area > 200;
+
+-- OR: either condition can be true
+SELECT * FROM Species
+WHERE Relevance = 'Study species' OR Relevance LIKE '%predator%';
+```
+
+::: {.fragment}
+
+`= NULL` always evaluates to unknown — it never matches anything. Always use `IS NULL` or `IS NOT NULL`.
+
+:::
 
 ---
 
@@ -277,19 +234,154 @@ SELECT Site, Species, Date_found, Clutch_max
 FROM Bird_nests
 ORDER BY Site ASC, Date_found DESC;
 
--- Sorting with NULLs: control placement
-ORDER BY Clutch_max DESC NULLS LAST;   -- NULLs go at the bottom
-ORDER BY floatAge ASC NULLS FIRST;     -- NULLs go at the top
+-- NULLs: control placement
+SELECT * FROM Bird_nests ORDER BY Clutch_max DESC NULLS LAST;
+SELECT * FROM Bird_nests ORDER BY floatAge ASC NULLS FIRST;
 ```
 
 <br>
 
 **Default NULL behavior:** In DuckDB (following SQL standard), NULLs sort as if they are **larger** than all other values.
 
-<br>
-
 ::: {.fragment}
 **Tip:** Use `NULLS LAST` on a descending sort to avoid NULL rows appearing at the top of your results.
+:::
+
+---
+
+## {#expressions data-menu-title="Expressions"}
+
+[Expressions: arithmetic, aliases, and string concatenation]{.slide-title}
+
+<hr>
+
+```sql
+-- Arithmetic on columns
+SELECT Site_name, Area * 2.47 AS Area_acres
+FROM Site;
+
+-- AS gives any expression a name — put it right after the expression
+SELECT Code,
+       ROUND(Latitude, 2)  AS lat,
+       ROUND(Longitude, 2) AS lon
+FROM Site;
+
+-- String concatenation with ||
+SELECT Site_name || ', ' || Location AS Full_name
+FROM Site;
+
+-- DuckDB will evaluate any expression, even without a table
+SELECT 2 + 2;
+SELECT ROUND(71.29674 * 2.47, 1);
+```
+
+---
+
+## {#aggregation data-menu-title="Aggregation"}
+
+[Aggregation functions]{.slide-title}
+
+<hr>
+
+::: {style="font-size: 0.9em;"}
+
+```sql
+-- COUNT(*) — counts every row, including those with NULLs
+SELECT COUNT(*) FROM Bird_nests;
+
+-- COUNT(col) — counts only non-NULL values in that column
+SELECT COUNT(Scientific_name) FROM Species;
+SELECT COUNT(floatAge)        FROM Bird_nests;  -- only non-NULL rows
+
+-- COUNT(DISTINCT col) — number of distinct values
+SELECT COUNT(DISTINCT Location) FROM Site;
+
+-- AVG, MIN, MAX — all ignore NULLs automatically
+SELECT AVG(Area) AS avg_ha,
+       MIN(Area) AS min_ha,
+       MAX(Area) AS max_ha
+FROM Site;
+```
+
+:::
+
+::: {.fragment}
+Aggregate functions **ignore NULLs** — just like `na.rm = TRUE` in R. `COUNT(*)` is the exception: it counts every row regardless.
+:::
+
+---
+
+## {#groupby data-menu-title="GROUP BY"}
+
+[Grouping with GROUP BY]{.slide-title}
+
+<hr>
+
+```sql
+-- Count how many sites are in each location
+SELECT Location, COUNT(*) AS n_sites
+FROM Site
+GROUP BY Location;
+
+-- Average study plot area per location
+SELECT Location, AVG(Area) AS avg_area
+FROM Site
+GROUP BY Location;
+
+-- WHERE filters rows *before* grouping
+SELECT Location, AVG(Area) AS avg_area
+FROM Site
+WHERE Location LIKE '%Canada'
+GROUP BY Location;
+```
+
+::: {.fragment}
+SQL returns one output row per group. Any column in `SELECT` that is not inside an aggregate function **must** appear in `GROUP BY`.
+:::
+
+---
+
+## {#having data-menu-title="HAVING"}
+
+[Filtering groups with HAVING]{.slide-title}
+
+<hr>
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+```sql
+SELECT Location, MAX(Area) AS max_area
+FROM Site
+WHERE Location LIKE '%Canada'
+GROUP BY Location
+HAVING max_area > 200
+ORDER BY max_area DESC;
+```
+
+:::
+
+::: {.column width="45%"}
+
+**Clause execution order:**
+
+1. `FROM` — which table
+2. `WHERE` — filter **rows** (before grouping)
+3. `GROUP BY` — form groups
+4. `HAVING` — filter **groups** (after aggregation)
+5. `SELECT` — compute output columns
+6. `ORDER BY` — sort the result
+
+:::
+
+::::
+
+::: {.fragment}
+
+`WHERE ageMethod = 'float'` runs before aggregation — it removes individual rows.
+`HAVING COUNT(*) > 10` runs after — it removes entire groups.
+
 :::
 
 ---

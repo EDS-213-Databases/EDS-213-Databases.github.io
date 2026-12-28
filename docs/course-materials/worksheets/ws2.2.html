@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Worksheet 2.2: Data cleaning and data types for ingest – EDS 213</title>
+<title>Worksheet 2.2: Class Database Schema Design – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -246,7 +246,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-page-left">
-      <h1 class="title">Worksheet 2.2: Data cleaning and data types for ingest</h1>
+      <h1 class="title">Worksheet 2.2: Class Database Schema Design</h1>
             <p class="subtitle lead">EDS 213 | Week 2 | Thursday, January 14, 2027</p>
                       </div>
   </div>
@@ -268,8 +268,10 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#consider-this-raw-csv-excerpt" id="toc-consider-this-raw-csv-excerpt" class="nav-link active" data-scroll-target="#consider-this-raw-csv-excerpt">Consider this raw CSV excerpt</a></li>
-  <li><a href="#questions" id="toc-questions" class="nav-link" data-scroll-target="#questions">Questions</a></li>
+  <li><a href="#table-student" id="toc-table-student" class="nav-link active" data-scroll-target="#table-student">Table: <code>Student</code></a></li>
+  <li><a href="#table-education" id="toc-table-education" class="nav-link" data-scroll-target="#table-education">Table: <code>Education</code></a></li>
+  <li><a href="#table-favorite_food" id="toc-table-favorite_food" class="nav-link" data-scroll-target="#table-favorite_food">Table: <code>Favorite_food</code></a></li>
+  <li><a href="#foreign-key-relationships" id="toc-foreign-key-relationships" class="nav-link" data-scroll-target="#foreign-key-relationships">Foreign key relationships</a></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="ws2.2.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
     </div>
@@ -280,25 +282,25 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<p>Work with a partner. You have ~10 minutes.</p>
-<section id="consider-this-raw-csv-excerpt" class="level2">
-<h2 class="anchored" data-anchor-id="consider-this-raw-csv-excerpt">Consider this raw CSV excerpt</h2>
-<pre><code>site,date,water_cover,snow_cover,land_cover,total_cover,observer
-BARR,6/1/2019,15%,30,55.0,100,Smith
-BURN,2019-06-02,,20,80,100,Jones
-BYLO,June 3 2019,10,25,65,100,
-CAKR,06-04-2019,5,-99,na,na,Rivera</code></pre>
+<p>For each table below, fill in the column names, data types (<code>INTEGER</code> or <code>VARCHAR</code>), and constraints. Think carefully about primary keys, foreign keys, <code>NOT NULL</code>, and <code>CHECK</code> constraints before you open DuckDB.</p>
+<p><strong>Name:</strong> <strong>Student ID:</strong> </p>
+<hr>
+<section id="table-student" class="level2">
+<h2 class="anchored" data-anchor-id="table-student">Table: <code>Student</code></h2>
+<hr>
 </section>
-<section id="questions" class="level2">
-<h2 class="anchored" data-anchor-id="questions">Questions</h2>
-<p><strong>1.</strong> List <strong>all data quality issues</strong> you can spot in this excerpt (aim for at least 5).</p>
-<p><br><br><br></p>
-<p><strong>2.</strong> What SQL <strong>data type</strong> would you use for each column (<code>date</code>, <code>water_cover</code>, <code>snow_cover</code>, <code>land_cover</code>, <code>total_cover</code>)? Explain your reasoning for at least two columns.</p>
-<p><br><br><br></p>
-<p><strong>3.</strong> How should missing values be represented when you load this CSV into DuckDB? What do you need to do to the raw data first?</p>
-<p><br><br><br></p>
-<p><strong>4.</strong> The <code>water_cover</code>, <code>snow_cover</code>, and <code>land_cover</code> columns should sum to 100. Write a SQL <code>CHECK</code> constraint that enforces this rule on a <code>cover_data</code> table.</p>
-<p><br><br></p>
+<section id="table-education" class="level2">
+<h2 class="anchored" data-anchor-id="table-education">Table: <code>Education</code></h2>
+<p><strong>Composite primary key:</strong> </p>
+<hr>
+</section>
+<section id="table-favorite_food" class="level2">
+<h2 class="anchored" data-anchor-id="table-favorite_food">Table: <code>Favorite_food</code></h2>
+<hr>
+</section>
+<section id="foreign-key-relationships" class="level2">
+<h2 class="anchored" data-anchor-id="foreign-key-relationships">Foreign key relationships</h2>
+<p>Draw an arrow from each foreign key column to the column it references.</p>
 
 
 </section>

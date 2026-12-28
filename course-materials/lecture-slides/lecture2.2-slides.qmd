@@ -367,7 +367,7 @@ Education
 
 Favorite_food
   student_id  INTEGER   PRIMARY KEY  → Student ← one row per student
-  meal        VARCHAR   NOT NULL  CHECK (breakfast/lunch/dinner/snack)
+  meal        VARCHAR   NOT NULL  CHECK (breakfast/lunch/dinner/snack/dessert)
   food        VARCHAR   NOT NULL
 ```
 
@@ -389,7 +389,7 @@ A **constraint** is a rule the database enforces on every `INSERT` and `UPDATE`.
 | `PRIMARY KEY` | Duplicate or NULL values in the identifier column | `student_id INTEGER PRIMARY KEY` |
 | `PRIMARY KEY (col1, col2)` | Duplicate *combinations* of those columns | `PRIMARY KEY (student_id, institution, major, degree_type)` |
 | `NOT NULL` | Any row where this column is left blank | `name VARCHAR NOT NULL` |
-| `CHECK` | Any value that fails the condition | `CHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack'))` |
+| `CHECK` | Any value that fails the condition | `CHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack', 'dessert'))` |
 | `REFERENCES` | Any value not found in the referenced table | `REFERENCES Student(student_id)` |
 
 
@@ -619,7 +619,7 @@ CREATE TABLE Education (
 
 CREATE TABLE Favorite_food (
     student_id  INTEGER  PRIMARY KEY  REFERENCES Student(student_id),
-    meal        VARCHAR  NOT NULL  CHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack')),
+    meal        VARCHAR  NOT NULL  CHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack', 'dessert')),
     food        VARCHAR  NOT NULL
 );
 ```
@@ -690,7 +690,7 @@ Before opening DuckDB, design the three tables on paper. Include column names, d
 
 - `Student`: `name` is required; `hometown` is optional
 - `Education`: must reference `Student`; `degree_type` is restricted to: `BS`, `BA`, `MS`, `PhD`, `Associate`, `other`
-- `Favorite_food`: must reference `Student`; `meal` is restricted to: `breakfast`, `lunch`, `dinner`, `snack`; both `meal` and `food` are required
+- `Favorite_food`: must reference `Student`; `meal` is restricted to: `breakfast`, `lunch`, `dinner`, `snack`, `dessert`; both `meal` and `food` are required
 
 :::
 

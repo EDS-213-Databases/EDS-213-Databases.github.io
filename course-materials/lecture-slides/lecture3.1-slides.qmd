@@ -1,6 +1,22 @@
 ---
 format:
   revealjs:
+    width: 1050
+    height: 700
+    margin: 0.1
+    center: false
+    navigationMode: linear
+    controlsLayout: edges
+    controlsTutorial: false
+    hash: true
+    history: true
+    hashOneBasedIndex: false
+    fragmentInURL: false
+    transition: none
+    backgroundTransition: none
+    pdfSeparateFragments: false
+    lang: en
+    auto-stretch: true
     slide-number: true
     highlight-style: a11y
     chalkboard: true
@@ -31,7 +47,8 @@ By the end of this lecture, you will be able to:
 <br>
 
 - Explain the difference between inserting rows manually and loading from a CSV file
-- Use `read_csv_auto` to create and populate a table from a CSV in a single statement
+- Write a `CREATE TABLE` statement with explicit column types and constraints
+- Use `read_csv` to load a CSV into an existing table
 - Describe why **load order matters** when tables have foreign keys
 - Load all six tables of the ASDN database into DuckDB
 - Verify that a database loaded correctly using `.tables` and `SELECT`
@@ -40,17 +57,41 @@ By the end of this lecture, you will be able to:
 
 ## {#from-insert-to-bulk data-menu-title="From INSERT to bulk loading"}
 
-[From last Thursday to today]{.slide-title}
+[When we don't want to use `INSERT`]{.slide-title}
 
 <hr>
 
-On Thursday you inserted rows **one at a time** — writing an `INSERT INTO` statement for each classmate, each pet, each food.
+For our class database, we inserted rows **one at a time** by writing an `INSERT INTO` statement for each classmate, each degree, each favorite food.
 
 <br>
 
 ::: {.fragment}
 
-That works fine for a handful of rows. The ASDN database has:
+That works fine when you are creating a database from scratch — but what if you already have data in a CSV file? Would you need to manually copy over every row?
+
+:::
+
+<br>
+
+::: {.fragment}
+No. Phew! {{< fa face-grin-beam-sweat >}}
+:::
+
+---
+
+## {#asdn-intro data-menu-title="Introducing ASDN"}
+
+[Introducing the ASDN database]{.slide-title}
+
+<hr>
+
+The **Arctic Shorebird Demographics Network (ASDN)** has data from 16 field camps across Alaska, Canada, and Russia from 1993 to 2014.
+
+<br>
+
+::: {.fragment}
+
+It already lives in CSV files:
 
 - 1,547 nest records
 - 406 egg measurements
@@ -63,7 +104,7 @@ That works fine for a handful of rows. The ASDN database has:
 
 ::: {.fragment}
 
-Today you'll load all of that in a few SQL statements using `read_csv_auto` — DuckDB reads the file, infers column types, and inserts every row automatically.
+Today you'll define each table's schema with explicit types and then load from CSV using `read_csv`. 
 
 :::
 
@@ -126,34 +167,62 @@ The database rejects the row to protect referential integrity.
 
 ---
 
-## {#read-csv-auto data-menu-title="read_csv_auto"}
+## {#read-csv data-menu-title="Loading from CSV"}
 
-[Loading from CSV: `read_csv_auto`]{.slide-title}
+[Loading from CSV: the two-step approach]{.slide-title}
 
 <hr>
 
-DuckDB can create a table and populate it from a CSV in one statement:
+We create a skeleton table that defines the types and constraints, then load the CSV into it.
+
+:::: {.columns}
+
+::: {.column width="48%"}
+
+**`species.csv`** (the file on disk)
+
+::: {style="font-size: 0.7em;"}
+
+| Code | Common_name | Relevance |
+|---|---|---|
+| DUNL | Dunlin | Study species |
+| SNPL | Snowy Plover | Study species |
+| REPH | Red Phalarope | Study species |
+
+:::
+
+The **header row** contains the column names.
+
+:::
+
+::: {.column width="52%"}
 
 ```sql
-CREATE TABLE Species AS
-SELECT * FROM read_csv_auto('species.csv', nullstr = '');
+CREATE TABLE Species (
+    Code         VARCHAR NOT NULL,
+    Common_name  VARCHAR,
+    Relevance    VARCHAR
+);
+
+INSERT INTO Species
+SELECT * FROM read_csv('species.csv',
+                       nullstr = '');
 ```
 
-<br>
+`read_csv` reads the header and matches each CSV column to the table column **with the same name**. The column names in your `CREATE TABLE` must match the CSV headers exactly.
+
+:::
+
+::::
 
 ::: {.fragment}
 
-**What this does:**
-
-- Reads `species.csv` and infers column names from the header
-- Infers the data type of each column from the values
-- `nullstr = ''` treats blank cells as `NULL` (not empty string)
-- Creates the table with those inferred types
-- Inserts all rows
+`nullstr = ''` tells DuckDB to treat blank cells as `NULL` rather than an empty string.
 
 :::
 
 ---
+
 
 ## {#load-lookup data-menu-title="Load lookup tables"}
 
@@ -161,27 +230,34 @@ SELECT * FROM read_csv_auto('species.csv', nullstr = '');
 
 <hr>
 
-Start with the two tables that nothing else depends on.
+::: {style="font-size: 0.85em;"}
 
 ```sql
--- Species: 99 rows, one per species code
-CREATE TABLE Species AS
-SELECT * FROM read_csv_auto('species.csv', nullstr = '');
+-- Species: 99 rows
+CREATE TABLE Species (
+    Code         VARCHAR NOT NULL,
+    Common_name  VARCHAR,
+    Relevance    VARCHAR
+);
+INSERT INTO Species
+SELECT * FROM read_csv('species.csv', nullstr = '');
 
--- Site: 16 rows, one per field site
-CREATE TABLE Site AS
+-- Site: 16 rows — CSV headers have spaces, so we rename on the way in
+CREATE TABLE Site (
+    Code      VARCHAR NOT NULL,
+    Site_name VARCHAR,
+    Location  VARCHAR,
+    Latitude  DOUBLE,
+    Longitude DOUBLE,
+    Area      DOUBLE
+);
+INSERT INTO Site
 SELECT Code,
-       "Site name"                   AS Site_name,
-       Location,
-       Latitude,
-       Longitude,
-       "Total_Study_Plot_Area_(ha)"  AS Area
-FROM read_csv_auto('site.csv', nullstr = '');
+       "Site name"                  AS Site_name,
+       Location, Latitude, Longitude,
+       "Total_Study_Plot_Area_(ha)" AS Area
+FROM read_csv('site.csv', nullstr = '');
 ```
-
-::: {.fragment}
-
-The `Site` load uses column aliasing because the CSV headers have spaces and special characters. DuckDB lets you quote them with `"double quotes"`.
 
 :::
 
@@ -193,31 +269,34 @@ The `Site` load uses column aliasing because the CSV headers have spaces and spe
 
 <hr>
 
-Now load the tables with foreign keys.
+::: {style="font-size: 0.85em;"}
 
 ```sql
--- Bird_nests: 1,547 nests; each references a Site and a Species
-CREATE TABLE Bird_nests AS
-SELECT * FROM read_csv_auto('nests_big.csv', nullstr = '');
+CREATE TABLE Bird_nests (
+    Nest_ID     VARCHAR NOT NULL,
+    Site        VARCHAR, Year INTEGER, Date_found DATE,
+    Species     VARCHAR, how_found  VARCHAR,
+    Clutch_max  INTEGER, ageMethod  VARCHAR,
+    Observer    VARCHAR, floatAge   DOUBLE
+);
+INSERT INTO Bird_nests
+SELECT * FROM read_csv('nests_big.csv', nullstr = '');
 
--- Bird_eggs: 406 measurements; each references a Nest_ID
-CREATE TABLE Bird_eggs AS
-SELECT * FROM read_csv_auto('eggs_big.csv', nullstr = '');
+CREATE TABLE Bird_eggs (
+    Nest_ID  VARCHAR NOT NULL,
+    Egg_num  INTEGER,
+    Length   DOUBLE,
+    Width    DOUBLE
+);
+INSERT INTO Bird_eggs
+SELECT * FROM read_csv('eggs_big.csv', nullstr = '');
 ```
+
+:::
 
 ::: {.fragment}
 
-<br>
-
-Then add the two tables you cleaned on Tuesday:
-
-```sql
-CREATE TABLE snow_survey AS
-SELECT * FROM read_csv_auto('snow_survey.csv', nullstr = '');
-
-CREATE TABLE species_presence AS
-SELECT * FROM read_csv_auto('species_presence.csv', nullstr = '');
-```
+Then load the two tables you cleaned on Tuesday with the same method: `CREATE TABLE`, then `INSERT INTO ... SELECT FROM read_csv(...)`.
 
 :::
 
@@ -324,7 +403,46 @@ SELECT * FROM snow_survey LIMIT 10;
 
 :::
 
+:::
+
 ::::
+
+---
+
+## {#read-csv-auto data-menu-title="What about read_csv_auto?"}
+
+[`read_csv_auto`?]{.slide-title}
+
+<hr>
+
+To create our tables, we used `read_csv`, which required us to define the types and constraints on the tables first before we read the csv into them.`read_csv_auto` skips the `CREATE TABLE` step entirely and instead infers the types in the csv you are reading in. 
+
+```sql
+CREATE TABLE Species AS
+SELECT * FROM read_csv_auto('species.csv', nullstr = '');
+```
+
+DuckDB samples the first rows of the file and **guesses** each column's type.
+
+<br>
+
+::: {.fragment}
+
+**When inference goes wrong:**
+
+| Situation | What DuckDB does | Problem |
+|---|---|---|
+| A `DATE` column has a few messy values | Infers `VARCHAR` | Date math and sorting break |
+| An `INTEGER` column has one `NA` value | Infers `VARCHAR` | Can't do numeric aggregations |
+| A code like `01` | Infers `INTEGER`, drops the leading zero | `'01'` becomes `1` |
+
+:::
+
+::: {.fragment}
+
+Explicit types are more code up front, but they catch type mismatches at load time, not after you've already run queries on wrong data.
+
+:::
 
 ---
 

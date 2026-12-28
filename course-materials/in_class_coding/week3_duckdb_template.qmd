@@ -36,23 +36,34 @@ duckdb ASDN.duckdb
 
 ## Part 1: Load the lookup tables
 
-These two tables have no foreign keys, so they can be loaded first.
+These two tables have no foreign keys, so they can be loaded first. For each table: write the `CREATE TABLE` with explicit column types, then `INSERT INTO ... SELECT FROM read_csv(...)`.
 
 ```sql
 -- Species: one row per species code
-CREATE TABLE Species AS
-SELECT * FROM read_csv_auto(___, nullstr = '');
+CREATE TABLE Species (
+    Code         VARCHAR NOT NULL,
+    Common_name  VARCHAR,
+    Relevance    VARCHAR
+);
+INSERT INTO Species
+SELECT * FROM read_csv(___, nullstr = '');
 
 -- Site: one row per field site
--- The CSV has column names with spaces, so we rename them here
-CREATE TABLE Site AS
+-- The CSV has column names with spaces, so we rename them in the SELECT
+CREATE TABLE Site (
+    Code      VARCHAR NOT NULL,
+    Site_name VARCHAR,
+    Location  VARCHAR,
+    Latitude  DOUBLE,
+    Longitude DOUBLE,
+    Area      DOUBLE
+);
+INSERT INTO Site
 SELECT Code,
        ___ AS Site_name,
-       Location,
-       Latitude,
-       Longitude,
+       Location, Latitude, Longitude,
        ___ AS Area
-FROM read_csv_auto('site.csv', nullstr = '');
+FROM read_csv('site.csv', nullstr = '');
 
 -- Verify
 DESCRIBE Species;
@@ -70,12 +81,30 @@ These tables reference `Site` and `Species`, so those must already be loaded.
 
 ```sql
 -- Bird_nests: each nest belongs to a site and a species
-CREATE TABLE Bird_nests AS
-SELECT * FROM read_csv_auto(___, nullstr = '');
+CREATE TABLE Bird_nests (
+    Nest_ID     VARCHAR NOT NULL,
+    Site        VARCHAR,
+    Year        INTEGER,
+    Date_found  DATE,
+    Species     VARCHAR,
+    how_found   VARCHAR,
+    Clutch_max  INTEGER,
+    ageMethod   VARCHAR,
+    Observer    VARCHAR,
+    floatAge    DOUBLE
+);
+INSERT INTO Bird_nests
+SELECT * FROM read_csv(___, nullstr = '');
 
 -- Bird_eggs: each egg measurement belongs to a nest
-CREATE TABLE Bird_eggs AS
-SELECT * FROM read_csv_auto(___, nullstr = '');
+CREATE TABLE Bird_eggs (
+    Nest_ID  VARCHAR NOT NULL,
+    Egg_num  INTEGER,
+    Length   DOUBLE,
+    Width    DOUBLE
+);
+INSERT INTO Bird_eggs
+SELECT * FROM read_csv(___, nullstr = '');
 ```
 
 **Question:** What would happen if you tried to load `Bird_nests` before loading `Site`?
@@ -86,12 +115,32 @@ SELECT * FROM read_csv_auto(___, nullstr = '');
 
 ```sql
 -- Snow survey: the data you cleaned on Tuesday
-CREATE TABLE snow_survey AS
-SELECT * FROM read_csv_auto(___, nullstr = '');
+CREATE TABLE snow_survey (
+    Site        VARCHAR,
+    Year        INTEGER,
+    Date        DATE,
+    Plot        VARCHAR,
+    Location    VARCHAR,
+    Snow_cover  DOUBLE,
+    Water_cover DOUBLE,
+    Land_cover  DOUBLE,
+    Total_cover DOUBLE,
+    Observer    VARCHAR,
+    Notes       VARCHAR
+);
+INSERT INTO snow_survey
+SELECT * FROM read_csv(___, nullstr = '');
 
 -- Species presence: the long-format table you created on Tuesday
-CREATE TABLE species_presence AS
-SELECT * FROM read_csv_auto(___, nullstr = '');
+CREATE TABLE species_presence (
+    Year    INTEGER,
+    Site    VARCHAR,
+    Date    DATE,
+    Species VARCHAR,
+    Obs     INTEGER
+);
+INSERT INTO species_presence
+SELECT * FROM read_csv(___, nullstr = '');
 ```
 
 ---

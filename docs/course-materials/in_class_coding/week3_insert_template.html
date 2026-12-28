@@ -308,15 +308,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#part-1-create-the-three-tables" id="toc-part-1-create-the-three-tables" class="nav-link" data-scroll-target="#part-1-create-the-three-tables">Part 1: Create the three tables</a>
   <ul class="collapse">
   <li><a href="#a.-student" id="toc-a.-student" class="nav-link" data-scroll-target="#a.-student">1a. Student</a></li>
-  <li><a href="#b.-pet" id="toc-b.-pet" class="nav-link" data-scroll-target="#b.-pet">1b. Pet</a></li>
+  <li><a href="#b.-education" id="toc-b.-education" class="nav-link" data-scroll-target="#b.-education">1b. Education</a></li>
   <li><a href="#c.-favorite_food" id="toc-c.-favorite_food" class="nav-link" data-scroll-target="#c.-favorite_food">1c. Favorite_food</a></li>
   <li><a href="#confirm-your-tables" id="toc-confirm-your-tables" class="nav-link" data-scroll-target="#confirm-your-tables">Confirm your tables</a></li>
   </ul></li>
   <li><a href="#part-2-insert-your-own-data" id="toc-part-2-insert-your-own-data" class="nav-link" data-scroll-target="#part-2-insert-your-own-data">Part 2: Insert your own data</a>
   <ul class="collapse">
   <li><a href="#a.-insert-yourself-into-student" id="toc-a.-insert-yourself-into-student" class="nav-link" data-scroll-target="#a.-insert-yourself-into-student">2a. Insert yourself into Student</a></li>
-  <li><a href="#b.-insert-your-pets-skip-if-you-have-none" id="toc-b.-insert-your-pets-skip-if-you-have-none" class="nav-link" data-scroll-target="#b.-insert-your-pets-skip-if-you-have-none">2b. Insert your pets (skip if you have none)</a></li>
-  <li><a href="#c.-insert-your-favorite-foods" id="toc-c.-insert-your-favorite-foods" class="nav-link" data-scroll-target="#c.-insert-your-favorite-foods">2c. Insert your favorite foods</a></li>
+  <li><a href="#b.-insert-your-education-history" id="toc-b.-insert-your-education-history" class="nav-link" data-scroll-target="#b.-insert-your-education-history">2b. Insert your education history</a></li>
+  <li><a href="#c.-insert-your-favorite-meal" id="toc-c.-insert-your-favorite-meal" class="nav-link" data-scroll-target="#c.-insert-your-favorite-meal">2c. Insert your favorite meal</a></li>
   </ul></li>
   <li><a href="#part-3-collect-data-from-classmates" id="toc-part-3-collect-data-from-classmates" class="nav-link" data-scroll-target="#part-3-collect-data-from-classmates">Part 3: Collect data from classmates</a></li>
   <li><a href="#part-4-break-it-on-purpose" id="toc-part-4-break-it-on-purpose" class="nav-link" data-scroll-target="#part-4-break-it-on-purpose">Part 4: Break it on purpose</a></li>
@@ -351,53 +351,60 @@ D&gt;</code></pre>
 </section>
 <section id="part-1-create-the-three-tables" class="level2">
 <h2 class="anchored" data-anchor-id="part-1-create-the-three-tables">Part 1: Create the three tables</h2>
-<p>Copy and run each <code>CREATE TABLE</code> statement below. Run them in order — <code>Student</code> first, because <code>Pet</code> and <code>Favorite_food</code> both have foreign keys that reference it.</p>
+<p>Write and run a <code>CREATE TABLE</code> statement for each table below. Use the schema as your specification — translate each column, type, and constraint into SQL.</p>
+<p><strong>Run them in order: <code>Student</code> first</strong>, because <code>Education</code> and <code>Favorite_food</code> both have foreign keys that reference it. DuckDB will reject a table that references another table that doesn’t exist yet.</p>
+<hr>
 <section id="a.-student" class="level3">
 <h3 class="anchored" data-anchor-id="a.-student">1a. Student</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Student (</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    student_id  <span class="dt">INTEGER</span>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    name        <span class="dt">VARCHAR</span>  <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    hometown    <span class="dt">VARCHAR</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>What each constraint does:</strong></p>
+<pre><code>Student
+  student_id  INTEGER   PRIMARY KEY
+  name        VARCHAR   NOT NULL
+  hometown    VARCHAR   (nullable)</code></pre>
+<p>Write the <code>CREATE TABLE Student</code> statement, then run it.</p>
+<p><strong>Hints:</strong></p>
 <ul>
-<li><code>PRIMARY KEY</code> — <code>student_id</code> must be unique across all rows and cannot be NULL. Attempting to insert a duplicate ID fails.</li>
-<li><code>NOT NULL</code> on <code>name</code> — a student row without a name is not meaningful; the database rejects it.</li>
-<li><code>hometown</code> has no constraint — it’s nullable. It’s fine to leave it out.</li>
+<li><code>PRIMARY KEY</code> — <code>student_id</code> must be unique and cannot be NULL.</li>
+<li><code>NOT NULL</code> on <code>name</code> — the database rejects a student row without a name.</li>
+<li><code>hometown</code> has no constraint — omitting it inserts NULL, which is fine.</li>
 </ul>
+<hr>
 </section>
-<section id="b.-pet" class="level3">
-<h3 class="anchored" data-anchor-id="b.-pet">1b. Pet</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Pet (</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    pet_id      <span class="dt">INTEGER</span>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    student_id  <span class="dt">INTEGER</span>  <span class="kw">NOT</span> <span class="kw">NULL</span>  <span class="kw">REFERENCES</span> Student(student_id),</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    pet_name    <span class="dt">VARCHAR</span>  <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    species     <span class="dt">VARCHAR</span>  <span class="kw">NOT</span> <span class="kw">NULL</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>What each constraint does:</strong></p>
+<section id="b.-education" class="level3">
+<h3 class="anchored" data-anchor-id="b.-education">1b. Education</h3>
+<pre><code>Education
+  student_id   INTEGER   NOT NULL   REFERENCES Student(student_id)
+  institution  VARCHAR   NOT NULL
+  major        VARCHAR   NOT NULL
+  degree_type  VARCHAR   NOT NULL   CHECK (BS / BA / MS / PhD / Associate / other)
+  PRIMARY KEY (student_id, institution, major, degree_type)</code></pre>
+<p>Write the <code>CREATE TABLE Education</code> statement, then run it.</p>
+<p><strong>Hints:</strong></p>
 <ul>
-<li><code>REFERENCES Student(student_id)</code> — this is a <strong>foreign key</strong>. Every <code>student_id</code> in <code>Pet</code> must already exist as a <code>student_id</code> in <code>Student</code>. If you try to insert a pet for a student that hasn’t been inserted yet, the database rejects the row with a foreign key violation error.</li>
-<li><code>pet_id</code> is the primary key — you assign this integer yourself. Use any unique integer (101, 102, etc.).</li>
+<li><code>REFERENCES Student(student_id)</code> — foreign key: every <code>student_id</code> in <code>Education</code> must already exist in <code>Student</code>.</li>
+<li><code>PRIMARY KEY (student_id, institution, major, degree_type)</code> — composite key: the <em>combination</em> of all four columns must be unique. This allows a double major (same school, same degree, different major) but blocks a true duplicate row.</li>
+<li><code>CHECK (degree_type IN (...))</code> — list the valid values explicitly. <code>'Masters'</code> or <code>'Bachelors'</code> will be rejected; use <code>'MS'</code> or <code>'BS'</code>.</li>
 </ul>
+<hr>
 </section>
 <section id="c.-favorite_food" class="level3">
 <h3 class="anchored" data-anchor-id="c.-favorite_food">1c. Favorite_food</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Favorite_food (</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    student_id  <span class="dt">INTEGER</span>  <span class="kw">NOT</span> <span class="kw">NULL</span>  <span class="kw">REFERENCES</span> Student(student_id),</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    meal        <span class="dt">VARCHAR</span>  <span class="kw">NOT</span> <span class="kw">NULL</span>  <span class="kw">CHECK</span> (meal <span class="kw">IN</span> (<span class="st">'breakfast'</span>, <span class="st">'lunch'</span>, <span class="st">'dinner'</span>, <span class="st">'snack'</span>)),</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    food        <span class="dt">VARCHAR</span>  <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (student_id, meal)</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>What each constraint does:</strong></p>
+<pre><code>Favorite_food
+  student_id  INTEGER   PRIMARY KEY   REFERENCES Student(student_id)
+  meal        VARCHAR   NOT NULL      CHECK (breakfast / lunch / dinner / snack / dessert)
+  food        VARCHAR   NOT NULL</code></pre>
+<p>Write the <code>CREATE TABLE Favorite_food</code> statement, then run it.</p>
+<p><strong>Hints:</strong></p>
 <ul>
-<li><code>CHECK (meal IN ('breakfast', 'lunch', 'dinner', 'snack'))</code> — only these four values are allowed. <code>'brunch'</code>, <code>'dessert'</code>, or any other string will be rejected.</li>
-<li><code>PRIMARY KEY (student_id, meal)</code> — this is a <strong>composite primary key</strong>. No single column is unique on its own (a student can have multiple rows, and many students might have the same meal type), but the <em>combination</em> of student + meal must be unique. This enforces the rule: one favorite food per meal type per student.</li>
+<li><code>PRIMARY KEY</code> on <code>student_id</code> — each student gets exactly one row: one favorite meal.</li>
+<li><code>REFERENCES Student(student_id)</code> — the student must exist before you can record their favorite.</li>
+<li><code>CHECK (meal IN (...))</code> — only five values are allowed.</li>
 </ul>
+<hr>
 </section>
 <section id="confirm-your-tables" class="level3">
 <h3 class="anchored" data-anchor-id="confirm-your-tables">Confirm your tables</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>.<span class="kw">tables</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>You should see: <code>Favorite_food   Pet   Student</code></p>
+<p>You should see: <code>Education   Favorite_food   Student</code></p>
 <hr>
 </section>
 </section>
@@ -418,36 +425,30 @@ D&gt;</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Student;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
 </section>
-<section id="b.-insert-your-pets-skip-if-you-have-none" class="level3">
-<h3 class="anchored" data-anchor-id="b.-insert-your-pets-skip-if-you-have-none">2b. Insert your pets (skip if you have none)</h3>
-<p>Insert one row per pet. For <code>pet_id</code>, use any integer that hasn’t been used yet — a simple convention is <code>(YOUR_ID * 100) + 1</code> for your first pet, <code>+2</code> for your second, etc. This ensures your pet IDs don’t collide with classmates’.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Pet (pet_id, student_id, pet_name, species)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (YOUR_ID <span class="op">*</span> <span class="dv">100</span> <span class="op">+</span> <span class="dv">1</span>, YOUR_ID, <span class="st">'Pet Name'</span>, <span class="st">'species'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Example — a student with two pets:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Pet (pet_id, student_id, pet_name, species)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="dv">101</span>, <span class="dv">1</span>, <span class="st">'Luna'</span>, <span class="st">'dog'</span>);</span>
+<section id="b.-insert-your-education-history" class="level3">
+<h3 class="anchored" data-anchor-id="b.-insert-your-education-history">2b. Insert your education history</h3>
+<p>Insert one row per degree (undergrad, grad, etc.).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Education (student_id, institution, major, degree_type)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (YOUR_ID, <span class="st">'Institution Name'</span>, <span class="st">'Your Major'</span>, <span class="st">'BS'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Valid degree values: <code>'BS'</code>, <code>'BA'</code>, <code>'MS'</code>, <code>'PhD'</code>, <code>'Associate'</code>, <code>'other'</code></p>
+<p><strong>Example — a student with an undergrad and a master’s:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Education (student_id, institution, major, degree_type)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="dv">1</span>, <span class="st">'UC Santa Barbara'</span>, <span class="st">'Environmental Science'</span>, <span class="st">'BS'</span>);</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Pet (pet_id, student_id, pet_name, species)</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="dv">102</span>, <span class="dv">1</span>, <span class="st">'Nori'</span>, <span class="st">'cat'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Education (student_id, institution, major, degree_type)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="dv">1</span>, <span class="st">'UC Santa Barbara'</span>, <span class="st">'Environmental Data Science'</span>, <span class="st">'MS'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Verify:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Pet;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Education;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
 </section>
-<section id="c.-insert-your-favorite-foods" class="level3">
-<h3 class="anchored" data-anchor-id="c.-insert-your-favorite-foods">2c. Insert your favorite foods</h3>
-<p>Insert one row for each meal type you want to record. You must have at least two rows — pick the meals you have the strongest opinions about.</p>
+<section id="c.-insert-your-favorite-meal" class="level3">
+<h3 class="anchored" data-anchor-id="c.-insert-your-favorite-meal">2c. Insert your favorite meal</h3>
+<p>Insert one row — your single favorite meal. Pick the meal type and food you feel most strongly about.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Favorite_food (student_id, meal, food)</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (YOUR_ID, <span class="st">'breakfast'</span>, <span class="st">'Your Favorite Breakfast'</span>);</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Favorite_food (student_id, meal, food)</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (YOUR_ID, <span class="st">'lunch'</span>, <span class="st">'Your Favorite Lunch'</span>);</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Favorite_food (student_id, meal, food)</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (YOUR_ID, <span class="st">'dinner'</span>, <span class="st">'Your Favorite Dinner'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (YOUR_ID, <span class="st">'meal_type'</span>, <span class="st">'Your Favorite Food'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Valid meal values: <code>'breakfast'</code>, <code>'lunch'</code>, <code>'dinner'</code>, <code>'snack'</code>, <code>'dessert'</code></p>
 <p><strong>Example:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Favorite_food <span class="kw">VALUES</span> (<span class="dv">1</span>, <span class="st">'breakfast'</span>, <span class="st">'avocado toast'</span>);</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Favorite_food <span class="kw">VALUES</span> (<span class="dv">1</span>, <span class="st">'lunch'</span>, <span class="st">'banh mi'</span>);</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Favorite_food <span class="kw">VALUES</span> (<span class="dv">1</span>, <span class="st">'dinner'</span>, <span class="st">'ramen'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Favorite_food <span class="kw">VALUES</span> (<span class="dv">1</span>, <span class="st">'dinner'</span>, <span class="st">'ramen'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Verify:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Favorite_food;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
@@ -459,34 +460,34 @@ D&gt;</code></pre>
 <ol type="1">
 <li>Their <strong>student ID</strong> (from the board — this is their PK)</li>
 <li>Their <strong>name</strong> and <strong>hometown</strong></li>
-<li>Their <strong>pets</strong>: name and species</li>
+<li>Their <strong>education</strong>: institution, major, and degree for each degree they hold</li>
 <li>Their <strong>favorite food</strong> for at least two meal types</li>
 </ol>
 <p>As you collect each person’s data, come back to your machine and INSERT it. Keep the following in mind:</p>
-<p><strong>You must insert a student’s <code>Student</code> row before you can insert their <code>Pet</code> or <code>Favorite_food</code> rows.</strong> If you forget and try to insert a pet first, you’ll get a foreign key violation — just insert the student row first and try again.</p>
+<p><strong>You must insert a student’s <code>Student</code> row before you can insert their <code>Education</code> or <code>Favorite_food</code> rows.</strong> If you forget and try to insert an education record first, you’ll get a foreign key violation — just insert the student row first and try again.</p>
 <p><strong>Template for inserting a classmate’s data:</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Step 1: insert their Student row</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Student (student_id, name, hometown)</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (THEIR_ID, <span class="st">'Their Name'</span>, <span class="st">'Their Hometown'</span>);</span>
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- Step 2: insert their pets (repeat for each pet)</span></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Pet (pet_id, student_id, pet_name, species)</span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (THEIR_ID <span class="op">*</span> <span class="dv">100</span> <span class="op">+</span> <span class="dv">1</span>, THEIR_ID, <span class="st">'Pet Name'</span>, <span class="st">'species'</span>);</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- Step 2: insert their education records (repeat for each degree)</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Education (student_id, institution, major, degree_type)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (THEIR_ID, <span class="st">'Institution'</span>, <span class="st">'Major'</span>, <span class="st">'BS'</span>);</span>
 <span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co">-- Step 3: insert their favorite foods (repeat for each meal)</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co">-- Step 3: insert their one favorite meal</span></span>
 <span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Favorite_food (student_id, meal, food)</span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (THEIR_ID, <span class="st">'lunch'</span>, <span class="st">'their favorite lunch'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (THEIR_ID, <span class="st">'meal_type'</span>, <span class="st">'their favorite food'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>After inserting a few classmates, check how the tables are growing:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> total_students <span class="kw">FROM</span> Student;</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> total_pets     <span class="kw">FROM</span> Pet;</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> total_foods    <span class="kw">FROM</span> Favorite_food;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> total_students   <span class="kw">FROM</span> Student;</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> total_education  <span class="kw">FROM</span> Education;</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> total_foods      <span class="kw">FROM</span> Favorite_food;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
 </section>
 <section id="part-4-break-it-on-purpose" class="level2">
 <h2 class="anchored" data-anchor-id="part-4-break-it-on-purpose">Part 4: Break it on purpose</h2>
 <p>For each attempt below, <strong>write down what you expect to happen before you run it</strong>, then run it and read the actual error message.</p>
-<p><strong>Attempt 1: Insert a pet for a student who doesn’t exist</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Pet <span class="kw">VALUES</span> (<span class="dv">9999</span>, <span class="dv">999</span>, <span class="st">'Ghost'</span>, <span class="st">'dog'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Attempt 1: Insert an education record for a student who doesn’t exist</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Education <span class="kw">VALUES</span> (<span class="dv">999</span>, <span class="st">'MIT'</span>, <span class="st">'Physics'</span>, <span class="st">'BS'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Expected error type: ___________________________</p>
 <p>Actual error message: ___________________________</p>
 <hr>
@@ -507,9 +508,9 @@ D&gt;</code></pre>
 <p>Expected error type: ___________________________</p>
 <p>Actual error message: ___________________________</p>
 <hr>
-<p><strong>Attempt 5: Insert a second favorite for a meal you already recorded</strong></p>
-<p>Pick a meal type you already have a row for and try to insert a different food for it.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Favorite_food <span class="kw">VALUES</span> (YOUR_ID, <span class="st">'lunch'</span>, <span class="st">'something different'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Attempt 5: Insert a second favorite food row for yourself</strong></p>
+<p>You already have one row in <code>Favorite_food</code>. Try to insert another.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Favorite_food <span class="kw">VALUES</span> (YOUR_ID, <span class="st">'dinner'</span>, <span class="st">'something different'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Expected error type: ___________________________</p>
 <p>Actual error message: ___________________________</p>
 <hr>
@@ -526,32 +527,44 @@ D&gt;</code></pre>
 <span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> hometown <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span></span>
 <span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> hometown;</span>
 <span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="co">-- How many pets does each student have?</span></span>
-<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="co">-- LEFT JOIN keeps students with zero pets (they appear as 0, not missing)</span></span>
-<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> s.name, <span class="fu">COUNT</span>(p.pet_id) <span class="kw">AS</span> num_pets</span>
-<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> Student s</span>
-<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> Pet p <span class="kw">ON</span> s.student_id <span class="op">=</span> p.student_id</span>
-<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> s.name</span>
-<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> num_pets <span class="kw">DESC</span>;</span>
-<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a><span class="co">-- What species of pets are in the room?</span></span>
-<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> species, <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="fu">count</span></span>
-<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> Pet</span>
-<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> species</span>
-<span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="fu">count</span> <span class="kw">DESC</span>;</span>
-<span id="cb24-23"><a href="#cb24-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-24"><a href="#cb24-24" aria-hidden="true" tabindex="-1"></a><span class="co">-- Most popular lunch food in the class</span></span>
-<span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> food, <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> votes</span>
-<span id="cb24-26"><a href="#cb24-26" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> Favorite_food</span>
-<span id="cb24-27"><a href="#cb24-27" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> meal <span class="op">=</span> <span class="st">'lunch'</span></span>
-<span id="cb24-28"><a href="#cb24-28" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> food</span>
-<span id="cb24-29"><a href="#cb24-29" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> votes <span class="kw">DESC</span>;</span>
-<span id="cb24-30"><a href="#cb24-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-31"><a href="#cb24-31" aria-hidden="true" tabindex="-1"></a><span class="co">-- Students who have no pets recorded</span></span>
-<span id="cb24-32"><a href="#cb24-32" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> s.name</span>
-<span id="cb24-33"><a href="#cb24-33" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> Student s</span>
-<span id="cb24-34"><a href="#cb24-34" aria-hidden="true" tabindex="-1"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> Pet p <span class="kw">ON</span> s.student_id <span class="op">=</span> p.student_id</span>
-<span id="cb24-35"><a href="#cb24-35" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> p.pet_id <span class="kw">IS</span> <span class="kw">NULL</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="co">-- What degree types does the class hold?</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> degree_type, <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="fu">count</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> Education</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> degree_type</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="fu">count</span> <span class="kw">DESC</span>;</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a><span class="co">-- Which institutions are represented?</span></span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> institution, <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> students</span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> Education</span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> institution</span>
+<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> students <span class="kw">DESC</span>;</span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a><span class="co">-- What are the most common undergrad majors?</span></span>
+<span id="cb24-23"><a href="#cb24-23" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> major, <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="fu">count</span></span>
+<span id="cb24-24"><a href="#cb24-24" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> Education</span>
+<span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> degree_type <span class="kw">IN</span> (<span class="st">'BS'</span>, <span class="st">'BA'</span>, <span class="st">'Associate'</span>)</span>
+<span id="cb24-26"><a href="#cb24-26" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> major</span>
+<span id="cb24-27"><a href="#cb24-27" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="fu">count</span> <span class="kw">DESC</span>;</span>
+<span id="cb24-28"><a href="#cb24-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-29"><a href="#cb24-29" aria-hidden="true" tabindex="-1"></a><span class="co">-- How many degrees does each student have?</span></span>
+<span id="cb24-30"><a href="#cb24-30" aria-hidden="true" tabindex="-1"></a><span class="co">-- LEFT JOIN keeps students with no education records (they appear as 0, not missing)</span></span>
+<span id="cb24-31"><a href="#cb24-31" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> s.name, <span class="fu">COUNT</span>(e.student_id) <span class="kw">AS</span> num_degrees</span>
+<span id="cb24-32"><a href="#cb24-32" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> Student s</span>
+<span id="cb24-33"><a href="#cb24-33" aria-hidden="true" tabindex="-1"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> Education e <span class="kw">ON</span> s.student_id <span class="op">=</span> e.student_id</span>
+<span id="cb24-34"><a href="#cb24-34" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> s.name</span>
+<span id="cb24-35"><a href="#cb24-35" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> num_degrees <span class="kw">DESC</span>;</span>
+<span id="cb24-36"><a href="#cb24-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-37"><a href="#cb24-37" aria-hidden="true" tabindex="-1"></a><span class="co">-- What is each student's favorite meal?</span></span>
+<span id="cb24-38"><a href="#cb24-38" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> s.name, f.meal, f.food</span>
+<span id="cb24-39"><a href="#cb24-39" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> Student s</span>
+<span id="cb24-40"><a href="#cb24-40" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> Favorite_food f <span class="kw">ON</span> s.student_id <span class="op">=</span> f.student_id</span>
+<span id="cb24-41"><a href="#cb24-41" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> s.name;</span>
+<span id="cb24-42"><a href="#cb24-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-43"><a href="#cb24-43" aria-hidden="true" tabindex="-1"></a><span class="co">-- Which meal type is most popular across the class?</span></span>
+<span id="cb24-44"><a href="#cb24-44" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> meal, <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> votes</span>
+<span id="cb24-45"><a href="#cb24-45" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> Favorite_food</span>
+<span id="cb24-46"><a href="#cb24-46" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> meal</span>
+<span id="cb24-47"><a href="#cb24-47" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> votes <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
 </section>
 <section id="reflection" class="level2">
@@ -559,8 +572,8 @@ D&gt;</code></pre>
 <p>Answer these questions in your own words:</p>
 <ol type="1">
 <li><p>In Part 4, all five attempts failed silently in a spreadsheet. What specific database feature caught each one?</p></li>
-<li><p>You had to insert your own <code>Student</code> row before inserting your pets. What would happen to the data if the database <em>didn’t</em> enforce this order?</p></li>
-<li><p>The <code>PRIMARY KEY (student_id, meal)</code> on <code>Favorite_food</code> enforces a business rule. State that rule in plain English.</p></li>
+<li><p>You had to insert your own <code>Student</code> row before inserting your education records. What would happen to the data if the database <em>didn’t</em> enforce this order?</p></li>
+<li><p>The <code>PRIMARY KEY</code> on <code>student_id</code> in <code>Favorite_food</code> enforces a business rule. State that rule in plain English.</p></li>
 <li><p><code>hometown</code> is nullable but <code>name</code> is not. What real-world reasoning justifies that difference?</p></li>
 <li><p>If you wanted to allow a student to record two different favorites for the same meal (e.g., both pasta and pizza as dinner favorites), how would you change the schema?</p></li>
 </ol>
