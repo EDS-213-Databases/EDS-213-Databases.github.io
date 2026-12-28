@@ -4,11 +4,13 @@ subtitle: "EDS 213 | Week 4 | Thursday, January 28, 2027"
 format: pdf
 ---
 
-Work with a partner. You have ~10 minutes.
 
-## Questions
 
-**1.** Rewrite this subquery as a CTE:
+## Rewrite as a CTE
+
+This query uses a nested subquery. Rewrite it as a CTE by filling in the blanks.
+
+**Original:**
 
 ```sql
 SELECT site_code, avg_eggs
@@ -20,16 +22,108 @@ FROM (
 WHERE avg_eggs > 3.5;
 ```
 
-<br><br><br>
+**Your CTE version:**
 
-**2.** When would you choose a **CTE** over a subquery in FROM? Give one practical reason.
+```sql
+WITH _______________ AS (
+  SELECT _______________, AVG(_______________) AS avg_eggs
+  FROM _______________
+  GROUP BY _______________
+)
+SELECT _______________, _______________
+FROM _______________
+WHERE avg_eggs > _______________;
+```
 
-<br><br><br>
+---
 
-**3.** You have two queries: one returning `site_code` values from `nests_2024` and one from `nests_2025`. Write a query using `UNION` to get unique sites across both years, and another using `UNION ALL` to include duplicates. When would you want `UNION ALL` over `UNION`?
+## Set operations
 
-<br><br><br>
+**`obs_2023`**
 
-**4.** Write an `EXCEPT` query to find species that appeared in `nests_2024` but NOT in `nests_2025`.
+| Species |
+|---|
+| DUNL |
+| SNPL |
+| REPH |
 
-<br>
+**`obs_2024`**
+
+| Species |
+|---|
+| SNPL |
+| REPH |
+| RUTU |
+
+For each query below, fill in the output. Cross out any rows you don't use.
+
+\vspace{0.5em}
+
+**Query A**
+```sql
+SELECT Species FROM obs_2023
+UNION
+SELECT Species FROM obs_2024;
+```
+
+| \hspace{3cm} |
+|---|
+| |
+| |
+| |
+| |
+| |
+
+\vspace{0.5em}
+
+**Query B**
+```sql
+SELECT Species FROM obs_2023
+UNION ALL
+SELECT Species FROM obs_2024;
+```
+
+| \hspace{3cm} |
+|---|
+| |
+| |
+| |
+| |
+| |
+| |
+
+\vspace{0.5em}
+
+**Query C**
+```sql
+SELECT Species FROM obs_2023
+INTERSECT
+SELECT Species FROM obs_2024;
+```
+
+| \hspace{3cm} |
+|---|
+| |
+| |
+| |
+
+\vspace{0.5em}
+
+**Query D**
+```sql
+SELECT Species FROM obs_2023
+EXCEPT
+SELECT Species FROM obs_2024;
+```
+
+| \hspace{3cm} |
+|---|
+| |
+| |
+| |
+
+\vspace{0.5em}
+
+**What is the difference between Query A and Query B?**
+
+\vspace{1.2cm}

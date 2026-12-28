@@ -669,7 +669,7 @@
     "href": "course-materials/lecture-slides/lecture4.2-slides.html#subqueries-what",
     "title": "EDS 213",
     "section": "",
-    "text": "Subqueries: what and why\n\nA subquery is a SELECT statement nested inside another SQL statement.\n\nSubqueries let you use the result of one query as an input to another — without creating a temporary table or joining.\n\nWhere subqueries can appear: - In WHERE as a filter value or list - In FROM as a derived table (inline view) - In SELECT as a scalar computed value - In HAVING as a filter on groups\n\n\nWhen to use a subquery: - When you need to filter by an aggregated value (“observations above the average count”) - When you need a derived dataset that doesn’t exist as a real table - When a join would produce unwanted row duplication"
+    "text": "Subqueries: what and why\n\nA subquery is a SELECT statement nested inside another SQL statement. It lets you use the result of one query as input to another — no temporary table needed.\n\n\nWhere subqueries can appear:\n\nIn WHERE — as a filter value or list\nIn FROM — as a derived table (inline view)\nIn SELECT — as a scalar computed value\nIn HAVING — as a filter on groups\n\n\n\nWhen to use a subquery:\n\nFilter by an aggregated value (“above the average count”)\nWork with a derived dataset that isn’t a real table\nAvoid row duplication that a join would cause"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture4.2-slides.html#subquery-where",
@@ -683,28 +683,28 @@
     "href": "course-materials/lecture-slides/lecture4.2-slides.html#subquery-from",
     "title": "EDS 213",
     "section": "",
-    "text": "Subquery in FROM (derived table)\n\nA subquery in FROM creates a derived table — a named, temporary result set you can query like a real table.\n\n-- Find the top 3 sites by average observation count\nSELECT site_code, avg_count\nFROM (\n  SELECT site_code,\n         ROUND(AVG(count), 2) AS avg_count\n  FROM   observations\n  GROUP  BY site_code\n) AS site_averages\nWHERE avg_count &gt; 10\nORDER BY avg_count DESC;\n\nRules: - The derived table must be aliased (e.g., AS site_averages) in most SQL dialects - The derived table is computed once and treated like a real table in the outer query - Column names from the inner query are available in the outer query"
+    "text": "Subquery in FROM (derived table)\n\nA subquery in FROM creates a derived table — a named, temporary result set you can query like a real table.\n\n-- Find the top 3 sites by average observation count\nSELECT site_code, avg_count\nFROM (\n  SELECT site_code,\n         ROUND(AVG(count), 2) AS avg_count\n  FROM   observations\n  GROUP  BY site_code\n) AS site_averages\nWHERE avg_count &gt; 10\nORDER BY avg_count DESC;"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture4.2-slides.html#correlated-subqueries",
     "href": "course-materials/lecture-slides/lecture4.2-slides.html#correlated-subqueries",
     "title": "EDS 213",
     "section": "",
-    "text": "Correlated subqueries\n\nA correlated subquery references a column from the outer query. It is re-executed once for every row of the outer query.\n\n-- For each observation, is its count above the site's average?\nSELECT o.obs_id,\n       o.site_code,\n       o.count,\n       (SELECT AVG(o2.count)\n        FROM observations o2\n        WHERE o2.site_code = o.site_code) AS site_avg\nFROM observations o\nWHERE o.count &gt; (\n  SELECT AVG(o2.count)\n  FROM observations o2\n  WHERE o2.site_code = o.site_code   -- references outer o.site_code\n);\n\n\nPerformance warning: A correlated subquery executes once per outer row. With 100,000 observations, the subquery runs 100,000 times. This is usually very slow.\nBetter approach: Use a window function (AVG(count) OVER (PARTITION BY site_code)) or a CTE that pre-computes site averages."
+    "text": "Correlated subqueries\n\nA correlated subquery references a column from the outer query. It is re-executed once for every row of the outer query.\n\n-- For each observation, is its count above the site's average?\nSELECT o.obs_id,\n       o.site_code,\n       o.count,\n       (SELECT AVG(o2.count)\n        FROM observations o2\n        WHERE o2.site_code = o.site_code) AS site_avg\nFROM observations o\nWHERE o.count &gt; (\n  SELECT AVG(o2.count)\n  FROM observations o2\n  WHERE o2.site_code = o.site_code   -- references outer o.site_code\n);"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture4.2-slides.html#cte",
     "href": "course-materials/lecture-slides/lecture4.2-slides.html#cte",
     "title": "EDS 213",
     "section": "",
-    "text": "Common Table Expressions (CTEs)\n\nA CTE (Common Table Expression) is a named, temporary result set defined with the WITH keyword at the top of a query.\n\n-- Named, reusable subquery at the top\nWITH site_averages AS (\n  SELECT site_code,\n         ROUND(AVG(count), 2) AS avg_count,\n         COUNT(*) AS n_obs\n  FROM   observations\n  GROUP  BY site_code\n),\nhigh_activity_sites AS (\n  SELECT site_code, avg_count\n  FROM   site_averages\n  WHERE  avg_count &gt; 10\n    AND  n_obs &gt; 20\n)\nSELECT s.site_name,\n       s.habitat_type,\n       h.avg_count\nFROM   high_activity_sites AS h\nJOIN   sites AS s USING (site_code)\nORDER  BY h.avg_count DESC;\n\nMultiple CTEs are separated by commas. Each can reference the ones defined before it."
+    "text": "Common Table Expressions (CTEs)\n\nA CTE names a subquery at the top of your statement using WITH, so the rest of the query can reference it like a real table. It exists only for the duration of that query — nothing is written to disk.\n\n\nSubquery version (hard to read):\nSELECT s.site_name, h.avg_count\nFROM (\n  SELECT site_code, AVG(count) AS avg_count\n  FROM (\n    SELECT * FROM observations\n    WHERE obs_date &gt;= '2024-01-01'\n  ) AS recent\n  GROUP BY site_code\n  HAVING AVG(count) &gt; 10\n) AS h\nJOIN sites AS s USING (site_code);\n\nCTE version (reads step-by-step):\nWITH recent AS (\n  SELECT * FROM observations\n  WHERE obs_date &gt;= '2024-01-01'\n),\nhigh_activity AS (\n  SELECT site_code, AVG(count) AS avg_count\n  FROM   recent\n  GROUP  BY site_code\n  HAVING AVG(count) &gt; 10\n)\nSELECT s.site_name, h.avg_count\nFROM   high_activity AS h\nJOIN   sites AS s USING (site_code);\n\n\nSame result. The CTE version names each step — you can run each WITH block individually to debug."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture4.2-slides.html#cte-vs-subquery",
     "href": "course-materials/lecture-slides/lecture4.2-slides.html#cte-vs-subquery",
     "title": "EDS 213",
     "section": "",
-    "text": "CTE vs. subquery\n\n\n\nWhen to prefer CTE:\n\nQuery logic is complex with multiple steps\nThe same derived dataset is used more than once\nYou want to debug step-by-step (run each CTE alone)\nYou value readability over brevity\n\n\nCTE structure reads like paragraphs:\n\n“First compute site averages. Then find high-activity sites. Then join with site names.”\n\n\nWhen a subquery is fine:\n\nSimple one-step filtering\nThe derived table is used only once\nThe logic is short enough to be readable inline\n\n\nPractical tip:\nStart with CTEs while learning. When you’re comfortable, you’ll develop intuition for when a simple subquery is cleaner.\n\n\n\n\nIn DuckDB (and PostgreSQL), CTEs are generally not materialized by default — they’re inlined into the query. So there’s no performance penalty for using them."
+    "text": "When to use a CTE vs. a subquery\n\n\n\nPrefer a CTE when:\n\nThe logic has multiple steps that build on each other\nThe same derived result is needed more than once\nYou want to test one step at a time\nReadability matters more than brevity\n\n\n\nThink of CTEs as named paragraphs: “First compute recent observations. Then find high-activity sites. Then join with site names.”\n\n\nA subquery is fine when:\n\nIt’s a single, simple filter\nThe derived result is only used once\nThe logic is short enough to read inline\n\n\nPractical tip:\nDefault to CTEs while learning — they force you to name your steps, which makes bugs easier to find. Inline subqueries come naturally once you’re comfortable."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture4.2-slides.html#recursive-cte",
@@ -718,14 +718,14 @@
     "href": "course-materials/lecture-slides/lecture4.2-slides.html#union",
     "title": "EDS 213",
     "section": "",
-    "text": "Set operations: UNION\n\nUNION combines the results of two queries and removes duplicate rows.\n\n-- Sites observed in 2024\nSELECT site_code FROM observations WHERE YEAR(obs_date) = 2024\nUNION\n-- Sites observed in 2025\nSELECT site_code FROM observations WHERE YEAR(obs_date) = 2025;\n-- Returns unique site_codes that appear in either year\n\nRules for set operations: - Both queries must return the same number of columns - Corresponding columns must have compatible data types - Column names come from the first query\n\n\nUNION is equivalent to running both queries and doing SELECT DISTINCT on the combined result. It performs a sort to deduplicate — which costs time."
+    "text": "Set operations: UNION\n\nUNION combines the results of two queries and removes duplicate rows.\n\n-- Sites observed in 2024\nSELECT site_code FROM observations WHERE YEAR(obs_date) = 2024\nUNION\n-- Sites observed in 2025\nSELECT site_code FROM observations WHERE YEAR(obs_date) = 2025;\n-- Returns unique site_codes that appear in either year\n\nRules for set operations:\n\nBoth queries must return the same number of columns\nCorresponding columns must have compatible data types\nColumn names come from the first query\n\n\nUNION is equivalent to running both queries and doing SELECT DISTINCT on the combined result."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture4.2-slides.html#union-all",
     "href": "course-materials/lecture-slides/lecture4.2-slides.html#union-all",
     "title": "EDS 213",
     "section": "",
-    "text": "UNION ALL\n\nUNION ALL combines query results without removing duplicates. It is always faster than UNION.\n\n-- Combine observation data from two separate annual tables\nSELECT obs_id, site_code, species_code, count, obs_date\nFROM observations_2024\nUNION ALL\nSELECT obs_id, site_code, species_code, count, obs_date\nFROM observations_2025;\n-- Keeps ALL rows from both tables, including duplicates\n\nWhen to use UNION ALL over UNION:\n\nYou know there are no duplicates (different years, different IDs)\nYou want duplicates (e.g., counting all observations across shards)\nPerformance matters and deduplication is not needed\n\n\n\nRule of thumb: Default to UNION ALL. Use UNION only when you explicitly need deduplication."
+    "text": "UNION ALL\n\nUNION ALL combines query results without removing duplicates. It is always faster than UNION.\n\n-- Combine observation data from two separate annual tables\nSELECT obs_id, site_code, species_code, count, obs_date\nFROM observations_2024\nUNION ALL\nSELECT obs_id, site_code, species_code, count, obs_date\nFROM observations_2025;\n-- Keeps ALL rows from both tables, including duplicates\n\nWhen to use UNION ALL over UNION:\n\nYou know there are no duplicates (different years, different IDs)\nYou want duplicates (e.g., counting all observations across shards)\nPerformance matters and deduplication is not needed"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture4.2-slides.html#intersect",
@@ -739,14 +739,14 @@
     "href": "course-materials/lecture-slides/lecture4.2-slides.html#except",
     "title": "EDS 213",
     "section": "",
-    "text": "EXCEPT\n\nEXCEPT returns rows from the first result set that do not appear in the second.\n\n-- Species observed in 2024 but NOT in 2025\n-- (potential range shifts or local extinctions)\nSELECT species_code FROM observations WHERE YEAR(obs_date) = 2024\nEXCEPT\nSELECT species_code FROM observations WHERE YEAR(obs_date) = 2025;\n\nEquivalent with ANTI JOIN:\nSELECT DISTINCT o24.species_code\nFROM observations o24\nLEFT JOIN observations o25\n  ON o24.species_code = o25.species_code\n  AND YEAR(o25.obs_date) = 2025\nWHERE YEAR(o24.obs_date) = 2024\n  AND o25.species_code IS NULL;\n\n\nEXCEPT is typically cleaner when the question is “what’s in A but not B.” Use it for data QA: find records in raw data that didn’t make it into the cleaned database."
+    "text": "EXCEPT\n\nEXCEPT returns rows from the first result set that do not appear in the second.\n\n-- Species observed in 2024 but NOT in 2025\n-- (potential range shifts or local extinctions)\nSELECT species_code FROM observations WHERE YEAR(obs_date) = 2024\nEXCEPT\nSELECT species_code FROM observations WHERE YEAR(obs_date) = 2025;\n\nEquivalent with ANTI JOIN:\nSELECT DISTINCT o24.species_code\nFROM observations o24\nLEFT JOIN observations o25\n  ON o24.species_code = o25.species_code\n  AND YEAR(o25.obs_date) = 2025\nWHERE YEAR(o24.obs_date) = 2024\n  AND o25.species_code IS NULL;"
   },
   {
     "objectID": "course-materials/lecture-slides/lecture4.2-slides.html#summary",
     "href": "course-materials/lecture-slides/lecture4.2-slides.html#summary",
     "title": "EDS 213",
     "section": "",
-    "text": "Summary\n\nKey takeaways:\n\n\nSubqueries nest SELECT inside WHERE, FROM, or SELECT. Correlated subqueries are powerful but can be slow — prefer CTEs or window functions for repeated operations.\nCTEs (WITH name AS (...)) name intermediate results, making complex queries readable and debuggable. Use them freely — they don’t add performance overhead in DuckDB.\nSet operations combine query results: UNION deduplicates, UNION ALL keeps everything (and is faster), INTERSECT finds commonalities, EXCEPT finds differences.\n\n\n\n\nNext week: Window functions, views, and querying from R and Python — bringing everything together for your analytical project."
+    "text": "Summary\n\nKey takeaways:\n\nSubqueries nest SELECT inside WHERE, FROM, or SELECT. Correlated subqueries are powerful but can be slow — prefer CTEs or window functions for repeated operations.\nCTEs (WITH name AS (...)) name intermediate results, making complex queries readable and debuggable. Use them freely — they don’t add performance overhead in DuckDB.\nSet operations combine query results: UNION deduplicates, UNION ALL keeps everything (and is faster), INTERSECT finds commonalities, EXCEPT finds differences.\n\n\n\nNext week: Window functions, views, and querying from R and Python — bringing everything together for your analytical project."
   },
   {
     "objectID": "course-materials/lecture-slides/lecture1.1-slides.html#title-slide",

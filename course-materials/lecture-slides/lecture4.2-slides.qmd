@@ -44,29 +44,36 @@ By the end of this lecture, you will be able to:
 
 <hr>
 
-A **subquery** is a `SELECT` statement nested inside another SQL statement.
+A **subquery** is a `SELECT` statement nested inside another SQL statement. It lets you use the result of one query as input to another — no temporary table needed.
 
-<br>
+:::: {.columns}
 
-Subqueries let you use the result of one query as an input to another — without creating a temporary table or joining.
-
-<br>
+::: {.column width="50%"}
 
 **Where subqueries can appear:**
-- In `WHERE` as a filter value or list
-- In `FROM` as a derived table (inline view)
-- In `SELECT` as a scalar computed value
-- In `HAVING` as a filter on groups
 
-<br>
+- In `WHERE` — as a filter value or list
+- In `FROM` — as a derived table (inline view)
+- In `SELECT` — as a scalar computed value
+- In `HAVING` — as a filter on groups
 
-::: {.fragment}
-**When to use a subquery:**
-- When you need to filter by an aggregated value ("observations above the average count")
-- When you need a derived dataset that doesn't exist as a real table
-- When a join would produce unwanted row duplication
 :::
 
+::: {.column width="50%"}
+
+::: {.fragment}
+
+**When to use a subquery:**
+
+- Filter by an aggregated value ("above the average count")
+- Work with a derived dataset that isn't a real table
+- Avoid row duplication that a join would cause
+
+:::
+
+:::
+
+::::
 ---
 
 ## {#subquery-where data-menu-title="Subquery in WHERE"}
@@ -128,12 +135,7 @@ WHERE avg_count > 10
 ORDER BY avg_count DESC;
 ```
 
-<br>
 
-**Rules:**
-- The derived table **must be aliased** (e.g., `AS site_averages`) in most SQL dialects
-- The derived table is computed once and treated like a real table in the outer query
-- Column names from the inner query are available in the outer query
 
 ---
 
@@ -163,13 +165,6 @@ WHERE o.count > (
 );
 ```
 
-<br>
-
-::: {.fragment}
-**Performance warning:** A correlated subquery executes once per outer row. With 100,000 observations, the subquery runs 100,000 times. This is usually very slow.
-
-**Better approach:** Use a window function (`AVG(count) OVER (PARTITION BY site_code)`) or a CTE that pre-computes site averages.
-:::
 
 ---
 
@@ -179,42 +174,63 @@ WHERE o.count > (
 
 <hr>
 
-A **CTE** (Common Table Expression) is a named, temporary result set defined with the `WITH` keyword at the top of a query.
+A **CTE** names a subquery at the top of your statement using `WITH`, so the rest of the query can reference it like a real table. It exists only for the duration of that query — nothing is written to disk.
 
-<br>
+:::: {.columns}
+
+::: {.column width="50%"}
+
+**Subquery version** (hard to read):
 
 ```sql
--- Named, reusable subquery at the top
-WITH site_averages AS (
-  SELECT site_code,
-         ROUND(AVG(count), 2) AS avg_count,
-         COUNT(*) AS n_obs
-  FROM   observations
-  GROUP  BY site_code
-),
-high_activity_sites AS (
-  SELECT site_code, avg_count
-  FROM   site_averages
-  WHERE  avg_count > 10
-    AND  n_obs > 20
-)
-SELECT s.site_name,
-       s.habitat_type,
-       h.avg_count
-FROM   high_activity_sites AS h
-JOIN   sites AS s USING (site_code)
-ORDER  BY h.avg_count DESC;
+SELECT s.site_name, h.avg_count
+FROM (
+  SELECT site_code, AVG(count) AS avg_count
+  FROM (
+    SELECT * FROM observations
+    WHERE obs_date >= '2024-01-01'
+  ) AS recent
+  GROUP BY site_code
+  HAVING AVG(count) > 10
+) AS h
+JOIN sites AS s USING (site_code);
 ```
 
-<br>
+:::
 
-Multiple CTEs are separated by commas. Each can reference the ones defined before it.
+::: {.column width="50%"}
+
+**CTE version** (reads step-by-step):
+
+```sql
+WITH recent AS (
+  SELECT * FROM observations
+  WHERE obs_date >= '2024-01-01'
+),
+high_activity AS (
+  SELECT site_code, AVG(count) AS avg_count
+  FROM   recent
+  GROUP  BY site_code
+  HAVING AVG(count) > 10
+)
+SELECT s.site_name, h.avg_count
+FROM   high_activity AS h
+JOIN   sites AS s USING (site_code);
+```
+
+:::
+
+::::
+
+::: {.fragment}
+Same result. The CTE version names each step — you can run each `WITH` block individually to debug.
+:::
 
 ---
 
 ## {#cte-vs-subquery data-menu-title="CTE vs. subquery"}
 
-[CTE vs. subquery]{.slide-title}
+[When to use a CTE vs. a subquery]{.slide-title}
 
 <hr>
 
@@ -222,81 +238,37 @@ Multiple CTEs are separated by commas. Each can reference the ones defined befor
 
 ::: {.column width="50%"}
 
-**When to prefer CTE:**
+**Prefer a CTE when:**
 
-- Query logic is complex with multiple steps
-- The same derived dataset is used more than once
-- You want to debug step-by-step (run each CTE alone)
-- You value readability over brevity
+- The logic has multiple steps that build on each other
+- The same derived result is needed more than once
+- You want to test one step at a time
+- Readability matters more than brevity
 
 <br>
 
-**CTE structure reads like paragraphs:**
-
-> "First compute site averages. Then find high-activity sites. Then join with site names."
+> Think of CTEs as named paragraphs: *"First compute recent observations. Then find high-activity sites. Then join with site names."*
 
 :::
 
 ::: {.column width="50%"}
 
-**When a subquery is fine:**
+**A subquery is fine when:**
 
-- Simple one-step filtering
-- The derived table is used only once
-- The logic is short enough to be readable inline
+- It's a single, simple filter
+- The derived result is only used once
+- The logic is short enough to read inline
 
 <br>
 
 **Practical tip:**
 
-Start with CTEs while learning. When you're comfortable, you'll develop intuition for when a simple subquery is cleaner.
+Default to CTEs while learning — they force you to name your steps, which makes bugs easier to find. Inline subqueries come naturally once you're comfortable.
 
 :::
 
 ::::
 
-<br>
-
-::: {.fragment}
-In DuckDB (and PostgreSQL), CTEs are generally **not** materialized by default — they're inlined into the query. So there's no performance penalty for using them.
-:::
-
----
-
-## {#recursive-cte data-menu-title="Recursive CTEs"}
-
-[Recursive CTEs]{.slide-title}
-
-<hr>
-
-A **recursive CTE** references itself to traverse hierarchical or graph-like data.
-
-<br>
-
-```sql
--- Example: organizational hierarchy (manager → employee)
-WITH RECURSIVE org_tree AS (
-  -- Base case: top-level employees (no manager)
-  SELECT employee_id, name, manager_id, 0 AS depth
-  FROM employees
-  WHERE manager_id IS NULL
-
-  UNION ALL
-
-  -- Recursive case: employees who report to someone in org_tree
-  SELECT e.employee_id, e.name, e.manager_id, t.depth + 1
-  FROM employees e
-  JOIN org_tree t ON e.manager_id = t.employee_id
-)
-SELECT * FROM org_tree ORDER BY depth, name;
-```
-
-<br>
-
-**When you'd use this in environmental data:**
-- Taxonomic hierarchies (phylum → class → order → family → genus → species)
-- Watershed networks (upstream → downstream segments)
-- Site nested within region nested within country
 
 ---
 
@@ -322,14 +294,13 @@ SELECT site_code FROM observations WHERE YEAR(obs_date) = 2025;
 <br>
 
 **Rules for set operations:**
+
 - Both queries must return the **same number of columns**
 - Corresponding columns must have **compatible data types**
-- Column names come from the **first query**
-
-<br>
+- Column names come from the **first query** 
 
 ::: {.fragment}
-`UNION` is equivalent to running both queries and doing `SELECT DISTINCT` on the combined result. It performs a sort to deduplicate — which costs time.
+`UNION` is equivalent to running both queries and doing `SELECT DISTINCT` on the combined result. 
 :::
 
 ---
@@ -362,11 +333,6 @@ FROM observations_2025;
 - You *want* duplicates (e.g., counting all observations across shards)
 - Performance matters and deduplication is not needed
 
-<br>
-
-::: {.fragment}
-**Rule of thumb:** Default to `UNION ALL`. Use `UNION` only when you explicitly need deduplication.
-:::
 
 ---
 
@@ -438,37 +404,9 @@ WHERE YEAR(o24.obs_date) = 2024
   AND o25.species_code IS NULL;
 ```
 
-<br>
-
-::: {.fragment}
-`EXCEPT` is typically cleaner when the question is "what's in A but not B." Use it for data QA: find records in raw data that didn't make it into the cleaned database.
-:::
 
 ---
 
-## {#summary data-menu-title="Summary"}
-
-[Summary]{.slide-title}
-
-<hr>
-
-**Key takeaways:**
-
-::: {.incremental}
-1. **Subqueries** nest SELECT inside WHERE, FROM, or SELECT. Correlated subqueries are powerful but can be slow — prefer CTEs or window functions for repeated operations.
-
-2. **CTEs** (`WITH name AS (...)`) name intermediate results, making complex queries readable and debuggable. Use them freely — they don't add performance overhead in DuckDB.
-
-3. **Set operations** combine query results: `UNION` deduplicates, `UNION ALL` keeps everything (and is faster), `INTERSECT` finds commonalities, `EXCEPT` finds differences.
-:::
-
-<br>
-
-::: {.fragment}
-**Next week:** Window functions, views, and querying from R and Python — bringing everything together for your analytical project.
-:::
-
----
 
 ## {#end-slide .center data-menu-title="End Slide" background="#053660"}
 
