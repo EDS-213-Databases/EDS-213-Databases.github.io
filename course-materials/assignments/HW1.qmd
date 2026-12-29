@@ -1,4 +1,101 @@
 ---
-title: "Assignment #1"
-subtitle: "Assigned Mon DD/MM/YYYY | Due Sat DD/MM/YYYY"
+title: "Homework Assignment #1"
+subtitle: "Assigned 1/14/2027 | Due 1/23/2027, 11:59pm"
 ---
+
+This assignment covers the material from weeks 1 and 2: the relational model, normalization, ER diagrams, and writing `CREATE TABLE` statements.
+
+**Total points: 100**
+
+Submit your work via Canvas by **1/23/2027 at 11:59pm**.
+
+---
+
+## Part 1 — ER Diagram (40 pts)
+
+### Scenario
+
+A team of researchers monitors water quality across a network of stream gauging stations. Each station sits within a watershed. Researchers visit stations to collect water samples, and each sample is analyzed for one or more water quality parameters (such as pH, dissolved oxygen, or nitrate concentration).
+
+Your task is to design an ER diagram for this program's relational database.
+
+### Requirements
+
+**Entities and attributes**
+
+Include all five of the following entities. For each one, list a reasonable set of attributes and mark the primary key.
+
+| Entity | Description |
+|---|---|
+| `Watershed` | A drainage basin; the top-level geographic unit |
+| `Station` | A monitoring location within a watershed |
+| `Researcher` | A person who collects samples |
+| `Sample` | A single water collection event at a station |
+| `Parameter` | A type of measurement being recorded (e.g., pH, nitrate) |
+: {.hover .bordered tbl-colwidths="[25,75]"}
+
+**Relationships**
+
+Draw lines between entities with cardinality notation (single bar for "one", crow's foot for "many"):
+
+- A watershed contains many stations; each station belongs to exactly one watershed
+- A sample is collected at exactly one station; a station can have many samples
+- A sample measures one or more parameters; a parameter can appear in many samples
+
+**Many-to-many relationship (required)**
+
+A sample can be collected by multiple researchers, and a researcher can collect many samples. Resolve this with an intermediate table called `Sample_Researcher` that includes a `role` attribute (e.g., `'field lead'` or `'support'`).
+
+### Suggested tools
+
+[dbdiagram.io](https://dbdiagram.io), [draw.io](https://app.diagrams.net), or hand-drawn and photographed — all are acceptable.
+
+### Grading
+
+- All five entities present with named attributes and marked primary keys **(20 pts)**
+- Foreign key relationships drawn with correct cardinality notation **(10 pts)**
+- Many-to-many correctly resolved with intermediate table including `role` attribute **(10 pts)**
+
+---
+
+## Part 2 — Normalization (30 pts)
+
+A colleague hands you a single-table CSV of stream monitoring data. Here are six rows:
+
+| sample_id | station_code | station_name | station_lat | station_lon | watershed_name | researcher_name | researcher_email | parameter | value | units | sample_date |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | SB01 | Rattlesnake Ck | 34.47 | -119.68 | Santa Barbara | L. Nguyen | l.ng@ucsb.edu | pH | 7.2 | — | 2024-06-01 |
+| 2 | SB01 | Rattlesnake Ck | 34.47 | -119.68 | Santa Barbara | L. Nguyen | l.ng@ucsb.edu | nitrate | 0.4 | mg/L | 2024-06-01 |
+| 3 | SB01 | Rattlesnake Ck | 34.47 | -119.68 | Santa Barbara | P. Osei | p.os@ucsb.edu | pH | 7.5 | — | 2024-07-15 |
+| 4 | SB02 | Mission Ck | 34.42 | -119.71 | Santa Barbara | P. Osei | p.os@ucsb.edu | DO | 8.1 | mg/L | 2024-06-10 |
+| 5 | SB02 | Mission Ck | 34.42 | -119.71 | Santa Barbara | L. Nguyen | l.ng@ucsb.edu | nitrate | 0.9 | mg/L | 2024-07-20 |
+| 6 | SB03 | Carpinteria Ck | 34.39 | -119.52 | Carpinteria | P. Osei | p.os@ucsb.edu | DO | 7.8 | mg/L | 2024-08-01 |
+
+**2a.** Identify two specific data anomalies this design creates. For each one, describe a concrete scenario where the anomaly causes a problem. *(10 pts)*
+
+**2b.** Redesign the table into a set of normalized tables so that each fact is stored in exactly one place. For each table you create, list its name, its columns, and mark the primary key and any foreign keys. You do not need to write SQL yet — a written list of tables and columns is sufficient. *(20 pts)*
+
+---
+
+## Part 3 — CREATE TABLE statements (30 pts)
+
+Using the normalized tables you designed in Part 2, write a `CREATE TABLE` statement for **each table**. Your statements must:
+
+- Assign an appropriate SQL data type to every column (`VARCHAR`, `INTEGER`, `FLOAT`, `DATE`, etc.)
+- Mark primary keys with `PRIMARY KEY`
+- Mark foreign keys with `REFERENCES table(column)`
+- Add a `NOT NULL` constraint to any column that should never be empty
+
+Then, write `INSERT INTO` statements to populate **two of your tables** with at least 3 rows each. Use realistic-looking values consistent with the scenario.
+
+```sql
+-- Example structure only — your tables and column names will differ
+CREATE TABLE Watershed (
+    watershed_id   INTEGER PRIMARY KEY,
+    watershed_name VARCHAR NOT NULL,
+    ...
+);
+
+INSERT INTO Watershed VALUES (1, 'Santa Barbara', ...);
+```
+

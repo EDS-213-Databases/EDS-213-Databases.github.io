@@ -1,0 +1,82 @@
+---
+title: "Homework Assignment #3"
+subtitle: "Assigned 2/11/2027 | Due 2/17/2027, 11:59pm"
+---
+
+## Overview
+
+In this assignment you will use joins — including a self-join — to identify which field observers worked together at ASDN sites, and then write a targeted query to track down a specific data quality problem.
+
+**Total points: 100 (+ 10 bonus)**
+
+Open `ASDN.duckdb` in DuckDB before beginning. Submit your `.sql` file (or a `.qmd` with embedded SQL chunks) and your written answers via Canvas.
+
+---
+
+## Part 1 — Who worked with whom? (40 pts)
+
+The `Camp_assignment` table records which observers were assigned to each site and for what date range. Use this table to find all pairs of observers who were at the **same site at overlapping times**.
+
+Work through the following steps. For each step, run the query, report the row count, and keep the final version to submit.
+
+**Step 1 — Self-join on site (no overlap filter yet)**
+
+Join `Camp_assignment` to itself, aliasing the two copies as `A` and `B`, matching on `Site`:
+
+```sql
+SELECT A.Site, A.Observer AS Observer_1, B.Observer AS Observer_2
+FROM Camp_assignment A
+JOIN Camp_assignment B ON A.Site = B.Site;
+```
+
+**How many rows does this return?**
+
+**Step 2 — Add a temporal overlap condition**
+
+Two assignment periods overlap when: `A.Start <= B.End AND B.Start <= A.End`
+
+Add this condition to your query. **How many rows does this return?**
+
+**Step 3 — Remove self-pairings and duplicates**
+
+Add two more conditions:
+
+- `A.Observer <> B.Observer` to exclude a person paired with themselves
+- `A.Observer < B.Observer` to keep only one copy of each pair (e.g., keep `(AKM, BEK)` and drop `(BEK, AKM)`)
+
+**How many rows does this return?**
+
+This is your final query for Part 1. Output columns: `Site`, `Observer_1`, `Observer_2`. Submit the final query and your row counts for all three steps.
+
+---
+
+## Part 2 — Who's the culprit? (50 pts)
+
+A researcher has discovered a data quality problem: one observer at the `'nome'` site used an incorrect technique when aging eggs via the float method. All nest records collected by this observer at that site between 1998 and 2008 (inclusive) using `ageMethod = 'float'` need to be flagged.
+
+The observer collected **exactly 36 nests** matching these criteria.
+
+Write a single SQL query that returns a **single row** with two columns:
+
+- `Name` — the observer's full name (from the `Personnel` table)
+- `Num_floated_nests` — the count of their affected nest records
+
+Criteria to filter on:
+
+- `Site = 'nome'`
+- `Year BETWEEN 1998 AND 2008`
+- `ageMethod = 'float'`
+
+The `Bird_nests` table stores observer codes in the `Observer` column. The `Personnel` table maps those codes (`Abbreviation`) to full names (`Name`). You will need a join between these two tables.
+
+Submit your SQL query.
+
+---
+
+## Bonus — Full names in the co-worker pairs (10 pts)
+
+Modify your final query from Part 1 to show **full names** instead of observer abbreviations. Join the `Personnel` table twice — once for each observer in the pair.
+
+Output columns: `Site`, `Name_1`, `Name_2`
+
+Submit the modified query.

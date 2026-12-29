@@ -1,0 +1,88 @@
+---
+title: "Homework Assignment #4"
+subtitle: "Assigned 2/18/2027 | Due 2/24/2027, 11:59pm"
+---
+
+## Overview
+
+In this assignment you will use three advanced SQL features: window functions, Common Table Expressions (CTEs), and set operations. All queries run against `ASDN.duckdb`.
+
+**Total points: 100**
+
+Open `ASDN.duckdb` in DuckDB before beginning. Submit your `.sql` file (or a `.qmd` with embedded SQL chunks) and your written answers via Canvas.
+
+---
+
+## Part 1 — Window functions (30 pts)
+
+A window function computes a value across a set of rows that are related to the current row — without collapsing them into a single output row the way `GROUP BY` does.
+
+For each row in `Bird_nests`, compute a **running count of nests found at that site**, ordered by `Date_found`. Use this window function pattern:
+
+```sql
+COUNT(*) OVER (PARTITION BY Site ORDER BY Date_found)
+```
+
+**Output columns:** `Nest_ID`, `Site`, `Date_found`, `running_nest_count`
+
+Submit your query.
+
+**Question to answer:** Based on your results, which site had the most nests found on a single day? (Look for the largest jump in `running_nest_count` between consecutive rows for the same site, or sort by the final count per site per day.)
+
+---
+
+## Part 2 — CTE (40 pts)
+
+A Common Table Expression (CTE) lets you name an intermediate result and reference it in the same query. Use a CTE to answer this question:
+
+**Which three species had the highest average clutch size, and what was their average?**
+
+Structure your query in two steps:
+
+**Step 1 (the CTE):** Compute the average `Clutch_max` per species from `Bird_nests`, excluding NULL values:
+
+```sql
+WITH avg_clutch AS (
+    SELECT Species, AVG(Clutch_max) AS avg_clutch
+    FROM Bird_nests
+    WHERE Clutch_max IS NOT NULL
+    GROUP BY Species
+)
+-- your outer query here
+```
+
+**Step 2 (the outer query):** Join with the `Species` table to retrieve `Common_name`, then order by `avg_clutch` descending and limit to 3 rows.
+
+**Output columns:** `Common_name`, `avg_clutch`
+
+Submit your complete query.
+
+---
+
+## Part 3 — Set operations (30 pts)
+
+Set operations combine the results of two `SELECT` statements. `EXCEPT` returns rows in the first result that are not in the second; `INTERSECT` returns only rows that appear in both.
+
+**Query A — using EXCEPT:**
+
+Write a query that returns species codes that appear in `Bird_nests` but do **not** appear in `species_presence`:
+
+```sql
+SELECT Species FROM Bird_nests
+EXCEPT
+SELECT species_code FROM species_presence;
+```
+
+**Query B — using INTERSECT:**
+
+Write a query that returns species codes that appear in **both** tables:
+
+```sql
+SELECT Species FROM Bird_nests
+INTERSECT
+SELECT species_code FROM species_presence;
+```
+
+Submit both queries.
+
+**Question to answer (2–3 sentences):** What might it mean ecologically if a species appears in nest records but not in species presence surveys? Think about what each data source captures and what gaps or biases might exist in field data collection.

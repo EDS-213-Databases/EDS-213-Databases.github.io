@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Assignment #1 – EDS 213</title>
+<title>Homework Assignment #1 – EDS 213</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -102,7 +137,7 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="https://docs.google.com/document/d/1hoo2DEroXlqBhhc6LmnsYFe8_7IbHny5yk7yXLfQp-4/edit?usp=sharing" target="_blank"> 
+    <a class="nav-link" href="https://docs.google.com/document/d/1JYxrgqn7-mBnasZi6tckABPO1pqgHEm3RlTfG-WXB8I/edit?usp=sharing" target="_blank"> 
 <span class="menu-text">syllabus</span></a>
   </li>  
   <li class="nav-item dropdown ">
@@ -152,6 +187,53 @@ ul.task-list li input[type="checkbox"] {
   </li>  
     </ul>
   </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-labs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">labs</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-labs">    
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab1.html">
+ <span class="dropdown-text">Lab 1 — Select a dataset &amp; define your schema</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab2.html">
+ <span class="dropdown-text">Lab 2 — Clean your data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab3.html">
+ <span class="dropdown-text">Lab 3 — Ingest data &amp; explore your database</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab4.html">
+ <span class="dropdown-text">Lab 4 — Develop an analytical question &amp; write SQL queries</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab5.html">
+ <span class="dropdown-text">Lab 5 — Documentation &amp; metadata</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab6.html">
+ <span class="dropdown-text">Lab 6 — Query to visualization</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab7.html">
+ <span class="dropdown-text">Lab 7 — Package your database</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab8.html">
+ <span class="dropdown-text">Lab 8 — Presentations</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab9.html">
+ <span class="dropdown-text">Lab 9 — Coming soon</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../course-materials/labs/lab10.html">
+ <span class="dropdown-text">Lab 10 — Coming soon</span></a>
+  </li>  
+    </ul>
+  </li>
   <li class="nav-item">
     <a class="nav-link" href="../../assignments.html"> 
 <span class="menu-text">assignments</span></a>
@@ -198,14 +280,14 @@ ul.task-list li input[type="checkbox"] {
 <!-- content -->
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
-    <div class="quarto-title column-page">
-      <h1 class="title">Assignment #1</h1>
-            <p class="subtitle lead">Assigned Mon DD/MM/YYYY | Due Sat DD/MM/YYYY</p>
+    <div class="quarto-title column-page-left">
+      <h1 class="title">Homework Assignment #1</h1>
+            <p class="subtitle lead">Assigned 1/14/2027 | Due 1/23/2027, 11:59pm</p>
                       </div>
   </div>
     
   
-  <div class="quarto-title-meta column-page">
+  <div class="quarto-title-meta column-page-left">
 
       
     
@@ -216,18 +298,249 @@ ul.task-list li input[type="checkbox"] {
   </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#part-1-er-diagram-40-pts" id="toc-part-1-er-diagram-40-pts" class="nav-link active" data-scroll-target="#part-1-er-diagram-40-pts">Part 1 — ER Diagram (40 pts)</a>
+  <ul class="collapse">
+  <li><a href="#scenario" id="toc-scenario" class="nav-link" data-scroll-target="#scenario">Scenario</a></li>
+  <li><a href="#requirements" id="toc-requirements" class="nav-link" data-scroll-target="#requirements">Requirements</a></li>
+  <li><a href="#suggested-tools" id="toc-suggested-tools" class="nav-link" data-scroll-target="#suggested-tools">Suggested tools</a></li>
+  <li><a href="#grading" id="toc-grading" class="nav-link" data-scroll-target="#grading">Grading</a></li>
+  </ul></li>
+  <li><a href="#part-2-normalization-30-pts" id="toc-part-2-normalization-30-pts" class="nav-link" data-scroll-target="#part-2-normalization-30-pts">Part 2 — Normalization (30 pts)</a></li>
+  <li><a href="#part-3-create-table-statements-30-pts" id="toc-part-3-create-table-statements-30-pts" class="nav-link" data-scroll-target="#part-3-create-table-statements-30-pts">Part 3 — CREATE TABLE statements (30 pts)</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content quarto-banner-title-block column-page" id="quarto-document-content">
+<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
 
 
 
 
 
+<p>This assignment covers the material from weeks 1 and 2: the relational model, normalization, ER diagrams, and writing <code>CREATE TABLE</code> statements.</p>
+<p><strong>Total points: 100</strong></p>
+<p>Submit your work via Canvas by <strong>1/23/2027 at 11:59pm</strong>.</p>
+<hr>
+<section id="part-1-er-diagram-40-pts" class="level2">
+<h2 class="anchored" data-anchor-id="part-1-er-diagram-40-pts">Part 1 — ER Diagram (40 pts)</h2>
+<section id="scenario" class="level3">
+<h3 class="anchored" data-anchor-id="scenario">Scenario</h3>
+<p>A team of researchers monitors water quality across a network of stream gauging stations. Each station sits within a watershed. Researchers visit stations to collect water samples, and each sample is analyzed for one or more water quality parameters (such as pH, dissolved oxygen, or nitrate concentration).</p>
+<p>Your task is to design an ER diagram for this program’s relational database.</p>
+</section>
+<section id="requirements" class="level3">
+<h3 class="anchored" data-anchor-id="requirements">Requirements</h3>
+<p><strong>Entities and attributes</strong></p>
+<p>Include all five of the following entities. For each one, list a reasonable set of attributes and mark the primary key.</p>
+<table class="table-hover table-bordered caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 75%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Entity</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Watershed</code></td>
+<td>A drainage basin; the top-level geographic unit</td>
+</tr>
+<tr class="even">
+<td><code>Station</code></td>
+<td>A monitoring location within a watershed</td>
+</tr>
+<tr class="odd">
+<td><code>Researcher</code></td>
+<td>A person who collects samples</td>
+</tr>
+<tr class="even">
+<td><code>Sample</code></td>
+<td>A single water collection event at a station</td>
+</tr>
+<tr class="odd">
+<td><code>Parameter</code></td>
+<td>A type of measurement being recorded (e.g., pH, nitrate)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Relationships</strong></p>
+<p>Draw lines between entities with cardinality notation (single bar for “one”, crow’s foot for “many”):</p>
+<ul>
+<li>A watershed contains many stations; each station belongs to exactly one watershed</li>
+<li>A sample is collected at exactly one station; a station can have many samples</li>
+<li>A sample measures one or more parameters; a parameter can appear in many samples</li>
+</ul>
+<p><strong>Many-to-many relationship (required)</strong></p>
+<p>A sample can be collected by multiple researchers, and a researcher can collect many samples. Resolve this with an intermediate table called <code>Sample_Researcher</code> that includes a <code>role</code> attribute (e.g., <code>'field lead'</code> or <code>'support'</code>).</p>
+</section>
+<section id="suggested-tools" class="level3">
+<h3 class="anchored" data-anchor-id="suggested-tools">Suggested tools</h3>
+<p><a href="https://dbdiagram.io">dbdiagram.io</a>, <a href="https://app.diagrams.net">draw.io</a>, or hand-drawn and photographed — all are acceptable.</p>
+</section>
+<section id="grading" class="level3">
+<h3 class="anchored" data-anchor-id="grading">Grading</h3>
+<ul>
+<li>All five entities present with named attributes and marked primary keys <strong>(20 pts)</strong></li>
+<li>Foreign key relationships drawn with correct cardinality notation <strong>(10 pts)</strong></li>
+<li>Many-to-many correctly resolved with intermediate table including <code>role</code> attribute <strong>(10 pts)</strong></li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="part-2-normalization-30-pts" class="level2">
+<h2 class="anchored" data-anchor-id="part-2-normalization-30-pts">Part 2 — Normalization (30 pts)</h2>
+<p>A colleague hands you a single-table CSV of stream monitoring data. Here are six rows:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>sample_id</th>
+<th>station_code</th>
+<th>station_name</th>
+<th>station_lat</th>
+<th>station_lon</th>
+<th>watershed_name</th>
+<th>researcher_name</th>
+<th>researcher_email</th>
+<th>parameter</th>
+<th>value</th>
+<th>units</th>
+<th>sample_date</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>SB01</td>
+<td>Rattlesnake Ck</td>
+<td>34.47</td>
+<td>-119.68</td>
+<td>Santa Barbara</td>
+<td>L. Nguyen</td>
+<td>l.ng@ucsb.edu</td>
+<td>pH</td>
+<td>7.2</td>
+<td>—</td>
+<td>2024-06-01</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>SB01</td>
+<td>Rattlesnake Ck</td>
+<td>34.47</td>
+<td>-119.68</td>
+<td>Santa Barbara</td>
+<td>L. Nguyen</td>
+<td>l.ng@ucsb.edu</td>
+<td>nitrate</td>
+<td>0.4</td>
+<td>mg/L</td>
+<td>2024-06-01</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>SB01</td>
+<td>Rattlesnake Ck</td>
+<td>34.47</td>
+<td>-119.68</td>
+<td>Santa Barbara</td>
+<td>P. Osei</td>
+<td>p.os@ucsb.edu</td>
+<td>pH</td>
+<td>7.5</td>
+<td>—</td>
+<td>2024-07-15</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>SB02</td>
+<td>Mission Ck</td>
+<td>34.42</td>
+<td>-119.71</td>
+<td>Santa Barbara</td>
+<td>P. Osei</td>
+<td>p.os@ucsb.edu</td>
+<td>DO</td>
+<td>8.1</td>
+<td>mg/L</td>
+<td>2024-06-10</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>SB02</td>
+<td>Mission Ck</td>
+<td>34.42</td>
+<td>-119.71</td>
+<td>Santa Barbara</td>
+<td>L. Nguyen</td>
+<td>l.ng@ucsb.edu</td>
+<td>nitrate</td>
+<td>0.9</td>
+<td>mg/L</td>
+<td>2024-07-20</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>SB03</td>
+<td>Carpinteria Ck</td>
+<td>34.39</td>
+<td>-119.52</td>
+<td>Carpinteria</td>
+<td>P. Osei</td>
+<td>p.os@ucsb.edu</td>
+<td>DO</td>
+<td>7.8</td>
+<td>mg/L</td>
+<td>2024-08-01</td>
+</tr>
+</tbody>
+</table>
+<p><strong>2a.</strong> Identify two specific data anomalies this design creates. For each one, describe a concrete scenario where the anomaly causes a problem. <em>(10 pts)</em></p>
+<p><strong>2b.</strong> Redesign the table into a set of normalized tables so that each fact is stored in exactly one place. For each table you create, list its name, its columns, and mark the primary key and any foreign keys. You do not need to write SQL yet — a written list of tables and columns is sufficient. <em>(20 pts)</em></p>
+<hr>
+</section>
+<section id="part-3-create-table-statements-30-pts" class="level2">
+<h2 class="anchored" data-anchor-id="part-3-create-table-statements-30-pts">Part 3 — CREATE TABLE statements (30 pts)</h2>
+<p>Using the normalized tables you designed in Part 2, write a <code>CREATE TABLE</code> statement for <strong>each table</strong>. Your statements must:</p>
+<ul>
+<li>Assign an appropriate SQL data type to every column (<code>VARCHAR</code>, <code>INTEGER</code>, <code>FLOAT</code>, <code>DATE</code>, etc.)</li>
+<li>Mark primary keys with <code>PRIMARY KEY</code></li>
+<li>Mark foreign keys with <code>REFERENCES table(column)</code></li>
+<li>Add a <code>NOT NULL</code> constraint to any column that should never be empty</li>
+</ul>
+<p>Then, write <code>INSERT INTO</code> statements to populate <strong>two of your tables</strong> with at least 3 rows each. Use realistic-looking values consistent with the scenario.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Example structure only — your tables and column names will differ</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> Watershed (</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    watershed_id   <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    watershed_name <span class="dt">VARCHAR</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">..</span>.</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> Watershed <span class="kw">VALUES</span> (<span class="dv">1</span>, <span class="st">'Santa Barbara'</span>, <span class="op">..</span>.);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

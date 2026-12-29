@@ -1446,7 +1446,7 @@
     "href": "assignments.html",
     "title": "Assignments",
     "section": "",
-    "text": "ImportantImportant: 11:59 PM submission deadline\n\n\n\nAll assignments are due at 11:59 PM on the dates listed in the table, below.\n\n\n\n\n\nAssignment Title\nDate Assigned\nDate Due\n\n\n\n\nHomework Assignment #1\nDD/MM/YYY\nDD/MM/YYY\n\n\nHomework Assignment #2\nDD/MM/YYY\nDD/MM/YYY\n\n\nHomework Assignment #3\nDD/MM/YYY\nDD/MM/YYY\n\n\nHomework Assignment #4\nDD/MM/YYY\nDD/MM/YYY"
+    "text": "ImportantImportant: 11:59 PM submission deadline\n\n\n\nAll assignments are due at 11:59 PM on the dates listed in the table, below.\n\n\n\n\n\nAssignment Title\nDate Assigned\nDate Due\n\n\n\n\nDatabase Project Milestone #1\n1/08/2027\n1/19/2027, 11:59pm\n\n\nHomework Assignment #1\n1/14/2027\n1/23/2027, 11:59pm\n\n\nHomework Assignment #2\n1/28/2027\n2/6/2027, 11:59pm\n\n\nDatabase Project Milestone #2\n1/28/2027\n2/05/2027, 11:59pm\n\n\nHomework Assignment #3\n2/11/2027\n2/20/2027, 11:59pm\n\n\nDatabase Project Milestone #3\n2/12/2027\n2/19/2027, 11:59pm\n\n\nHomework Assignment #4\n2/25/2027\n3/06/2027, 11:59pm"
   },
   {
     "objectID": "index.html#course-description",
@@ -5311,5 +5311,166 @@
     "title": "EDS 213",
     "section": "",
     "text": "Dot notation: table.column\n\nWhen a query touches more than one table, columns from different tables can share the same name. Dot notation tells the database which table a column comes from.\n-- Both Bird_nests and Species have a column called \"Species\"/\"Code\"\n-- Without dot notation, this is ambiguous:\nSELECT Nest_ID, Species FROM Bird_nests JOIN Species ON Species = Code;\n--                                                     ^ which Species?\n\n-- With dot notation, there is no ambiguity:\nSELECT BN.Nest_ID, BN.Species\nFROM   Bird_nests AS BN\nJOIN   Species    AS S  ON BN.Species = S.Code;\n\nThe pattern: table_name.column_name — or with an alias, alias.column_name\nBird_nests.Nest_ID    -- full table name\nBN.Nest_ID            -- alias (same thing, shorter)\nYou only need dot notation when column names collide, but using it consistently makes queries easier to read and prevents silent bugs when schemas change."
+  },
+  {
+    "objectID": "course-materials/assignments/HW1.html",
+    "href": "course-materials/assignments/HW1.html",
+    "title": "Homework Assignment #1",
+    "section": "",
+    "text": "This assignment covers the material from weeks 1 and 2: the relational model, normalization, ER diagrams, and writing CREATE TABLE statements.\nTotal points: 100\nSubmit your work via Canvas by 1/23/2027 at 11:59pm."
+  },
+  {
+    "objectID": "course-materials/assignments/HW1.html#overview",
+    "href": "course-materials/assignments/HW1.html#overview",
+    "title": "Homework Assignment #1",
+    "section": "",
+    "text": "In this assignment you will design an Entity-Relationship (ER) diagram for a stream water quality monitoring program. ER diagrams are a standard tool for communicating database structure before any code is written. A well-designed ER diagram captures the entities you need to store, their attributes, and how they relate to one another.\nTotal points: 40\nSubmit your diagram (as an image, PDF, or link) via Canvas."
+  },
+  {
+    "objectID": "course-materials/assignments/HW1.html#scenario",
+    "href": "course-materials/assignments/HW1.html#scenario",
+    "title": "Homework Assignment #1",
+    "section": "Scenario",
+    "text": "Scenario\nA team of researchers monitors water quality across a network of stream gauging stations. Each station sits within a watershed. Researchers visit stations to collect water samples, and each sample is analyzed for one or more water quality parameters (such as pH, dissolved oxygen, or nitrate concentration).\nYour task is to design a relational database schema for this program as an ER diagram."
+  },
+  {
+    "objectID": "course-materials/assignments/HW1.html#requirements",
+    "href": "course-materials/assignments/HW1.html#requirements",
+    "title": "Homework Assignment #1",
+    "section": "Requirements",
+    "text": "Requirements\nEntities and attributes\nInclude all five of the following entities. For each one, list a reasonable set of attributes and mark the primary key (underline it or add (PK)).\n\n\n\n\n\n\n\nEntity\nDescription\n\n\n\n\nWatershed\nA drainage basin; the top-level geographic unit\n\n\nStation\nA monitoring location within a watershed\n\n\nResearcher\nA person who collects samples\n\n\nSample\nA single water collection event at a station\n\n\nParameter\nA type of measurement being recorded (e.g., pH, nitrate)\n\n\n\nForeign key relationships\nDraw lines between entities to represent foreign key relationships. Each line must include cardinality notation:\n\nA single bar (|) on a line end means “exactly one”\nA crow’s foot on a line end means “many”\n\nThe relationships to represent:\n\nA watershed contains many stations; each station belongs to exactly one watershed\nA sample is collected at exactly one station; a station can have many samples\nA sample measures one or more parameters; a parameter can appear in many samples\n\nMany-to-many relationship (required)\nA sample can be collected by multiple researchers, and a researcher can collect many samples. This is a many-to-many relationship and must be modeled with an intermediate (junction) table — similar to how an enrollment table connects students and courses.\nName this intermediate table Sample_Researcher. It should have:\n\nA foreign key referencing Sample\nA foreign key referencing Researcher\nAn attribute called role that records the researcher’s role for that collection event (e.g., 'field lead' or 'support')"
+  },
+  {
+    "objectID": "course-materials/assignments/HW1.html#suggested-tools",
+    "href": "course-materials/assignments/HW1.html#suggested-tools",
+    "title": "Homework Assignment #1",
+    "section": "Suggested Tools",
+    "text": "Suggested Tools\nYou may use any of the following, or any other diagramming tool you prefer:\n\ndbdiagram.io — web-based, easy export\ndraw.io — flexible, free\nHand-drawn and photographed — fully acceptable"
+  },
+  {
+    "objectID": "course-materials/assignments/HW1.html#submission",
+    "href": "course-materials/assignments/HW1.html#submission",
+    "title": "Homework Assignment #1",
+    "section": "Submission",
+    "text": "Submission\nExport or photograph your diagram and submit it via Canvas by 1/23/2027 at 11:59pm.\nYour diagram will be evaluated on:\n\nAll five required entities are present with named attributes and a marked primary key (20 pts)\nForeign key relationships are drawn with correct cardinality notation (10 pts)\nThe many-to-many relationship is correctly resolved with an intermediate table that includes the role attribute (10 pts)"
+  },
+  {
+    "objectID": "course-materials/assignments/HW1.html#part-1-er-diagram-40-pts",
+    "href": "course-materials/assignments/HW1.html#part-1-er-diagram-40-pts",
+    "title": "Homework Assignment #1",
+    "section": "Part 1 — ER Diagram (40 pts)",
+    "text": "Part 1 — ER Diagram (40 pts)\n\nScenario\nA team of researchers monitors water quality across a network of stream gauging stations. Each station sits within a watershed. Researchers visit stations to collect water samples, and each sample is analyzed for one or more water quality parameters (such as pH, dissolved oxygen, or nitrate concentration).\nYour task is to design an ER diagram for this program’s relational database.\n\n\nRequirements\nEntities and attributes\nInclude all five of the following entities. For each one, list a reasonable set of attributes and mark the primary key.\n\n\n\n\n\n\n\nEntity\nDescription\n\n\n\n\nWatershed\nA drainage basin; the top-level geographic unit\n\n\nStation\nA monitoring location within a watershed\n\n\nResearcher\nA person who collects samples\n\n\nSample\nA single water collection event at a station\n\n\nParameter\nA type of measurement being recorded (e.g., pH, nitrate)\n\n\n\nRelationships\nDraw lines between entities with cardinality notation (single bar for “one”, crow’s foot for “many”):\n\nA watershed contains many stations; each station belongs to exactly one watershed\nA sample is collected at exactly one station; a station can have many samples\nA sample measures one or more parameters; a parameter can appear in many samples\n\nMany-to-many relationship (required)\nA sample can be collected by multiple researchers, and a researcher can collect many samples. Resolve this with an intermediate table called Sample_Researcher that includes a role attribute (e.g., 'field lead' or 'support').\n\n\nSuggested tools\ndbdiagram.io, draw.io, or hand-drawn and photographed — all are acceptable.\n\n\nGrading\n\nAll five entities present with named attributes and marked primary keys (20 pts)\nForeign key relationships drawn with correct cardinality notation (10 pts)\nMany-to-many correctly resolved with intermediate table including role attribute (10 pts)"
+  },
+  {
+    "objectID": "course-materials/assignments/HW1.html#part-2-normalization-30-pts",
+    "href": "course-materials/assignments/HW1.html#part-2-normalization-30-pts",
+    "title": "Homework Assignment #1",
+    "section": "Part 2 — Normalization (30 pts)",
+    "text": "Part 2 — Normalization (30 pts)\nA colleague hands you a single-table CSV of stream monitoring data. Here are six rows:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nsample_id\nstation_code\nstation_name\nstation_lat\nstation_lon\nwatershed_name\nresearcher_name\nresearcher_email\nparameter\nvalue\nunits\nsample_date\n\n\n\n\n1\nSB01\nRattlesnake Ck\n34.47\n-119.68\nSanta Barbara\nL. Nguyen\nl.ng@ucsb.edu\npH\n7.2\n—\n2024-06-01\n\n\n2\nSB01\nRattlesnake Ck\n34.47\n-119.68\nSanta Barbara\nL. Nguyen\nl.ng@ucsb.edu\nnitrate\n0.4\nmg/L\n2024-06-01\n\n\n3\nSB01\nRattlesnake Ck\n34.47\n-119.68\nSanta Barbara\nP. Osei\np.os@ucsb.edu\npH\n7.5\n—\n2024-07-15\n\n\n4\nSB02\nMission Ck\n34.42\n-119.71\nSanta Barbara\nP. Osei\np.os@ucsb.edu\nDO\n8.1\nmg/L\n2024-06-10\n\n\n5\nSB02\nMission Ck\n34.42\n-119.71\nSanta Barbara\nL. Nguyen\nl.ng@ucsb.edu\nnitrate\n0.9\nmg/L\n2024-07-20\n\n\n6\nSB03\nCarpinteria Ck\n34.39\n-119.52\nCarpinteria\nP. Osei\np.os@ucsb.edu\nDO\n7.8\nmg/L\n2024-08-01\n\n\n\n2a. Identify two specific data anomalies this design creates. For each one, describe a concrete scenario where the anomaly causes a problem. (10 pts)\n2b. Redesign the table into a set of normalized tables so that each fact is stored in exactly one place. For each table you create, list its name, its columns, and mark the primary key and any foreign keys. You do not need to write SQL yet — a written list of tables and columns is sufficient. (20 pts)"
+  },
+  {
+    "objectID": "course-materials/assignments/HW1.html#part-3-create-table-statements-30-pts",
+    "href": "course-materials/assignments/HW1.html#part-3-create-table-statements-30-pts",
+    "title": "Homework Assignment #1",
+    "section": "Part 3 — CREATE TABLE statements (30 pts)",
+    "text": "Part 3 — CREATE TABLE statements (30 pts)\nUsing the normalized tables you designed in Part 2, write a CREATE TABLE statement for each table. Your statements must:\n\nAssign an appropriate SQL data type to every column (VARCHAR, INTEGER, FLOAT, DATE, etc.)\nMark primary keys with PRIMARY KEY\nMark foreign keys with REFERENCES table(column)\nAdd a NOT NULL constraint to any column that should never be empty\n\nThen, write INSERT INTO statements to populate two of your tables with at least 3 rows each. Use realistic-looking values consistent with the scenario.\n-- Example structure only — your tables and column names will differ\nCREATE TABLE Watershed (\n    watershed_id   INTEGER PRIMARY KEY,\n    watershed_name VARCHAR NOT NULL,\n    ...\n);\n\nINSERT INTO Watershed VALUES (1, 'Santa Barbara', ...);"
+  },
+  {
+    "objectID": "course-materials/assignments/HW2.html",
+    "href": "course-materials/assignments/HW2.html",
+    "title": "Homework Assignment #2",
+    "section": "",
+    "text": "In this assignment you will write SQL queries against the ASDN (Arctic Shorebird Demographics Network) database, covering NULL handling, aggregation, joins, and subqueries.\nTotal points: 100\nOpen ASDN.duckdb in DuckDB before beginning. Submit a .sql file containing all your queries, plus written answers to any explanation questions, via Canvas."
+  },
+  {
+    "objectID": "course-materials/assignments/HW2.html#part-1-null-values-and-aggregation-20-pts",
+    "href": "course-materials/assignments/HW2.html#part-1-null-values-and-aggregation-20-pts",
+    "title": "Homework Assignment #2",
+    "section": "Part 1 — NULL values and aggregation (20 pts)",
+    "text": "Part 1 — NULL values and aggregation (20 pts)\nThis part asks you to experimentally discover how DuckDB handles NULL values during aggregation.\nStep 1. Create a temporary table and insert these values:\nCREATE TEMP TABLE test_floatAge (age FLOAT);\n\nINSERT INTO test_floatAge VALUES\n  (12.5), (8.0), (NULL), (15.3), (NULL), (6.7);\nStep 2. Run each of the three queries below and record all three results:\nSELECT AVG(age) FROM test_floatAge;\n\nSELECT SUM(age) / COUNT(*) FROM test_floatAge;\n\nSELECT SUM(age) / COUNT(age) FROM test_floatAge;\nQuestions:\n\n1a. Which of the two manual formulas correctly replicates AVG(age)? (5 pts)\n1b. Why do the two SUM/COUNT formulas give different results? In 2–3 sentences, explain what COUNT(*) and COUNT(age) each count and what that means when NULL values are present. (15 pts)"
+  },
+  {
+    "objectID": "course-materials/assignments/HW2.html#part-2-filtering-grouping-and-joining-30-pts",
+    "href": "course-materials/assignments/HW2.html#part-2-filtering-grouping-and-joining-30-pts",
+    "title": "Homework Assignment #2",
+    "section": "Part 2 — Filtering, grouping, and joining (30 pts)",
+    "text": "Part 2 — Filtering, grouping, and joining (30 pts)\nUse the ASDN database for all three queries. Submit each query and its output.\n2a. Using Bird_nests, count the number of nests per site. Return only sites that have more than 100 nests, ordered by nest count descending. (10 pts)\n2b. For each species that appears in Bird_nests, count the total number of nests. Join with the Species table to include the species’ Common_name in your output. Order by nest count descending. (10 pts)\n2c. Find all nests where Clutch_max is strictly greater than the average Clutch_max across all nests. Return the Nest_ID, Site, Species, and Clutch_max. Use a subquery to compute the average — do not hard-code a number. (10 pts)"
+  },
+  {
+    "objectID": "course-materials/assignments/HW2.html#part-3-egg-volume-by-species-50-pts",
+    "href": "course-materials/assignments/HW2.html#part-3-egg-volume-by-species-50-pts",
+    "title": "Homework Assignment #2",
+    "section": "Part 3 — Egg volume by species (50 pts)",
+    "text": "Part 3 — Egg volume by species (50 pts)\nThe Bird_eggs table records individual egg measurements (Length and Width in millimeters). The standard formula for approximating egg volume is:\n\\[V = \\frac{\\pi}{6} \\times \\text{Width}^2 \\times \\text{Length}\\]\nUse 3.14159 for π.\nWhat to compute:\nFor each species, find the maximum per-nest average egg volume. Specifically:\n\nFor each nest, calculate the average egg volume across all eggs in that nest.\nFor each species, find the maximum of those per-nest averages.\nJoin with the Species table to show Scientific_name instead of the species code.\n\nOutput: two columns — Scientific_name and Max_avg_volume — ordered by Max_avg_volume descending.\nYou will need to join Bird_eggs with Bird_nests to associate each egg with a species. Think carefully about the order of operations: compute per-nest averages first, then aggregate by species.\nSubmit all SQL used to produce the final result."
+  },
+  {
+    "objectID": "course-materials/assignments/HW4.html",
+    "href": "course-materials/assignments/HW4.html",
+    "title": "Homework Assignment #4",
+    "section": "",
+    "text": "In this assignment you will use three advanced SQL features: window functions, Common Table Expressions (CTEs), and set operations. All queries run against ASDN.duckdb.\nTotal points: 100\nOpen ASDN.duckdb in DuckDB before beginning. Submit your .sql file (or a .qmd with embedded SQL chunks) and your written answers via Canvas."
+  },
+  {
+    "objectID": "course-materials/assignments/HW4.html#overview",
+    "href": "course-materials/assignments/HW4.html#overview",
+    "title": "Homework Assignment #4",
+    "section": "",
+    "text": "In this assignment you will use three advanced SQL features: window functions, Common Table Expressions (CTEs), and set operations. All queries run against ASDN.duckdb.\nTotal points: 100\nOpen ASDN.duckdb in DuckDB before beginning. Submit your .sql file (or a .qmd with embedded SQL chunks) and your written answers via Canvas."
+  },
+  {
+    "objectID": "course-materials/assignments/HW4.html#part-1-window-functions-30-pts",
+    "href": "course-materials/assignments/HW4.html#part-1-window-functions-30-pts",
+    "title": "Homework Assignment #4",
+    "section": "Part 1 — Window functions (30 pts)",
+    "text": "Part 1 — Window functions (30 pts)\nA window function computes a value across a set of rows that are related to the current row — without collapsing them into a single output row the way GROUP BY does.\nFor each row in Bird_nests, compute a running count of nests found at that site, ordered by Date_found. Use this window function pattern:\nCOUNT(*) OVER (PARTITION BY Site ORDER BY Date_found)\nOutput columns: Nest_ID, Site, Date_found, running_nest_count\nSubmit your query.\nQuestion to answer: Based on your results, which site had the most nests found on a single day? (Look for the largest jump in running_nest_count between consecutive rows for the same site, or sort by the final count per site per day.)"
+  },
+  {
+    "objectID": "course-materials/assignments/HW4.html#part-2-cte-40-pts",
+    "href": "course-materials/assignments/HW4.html#part-2-cte-40-pts",
+    "title": "Homework Assignment #4",
+    "section": "Part 2 — CTE (40 pts)",
+    "text": "Part 2 — CTE (40 pts)\nA Common Table Expression (CTE) lets you name an intermediate result and reference it in the same query. Use a CTE to answer this question:\nWhich three species had the highest average clutch size, and what was their average?\nStructure your query in two steps:\nStep 1 (the CTE): Compute the average Clutch_max per species from Bird_nests, excluding NULL values:\nWITH avg_clutch AS (\n    SELECT Species, AVG(Clutch_max) AS avg_clutch\n    FROM Bird_nests\n    WHERE Clutch_max IS NOT NULL\n    GROUP BY Species\n)\n-- your outer query here\nStep 2 (the outer query): Join with the Species table to retrieve Common_name, then order by avg_clutch descending and limit to 3 rows.\nOutput columns: Common_name, avg_clutch\nSubmit your complete query."
+  },
+  {
+    "objectID": "course-materials/assignments/HW4.html#part-3-set-operations-30-pts",
+    "href": "course-materials/assignments/HW4.html#part-3-set-operations-30-pts",
+    "title": "Homework Assignment #4",
+    "section": "Part 3 — Set operations (30 pts)",
+    "text": "Part 3 — Set operations (30 pts)\nSet operations combine the results of two SELECT statements. EXCEPT returns rows in the first result that are not in the second; INTERSECT returns only rows that appear in both.\nQuery A — using EXCEPT:\nWrite a query that returns species codes that appear in Bird_nests but do not appear in species_presence:\nSELECT Species FROM Bird_nests\nEXCEPT\nSELECT species_code FROM species_presence;\nQuery B — using INTERSECT:\nWrite a query that returns species codes that appear in both tables:\nSELECT Species FROM Bird_nests\nINTERSECT\nSELECT species_code FROM species_presence;\nSubmit both queries.\nQuestion to answer (2–3 sentences): What might it mean ecologically if a species appears in nest records but not in species presence surveys? Think about what each data source captures and what gaps or biases might exist in field data collection."
+  },
+  {
+    "objectID": "course-materials/assignments/HW3.html",
+    "href": "course-materials/assignments/HW3.html",
+    "title": "Homework Assignment #3",
+    "section": "",
+    "text": "In this assignment you will use joins — including a self-join — to identify which field observers worked together at ASDN sites, and then write a targeted query to track down a specific data quality problem.\nTotal points: 100 (+ 10 bonus)\nOpen ASDN.duckdb in DuckDB before beginning. Submit your .sql file (or a .qmd with embedded SQL chunks) and your written answers via Canvas."
+  },
+  {
+    "objectID": "course-materials/assignments/HW3.html#overview",
+    "href": "course-materials/assignments/HW3.html#overview",
+    "title": "Homework Assignment #3",
+    "section": "",
+    "text": "In this assignment you will use joins — including a self-join — to identify which field observers worked together at ASDN sites, and then write a targeted query to track down a specific data quality problem.\nTotal points: 100 (+ 10 bonus)\nOpen ASDN.duckdb in DuckDB before beginning. Submit your .sql file (or a .qmd with embedded SQL chunks) and your written answers via Canvas."
+  },
+  {
+    "objectID": "course-materials/assignments/HW3.html#part-1-who-worked-with-whom-40-pts",
+    "href": "course-materials/assignments/HW3.html#part-1-who-worked-with-whom-40-pts",
+    "title": "Homework Assignment #3",
+    "section": "Part 1 — Who worked with whom? (40 pts)",
+    "text": "Part 1 — Who worked with whom? (40 pts)\nThe Camp_assignment table records which observers were assigned to each site and for what date range. Use this table to find all pairs of observers who were at the same site at overlapping times.\nWork through the following steps. For each step, run the query, report the row count, and keep the final version to submit.\nStep 1 — Self-join on site (no overlap filter yet)\nJoin Camp_assignment to itself, aliasing the two copies as A and B, matching on Site:\nSELECT A.Site, A.Observer AS Observer_1, B.Observer AS Observer_2\nFROM Camp_assignment A\nJOIN Camp_assignment B ON A.Site = B.Site;\nHow many rows does this return?\nStep 2 — Add a temporal overlap condition\nTwo assignment periods overlap when: A.Start &lt;= B.End AND B.Start &lt;= A.End\nAdd this condition to your query. How many rows does this return?\nStep 3 — Remove self-pairings and duplicates\nAdd two more conditions:\n\nA.Observer &lt;&gt; B.Observer to exclude a person paired with themselves\nA.Observer &lt; B.Observer to keep only one copy of each pair (e.g., keep (AKM, BEK) and drop (BEK, AKM))\n\nHow many rows does this return?\nThis is your final query for Part 1. Output columns: Site, Observer_1, Observer_2. Submit the final query and your row counts for all three steps."
+  },
+  {
+    "objectID": "course-materials/assignments/HW3.html#part-2-whos-the-culprit-50-pts",
+    "href": "course-materials/assignments/HW3.html#part-2-whos-the-culprit-50-pts",
+    "title": "Homework Assignment #3",
+    "section": "Part 2 — Who’s the culprit? (50 pts)",
+    "text": "Part 2 — Who’s the culprit? (50 pts)\nA researcher has discovered a data quality problem: one observer at the 'nome' site used an incorrect technique when aging eggs via the float method. All nest records collected by this observer at that site between 1998 and 2008 (inclusive) using ageMethod = 'float' need to be flagged.\nThe observer collected exactly 36 nests matching these criteria.\nWrite a single SQL query that returns a single row with two columns:\n\nName — the observer’s full name (from the Personnel table)\nNum_floated_nests — the count of their affected nest records\n\nCriteria to filter on:\n\nSite = 'nome'\nYear BETWEEN 1998 AND 2008\nageMethod = 'float'\n\nThe Bird_nests table stores observer codes in the Observer column. The Personnel table maps those codes (Abbreviation) to full names (Name). You will need a join between these two tables.\nSubmit your SQL query."
+  },
+  {
+    "objectID": "course-materials/assignments/HW3.html#bonus-full-names-in-the-co-worker-pairs-10-pts",
+    "href": "course-materials/assignments/HW3.html#bonus-full-names-in-the-co-worker-pairs-10-pts",
+    "title": "Homework Assignment #3",
+    "section": "Bonus — Full names in the co-worker pairs (10 pts)",
+    "text": "Bonus — Full names in the co-worker pairs (10 pts)\nModify your final query from Part 1 to show full names instead of observer abbreviations. Join the Personnel table twice — once for each observer in the pair.\nOutput columns: Site, Name_1, Name_2\nSubmit the modified query."
   }
 ]
